@@ -101,7 +101,7 @@ Baixe o arquivo da edição e do sistema na página
 
 | Sistema | Arquivo | Para quem |
 |---|---|---|
-| **Windows** | `Markinho-<Edição>-…-windows-x64-setup.exe` | **Recomendado.** Instalador com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
+| **Windows** | `Markinho-<Edição>-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma), com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
 | Windows | `Markinho-<Edição>-…-windows-x64.msi` | Empresas e implantação em várias máquinas (GPO, Intune) |
 | Windows | `Markinho-<Edição>-…-windows-x64-portatil.zip` | Pasta portátil: descompacte e abra `Markinho.exe` |
 | Windows | `Markinho-<Edição>-…-windows-x64-portatil.exe` | Um arquivo só, sem instalar (PADRÃO). Abre mais devagar |

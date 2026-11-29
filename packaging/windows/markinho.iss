@@ -51,31 +51,48 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ChangesEnvironment=yes
 LicenseFile=termos.rtf
+; janela de escolha do idioma, com o português marcado (o primeiro da lista), seja qual for o idioma do Windows
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Messages]
+; a janela de idioma aparece antes da escolha: texto em português e, depois, em inglês
+brazilianportuguese.SelectLanguageTitle=Idioma da instalação / Setup language
+brazilianportuguese.SelectLanguageLabel=Escolha o idioma da instalação:%nChoose the setup language:
+english.SelectLanguageTitle=Idioma da instalação / Setup language
+english.SelectLanguageLabel=Escolha o idioma da instalação:%nChoose the setup language:
+spanish.SelectLanguageTitle=Idioma da instalação / Setup language
+spanish.SelectLanguageLabel=Escolha o idioma da instalação:%nChoose the setup language:
+spanish.FinishedLabel=Markinho se ha instalado.%n%nConsejo: para anclarlo a la barra de tareas, abra Markinho, haga clic derecho en su icono de la barra de tareas y elija “Anclar a la barra de tareas”.%n%nPara convertir sin abrir el programa: clic derecho en el archivo > Markinho (en Windows 11, en “Mostrar más opciones”).
 brazilianportuguese.FinishedLabel=O Markinho foi instalado.%n%nDica: para fixá-lo na barra de tarefas, abra o Markinho, clique com o botão direito no ícone dele na barra de tarefas e escolha “Fixar na barra de tarefas”.%n%nPara converter sem abrir o programa: botão direito no arquivo > Markinho (no Windows 11, em “Mostrar mais opções”).
-english.FinishedLabel=Markinho has been installed.%n%nTip: to pin it to the taskbar, open Markinho, right-click its taskbar icon and choose “Pin to taskbar”.%n%nTo convert without opening the program: right-click a file > Markinho > Converter para Markdown aqui (on Windows 11, under “Show more options”).
+english.FinishedLabel=Markinho has been installed.%n%nTip: to pin it to the taskbar, open Markinho, right-click its taskbar icon and choose “Pin to taskbar”.%n%nTo convert without opening the program: right-click a file > Markinho > Convert to Markdown here (on Windows 11, under “Show more options”).
 #ifdef HasPacks
   #ifdef PackIdiomasFile
     #define TxtIdiomasPt "Idiomas extras do OCR: lê escaneados e fotos em espanhol, francês, alemão, russo, chinês e árabe. Vale a pena para quem recebe documentos escaneados nesses idiomas; dispensável para documentos digitais (PDF com texto, Word) e escaneados só em português ou inglês.%n%n"
     #define TxtIdiomasEn "OCR extra languages: reads scans and photos in Spanish, French, German, Russian, Chinese and Arabic. Worth it if you receive scanned documents in those languages; not needed for digital documents (PDF with text, Word) or scans only in Portuguese or English.%n%n"
+    #define TxtIdiomasEs "Idiomas extra del OCR: lee escaneados y fotos en español, francés, alemán, ruso, chino y árabe. Vale la pena para quien recibe documentos escaneados en esos idiomas; prescindible para documentos digitales (PDF con texto, Word) y escaneados solo en portugués o inglés.%n%n"
   #else
     #define TxtIdiomasPt ""
     #define TxtIdiomasEn ""
+    #define TxtIdiomasEs ""
   #endif
   #ifdef PackFormulasFile
     #define TxtFormulasPt "Fórmulas e código: converte equações em texto editável (LaTeX) e reconhece código de programação. Vale a pena para artigos científicos, teses e apostilas de exatas; dispensável para contratos, processos, relatórios e documentos de escritório.%n%n"
     #define TxtFormulasEn "Formulas and code: turns equations into editable text (LaTeX) and recognizes programming code. Worth it for scientific papers, theses and STEM material; not needed for contracts, reports and office documents.%n%n"
+    #define TxtFormulasEs "Fórmulas y código: convierte ecuaciones en texto editable (LaTeX) y reconoce código de programación. Vale la pena para artículos científicos, tesis y apuntes de ciencias; prescindible para contratos, expedientes, informes y documentos de oficina.%n%n"
   #else
     #define TxtFormulasPt ""
     #define TxtFormulasEn ""
+    #define TxtFormulasEs ""
   #endif
 brazilianportuguese.SelectComponentsLabel2=Os pacotes extras são opcionais: instale só o que for usar. Cada um fica no computador e funciona sem internet; dá para instalar depois em Ferramentas > Pacotes extras.%n%n{#TxtIdiomasPt}{#TxtFormulasPt}Os pacotes marcados são baixados do GitHub agora (só o pacote: nenhum documento seu é enviado). Sem internet? Coloque o arquivo .zip do pacote na mesma pasta deste instalador.
 english.SelectComponentsLabel2=Extra packs are optional: install only what you will use. Each one stays on your computer and works offline; you can also install them later in Tools > Extra packs.%n%n{#TxtIdiomasEn}{#TxtFormulasEn}Ticked packs are downloaded from GitHub now (only the pack: none of your documents is sent). Offline? Put the pack's .zip file in the same folder as this installer.
+spanish.SelectComponentsLabel2=Los paquetes extra son opcionales: instale solo lo que vaya a usar. Cada uno queda en el equipo y funciona sin internet; también puede instalarlos después en Herramientas > Paquetes extra.%n%n{#TxtIdiomasEs}{#TxtFormulasEs}Los paquetes marcados se descargan de GitHub ahora (solo el paquete: no se envía ninguno de sus documentos). ¿Sin internet? Ponga el archivo .zip del paquete en la misma carpeta que este instalador.
 #endif
 
 #ifdef HasPacks
@@ -83,24 +100,24 @@ english.SelectComponentsLabel2=Extra packs are optional: install only what you w
 ; usado sem internet; senão, o instalador baixa das Releases e confere o SHA-256. Quem descompacta e
 ; confere arquivo por arquivo é o próprio Markinho (--instalar-pacote), depois de instalado.
 [Types]
-Name: "padrao"; Description: "Recomendada (sem pacotes extras)"
-Name: "tudo"; Description: "Com todos os pacotes extras"
-Name: "escolher"; Description: "Escolher"; Flags: iscustom
+Name: "padrao"; Description: "{cm:TypeRecommended}"
+Name: "tudo"; Description: "{cm:TypeAll}"
+Name: "escolher"; Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
-Name: "programa"; Description: "Markinho {#Edition} (obrigatório)"; Types: padrao tudo escolher; Flags: fixed
+Name: "programa"; Description: "{cm:CompProgram,{#Edition}}"; Types: padrao tudo escolher; Flags: fixed
 #ifdef PackIdiomasFile
-Name: "idiomas"; Description: "Idiomas extras do OCR: espanhol, francês, alemão, russo, chinês e árabe (~{#PackIdiomasSize} MB)"; Types: tudo
+Name: "idiomas"; Description: "{cm:CompIdiomas,{#PackIdiomasSize}}"; Types: tudo
 #endif
 #ifdef PackFormulasFile
-Name: "formulas"; Description: "Fórmulas e código: equações em LaTeX (~{#PackFormulasSize} MB)"; Types: tudo
+Name: "formulas"; Description: "{cm:CompFormulas,{#PackFormulasSize}}"; Types: tudo
 #endif
 
 #endif
 [Tasks]
-Name: "desktopicon"; Description: "Criar atalho na Área de Trabalho"; GroupDescription: "Atalhos:"
-Name: "contextmenu"; Description: "Adicionar o menu “Markinho” ao botão direito (converter para Markdown, converter Markdown para Word/PDF/HTML, abrir no Markinho)"; GroupDescription: "Integração:"
-Name: "addtopath"; Description: "Permitir usar o comando “markinho-cli” no terminal (adiciona ao PATH)"; GroupDescription: "Integração:"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:GroupShortcuts}"
+Name: "contextmenu"; Description: "{cm:TaskContext}"; GroupDescription: "{cm:GroupIntegration}"
+Name: "addtopath"; Description: "{cm:TaskPath}"; GroupDescription: "{cm:GroupIntegration}"; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -112,313 +129,317 @@ Name: "{group}\Desinstalar Markinho"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Markinho"; Filename: "{app}\Markinho.exe"; Tasks: desktopicon
 
 [Registry]
+; idioma da interface = idioma escolhido na instalação (QSettings: HKCU\Software\Markinho\Markinho, chave ui/lang)
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "pt"; Languages: brazilianportuguese; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "en"; Languages: english; Flags: createvalueifdoesntexist
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "es"; Languages: spanish; Flags: createvalueifdoesntexist
 ; Botão direito: submenu “Markinho”. Documentos: “Converter para Markdown…” (escolhe onde salvar),
 ; “Converter para Markdown aqui” (sem perguntar) e “Abrir no Markinho”. Arquivos .md: “Converter Markdown
 ; para…” (Word, PDF, HTML…). No Windows 11 aparece em “Mostrar mais opções” (o menu novo exige pacote assinado).
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.docx\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.doc\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odt\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.rtf\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsx\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xlsm\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.xls\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ods\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.csv\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pptx\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ppt\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.epub\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.html\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.htm\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.txt\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown…"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxAsk}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\1perguntar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\1perguntar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-para-md ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "Converter para Markdown aqui"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxHere}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\2aqui"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\2aqui\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --converter-aqui ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\3abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\Markinho\shell\3abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: ""; ValueData: "Converter Markdown para… (Word, PDF, HTML…)"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxExport}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\1exportar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --exportar ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.md\shell\Markinho\shell\2abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Markinho"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\Markinho.exe"; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: ""; ValueData: "Converter Markdown para… (Word, PDF, HTML…)"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxExport}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\1exportar"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\1exportar\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" --exportar ""%1"""; Tasks: contextmenu
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: ""; ValueData: "Abrir no Markinho"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: ""; ValueData: "{cm:CtxOpen}"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\2abrir"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Markinho\shell\2abrir\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Markinho.exe"" ""%1"""; Tasks: contextmenu
 
@@ -435,9 +456,59 @@ Type: filesandordirs; Name: "{app}\models"
 Type: filesandordirs; Name: "{app}\models"
 
 [Run]
-Filename: "{app}\Markinho.exe"; Description: "Abrir o Markinho agora"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Markinho.exe"; Description: "{cm:RunNow}"; Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
+brazilianportuguese.TypeRecommended=Recomendada (sem pacotes extras)
+english.TypeRecommended=Recommended (no extra packs)
+spanish.TypeRecommended=Recomendada (sin paquetes extra)
+brazilianportuguese.TypeAll=Com todos os pacotes extras
+english.TypeAll=With all extra packs
+spanish.TypeAll=Con todos los paquetes extra
+brazilianportuguese.TypeCustom=Escolher
+english.TypeCustom=Choose
+spanish.TypeCustom=Elegir
+brazilianportuguese.CompProgram=Markinho %1 (obrigatório)
+english.CompProgram=Markinho %1 (required)
+spanish.CompProgram=Markinho %1 (obligatorio)
+brazilianportuguese.CompIdiomas=Idiomas extras do OCR: espanhol, francês, alemão, russo, chinês e árabe (~%1 MB)
+english.CompIdiomas=OCR extra languages: Spanish, French, German, Russian, Chinese and Arabic (~%1 MB)
+spanish.CompIdiomas=Idiomas extra del OCR: español, francés, alemán, ruso, chino y árabe (~%1 MB)
+brazilianportuguese.CompFormulas=Fórmulas e código: equações em LaTeX (~%1 MB)
+english.CompFormulas=Formulas and code: equations in LaTeX (~%1 MB)
+spanish.CompFormulas=Fórmulas y código: ecuaciones en LaTeX (~%1 MB)
+brazilianportuguese.TaskDesktop=Criar atalho na Área de Trabalho
+english.TaskDesktop=Create a desktop shortcut
+spanish.TaskDesktop=Crear un acceso directo en el Escritorio
+brazilianportuguese.GroupShortcuts=Atalhos:
+english.GroupShortcuts=Shortcuts:
+spanish.GroupShortcuts=Accesos directos:
+brazilianportuguese.TaskContext=Adicionar o menu “Markinho” ao botão direito (converter para Markdown, converter Markdown para Word/PDF/HTML, abrir no Markinho)
+english.TaskContext=Add the “Markinho” menu to the right-click menu (convert to Markdown, convert Markdown to Word/PDF/HTML, open in Markinho)
+spanish.TaskContext=Añadir el menú “Markinho” al clic derecho (convertir a Markdown, convertir Markdown a Word/PDF/HTML, abrir en Markinho)
+brazilianportuguese.GroupIntegration=Integração:
+english.GroupIntegration=Integration:
+spanish.GroupIntegration=Integración:
+brazilianportuguese.TaskPath=Permitir usar o comando “markinho-cli” no terminal (adiciona ao PATH)
+english.TaskPath=Allow using the “markinho-cli” command in the terminal (adds it to PATH)
+spanish.TaskPath=Permitir usar el comando “markinho-cli” en la terminal (lo añade al PATH)
+brazilianportuguese.RunNow=Abrir o Markinho agora
+english.RunNow=Open Markinho now
+spanish.RunNow=Abrir Markinho ahora
+brazilianportuguese.CtxAsk=Converter para Markdown…
+english.CtxAsk=Convert to Markdown…
+spanish.CtxAsk=Convertir a Markdown…
+brazilianportuguese.CtxHere=Converter para Markdown aqui
+english.CtxHere=Convert to Markdown here
+spanish.CtxHere=Convertir a Markdown aquí
+brazilianportuguese.CtxOpen=Abrir no Markinho
+english.CtxOpen=Open in Markinho
+spanish.CtxOpen=Abrir en Markinho
+brazilianportuguese.CtxExport=Converter Markdown para… (Word, PDF, HTML…)
+english.CtxExport=Convert Markdown to… (Word, PDF, HTML…)
+spanish.CtxExport=Convertir Markdown a… (Word, PDF, HTML…)
+spanish.PackFail=No se pudo instalar el paquete extra ahora. Markinho se instaló normalmente; puede instalar el paquete después en Herramientas > Paquetes extra (descargue el .zip de la página de versiones del proyecto).
+spanish.PackInstalling=Verificando e instalando el paquete extra…
 brazilianportuguese.PackFail=Não foi possível instalar o pacote extra agora. O Markinho foi instalado normalmente; o pacote pode ser instalado depois em Ferramentas > Pacotes extras (baixe o .zip na página de versões do projeto).
 english.PackFail=The extra pack could not be installed now. Markinho was installed normally; you can install the pack later in Tools > Extra packs (download the .zip from the project's releases page).
 brazilianportuguese.PackInstalling=Conferindo e instalando o pacote extra…
