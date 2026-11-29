@@ -136,7 +136,8 @@ Antes de mandar um documento para alguém (ou para uma IA), você pode **esconde
   **Ferramentas › Anonimizar um arquivo Markdown…** para um arquivo já salvo.
 - O Markinho encontra **CPF, CNPJ, PIS, título de eleitor, cartão** (conferindo o dígito verificador),
   **e-mail, telefone, CEP, endereço, data de nascimento, processo, OAB, RG** e **nomes** depois de pistas
-  como "Sr.", "réu", "paciente".
+  como "Sr.", "réu", "paciente". Também reconhece documentos de outros países (SSN dos EUA, DNI da Espanha,
+  CUIT da Argentina, CURP do México…), para quem trabalha com estrangeiros.
 - **Sua lista**: escreva nomes que ele não acharia sozinho, um por linha. Para separar por tipo, crie
   **rótulos**: uma linha `[EMPRESA]` faz os nomes de baixo virarem `[EMPRESA 1]`, `[EMPRESA 2]`… (ou use o
   botão **Novo rótulo…**).

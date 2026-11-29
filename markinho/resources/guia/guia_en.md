@@ -132,19 +132,23 @@ Before sending a document to someone (or to an AI), you can **hide the personal 
 
 - Tick **Anonymize personal data** in the settings and click **Options…**, or use
   **Tools › Anonymize a Markdown file…** for a file you already saved.
-- Markinho finds Brazilian **CPF, CNPJ, PIS, voter ID, card numbers** (checking the check digit),
-  **e-mail, phone, postal code, address, date of birth, case number, OAB, RG** and **names** after hints such
-  as "Sr.", "réu", "paciente".
+- Markinho finds **US Social Security Numbers (SSN)** and **UK National Insurance numbers**, Spanish **DNI/NIE**,
+  Argentine **CUIT/CUIL**, Mexican **CURP** and Brazilian **CPF, CNPJ, PIS** (checking that each number is
+  valid, so ordinary numbers are not touched), plus **card numbers, e-mail, address, date of birth** and
+  **names** after hints such as "Mr.", "Mrs.", "patient", "defendant", "name:".
 - **Your list**: write names it would not find by itself, one per line. To separate by type, create
   **labels**: a line `[COMPANY]` makes the names below it become `[COMPANY 1]`, `[COMPANY 2]`… (or use the
   **New label…** button).
 - **Warning about what is left**: if something remains that could still help find the person (an address,
   an age), Markinho warns you. Removing only the name is not enough.
-- **Mapping table** (optional): keeps, in a separate file, who `[PESSOA 1]` is, so you can undo it later.
+- **Mapping table** (optional): keeps, in a separate file, who `[PERSON 1]` is, so you can undo it later.
   Keep that file somewhere safe, away from the document.
 
-**Example:** "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123" becomes
-"O réu [PESSOA 1], CPF [CPF 1], mora na [ENDEREÇO 1]".
+**Example:** "Patient John Smith, SSN 123-45-6789, born on March 5, 1980, lives at 42 Oak Street" becomes
+"Patient [PERSON 1], SSN [SSN 1], born on [BIRTH DATE 1], lives at [ADDRESS 1]".
+
+It also works with Brazilian documents: "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123"
+becomes "O réu [PERSON 1], CPF [CPF 1], mora na [ADDRESS 1]".
 
 **Important:** automatic anonymization is never 100%. **Always review** the result before sharing.
 

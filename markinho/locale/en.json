@@ -1140,5 +1140,10 @@
 "Guia do Markinho": "Markinho guide",
 "Guia do Markinho (como usar)": "Markinho guide (how to use)",
 "Pergunte ou digite uma palavra — ex.: como escondo o CPF? · passar para planilha · documento escaneado": "Ask or type a word — e.g. how do I hide personal data? · tables to a spreadsheet · scanned document",
-"Nada encontrado. Tente outras palavras (ex.: “anonimizar”, “Excel”, “escaneado”) ou escolha um assunto apagando a busca.": "Nothing found. Try other words (e.g. “anonymize”, “Excel”, “scanned”) or pick a topic by clearing the search."
+"Nada encontrado. Tente outras palavras (ex.: “anonimizar”, “Excel”, “escaneado”) ou escolha um assunto apagando a busca.": "Nothing found. Try other words (e.g. “anonymize”, “Excel”, “scanned”) or pick a topic by clearing the search.",
+"SSN — Social Security Number (EUA)": "SSN — Social Security Number (US)",
+"National Insurance Number (Reino Unido)": "National Insurance Number (UK)",
+"DNI/NIE (Espanha)": "DNI/NIE (Spain)",
+"CUIT/CUIL (Argentina)": "CUIT/CUIL (Argentina)",
+"CURP (México)": "CURP (Mexico)"
 }

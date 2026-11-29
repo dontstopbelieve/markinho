@@ -642,7 +642,9 @@ Marque **Anonimizar dados pessoais** nas configurações (botão **Opções…**
 **Ferramentas > Anonimizar um arquivo Markdown…** para um .md já salvo. Tudo no computador, só com regras:
 
 - **Números com dígito verificador conferido** (não apaga números comuns): CPF, CNPJ (inclusive o novo
-  CNPJ com letras), PIS/NIS, título de eleitor, cartão de crédito.
+  CNPJ com letras), PIS/NIS, título de eleitor, cartão de crédito — e documentos de outros países: SSN (EUA),
+  National Insurance (Reino Unido), DNI/NIE (Espanha), CUIT/CUIL (Argentina) e CURP (México, pela estrutura).
+- **Marcadores no idioma da interface**: `[PESSOA 1]` em português, `[PERSON 1]` em inglês, `[PERSONA 1]` em espanhol.
 - **Outros dados**: e-mail, telefone, CEP, **endereço** (Rua/Av./Travessa… com número), **data de nascimento**
   (depois de “nascido em”, “data de nascimento”; opção de manter **só o ano**), número de processo (CNJ),
   OAB, RG/CNH (com “RG”/“CNH” antes), placa (com “placa” antes), endereço IP.

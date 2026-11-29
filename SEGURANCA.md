@@ -189,6 +189,14 @@ Revisão do pacote inteiro com a ferramenta de revisão do Claude Code. Corrigid
 - PP-OCR (RapidOCR): só com modelos locais; sem eles o motor nem aparece (o RapidOCR novo baixaria da internet).
   Coberto pelo teste de sigilo (`test_pp_ocr_sem_internet`).
 
+### 29/11/2026 — Anonimização com documentos de outros países
+
+- SSN, National Insurance, DNI/NIE, CUIT/CUIL e CURP: formatos estritos e conferência (SSN: áreas proibidas;
+  DNI: letra de controle; CUIT: dígito módulo 11; CURP: estrutura com data e estado — o dígito não é conferido
+  para não deixar passar um verdadeiro). Números comuns parecidos ficam intactos (`test_numeros_comuns_nao_sao_trocados`).
+- Endereço em inglês (“42 Oak Street”) e pistas de nome/data em inglês e espanhol: quantidades limitadas, sem
+  `.*?`; texto preparado não trava (`test_endereco_em_ingles_nao_trava`).
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

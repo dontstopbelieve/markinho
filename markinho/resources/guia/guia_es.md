@@ -135,19 +135,23 @@ Antes de mandar un documento a alguien (o a una IA), puede **ocultar los datos p
 
 - Marque **Anonimizar datos personales** en la configuración y haga clic en **Opciones…**, o use
   **Herramientas › Anonimizar un archivo Markdown…** para un archivo ya guardado.
-- Markinho encuentra **CPF, CNPJ, PIS, título de elector, tarjeta** brasileños (comprobando el dígito
-  verificador), **correo, teléfono, código postal, dirección, fecha de nacimiento, número de proceso, OAB,
-  RG** y **nombres** después de pistas como "Sr.", "réu", "paciente".
+- Markinho encuentra el **DNI/NIE** de España, el **CUIT/CUIL** de Argentina, la **CURP** de México, el **SSN** de
+  EE. UU. y el **CPF, CNPJ y PIS** de Brasil (comprobando que cada número sea válido, para no tocar números
+  comunes), además de **tarjetas, correo, dirección, fecha de nacimiento** y **nombres** después de pistas como
+  "Sr.", "Sra.", "Don", "Doña", "paciente", "demandado", "nombre:".
 - **Su lista**: escriba nombres que no encontraría solo, uno por línea. Para separar por tipo, cree
   **etiquetas**: una línea `[EMPRESA]` hace que los nombres de abajo pasen a ser `[EMPRESA 1]`,
   `[EMPRESA 2]`… (o use el botón **Nueva etiqueta…**).
 - **Aviso de lo que queda**: si queda algo que todavía ayude a descubrir a la persona (una dirección, una
   edad), Markinho avisa. Quitar solo el nombre no basta.
-- **Tabla de correspondencia** (opcional): guarda en un archivo aparte quién es `[PESSOA 1]`, para poder
+- **Tabla de correspondencia** (opcional): guarda en un archivo aparte quién es `[PERSONA 1]`, para poder
   deshacerlo después. Guarde ese archivo en un lugar seguro, lejos del documento.
 
-**Ejemplo:** "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123" pasa a ser
-"O réu [PESSOA 1], CPF [CPF 1], mora na [ENDEREÇO 1]".
+**Ejemplo:** "La paciente María García, DNI 12345678Z, nacida el 5 de marzo de 1980, vive en la Calle Mayor 12"
+pasa a ser "La paciente [PERSONA 1], DNI [DNI 1], nacida el [NACIMIENTO 1], vive en la [DIRECCIÓN 1]".
+
+También funciona con documentos de Brasil: "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123"
+pasa a ser "O réu [PERSONA 1], CPF [CPF 1], mora na [DIRECCIÓN 1]".
 
 **Importante:** la anonimización automática nunca es 100 %. **Revise siempre** el resultado antes de compartir.
 

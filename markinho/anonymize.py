@@ -47,11 +47,34 @@ KINDS: list[tuple[str, str, str, bool]] = [
     ("oab", tr("Registro na OAB"), "OAB", True),
     ("endereco", tr("Endereço (Rua, Av., Travessa… com número)"), "ENDEREÇO", True),
     ("nascimento", tr("Data de nascimento (depois de “nascido em”, “data de nascimento”…)"), "NASCIMENTO", True),
+    ("ssn", tr("SSN — Social Security Number (EUA)"), "SSN", True),
+    ("nino", tr("National Insurance Number (Reino Unido)"), "NI", True),
+    ("dni", tr("DNI/NIE (Espanha)"), "DNI", True),
+    ("cuit", tr("CUIT/CUIL (Argentina)"), "CUIT", True),
+    ("curp", tr("CURP (México)"), "CURP", True),
     ("placa", tr("Placa de veículo (quando escrita “placa” antes)"), "PLACA", False),
     ("ip", tr("Endereço IP"), "IP", False),
     ("assinatura", tr("Assinaturas eletrônicas (“Assinado eletronicamente por…”)"), "PESSOA", True),
     ("nomes", tr("Nomes depois de Sr., Dra., réu, autor, paciente, nome:…"), "PESSOA", True),
 ]
+# marcadores no idioma da interface (o texto anonimizado fica legível para quem usa o Markinho em inglês ou
+# espanhol); siglas de documentos (CPF, SSN, DNI…) e rótulos criados pela pessoa ficam como estão
+MARKER_NAMES = {
+    "en": {"PESSOA": "PERSON", "NOME": "NAME", "ENDEREÇO": "ADDRESS", "NASCIMENTO": "BIRTH DATE",
+           "TELEFONE": "PHONE", "CARTÃO": "CARD", "DOCUMENTO": "ID", "TÍTULO DE ELEITOR": "VOTER ID",
+           "PROCESSO": "CASE", "PLACA": "PLATE", "OCULTO": "HIDDEN", "CEP": "POSTAL CODE"},
+    "es": {"PESSOA": "PERSONA", "NOME": "NOMBRE", "ENDEREÇO": "DIRECCIÓN", "NASCIMENTO": "NACIMIENTO",
+           "TELEFONE": "TELÉFONO", "E-MAIL": "CORREO", "CARTÃO": "TARJETA", "TÍTULO DE ELEITOR": "TÍTULO ELECTORAL",
+           "PROCESSO": "PROCESO", "PLACA": "MATRÍCULA", "CEP": "CÓDIGO POSTAL"},
+}
+
+
+def shown_marker(marker: str) -> str:
+    from .i18n import language
+
+    return MARKER_NAMES.get(language(), {}).get(marker, marker)
+
+
 KIND_LABELS = {k: lbl for k, lbl, _, _ in KINDS}
 MARKERS = {k: m for k, _, m, _ in KINDS}
 DEFAULT_KINDS = [k for k, _, _, on in KINDS if on]
@@ -177,6 +200,54 @@ def valid_luhn(s: str) -> bool:
     return total % 10 == 0
 
 
+def valid_ssn(s: str) -> bool:
+    """SSN dos EUA: área diferente de 000, 666 e 900–999; grupo ≠ 00; série ≠ 0000."""
+    d = _digits(s)
+    return (len(d) == 9 and d[:3] not in ("000", "666") and d[0] != "9" and d[3:5] != "00"
+            and d[5:] != "0000")
+
+
+def valid_nino(s: str) -> bool:
+    """National Insurance (Reino Unido): prefixos que nunca são usados ficam de fora."""
+    v = re.sub(r"\s", "", s.upper())
+    return len(v) == 9 and v[:2] not in ("BG", "GB", "NK", "KN", "TN", "NT", "ZZ")
+
+
+def valid_dni(s: str) -> bool:
+    """DNI/NIE da Espanha: a letra final confere com o número (resto da divisão por 23)."""
+    v = re.sub(r"[\s-]", "", s.upper())
+    if v[:1] in "XYZ":
+        v = str("XYZ".index(v[0])) + v[1:]
+    if not re.fullmatch(r"\d{8}[A-Z]", v):
+        return False
+    return "TRWAGMYFPDXBNJZSQVHLCKE"[int(v[:8]) % 23] == v[8]
+
+
+def valid_cuit(s: str) -> bool:
+    """CUIT/CUIL da Argentina: dígito verificador (módulo 11)."""
+    d = _digits(s)
+    if len(d) != 11 or d[:2] not in ("20", "23", "24", "25", "26", "27", "30", "33", "34"):
+        return False
+    total = sum(int(x) * w for x, w in zip(d[:10], (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)))
+    dv = 11 - total % 11
+    dv = 0 if dv == 11 else 9 if dv == 10 else dv
+    return int(d[10]) == dv
+
+
+_CURP_STATES = set("AS BC BS CC CL CM CS CH DF DG GT GR HG JC MC MN MS NT NL OC PL QT QR SP SL SR TC TS TL VZ YN "
+                   "ZS NE".split())
+
+
+def valid_curp(s: str) -> bool:
+    """CURP do México: confere a estrutura (data válida, sexo H/M e código de estado). O dígito final não é
+    conferido — na dúvida, é melhor esconder um CURP verdadeiro do que deixar passar."""
+    v = s.upper()
+    if len(v) != 18 or v[10] not in "HMX" or v[11:13] not in _CURP_STATES:
+        return False
+    month, day = int(v[6:8]), int(v[8:10])
+    return 1 <= month <= 12 and 1 <= day <= 31
+
+
 def _year_range(v: str) -> bool:
     """'2019-2020' no fim do número: é intervalo de anos, não telefone."""
     m = re.search(r"(\d{4})-(\d{4})$", v)
@@ -199,6 +270,13 @@ _PATTERNS: list[tuple[str, re.Pattern, Callable[[str], bool] | None]] = [
      valid_cnpj),
     ("cartao", re.compile(r"(?<![\d.-])\d{4}(?:[ -]?\d{4}){2}[ -]?\d{1,7}(?![\d-])"), valid_luhn),
     ("titulo", re.compile(r"(?<![\d.])\d{4}[ .]?\d{4}[ .]?\d{4}(?![\d.])"), valid_titulo),
+    ("ssn", re.compile(r"(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])|\b(?i:ssn|social[ \t]+security[ \t]+(?:number|no\.?))"
+                       r"[: \t#]{1,4}(?P<v>\d{9})(?!\d)"), valid_ssn),
+    ("nino", re.compile(r"\b[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][ \t]?\d{2}[ \t]?\d{2}[ \t]?\d{2}[ \t]?[A-D]\b"),
+     valid_nino),
+    ("dni", re.compile(r"\b(?:\d{8}|[XYZ]\d{7})-?[A-Z]\b"), valid_dni),
+    ("cuit", re.compile(r"(?<![\d-])\d{2}-\d{8}-\d(?![\d-])"), valid_cuit),
+    ("curp", re.compile(r"\b[A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d\b"), valid_curp),
     ("cpf", re.compile(r"(?<![\d./-])\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?![\d/-])"), valid_cpf),
     ("pis", re.compile(r"(?<![\d./-])\d{3}\.?\d{5}\.?\d{2}-?\d(?![\d/-])"), valid_pis),
     ("telefone", re.compile(r"(?<![\w+(])(?:\+55[ \t]?\(?\d{2}\)?[ \t]?9?\d{4}[- \t]?\d{4}"
@@ -210,17 +288,26 @@ _PATTERNS: list[tuple[str, re.Pattern, Callable[[str], bool] | None]] = [
                        r"|\b\d{1,3}\.?\d{3}[ \t]?(?:-[ \t]?)?OAB[ \t]?/[ \t]?[A-Z]{2}\b"), None),
     ("rg", re.compile(r"\b(?:RG|CNH|R\.G\.)(?:[ \t]?(?:n[º°o.]{1,2}|:|-)){0,2}[ \t]{0,3}"
                       r"(?P<v>\d{1,2}\.?\d{3}\.?\d{3}(?:-?[\dXx]{1,2})?)(?![\d])"), None),
-    ("nascimento", re.compile(r"(?i:nascid[oa]s?[ \t]+(?:em|a|no[ \t]+dia)|data[ \t]+de[ \t]+nascimento|dt\.?[ \t]+nasc\.?"
-                              r"|\bnasc\.|\bd\.[ \t]?n\.)[ \t]{0,3}[:\-–]?[ \t]{0,3}"
+    ("nascimento", re.compile(r"(?i:nas?cid[oa]s?[ \t]+(?:em|a|no[ \t]+dia|el)|data[ \t]+de[ \t]+nascimento|dt\.?[ \t]+nasc\.?"
+                              r"|\bnasc\.|\bd\.[ \t]?n\.|born[ \t]+(?:on|in)?|date[ \t]+of[ \t]+birth|\bd\.?o\.?b\.?"
+                              r"|fecha[ \t]+de[ \t]+nacimiento|f\.[ \t]?nac\.)[ \t]{0,3}[:\-–]?[ \t]{0,3}"
                               r"(?P<v>\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})(?!\d)"
-                              r"|\d{1,2}º?[ \t]+de[ \t]+[A-Za-zçÇ]{3,9}[ \t]+de[ \t]+\d{4})"), None),
+                              r"|\d{1,2}º?[ \t]+de[ \t]+[A-Za-zçÇ]{3,9}[ \t]+de[ \t]+\d{4}"
+                              r"|[A-Z][a-z]{2,8}\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?,?[ \t]+\d{4}"
+                              r"|\d{1,2}(?:st|nd|rd|th)?[ \t]+[A-Z][a-z]{2,8}\.?,?[ \t]+\d{4})"), None),
     # logradouro com número: “Rua das Flores, 123”, “Av. Brasil nº 45, apto 12” (palavras com tamanho limitado)
     ("endereco", re.compile(r"(?<![\w])(?P<v>(?i:rua|r\.|avenida|av\.|travessa|tv\.|trav\.|alameda|al\.|praça|pça\.?"
-                            r"|rodovia|rod\.|estrada|estr\.|largo|viela|beco|quadra|qd\.)[ \t]{1,3}"
+                            r"|rodovia|rod\.|estrada|estr\.|largo|viela|beco|quadra|qd\."
+                            r"|calle|c/|avda\.|carrera|cra\.|paseo|plaza|camino|ronda)[ \t]{1,3}"
                             r"(?:[^\W\d_][\w'’.ªº-]{0,29}[ \t]{1,2}){0,7}[^\W\d_][\w'’.ªº-]{0,29}"
                             r"[ \t]{0,2},?[ \t]{0,3}(?:n[º°o.]{1,2}[ \t]{0,2})?\d{1,5}[A-Za-z]?(?![\d/.,]\d)"
                             r"(?:[ \t]{0,3}[,–-][ \t]{0,3}(?i:apto|ap\.|apartamento|casa|bloco|bl\.|sala|conj\.?|conjunto"
-                            r"|lote|lt\.)[ \t]{0,3}[\w-]{1,8}){0,2})"), None),
+                            r"|lote|lt\.|piso|puerta|depto\.?)[ \t]{0,3}[\w-]{1,8}){0,2})"
+                            # inglês: número antes do nome da rua — “42 Oak Street”, “221B Baker St., Apt 4”
+                            r"|\b(?P<en>\d{1,5}[A-Z]?[ \t]+(?:[A-Z][\w'’.-]{0,29}[ \t]+){1,5}(?:Street|St\.|Avenue|Ave\.|Road"
+                            r"|Rd\.|Boulevard|Blvd\.|Lane|Ln\.|Drive|Court|Ct\.|Way|Place|Pl\.|Terrace|Highway|Hwy\.)"
+                            r"(?:[ \t]+(?:N|S|E|W|NE|NW|SE|SW)\b)?(?:,?[ \t]+(?:Apt|Suite|Unit)\.?[ \t]*#?[\w-]{1,6})?)"),
+     None),
     ("placa", re.compile(r"\b[Pp]laca[: \t]{1,3}(?P<v>[A-Z]{3}-?\d[A-Z0-9]\d{2})\b"), None),
     ("ip", re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])"), None),
 ]
@@ -230,7 +317,9 @@ _SIGNATURE = re.compile(r"(?i:assinad[oa]|firmad[oa])[ \t]+(?i:eletronicamente|d
 _HINTS = (r"Sr|Sra|Srta|Dr|Dra|Prof|Profa|réu|ré|autora?|requerentes?|requerid[oa]|reclamante|reclamad[oa]|"
           r"paciente|advogad[oa]|testemunha|nome|cliente|contratante|contratad[oa]|interessad[oa]|"
           r"impetrante|exequente|executad[oa]|apelante|apelad[oa]|agravante|agravad[oa]|menor|"
-          r"servidora?|funcionária?|empregad[oa]|aluna?|candidata?")
+          r"servidora?|funcionária?|empregad[oa]|aluna?|candidata?|"
+          r"Mr|Mrs|Ms|Miss|patient|defendant|plaintiff|claimant|witness|applicant|employee|name|client|"
+          r"Don|Doña|Dña|señora?|demandad[oa]|demandante|testigo|nombre|alumn[oa]|emplead[oa]")
 _NAMED = re.compile(rf"(?<![\w])(?i:{_HINTS})(?:\.|:|,)?[ \t]{{1,3}}(?P<name>{_NAME})")
 _STOP = {"de", "da", "do", "das", "dos", "e", "o", "a", "os", "as", "que", "em", "no", "na", "por", "para",
          "presidente", "juiz", "juíza", "relator", "relatora", "doutor", "doutora", "senhor", "senhora",
@@ -267,17 +356,18 @@ class _Replacer:
         mode = self.opts.mode
         if mode == "mascara":
             return mask(kind, value)
+        shown = shown_marker(marker)
         if mode == "pseudonimo":
             key = (marker, _fold(re.sub(r"[\s.\-/()]", "", value)) if kind != "nomes" else _fold(value))
             if key not in self.numbers:
                 self.next[marker] += 1
                 self.numbers[key] = self.next[marker]
-            tok = f"[{marker} {self.numbers[key]}]"
+            tok = f"[{shown} {self.numbers[key]}]"
             seen = self.report.mapping.setdefault(tok, [])
             if value not in seen and len(seen) < 20:
                 seen.append(value)
             return tok
-        return f"[{marker}]"
+        return f"[{shown}]"
 
 
 def mask(kind: str, value: str) -> str:
@@ -400,6 +490,12 @@ def anonymize(md: str, opts: AnonOptions) -> tuple[str, AnonReport]:
         for m in _NAMED.finditer(text):
             label = _NAME_AFTER_COLON.match(text, m.end())
             words = (label or m).group("name").split()
+            # para na primeira sigla (“NI”, “CPF”, “SSN”) e tira o possessivo do inglês (“Smith's” → Smith)
+            for k, w in enumerate(words):
+                if w.isupper() and len(w) <= 4 and k > 0:
+                    words = words[:k]
+                    break
+            words = [re.sub(r"['’]s$", "", w) for w in words]
             while words and words[-1].lower() in _STOP:
                 words.pop()
             if words and words[0].lower() not in _STOP and (len(words) >= 2 or len(words[0]) >= 4):
