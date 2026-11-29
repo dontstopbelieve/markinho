@@ -43,3 +43,18 @@ def _erros_da_sessao_limpos():
     diagnostics._ERRORS.clear()
     yield
     diagnostics._ERRORS.clear()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Fecha e apaga as janelas que sobraram antes de o Python encerrar: se o Qt as destruir na ordem errada
+    durante o encerramento, o processo cai (segmentation fault) mesmo com todos os testes aprovados."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    for w in QApplication.topLevelWidgets():
+        try:
+            w.close()
+            w.deleteLater()
+        except RuntimeError:
+            pass
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    QCoreApplication.processEvents()
