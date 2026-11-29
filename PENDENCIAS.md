@@ -203,6 +203,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
+- [x] **Críticas e sugestões** (29/11/2026): Ajuda > Críticas e sugestões… (GitHub com formulário guiado e
+      versão/edição/sistema preenchidos, ou e-mail **markinhoconverter@gmail.com**); contato nas boas-vindas
+      dos modos Simples e Completo e no Assistente inicial; formulários `.github/ISSUE_TEMPLATE` revistos;
+      seção no Guia (3 idiomas) e no README. Falta só o **GitHub Sponsors** (item abaixo), quando aprovado.
+
 - [ ] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026, **em análise** pelo GitHub; conta
       bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). Quando aprovado: criar
       `.github/FUNDING.yml` (`github: dontstopbelieve`), seção “Apoie o Markinho” no README (opcional, sem

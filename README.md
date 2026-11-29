@@ -599,6 +599,21 @@ Copyright © 2026 dontstopbelieve.
 
 Segurança: veja [SEGURANCA.md](SEGURANCA.md) (verificações já feitas e como relatar uma falha).
 
+## Críticas e sugestões
+
+Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte — críticas também são bem-vindas.
+
+- **No programa:** **Ajuda > Críticas e sugestões…** (também nas telas de boas-vindas). Abre o formulário do
+  GitHub ou o seu programa de e-mail já com a versão, a edição e o sistema; **nada é enviado pelo Markinho**
+  e os seus documentos nunca vão junto.
+- **GitHub:** [sugerir uma melhoria](https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml)
+  ou [relatar um problema](https://github.com/dontstopbelieve/markinho/issues/new?template=problema.yml)
+  (conta gratuita; a conversa é pública).
+- **E-mail:** **markinhoconverter@gmail.com** (sem conta, em particular). Português, English ou español.
+
+Não anexe documentos sigilosos. Ideias são muito bem-vindas, mas contribuições de código não são aceitas
+(veja [CONTRIBUTING.md](CONTRIBUTING.md)). Não há prazo de resposta: é um projeto pessoal.
+
 ## Apoie o Markinho
 
 O Markinho é gratuito e continuará gratuito. Se ele foi útil e você quiser agradecer, pode fazer

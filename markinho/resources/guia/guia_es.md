@@ -226,3 +226,18 @@ funciona sin internet. El instalador de Windows también ofrece estos paquetes d
 - **Tardó en abrir la primera vez**: es normal justo después de instalar (el antivirus de Windows revisa los
   archivos). Haga clic una vez y espere la ventanita "Abriendo Markinho…".
 - **¿Quiere una versión nueva?** **Ayuda › Buscar actualizaciones…** abre la página con las versiones.
+
+## Críticas y sugerencias
+
+¿Algo le resultó confuso, echó de menos una función o encontró un error? ¡Cuéntenos! Así mejora Markinho.
+
+- **Ayuda › Críticas y sugerencias…** abre una ventanita con dos caminos:
+  - **GitHub** (necesita una cuenta gratuita): abre un formulario con la versión y el sistema ya completados.
+    La conversación es pública y ayuda a otras personas con la misma duda.
+  - **Correo**: escriba a **markinhoconverter@gmail.com**, sin cuenta. Puede escribir en español.
+- Solo se incluyen la versión del programa y el sistema — **nunca sus documentos**. No adjunte documentos
+  confidenciales; para mostrar un ejemplo, use un archivo sin datos personales.
+- Las ideas son muy bienvenidas, pero Markinho no acepta código de otras personas (tiene un único autor).
+
+**Ejemplo:** "Convierto extractos bancarios cada mes y me gustaría que Markinho sumara las columnas" →
+**Sugerir una mejora**.

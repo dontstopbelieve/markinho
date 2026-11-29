@@ -2012,6 +2012,7 @@ class MainWindow(QMainWindow):
         help_menu.addSeparator()
         help_menu.addAction(tr("Privacidade e relatório de erro"), self.privacy)
         help_menu.addAction(tr("Gerar relatório de erro…"), self.error_report)
+        help_menu.addAction(tr("Críticas e sugestões…"), self.feedback)
         help_menu.addAction(tr("Página do projeto"), self.open_project_page)
         help_menu.addAction(tr("Procurar atualizações…"), self.check_updates)
         help_menu.addSeparator()
@@ -2288,6 +2289,7 @@ class MainWindow(QMainWindow):
         tips.setWordWrap(True)
         tips.setStyleSheet("color: palette(window-text); font-size: 12px; margin-top: 18px;")
         wl.addWidget(tips)
+        wl.addWidget(self._feedback_label())
         wl.addStretch(2)
         welcome.setStyleSheet("QWidget#welcome { border: 2px dashed palette(mid); border-radius: 12px; }")
         self.center_stack = QStackedWidget()
@@ -3829,6 +3831,23 @@ class MainWindow(QMainWindow):
             from .gui_tools import UpdateDialog
 
             UpdateDialog(self, self.settings, reminder=True).exec()
+
+    def feedback(self) -> None:
+        from .gui_tools import FeedbackDialog
+
+        FeedbackDialog(self).exec()
+
+    def _feedback_label(self) -> QLabel:
+        """Linha das boas-vindas com o contato (o link abre a janela Críticas e sugestões)."""
+        from .feedback import EMAIL
+
+        lab = QLabel(tr("💬 Críticas e sugestões: <a href=\"#\">{0}</a> — conte o que pode melhorar").format(EMAIL))
+        lab.setObjectName("feedbackLabel")
+        lab.setAlignment(Qt.AlignCenter)
+        lab.setWordWrap(True)
+        lab.setTextFormat(Qt.RichText)
+        lab.linkActivated.connect(lambda _link: self.feedback())
+        return lab
 
     def open_project_page(self) -> None:
         from PySide6.QtCore import QUrl

@@ -1,11 +1,29 @@
-name: Sugerir uma função
-description: Uma ideia para melhorar o Markinho
+name: Sugerir uma melhoria
+description: Uma ideia, crítica ou algo que poderia ser mais fácil
 labels: ["sugestão"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pela ideia! Críticas também são bem-vindas — é assim que o Markinho melhora.
+        Pode escrever em português, English ou español. Prefere e-mail? **markinhoconverter@gmail.com**
+
+        **Não cole conteúdo de documentos pessoais ou confidenciais.** Ideias são bem-vindas, mas
+        contribuições de código não são aceitas (veja CONTRIBUTING.md).
   - type: textarea
     id: ideia
     attributes:
-      label: "Sua ideia"
-      description: "O que você gostaria que o Markinho fizesse e em que situação isso ajudaria."
+      label: "Sua ideia ou crítica"
+      description: "O que você gostaria que o Markinho fizesse (ou fizesse diferente)."
     validations:
       required: true
+  - type: textarea
+    id: situacao
+    attributes:
+      label: "Em que situação isso ajudaria"
+      description: "Ex.: “converto 50 boletos por mês e queria juntar tudo numa planilha só”."
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão, edição e sistema (opcional)"
+      description: "Já vem preenchido por Ajuda > Críticas e sugestões…"

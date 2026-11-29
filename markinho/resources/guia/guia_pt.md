@@ -220,3 +220,17 @@ sem internet. O instalador do Windows também oferece esses pacotes durante a in
 - **Demorou para abrir na primeira vez**: é normal logo depois de instalar (o antivírus do Windows examina os
   arquivos). Clique uma vez e espere a telinha "Abrindo o Markinho…".
 - **Quer ver uma versão nova?** **Ajuda › Procurar atualizações…** abre a página com as versões.
+
+## Críticas e sugestões
+
+Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte! É assim que o Markinho melhora.
+
+- **Ajuda › Críticas e sugestões…** abre uma janelinha com dois caminhos:
+  - **GitHub** (precisa de conta gratuita): abre um formulário já com a versão e o sistema preenchidos. A
+    conversa fica pública e ajuda outras pessoas com a mesma dúvida.
+  - **E-mail**: escreva para **markinhoconverter@gmail.com**, sem precisar de conta.
+- Vai junto só a versão do programa e o sistema — **nunca seus documentos**. Não anexe documentos sigilosos;
+  para mostrar um exemplo, use um arquivo sem dados pessoais.
+- Ideias são muito bem-vindas, mas o Markinho não aceita código de outras pessoas (tem um único autor).
+
+**Exemplo:** "Converto extratos todo mês e queria que o Markinho somasse as colunas" → **Sugerir uma melhoria**.

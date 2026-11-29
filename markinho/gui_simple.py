@@ -218,6 +218,8 @@ class SimpleView(QWidget):
         hint.setWordWrap(True)
         v.addSpacing(12)
         v.addWidget(hint)
+        v.addSpacing(6)
+        v.addWidget(self.mw._feedback_label())
         v.addStretch(3)
         return page
 

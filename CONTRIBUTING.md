@@ -18,7 +18,8 @@ licença — só não enviamos de volta para este repositório.
 - **Relatos de problema** (aba **Issues** > **New issue**): o que você fez, o que esperava e o que
   aconteceu. Ajuda muito anexar o texto de **Ajuda > Gerar relatório de erro…** (ele não contém o
   conteúdo dos seus documentos; confira antes de enviar).
-- **Sugestões de funções**, também pelas Issues.
+- **Sugestões de funções e críticas**, também pelas Issues — ou por e-mail, sem precisar de conta:
+  **markinhoconverter@gmail.com** (no programa: **Ajuda > Críticas e sugestões…**).
 - **Arquivos de exemplo** que reproduzam o problema — **somente sem dados pessoais** e que você
   tenha direito de compartilhar.
 

@@ -45,6 +45,10 @@ _SYNONYMS = {
     "token": ["token", "ia"], "atualiz": ["atualizaco", "versao"], "update": ["update", "version"],
     "idioma": ["idioma", "ocr"], "lingua": ["idioma"], "language": ["language"], "espanhol": ["idioma"],
     "formula": ["formula"], "equac": ["formula"], "pasta": ["pasta"], "folder": ["folder"],
+    "sugest": ["sugesto", "critica"], "critic": ["critica", "sugesto"], "ideia": ["sugesto", "melhoria"],
+    "contato": ["e-mail", "critica"], "email": ["e-mail", "critica"], "reclam": ["critica", "sugesto"],
+    "feedback": ["feedback", "suggestion"], "suggest": ["suggestion", "feedback"], "contact": ["e-mail", "feedback"],
+    "sugerenc": ["sugerencia", "critica"], "correo": ["correo", "critica"],
     "colar": ["colar"], "print": ["colar", "imagem"], "copiar": ["copiar"], "abnt": ["abnt"],
 }
 

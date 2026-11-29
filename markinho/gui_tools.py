@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from .i18n import num, tr
 
+import html
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
@@ -849,6 +850,9 @@ class FirstRunDialog(QDialog):
         lay.addWidget(_hint(tr("Como usar: arraste arquivos para a janela e clique em Converter (F5). No Windows, "
                             "também dá para clicar com o botão direito num arquivo > Markinho > Converter para "
                             "Markdown aqui.")))
+        from .feedback import EMAIL
+
+        lay.addWidget(_hint(tr("💬 Críticas e sugestões: {0} ou Ajuda > Críticas e sugestões…").format(EMAIL)))
         bb = QDialogButtonBox(QDialogButtonBox.Ok)
         bb.button(QDialogButtonBox.Ok).setText(tr("Começar"))
         bb.accepted.connect(self._ok)
@@ -1276,6 +1280,68 @@ class AnonDialog(QDialog):
 # --------------------------------------------------------------------------- #
 # Apoie o Markinho
 # --------------------------------------------------------------------------- #
+class FeedbackDialog(QDialog):
+    """Críticas e sugestões: GitHub (formulário guiado) ou e-mail. Só abre o navegador/e-mail; nada é enviado daqui."""
+
+    def __init__(self, parent=None):
+        from . import feedback
+
+        super().__init__(parent)
+        self.setWindowTitle(tr("Críticas e sugestões"))
+        self.setMinimumWidth(520)
+        self.info = feedback.app_info()
+        self.opened: list[str] = []            # links abertos (para os testes)
+        lay = QVBoxLayout(self)
+        head = QLabel(tr("<h3>Sua opinião melhora o Markinho</h3>"
+                         "Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte como foi "
+                         "— críticas também são bem-vindas."))
+        head.setWordWrap(True)
+        lay.addWidget(head)
+        lay.addWidget(QLabel(tr("<b>Pelo GitHub</b> (precisa de uma conta gratuita; a conversa fica pública e "
+                                "ajuda outras pessoas):")))
+        row = QHBoxLayout()
+        b_idea = QPushButton(tr("💡 Sugerir uma melhoria"))
+        b_idea.clicked.connect(lambda: self._open(feedback.issue_url("sugestao", self.info)))
+        row.addWidget(b_idea)
+        b_bug = QPushButton(tr("🐞 Relatar um problema"))
+        b_bug.clicked.connect(lambda: self._open(feedback.issue_url("problema", self.info)))
+        row.addWidget(b_bug)
+        lay.addLayout(row)
+        lay.addWidget(QLabel(tr("<b>Por e-mail</b> (sem conta, em particular):")))
+        addr = QLabel(feedback.EMAIL)
+        addr.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+        addr.setAlignment(Qt.AlignCenter)
+        addr.setStyleSheet("QLabel { font-size: 14px; padding: 6px; border: 1px solid palette(mid);"
+                           " border-radius: 4px; background: palette(base); }")
+        lay.addWidget(addr)
+        row2 = QHBoxLayout()
+        b_mail = QPushButton(tr("✉ Escrever e-mail"))
+        b_mail.clicked.connect(lambda: self._open(feedback.mailto_url(
+            tr("Markinho — crítica ou sugestão"), tr("Olá! Minha crítica ou sugestão:"), self.info)))
+        row2.addWidget(b_mail)
+        self.b_copy = QPushButton(tr("Copiar endereço"))
+        self.b_copy.clicked.connect(lambda: (QGuiApplication.clipboard().setText(feedback.EMAIL),
+                                             self.b_copy.setText(tr("Endereço copiado ✓"))))
+        row2.addWidget(self.b_copy)
+        lay.addLayout(row2)
+        lay.addWidget(_hint(tr("Vai junto só a versão do programa e o sistema ({0}) — nunca seus documentos. "
+                               "<b>Não anexe documentos sigilosos</b>; se precisar mostrar um exemplo, use um "
+                               "arquivo sem dados pessoais. Ideias são muito bem-vindas, mas contribuições de "
+                               "código não são aceitas (o Markinho tem um único autor). Não há prazo de "
+                               "resposta: é um projeto pessoal.").format(html.escape(self.info))))
+        bb = QDialogButtonBox()
+        bb.addButton(tr("Fechar"), QDialogButtonBox.AcceptRole)
+        bb.accepted.connect(self.accept)
+        lay.addWidget(bb)
+
+    def _open(self, url: str) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        self.opened.append(url)
+        QDesktopServices.openUrl(QUrl(url))
+
+
 class SupportDialog(QDialog):
     """Doação opcional por Pix (QR Code, chave e copia e cola). `milestone`: agradecimento de marco de uso."""
 

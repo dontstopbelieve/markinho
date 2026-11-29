@@ -7,11 +7,12 @@ body:
       value: |
         Obrigado por relatar! **Não cole conteúdo de documentos pessoais ou confidenciais.**
         Lembre que contribuições de código não são aceitas (veja CONTRIBUTING.md).
+        Pode escrever em português, English ou español. Prefere e-mail? **markinhoconverter@gmail.com**
   - type: input
     id: versao
     attributes:
       label: "Versão e edição"
-      description: "Em Ajuda > Sobre o Markinho (ex.: 3.0.0 · PADRÃO)"
+      description: "Já vem preenchido por Ajuda > Críticas e sugestões…; ou veja em Ajuda > Sobre o Markinho (ex.: 3.0.0 · PADRÃO)"
     validations:
       required: true
   - type: dropdown

@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: "Prefere e-mail? markinhoconverter@gmail.com"
+    url: https://github.com/dontstopbelieve/markinho#cr%C3%ADticas-e-sugest%C3%B5es
+    about: "Sem conta no GitHub? Mande sua crítica ou sugestão para markinhoconverter@gmail.com (ou use Ajuda > Críticas e sugestões… no programa)."
   - name: Falha de segurança (relato privado)
     url: https://github.com/dontstopbelieve/markinho/security/advisories/new
     about: Não abra issue pública para falhas de segurança. Use o relato privado.

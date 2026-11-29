@@ -219,3 +219,18 @@ offline. The Windows installer also offers these packs during installation.
 - **It took long to open the first time**: that is normal right after installing (Windows antivirus checks
   the files). Click once and wait for the small "Opening Markinho…" window.
 - **Want a new version?** **Help › Check for updates…** opens the page with the versions.
+
+## Feedback and suggestions
+
+Found something confusing, missed a feature or ran into an error? Tell us! That is how Markinho gets better.
+
+- **Help › Feedback and suggestions…** opens a small window with two ways:
+  - **GitHub** (needs a free account): opens a form with the version and system already filled in. The
+    conversation is public and helps other people with the same question.
+  - **E-mail**: write to **markinhoconverter@gmail.com**, no account needed. English is fine.
+- Only the program version and the system go along — **never your documents**. Do not attach confidential
+  documents; to show an example, use a file without personal data.
+- Ideas are very welcome, but Markinho does not accept code from other people (it has a single author).
+
+**Example:** "I convert bank statements every month and wish Markinho added up the columns" → **Suggest an
+improvement**.
