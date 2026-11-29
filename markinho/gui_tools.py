@@ -415,14 +415,25 @@ class GuideDialog(QDialog):
         # cada assunto ganha uma âncora para a lista da esquerda levar até ele
         slugs = iter(a for _t, a in self.sections)
         body = re.sub(r"<h2>", lambda m: f'<h2><a name="{html.escape(next(slugs, ""))}"></a>', body)
+        from .guide_search import build_index
+
+        self.index = build_index(text, self.sections)
         lay = QVBoxLayout(self)
+        # busca: a pessoa escreve a dúvida como falaria; a lista da esquerda passa a mostrar os trechos que respondem
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(tr("Pergunte ou digite uma palavra — ex.: como escondo o CPF? · passar "
+                                          "para planilha · documento escaneado"))
+        self.search.setClearButtonEnabled(True)
+        self._typing = QTimer(self, singleShot=True, interval=250, timeout=self._do_search)
+        self.search.textChanged.connect(lambda _t: self._typing.start())
+        self.search.returnPressed.connect(self._do_search)
+        lay.addWidget(self.search)
         split = QSplitter()
         self.topics = QListWidget()
         self.topics.setWordWrap(True)                     # títulos longos quebram a linha em vez de cortar
         self.topics.setMinimumWidth(240)
-        for title, _anchor in self.sections:
-            self.topics.addItem(title)
         self.topics.currentRowChanged.connect(self._go)
+        self._show_topics()
         self.view = QTextBrowser()
         self.view.setOpenExternalLinks(False)
         self.view.document().setDefaultStyleSheet("h1{font-size:20px} h2{font-size:17px;margin-top:18px} "
@@ -437,9 +448,62 @@ class GuideDialog(QDialog):
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
 
+    def _show_topics(self) -> None:
+        """Lista normal: os assuntos do guia."""
+        self.results = None
+        self.topics.blockSignals(True)
+        self.topics.clear()
+        for title, _anchor in self.sections:
+            self.topics.addItem(title)
+        self.topics.blockSignals(False)
+
+    def _do_search(self) -> None:
+        from .guide_search import search, snippet
+
+        query = self.search.text().strip()
+        if not query:
+            self._show_topics()
+            return
+        self.results = [(p, query) for _score, p in search(self.index, query)]
+        self.topics.blockSignals(True)
+        self.topics.clear()
+        if not self.results:
+            item = QListWidgetItem(tr("Nada encontrado. Tente outras palavras (ex.: “anonimizar”, “Excel”, "
+                                      "“escaneado”) ou escolha um assunto apagando a busca."))
+            item.setFlags(Qt.NoItemFlags)
+            self.topics.addItem(item)
+        for p, q in self.results:
+            self.topics.addItem(f"▸ {p.section}\n{snippet(p.text, q, 110)}")
+        self.topics.blockSignals(False)
+        if self.results:
+            self.topics.setCurrentRow(0)                    # já mostra a melhor resposta
+
     def _go(self, row: int) -> None:
+        if self.results:                                    # resultado da busca: vai ao trecho e destaca a palavra
+            if 0 <= row < len(self.results):
+                self._show_passage(*self.results[row])
+            return
         if 0 <= row < len(self.sections):
             self.view.scrollToAnchor(self.sections[row][1])
+
+    def _show_passage(self, passage, query: str) -> None:
+        from PySide6.QtGui import QTextCursor
+
+        from .guide_search import first_hit
+
+        doc = self.view.document()
+        start = doc.find(passage.text[:60])                 # o próprio trecho, quando dá para achar inteiro
+        if start.isNull():
+            start = doc.find(passage.section)
+        word = first_hit(passage.text, query)
+        found = doc.find(word, start.selectionStart()) if word and not start.isNull() else start
+        cur = found if not found.isNull() else start
+        if cur.isNull():
+            self.view.scrollToAnchor(passage.anchor)
+            return
+        self.view.scrollToAnchor(passage.anchor)
+        self.view.setTextCursor(QTextCursor(cur))           # seleção = destaque da palavra encontrada
+        self.view.ensureCursorVisible()
 
 
 # --------------------------------------------------------------------------- #

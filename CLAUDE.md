@@ -89,6 +89,7 @@ markinho/
   gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro)
   gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
                    texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)
+  guide_search.py  busca no guia sem IA (“como escondo o CPF?” → Anonimizar): raízes, sinônimos, peso por raridade
   winshell.py      liga/desliga o menu do botão direito do Windows pelo programa (HKCU; igual ao instalador)
   pagesync.py      “Ver original ao lado”: posição no texto ↔ página do PDF
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema

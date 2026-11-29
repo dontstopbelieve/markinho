@@ -1138,5 +1138,7 @@
 "o registro do lote ficou guardado para retomar: rode o mesmo comando de novo": "the batch record was kept so it can resume: run the same command again",
 "Abrindo o Markinho…": "Opening Markinho…",
 "Guia do Markinho": "Markinho guide",
-"Guia do Markinho (como usar)": "Markinho guide (how to use)"
+"Guia do Markinho (como usar)": "Markinho guide (how to use)",
+"Pergunte ou digite uma palavra — ex.: como escondo o CPF? · passar para planilha · documento escaneado": "Ask or type a word — e.g. how do I hide personal data? · tables to a spreadsheet · scanned document",
+"Nada encontrado. Tente outras palavras (ex.: “anonimizar”, “Excel”, “escaneado”) ou escolha um assunto apagando a busca.": "Nothing found. Try other words (e.g. “anonymize”, “Excel”, “scanned”) or pick a topic by clearing the search."
 }

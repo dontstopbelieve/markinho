@@ -63,3 +63,57 @@ def test_termos_de_uso_nos_tres_idiomas_e_em_dia():
     assert "T\\u233?rminos de uso" in mt.build("es")
     iss = (ROOT / "packaging" / "windows" / "markinho.iss").read_text(encoding="utf-8-sig")
     assert 'LicenseFile: "termos_en.rtf"' in iss and 'LicenseFile: "termos_es.rtf"' in iss
+
+
+# ---------------------------------------------------------------- busca no guia
+from markinho.guide_search import build_index, first_hit, search, snippet, terms  # noqa: E402
+
+
+@pytest.mark.parametrize("lang,pergunta,assunto", [
+    ("pt", "como escondo o CPF?", "Anonimizar"),
+    ("pt", "tirar o nome das pessoas", "Anonimizar"),
+    ("pt", "quero passar para planilha", "Excel"),
+    ("pt", "documento escaneado", "OCR"),
+    ("pt", "mandar pro chatgpt", "IA"),
+    ("pt", "converter vários de uma vez", "Vários"),
+    ("pt", "como mudar para word", "Word"),
+    ("pt", "o que mudou no contrato", "Comparar"),
+    ("en", "how do I hide personal data?", "Anonymizing"),
+    ("en", "spreadsheet", "Excel"),
+    ("es", "cómo oculto el CPF", "Anonimizar"),
+    ("es", "foto escaneada", "OCR"),
+])
+def test_busca_acha_o_assunto_certo(lang, pergunta, assunto):
+    md = guide_markdown(lang)
+    res = search(build_index(md, guide_sections(md)), pergunta)
+    assert res and assunto in res[0][1].section
+
+
+def test_busca_sem_resultado_e_palavras_vazias():
+    md = guide_markdown("pt")
+    idx = build_index(md, guide_sections(md))
+    assert search(idx, "xyzzy qwerty") == []
+    assert search(idx, "como o de para") == []                 # só palavras de ligação
+    assert terms("Anonimização ANONIMIZAR anonimizado") == ["anonimiz"] * 3
+
+
+def test_trecho_e_palavra_destacada():
+    t = "Marque Anonimizar dados pessoais nas configurações e clique em Opções."
+    assert "Anonimizar" in snippet(t, "anonimizar") and first_hit(t, "como anonimizo?") == "Anonimizar"
+
+
+def test_janela_com_busca():
+    from markinho.gui_tools import GuideDialog
+
+    d = GuideDialog(None, "pt")
+    d.search.setText("como escondo o CPF?")
+    d._do_search()
+    assert d.results and "Anonimizar" in d.topics.item(0).text()
+    assert d.view.textCursor().hasSelection()                   # foi até o trecho e destacou a palavra
+    d.search.setText("xyzzy")
+    d._do_search()
+    assert d.results == [] and "Nada encontrado" in d.topics.item(0).text()
+    d.search.setText("")
+    d._do_search()
+    assert d.results is None and d.topics.count() == len(d.sections)
+    d.close()
