@@ -195,6 +195,22 @@ texto automáticamente.
   conviertan archivos a través de Markinho — solo en las carpetas que usted autorice, y solo guardando si lo
   permite.
 
+## Ediciones: PADRÃO y COMPLETA
+
+Markinho tiene **dos ediciones**, ambas gratuitas. Para saber cuál tiene: **Ayuda › Acerca de Markinho**.
+
+- **PADRÃO** (estándar, recomendada): todo para el día a día — PDF, Word, Excel, PowerPoint, páginas web,
+  libros electrónicos, **escaneados, fotos y capturas** (OCR), anonimización, exportación a 21 formatos,
+  Para IA y el clic derecho de Windows.
+- **COMPLETA**: todo lo de la PADRÃO **más la IA de diseño**, que entiende páginas difíciles (artículos
+  científicos, tablas complicadas, fórmulas) y funciona sin internet. El instalador es mucho más grande y la
+  conversión de PDF es más lenta.
+
+**Ejemplo:** convierte contratos, hojas de cálculo y documentos escaneados → **PADRÃO**. Convierte artículos
+científicos llenos de tablas y fórmulas → **COMPLETA**.
+
+Para cambiar, instale la otra edición **encima**: su configuración se conserva.
+
 ## Paquetes extra
 
 Algunas funciones que usan pocas personas vienen aparte, para que el instalador sea más pequeño

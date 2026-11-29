@@ -37,21 +37,22 @@ _BASE = (
     tr("Descrição de imagens com IA local (se o Ollama estiver instalado)"),
     tr("Servidor MCP local: Claude Desktop, Cursor e VS Code convertem arquivos pelo Markinho (só pastas autorizadas)"),
     tr("Pandoc: ~35 formatos de entrada (ODT, RTF, LaTeX, RST, Jupyter…) e 21 de exportação"),
-    tr("OCR local com Tesseract (português e inglês) para escaneados e imagens"),
+    tr("OCR local para escaneados, fotos e prints: Tesseract e PP-OCR (letra miúda), com o idioma "
+       "reconhecido sozinho (português e inglês; outros idiomas com o pacote extra)"),
 )
 PADRAO = Edition("padrao", "PADRÃO", tr("Tudo para o dia a dia, inclusive escaneados (OCR) e 21 formatos de exportação."),
                  _BASE)
 COMPLETA = Edition("completa", "COMPLETA", tr("Tudo: inclui a IA de layout (Docling), funcionando offline."),
                    PADRAO.features + (
     tr("Docling: IA de layout (ordem de leitura, tabelas complexas, fórmulas), modelos já incluídos"),
-    tr("MarkItDown (Microsoft) e RapidOCR"),
+    tr("MarkItDown (Microsoft)"),
 ))
 EDITIONS = {e.id: e for e in (PADRAO, COMPLETA)}
 _ALIASES = {"leve": "padrao"}          # edição antiga, juntada à PADRÃO
 
 # o que cada edição adiciona, para a mensagem "disponível na edição X"
 REQUIRES = {"pandoc": "padrao", "ocr": "padrao", "docling": "completa", "markitdown": "completa",
-            "rapidocr": "completa"}
+            "rapidocr": "padrao"}
 
 
 def _marker() -> Path:

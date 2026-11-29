@@ -54,7 +54,7 @@ já vem com soluções para os problemas mais comuns de conversão.
 |---|:---:|:---:|
 | Motor nativo: PDF (títulos, tabelas, colunas, código, imagens), Word, Excel, PowerPoint, HTML, EPUB, CSV… | ✔ | ✔ |
 | AnyDoc: Word/Excel/PowerPoint antigos (.doc, .xls, .ppt), OpenDocument (.odt/.ods/.odp), RTF | ✔ | ✔ |
-| **OCR** (escaneados, fotos e prints): português e inglês | ✔ | ✔ |
+| **OCR** (escaneados, fotos e prints): português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda | ✔ | ✔ |
 | **Pandoc**: ~35 formatos de entrada e 21 de exportação (Word, PDF, ODT, EPUB, LaTeX, PowerPoint…) | ✔ | ✔ |
 | Correção de caracteres, imagens (pasta/base64), frontmatter, perfis (GFM, Obsidian, IA…) | ✔ | ✔ |
 | **Pedaços para RAG/IA** (JSON/JSONL), por título, página ou tamanho | ✔ | ✔ |
@@ -63,7 +63,7 @@ já vem com soluções para os problemas mais comuns de conversão.
 | Interface em **português, inglês e espanhol** | ✔ | ✔ |
 | Descrição de imagens com IA local (se o Ollama estiver instalado) | ✔ | ✔ |
 | **IA de layout (Docling)**, com modelos incluídos para funcionar **sem internet** | | ✔ |
-| MarkItDown e RapidOCR | | ✔ |
+| MarkItDown (Microsoft) | | ✔ |
 | Tamanho aproximado do instalador | ~250–300 MB | ~1,1–1,2 GB |
 | **Pacote extra Idiomas do OCR** (espanhol, francês, alemão, russo, chinês, árabe), opcional | ✔ | ✔ |
 | **Pacote extra Fórmulas e código** (LaTeX), opcional | | ✔ |
@@ -77,20 +77,18 @@ já vem com soluções para os problemas mais comuns de conversão.
 
 - **PADRÃO — tudo para o dia a dia.** Converte PDF (títulos, tabelas, colunas, imagens), Word, Excel,
   PowerPoint, HTML, EPUB e CSV, inclusive os formatos antigos (.doc, .xls, .ppt), do LibreOffice e RTF.
-  O **OCR** (português e inglês) lê PDFs escaneados, fotos e prints: trata a imagem antes, endireita páginas
-  tortas e gira as de cabeça para baixo (no Windows, o modo *Máxima qualidade* usa modelos mais precisos).
+  O **OCR** (português e inglês, com o idioma reconhecido sozinho) lê PDFs escaneados, fotos e prints: trata a
+  imagem antes, endireita páginas tortas, gira as de cabeça para baixo e usa um segundo leitor (PP-OCR) para
+  letra miúda (no Windows, o modo *Máxima qualidade* usa modelos mais precisos).
   O **Pandoc** exporta para **21** formatos (Word, PDF, EPUB, ODT, PowerPoint, LaTeX, RTF…). Tem ainda
   correção de caracteres, pedaços e skills para IA, servidor MCP e o menu do botão direito no Windows.
 - **COMPLETA — PADRÃO + IA de layout.** O **Docling** entende a página como uma pessoa: ordem de leitura
   em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet**
-  (os modelos vêm no instalador — por isso o tamanho). Traz também o MarkItDown (Microsoft) e o RapidOCR
-  (OCR reserva; o Tesseract continua o principal). É mais lenta em PDFs: a IA usa muito o processador.
-
-Até 27/11/2026 havia também uma edição LEVE (sem OCR nem Pandoc); como a diferença de tamanho era
-pequena e a falta de OCR confundia, ela foi juntada à PADRÃO.
+  (os modelos vêm no instalador — por isso o tamanho). Traz também o MarkItDown (Microsoft). É mais lenta
+  em PDFs: a IA usa muito o processador.
 
 Para mudar de edição, instale a outra **por cima**: ela substitui a atual e as configurações
-são mantidas. Todas as edições são **gratuitas**. Os componentes incluídos têm licenças
+são mantidas. As duas edições são **gratuitas**. Os componentes incluídos têm licenças
 permissivas (MIT, BSD, Apache, LGPL…; veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
 
 ## Instalação

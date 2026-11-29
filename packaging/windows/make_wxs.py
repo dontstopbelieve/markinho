@@ -35,7 +35,7 @@ def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path,
   <Package Name="Markinho {edition}" Manufacturer="dontstopbelieve" Version="{_msi_version(version)}"
            UpgradeCode="{UPGRADE_CODE}" Language="1046" Codepage="1252" Scope="perMachine">
     <SummaryInformation Description="Markinho {edition} {version} — Conversor Markdown" />
-    <!-- mesmo UpgradeCode nas três edições: instalar outra edição (mesmo da mesma versão) substitui a atual -->
+    <!-- mesmo UpgradeCode nas duas edições: instalar outra edição (mesmo da mesma versão) substitui a atual -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="Uma versão mais nova do Markinho já está instalada." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />

@@ -189,6 +189,22 @@ automatically.
 - **AI assistants (MCP)** (Tools): lets programs such as Claude Desktop, Cursor or VS Code convert files
   through Markinho — only in the folders you authorize, and only saving if you allow it.
 
+## Editions: STANDARD (PADRÃO) and COMPLETE
+
+Markinho has **two editions**, both free. To see which one you have: **Help › About Markinho**.
+
+- **STANDARD** (PADRÃO, recommended): everything for everyday use — PDF, Word, Excel, PowerPoint, web pages,
+  e-books, **scans, photos and screenshots** (OCR), anonymization, export to 21 formats, For AI and the
+  Windows right-click.
+- **COMPLETE** (COMPLETA): everything in STANDARD **plus the layout AI**, which understands difficult pages
+  (scientific papers, complicated tables, formulas) and works offline. The installer is much bigger and PDF
+  conversion is slower.
+
+**Example:** you convert contracts, spreadsheets and scanned documents → **STANDARD**. You convert scientific
+papers full of tables and formulas → **COMPLETE**.
+
+To switch, install the other edition **over** the current one: your settings are kept.
+
 ## Extra packs
 
 Some features used by few people come separately, to keep the installer smaller (**Tools › Extra packs…**):

@@ -188,6 +188,22 @@ automaticamente.
 - **Assistentes de IA (MCP)** (Ferramentas): deixa programas como Claude Desktop, Cursor ou VS Code
   converterem arquivos pelo Markinho — só nas pastas que você autorizar, e só gravando se você permitir.
 
+## Edições: PADRÃO e COMPLETA
+
+O Markinho tem **duas edições**, as duas gratuitas. Para saber qual você tem: **Ajuda › Sobre o Markinho**.
+
+- **PADRÃO** (recomendada): tudo para o dia a dia — PDF, Word, Excel, PowerPoint, páginas da web, e-books,
+  **escaneados, fotos e prints** (OCR), anonimização, exportação para 21 formatos, Para IA e o botão direito
+  do Windows.
+- **COMPLETA**: tudo da PADRÃO **mais a IA de layout**, que entende páginas difíceis (artigos científicos,
+  tabelas complicadas, fórmulas) e funciona sem internet. O instalador é bem maior e a conversão de PDFs é
+  mais lenta.
+
+**Exemplo:** você converte contratos, planilhas e documentos escaneados → **PADRÃO**. Você converte artigos
+científicos cheios de tabelas e fórmulas → **COMPLETA**.
+
+Para trocar, instale a outra edição **por cima**: suas configurações continuam.
+
 ## Pacotes extras
 
 Alguns recursos usados por poucas pessoas vêm à parte, para o instalador ficar menor

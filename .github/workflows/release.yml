@@ -241,14 +241,14 @@ jobs:
 
             | Edição | O que traz |
             |---|---|
-            | **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês) para escaneados e fotos, Pandoc (21 formatos de exportação), correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows |
-            | **COMPLETA** | PADRÃO + IA de layout (Docling, funciona offline) + MarkItDown + RapidOCR |
+            | **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda) para escaneados e fotos, Pandoc (21 formatos de exportação), correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows |
+            | **COMPLETA** | PADRÃO + IA de layout (Docling, funciona offline) + MarkItDown |
 
             **Qual escolher?**
             - **PADRÃO** (recomendada): para quase tudo — arquivos digitais, escaneados, fotos de documentos e prints, exportação para 21 formatos.
             - **COMPLETA**: PDFs difíceis (artigos, tabelas complicadas, fórmulas), com IA de layout que funciona sem internet. Instalador grande e conversão mais lenta.
 
-            Todas as edições: interface em português, inglês e espanhol. Tudo roda no seu computador: nenhum documento é enviado para a internet.
+            As duas edições: interface em português, inglês e espanhol. Tudo roda no seu computador: nenhum documento é enviado para a internet.
 
             Para mudar de edição, instale a outra por cima: as configurações são mantidas.
             **Pacotes extras (opcionais):** Idiomas do OCR (espanhol, francês, alemão, russo, chinês e árabe; as duas edições)
