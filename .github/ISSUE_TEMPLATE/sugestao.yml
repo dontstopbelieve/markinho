@@ -27,3 +27,9 @@ body:
     attributes:
       label: "Versão, edição e sistema (opcional)"
       description: "Já vem preenchido por Ajuda > Críticas e sugestões…"
+  - type: textarea
+    id: relatorio
+    attributes:
+      label: "Relatório técnico (opcional)"
+      description: "Vem preenchido (ou copiado para colar) por Ajuda > Críticas e sugestões…. Não tem o conteúdo dos documentos."
+      render: text

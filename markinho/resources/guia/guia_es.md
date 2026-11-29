@@ -235,7 +235,12 @@ funciona sin internet. El instalador de Windows también ofrece estos paquetes d
   - **GitHub** (necesita una cuenta gratuita): abre un formulario con la versión y el sistema ya completados.
     La conversación es pública y ayuda a otras personas con la misma duda.
   - **Correo**: escriba a **markinhoconverter@gmail.com**, sin cuenta. Puede escribir en español.
-- Solo se incluyen la versión del programa y el sistema — **nunca sus documentos**. No adjunte documentos
+- **Informe técnico** (opcional): marque **Incluir el informe técnico** para enviar los errores desde que se
+  abrió el programa, con los nombres de archivo cambiados (arquivo1.pdf…). Si hubo un error, ya viene marcado.
+  Cuando es demasiado grande para el enlace, Markinho lo copia y avisa: solo pegue con **Ctrl+V**.
+- **¿Error con un archivo concreto?** Adjunte una copia **sin datos personales** (en GitHub, arrástrela al
+  cuadro de texto; en el correo, como adjunto).
+- Solo se incluyen la versión del programa y el sistema (y el informe, si está marcado) — **nunca sus documentos**. No adjunte documentos
   confidenciales; para mostrar un ejemplo, use un archivo sin datos personales.
 - Las ideas son muy bienvenidas, pero Markinho no acepta código de otras personas (tiene un único autor).
 

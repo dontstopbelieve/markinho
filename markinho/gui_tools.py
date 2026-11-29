@@ -1281,14 +1281,18 @@ class AnonDialog(QDialog):
 # Apoie o Markinho
 # --------------------------------------------------------------------------- #
 class FeedbackDialog(QDialog):
-    """Críticas e sugestões: GitHub (formulário guiado) ou e-mail. Só abre o navegador/e-mail; nada é enviado daqui."""
+    """Críticas e sugestões: GitHub (formulário guiado) ou e-mail. Só abre o navegador/e-mail; nada é enviado daqui.
 
-    def __init__(self, parent=None):
-        from . import feedback
+    Pode levar junto o relatório técnico (o de Ajuda > Gerar relatório de erro, com nomes de arquivos trocados):
+    marcado sozinho quando houve erro nesta sessão. Se não couber no link, vai para a área de transferência."""
+
+    def __init__(self, parent=None, settings: QSettings | None = None):
+        from . import diagnostics, feedback
 
         super().__init__(parent)
         self.setWindowTitle(tr("Críticas e sugestões"))
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(540)
+        self.settings = settings
         self.info = feedback.app_info()
         self.opened: list[str] = []            # links abertos (para os testes)
         lay = QVBoxLayout(self)
@@ -1297,14 +1301,29 @@ class FeedbackDialog(QDialog):
                          "— críticas também são bem-vindas."))
         head.setWordWrap(True)
         lay.addWidget(head)
-        lay.addWidget(QLabel(tr("<b>Pelo GitHub</b> (precisa de uma conta gratuita; a conversa fica pública e "
-                                "ajuda outras pessoas):")))
+        rrow = QHBoxLayout()
+        self.with_report = QCheckBox(tr("Levar junto o relatório técnico (ajuda a achar erros)"))
+        self.with_report.setToolTip(tr("Versão, sistema, motores, configurações e os erros desde que o programa foi "
+                                       "aberto, com os nomes dos arquivos trocados por arquivo1.pdf… "
+                                       "Não tem o conteúdo dos documentos."))
+        self.with_report.setChecked(diagnostics.has_errors())
+        rrow.addWidget(self.with_report, 1)
+        b_view = QPushButton(tr("Ver o que vai junto"))
+        b_view.clicked.connect(self._view_report)
+        rrow.addWidget(b_view)
+        lay.addLayout(rrow)
+        if diagnostics.has_errors():
+            lay.addWidget(_hint(tr("⚠ Houve erro nesta sessão: o relatório já está marcado para ir junto.")))
+        gh = QLabel(tr("<b>Pelo GitHub</b> (precisa de uma conta gratuita; a conversa fica pública e "
+                       "ajuda outras pessoas):"))
+        gh.setWordWrap(True)
+        lay.addWidget(gh)
         row = QHBoxLayout()
         b_idea = QPushButton(tr("💡 Sugerir uma melhoria"))
-        b_idea.clicked.connect(lambda: self._open(feedback.issue_url("sugestao", self.info)))
+        b_idea.clicked.connect(lambda: self._github("sugestao"))
         row.addWidget(b_idea)
         b_bug = QPushButton(tr("🐞 Relatar um problema"))
-        b_bug.clicked.connect(lambda: self._open(feedback.issue_url("problema", self.info)))
+        b_bug.clicked.connect(lambda: self._github("problema"))
         row.addWidget(b_bug)
         lay.addLayout(row)
         lay.addWidget(QLabel(tr("<b>Por e-mail</b> (sem conta, em particular):")))
@@ -1316,23 +1335,69 @@ class FeedbackDialog(QDialog):
         lay.addWidget(addr)
         row2 = QHBoxLayout()
         b_mail = QPushButton(tr("✉ Escrever e-mail"))
-        b_mail.clicked.connect(lambda: self._open(feedback.mailto_url(
-            tr("Markinho — crítica ou sugestão"), tr("Olá! Minha crítica ou sugestão:"), self.info)))
+        b_mail.clicked.connect(self._mail)
         row2.addWidget(b_mail)
         self.b_copy = QPushButton(tr("Copiar endereço"))
         self.b_copy.clicked.connect(lambda: (QGuiApplication.clipboard().setText(feedback.EMAIL),
                                              self.b_copy.setText(tr("Endereço copiado ✓"))))
         row2.addWidget(self.b_copy)
         lay.addLayout(row2)
-        lay.addWidget(_hint(tr("Vai junto só a versão do programa e o sistema ({0}) — nunca seus documentos. "
-                               "<b>Não anexe documentos sigilosos</b>; se precisar mostrar um exemplo, use um "
-                               "arquivo sem dados pessoais. Ideias são muito bem-vindas, mas contribuições de "
-                               "código não são aceitas (o Markinho tem um único autor). Não há prazo de "
-                               "resposta: é um projeto pessoal.").format(html.escape(self.info))))
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        self.status.setStyleSheet("QLabel { font-weight: bold; }")
+        self.status.setVisible(False)
+        lay.addWidget(self.status)
+        lay.addWidget(_hint(tr("Vai junto só a versão do programa e o sistema ({0}) — e o relatório técnico, se "
+                               "marcado — nunca seus documentos. Se o erro acontece com um arquivo específico, um "
+                               "exemplo ajuda muito: anexe uma cópia <b>sem dados pessoais</b> (no GitHub, arraste "
+                               "para a caixa de texto; no e-mail, como anexo). <b>Não anexe documentos "
+                               "sigilosos.</b> Ideias são muito bem-vindas, mas contribuições de código não são "
+                               "aceitas (o Markinho tem um único autor). Não há prazo de resposta: é um projeto "
+                               "pessoal.").format(html.escape(self.info))))
         bb = QDialogButtonBox()
         bb.addButton(tr("Fechar"), QDialogButtonBox.AcceptRole)
         bb.accepted.connect(self.accept)
         lay.addWidget(bb)
+
+    def _report(self) -> str | None:
+        from .feedback import tech_report
+
+        return tech_report(self.settings) if self.with_report.isChecked() else None
+
+    def _view_report(self) -> None:
+        dlg = ErrorReportDialog(self, self.settings or QSettings("Markinho", "Markinho"))
+        dlg.hide.setChecked(True)               # igual ao que vai junto: nomes trocados
+        dlg.exec()
+
+    def _github(self, kind: str) -> None:
+        from .feedback import issue_url, with_report
+
+        report = self._report()
+        url, fits = with_report("github", lambda r: issue_url(kind, self.info, r), report)
+        self._after(report, fits, tr("O relatório técnico é grande para ir no link: ele foi copiado. No GitHub, "
+                                     "clique no campo “Relatório” e cole com Ctrl+V."))
+        self._open(url)
+
+    def _mail(self) -> None:
+        from .feedback import mailto_url, with_report
+
+        report = self._report()
+        subject, intro = tr("Markinho — crítica ou sugestão"), tr("Olá! Minha crítica ou sugestão:")
+        url, fits = with_report("mail", lambda r: mailto_url(subject, intro, self.info, r), report)
+        if not fits:
+            url = mailto_url(subject, intro + "\n\n" + tr("(O relatório técnico foi copiado: cole aqui embaixo "
+                                                           "com Ctrl+V.)"), self.info)
+        self._after(report, fits, tr("O relatório técnico foi copiado. No e-mail, cole embaixo da sua mensagem com "
+                                     "Ctrl+V."))
+        self._open(url)
+
+    def _after(self, report: str | None, fits: bool, message: str) -> None:
+        if report and not fits:
+            QGuiApplication.clipboard().setText(report)
+            self.status.setText("📋 " + message)
+            self.status.setVisible(True)
+        else:
+            self.status.setVisible(False)
 
     def _open(self, url: str) -> None:
         from PySide6.QtCore import QUrl

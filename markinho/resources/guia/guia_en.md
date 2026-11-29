@@ -228,7 +228,12 @@ Found something confusing, missed a feature or ran into an error? Tell us! That 
   - **GitHub** (needs a free account): opens a form with the version and system already filled in. The
     conversation is public and helps other people with the same question.
   - **E-mail**: write to **markinhoconverter@gmail.com**, no account needed. English is fine.
-- Only the program version and the system go along — **never your documents**. Do not attach confidential
+- **Technical report** (optional): tick **Include the technical report** to send the errors since the program
+  was opened, with file names replaced (arquivo1.pdf…). If there was an error, it comes already ticked. When
+  it is too big for the link, Markinho copies it and tells you: just paste with **Ctrl+V**.
+- **Error with a specific file?** Attach a copy **without personal data** (on GitHub, drag it into the text
+  box; in the e-mail, as an attachment).
+- Only the program version and the system (and the report, if ticked) go along — **never your documents**. Do not attach confidential
   documents; to show an example, use a file without personal data.
 - Ideas are very welcome, but Markinho does not accept code from other people (it has a single author).
 

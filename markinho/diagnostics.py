@@ -83,6 +83,11 @@ def record_error(source: str, message: str, tb: str = "", context: dict | None =
                     "tb": _redact(tb.rstrip()), "context": _clean_context(context or {})})
 
 
+def has_errors() -> bool:
+    """Houve erro desde que o programa foi aberto? (a janela de críticas sugere mandar o relatório)"""
+    return bool(_ERRORS)
+
+
 def _clean_context(ctx: dict) -> dict:
     """Configuração da conversão sem caminhos de pastas (só valores de opções)."""
     out = {}

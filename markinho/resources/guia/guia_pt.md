@@ -229,7 +229,12 @@ Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte! É
   - **GitHub** (precisa de conta gratuita): abre um formulário já com a versão e o sistema preenchidos. A
     conversa fica pública e ajuda outras pessoas com a mesma dúvida.
   - **E-mail**: escreva para **markinhoconverter@gmail.com**, sem precisar de conta.
-- Vai junto só a versão do programa e o sistema — **nunca seus documentos**. Não anexe documentos sigilosos;
+- **Relatório técnico** (opcional): marque **Levar junto o relatório técnico** para mandar os erros desde que
+  o programa foi aberto, com os nomes dos arquivos trocados (arquivo1.pdf…). Se houve erro, ele já vem marcado.
+  Quando é grande demais para o link, o Markinho copia e avisa: é só colar com **Ctrl+V**.
+- **Erro com um arquivo específico?** Anexe uma cópia **sem dados pessoais** (no GitHub, arraste para a caixa
+  de texto; no e-mail, como anexo).
+- Vai junto só a versão do programa e o sistema (e o relatório, se marcado) — **nunca seus documentos**. Não anexe documentos sigilosos;
   para mostrar um exemplo, use um arquivo sem dados pessoais.
 - Ideias são muito bem-vindas, mas o Markinho não aceita código de outras pessoas (tem um único autor).
 

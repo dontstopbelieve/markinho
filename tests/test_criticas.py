@@ -81,3 +81,55 @@ def test_menu_e_boas_vindas(tmp_path):
     finally:
         w.close()
         w.deleteLater()
+
+
+def test_relatorio_vai_no_link_quando_cabe():
+    url, fits = feedback.with_report("github", lambda r: feedback.issue_url("problema", "v", r), "erro curto")
+    assert fits and parse_qs(urlparse(url).query)["relatorio"] == ["erro curto"]
+    url, fits = feedback.with_report("github", lambda r: feedback.issue_url("problema", "v", r), "x" * 9000)
+    assert not fits and "relatorio" not in url
+    url, fits = feedback.with_report("mail", lambda r: feedback.mailto_url("a", "b", "v", r), None)
+    assert fits and "relatorio" not in url
+
+
+def test_relatorio_tecnico_sem_nomes_nem_conteudo(tmp_path):
+    from markinho import diagnostics
+
+    secret = tmp_path / "Contrato do Fulano.pdf"
+    secret.write_text("conteúdo secreto")
+    diagnostics.record_error(str(secret), f"Falhou ao ler {secret.name}")
+    try:
+        assert diagnostics.has_errors()
+        rep = feedback.tech_report()
+        assert "Fulano" not in rep and "conteúdo secreto" not in rep and "arquivo1.pdf" in rep
+    finally:
+        diagnostics._ERRORS.clear()
+    assert not diagnostics.has_errors()
+
+
+def test_janela_marca_o_relatorio_quando_houve_erro(monkeypatch):
+    from PySide6.QtGui import QDesktopServices, QGuiApplication
+    from PySide6.QtWidgets import QPushButton
+
+    from markinho import diagnostics
+    from markinho.gui_tools import FeedbackDialog
+
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: True)
+    d = FeedbackDialog(None)
+    assert not d.with_report.isChecked()           # sem erro: não vai nada além da versão
+    d.close()
+    diagnostics.record_error("(programa)", "ValueError: teste")
+    try:
+        d = FeedbackDialog(None)
+        assert d.with_report.isChecked()
+        buttons = {b.text(): b for b in d.findChildren(QPushButton)}
+        buttons["🐞 Relatar um problema"].click()
+        assert "relatorio=" in d.opened[-1] and "ValueError" in unquote(d.opened[-1])
+        monkeypatch.setattr(feedback, "MAIL_LIMIT", 10)    # não cabe: vai para a área de transferência
+        buttons["✉ Escrever e-mail"].click()
+        assert "ValueError" not in unquote(d.opened[-1])
+        assert "ValueError" in QGuiApplication.clipboard().text()
+        assert not d.status.isHidden() and "Ctrl+V" in d.status.text()
+        d.close()
+    finally:
+        diagnostics._ERRORS.clear()

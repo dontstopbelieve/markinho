@@ -3835,7 +3835,7 @@ class MainWindow(QMainWindow):
     def feedback(self) -> None:
         from .gui_tools import FeedbackDialog
 
-        FeedbackDialog(self).exec()
+        FeedbackDialog(self, self.settings).exec()
 
     def _feedback_label(self) -> QLabel:
         """Linha das boas-vindas com o contato (o link abre a janela Críticas e sugestões)."""

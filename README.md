@@ -606,6 +606,8 @@ Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte —
 - **No programa:** **Ajuda > Críticas e sugestões…** (também nas telas de boas-vindas). Abre o formulário do
   GitHub ou o seu programa de e-mail já com a versão, a edição e o sistema; **nada é enviado pelo Markinho**
   e os seus documentos nunca vão junto.
+  Pode levar junto o **relatório técnico** (o de Ajuda > Gerar relatório de erro, com os nomes dos arquivos
+  trocados): vem marcado se houve erro na sessão; se for grande para o link, é copiado para colar com Ctrl+V.
 - **GitHub:** [sugerir uma melhoria](https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml)
   ou [relatar um problema](https://github.com/dontstopbelieve/markinho/issues/new?template=problema.yml)
   (conta gratuita; a conversa é pública).
