@@ -56,9 +56,9 @@ ShowLanguageDialog=yes
 LanguageDetectionMethod=none
 
 [Languages]
-Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"; LicenseFile: "termos.rtf"
+Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "termos_en.rtf"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; LicenseFile: "termos_es.rtf"
 
 [Messages]
 ; a janela de idioma aparece antes da escolha: texto em português e, depois, em inglês

@@ -2002,6 +2002,9 @@ class MainWindow(QMainWindow):
         # barra de menus: Ajuda > Sobre (no macOS, “Sobre” vai para o menu do app)
         help_menu = self.menuBar().addMenu(tr("Ajuda"))
         self._help_menu = help_menu
+        a_guide = help_menu.addAction(tr("Guia do Markinho (como usar)"), self.guide)
+        a_guide.setShortcut(QKeySequence.HelpContents)          # F1
+        help_menu.addSeparator()
         a_about = help_menu.addAction(tr("Sobre o Markinho"), self.about)
         a_about.setMenuRole(QAction.AboutRole)
         help_menu.addAction(tr("Créditos"), lambda: self.about(1))
@@ -3503,6 +3506,11 @@ class MainWindow(QMainWindow):
             return
         start = str(Path(self._src_dir(e)) / tr('{0}_partes').format(self._stem(e)))
         SplitDialog(self, e.text, e.result.assets, self.settings, start).exec()
+
+    def guide(self) -> None:
+        from .gui_tools import GuideDialog
+
+        GuideDialog(self).exec()
 
     def open_packs(self) -> None:
         from .gui_tools import PacksDialog

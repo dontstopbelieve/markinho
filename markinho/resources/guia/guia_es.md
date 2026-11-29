@@ -1,0 +1,224 @@
+# Guía de Markinho
+
+Esta guía explica, con calma y con ejemplos, qué hace cada parte de Markinho y cuándo vale la pena usarla.
+Haga clic en un tema de la lista lateral para ir directo a él.
+
+## Qué es Markinho y por qué usarlo
+
+Markinho transforma documentos (PDF, Word, Excel, PowerPoint, páginas web, fotos, escaneados…) en
+**Markdown**: un texto simple, organizado con títulos, listas y tablas, que cualquier programa entiende.
+
+**¿Por qué es útil?**
+
+- **Para usar con IA** (ChatGPT, Claude, Gemini…): la IA entiende mucho mejor un texto limpio que un PDF.
+  Ejemplo: tiene un contrato de 40 páginas en PDF y quiere que la IA resuma las cláusulas de penalización.
+  Conviértalo en Markinho, copie el texto y péguelo en la IA.
+- **Para editar y reutilizar**: el texto sale organizado, listo para convertirse en un nuevo Word, un PDF o
+  una página.
+- **Con confidencialidad**: **todo ocurre en su equipo**. Ningún documento va a internet. Esto es importante
+  para contratos, expedientes, historias clínicas y cualquier cosa confidencial.
+
+## Primeros pasos: convertir un documento
+
+La forma más sencilla, en tres pasos (la barra de arriba de la ventana muestra en qué paso está):
+
+1. **Añadir**: arrastre el archivo a la ventana, o haga clic en **Añadir**.
+2. **Convertir**: con la opción **Convertir al añadir** activada (viene activada), la conversión empieza
+   sola. Si está desactivada, haga clic en **▶ Convertir** (o pulse **F5**).
+3. **Guardar, copiar o exportar**: el texto aparece en la pantalla. Haga clic en **Guardar .md**, **Copiar**
+   o **Exportar…**.
+
+**Ejemplo:** arrastre `contrato.pdf` a la ventana → espere a que aparezca el ✔ en la lista → haga clic en
+**Copiar** → péguelo en la IA o en un correo.
+
+**Modo Simple y modo Completo** (botones arriba a la derecha): el **Simple** muestra solo lo esencial, ideal
+para empezar. El **Completo** muestra la lista de archivos, la configuración y todas las herramientas. Puede
+cambiar en cualquier momento (atajos **Ctrl+1** y **Ctrl+2**).
+
+## Varios archivos a la vez
+
+Arrastre varios archivos (o una carpeta entera, en **Archivo › Añadir carpeta…**). Entran en la lista de la
+izquierda y se convierten uno por uno.
+
+- **Guardar todos**: guarda todos los resultados a la vez en la carpeta que elija.
+- **Unir todos en un .md** (menú Herramientas): junta todo en un solo archivo. Útil para mandar varios
+  documentos a la IA de una vez.
+- **Si el equipo se apaga a mitad**: al abrir de nuevo, Markinho ofrece seguir donde se quedó, sin rehacer
+  lo que ya estaba listo.
+
+**Ejemplo:** recibió 30 facturas en PDF. Arrástrelas todas, espere la conversión, haga clic en
+**Guardar todos** y elija la carpeta.
+
+## Clic derecho de Windows (sin abrir el programa)
+
+En Windows, haga clic derecho en un archivo y elija **Markinho › Convertir a Markdown aquí**. El archivo
+`.md` aparece en la misma carpeta, sin abrir la ventana. Funciona con varios archivos seleccionados.
+
+- En **Windows 11**, el menú está en **Mostrar más opciones**.
+- Para activar o desactivar ese menú: **Herramientas › Clic derecho de Windows (menú Markinho)**.
+- Usa la misma configuración que dejó en la ventana.
+
+**Ejemplo:** en la carpeta Descargas, seleccione cinco PDF, clic derecho › Markinho › Convertir a Markdown
+aquí. Listo: cinco archivos `.md` junto a los originales.
+
+## Documentos escaneados y fotos (OCR)
+
+Un documento escaneado es, en realidad, una **foto** del texto. Para convertirlo en texto de verdad,
+Markinho usa **OCR** (reconocimiento de caracteres), que "lee" la imagen. Esto ocurre solo cuando el PDF no
+tiene texto.
+
+- **Idioma automático**: Markinho reconoce si la página está en portugués, inglés, español, francés,
+  alemán, ruso, chino o árabe (los seis últimos necesitan el paquete extra de idiomas, vea más adelante).
+- **Letra pequeña**: en páginas limpias con letra pequeña, Markinho usa un segundo lector (PP-OCR), que
+  acierta más en esos casos.
+- **Revise siempre**: el OCR puede equivocarse, sobre todo en papel viejo, manchado o torcido. Markinho avisa
+  cuando la lectura fue débil y dice qué páginas revisar.
+
+**Ejemplo:** fotografió una página de un libro con el móvil. Arrastre la foto (JPG o PNG) a la ventana: el
+texto aparece listo para copiar.
+
+## Calidad, velocidad y motores
+
+En la configuración hay tres **modos**:
+
+- **Rápido**: para muchos archivos digitales (que ya tienen texto). No lee escaneados.
+- **Equilibrado** (predeterminado): el mejor para la mayoría de los documentos.
+- **Máxima calidad**: más lento, para PDF difíciles (tablas complicadas, artículos científicos). En la
+  edición COMPLETA usa una IA de diseño que se ejecuta en su equipo.
+
+Los **motores** son las distintas "máquinas" de conversión. Déjelo en **Automático**: Markinho elige el mejor
+para cada archivo. Los motores que no vienen con Markinho aparecen atenuados en la lista.
+
+## Revisar el resultado
+
+- **Ver original al lado**: muestra el PDF original junto al texto. Al desplazar el texto, el original
+  acompaña la página correcta. Ideal para revisar una tabla o un número.
+- **Vista previa**: muestra el texto ya formateado (títulos, negrita, tablas), como va a quedar.
+- **Índice**: lista los títulos del documento; haga clic en uno para ir a él.
+- **Correcciones**: muestra lo que Markinho arregló solo (acentos cambiados, letras pegadas…).
+- Puede **editar** el texto directamente en la pestaña **Markdown** antes de guardar.
+
+## Copiar y mandar a la IA
+
+- **Copiar**: copia el texto para pegarlo en cualquier lugar.
+- **Para IA**: prepara el texto para ChatGPT, Claude, Gemini… Quita lo que solo estorba (imágenes, marcas de
+  página), mide el tamaño en **tokens** (la "regla" que usan las IA) y, si es demasiado grande, lo divide en
+  partes para pegar una por vez.
+- **Solo un trozo**: seleccione una parte del texto antes de hacer clic en **Copiar** o **Para IA** — solo esa
+  parte se copia.
+
+**Ejemplo:** un informe de 200 páginas no cabe en una conversación. Haga clic en **Para IA**, elija el tamaño
+de las partes, copie la Parte 1, péguela en la IA, luego la Parte 2…
+
+Markinho no usa IA ni gasta nada aquí: solo prepara el texto. Quien lo envía es usted, al pegarlo.
+
+## Exportar a Word, PDF y otros formatos
+
+Haga clic en **Exportar…** para convertir el texto en **Word, PDF, HTML, ODT, PowerPoint, EPUB** y otros.
+
+- **Plantilla ABNT**: al exportar a Word puede usar el formato de la norma brasileña ABNT (márgenes, fuente,
+  interlineado) — útil para trabajos académicos en Brasil.
+- El camino inverso también funciona: abra un `.md` y expórtelo a Word.
+
+**Ejemplo:** convirtió un PDF antiguo, corrigió el texto y quiere un Word editable. **Exportar… › Word**.
+
+## Solo las tablas a Excel
+
+En **Exportar…**, los formatos **Excel — solo las tablas** y **CSV — solo las tablas** sacan solo las tablas
+del documento, una por hoja, con los números ya como números (se pueden sumar).
+
+**Ejemplo:** un extracto bancario en PDF se convierte en una hoja de cálculo para filtrar y sumar sus gastos.
+
+## Anonimizar datos personales
+
+Antes de mandar un documento a alguien (o a una IA), puede **ocultar los datos personales**.
+
+- Marque **Anonimizar datos personales** en la configuración y haga clic en **Opciones…**, o use
+  **Herramientas › Anonimizar un archivo Markdown…** para un archivo ya guardado.
+- Markinho encuentra **CPF, CNPJ, PIS, título de elector, tarjeta** brasileños (comprobando el dígito
+  verificador), **correo, teléfono, código postal, dirección, fecha de nacimiento, número de proceso, OAB,
+  RG** y **nombres** después de pistas como "Sr.", "réu", "paciente".
+- **Su lista**: escriba nombres que no encontraría solo, uno por línea. Para separar por tipo, cree
+  **etiquetas**: una línea `[EMPRESA]` hace que los nombres de abajo pasen a ser `[EMPRESA 1]`,
+  `[EMPRESA 2]`… (o use el botón **Nueva etiqueta…**).
+- **Aviso de lo que queda**: si queda algo que todavía ayude a descubrir a la persona (una dirección, una
+  edad), Markinho avisa. Quitar solo el nombre no basta.
+- **Tabla de correspondencia** (opcional): guarda en un archivo aparte quién es `[PESSOA 1]`, para poder
+  deshacerlo después. Guarde ese archivo en un lugar seguro, lejos del documento.
+
+**Ejemplo:** "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123" pasa a ser
+"O réu [PESSOA 1], CPF [CPF 1], mora na [ENDEREÇO 1]".
+
+**Importante:** la anonimización automática nunca es 100 %. **Revise siempre** el resultado antes de compartir.
+
+## Pegar y convertir
+
+Copie un texto de una página web, de Word o de un correo y haga clic en **Pegar** (o **Ctrl+Shift+V**): se
+convierte en Markdown al instante. Si copia una **imagen** (una captura de pantalla), Markinho lee el texto
+que contiene.
+
+**Ejemplo:** hizo una captura de una tabla en un sitio web. Cópiela y haga clic en **Pegar**.
+
+## Dividir y unir
+
+- **Dividir por títulos** (Herramientas): corta un documento grande en varios archivos, uno por capítulo.
+- **Unir todos en un .md** (Herramientas): lo contrario, junta varios en uno.
+
+**Ejemplo:** unos apuntes de 300 páginas se convierten en 12 archivos, uno por capítulo, para estudiar por
+partes.
+
+## Comparar dos versiones
+
+**Herramientas › Comparar dos versiones…** muestra qué cambió entre dos documentos: lo que entró, lo que
+salió y lo que se modificó, palabra por palabra.
+
+**Ejemplo:** el proveedor mandó el "contrato revisado". Compárelo con el anterior y vea exactamente qué
+cambiaron.
+
+## Carpeta vigilada
+
+**Herramientas › Carpeta vigilada…**: elige una carpeta, y cada archivo que llegue a ella se convierte solo
+mientras Markinho esté abierto (y lo que llegó con él cerrado se convierte al abrirlo).
+
+**Ejemplo:** apunte a la carpeta donde el escáner guarda los documentos. Cada página escaneada se convierte en
+texto automáticamente.
+
+## Usar con asistentes de IA
+
+- **Exportar como skill para IA** (Herramientas): convierte un documento grande (un manual, una norma) en un
+  paquete que asistentes como Claude pueden consultar por partes.
+- **Asistentes de IA (MCP)** (Herramientas): permite que programas como Claude Desktop, Cursor o VS Code
+  conviertan archivos a través de Markinho — solo en las carpetas que usted autorice, y solo guardando si lo
+  permite.
+
+## Paquetes extra
+
+Algunas funciones que usan pocas personas vienen aparte, para que el instalador sea más pequeño
+(**Herramientas › Paquetes extra…**):
+
+- **Idiomas extra del OCR**: leer escaneados en español, francés, alemán, ruso, chino y árabe.
+- **Fórmulas y código** (edición COMPLETA): convertir ecuaciones en texto editable (LaTeX).
+
+Descargue el archivo `.zip` una vez (con el navegador) y haga clic en **Instalar desde un archivo…**. Después
+funciona sin internet. El instalador de Windows también ofrece estos paquetes durante la instalación.
+
+## Privacidad y confidencialidad
+
+- **Nada sale de su equipo.** Markinho no envía documentos, no tiene publicidad y no "cuenta" lo que hace.
+- **No busca actualizaciones solo**: de vez en cuando le recuerda revisar la página del proyecto.
+- Si hay un problema, **Ayuda › Generar informe de error…** crea un archivo **sin el contenido de sus
+  documentos** para que lo envíe, si quiere.
+- Al **pegar** un texto en una IA de internet, entonces sí el texto va a ese servicio. Para documentos
+  confidenciales, anonimice antes.
+
+## Problemas comunes
+
+- **"Ningún texto reconocido"**: el archivo es escaneado y el OCR está desactivado, o la imagen es muy mala.
+  Compruebe en la configuración que el OCR esté activado y pruebe el modo **Máxima calidad**.
+- **Letras cambiadas o sin acento**: abra la pestaña **Correcciones** y revise; en escaneados, la calidad de
+  la imagen cuenta mucho.
+- **La tabla salió desordenada**: pruebe el modo **Máxima calidad** (en la edición COMPLETA la IA de diseño
+  acierta más tablas) o exporte **solo las tablas** a Excel.
+- **Tardó en abrir la primera vez**: es normal justo después de instalar (el antivirus de Windows revisa los
+  archivos). Haga clic una vez y espere la ventanita "Abriendo Markinho…".
+- **¿Quiere una versión nueva?** **Ayuda › Buscar actualizaciones…** abre la página con las versiones.

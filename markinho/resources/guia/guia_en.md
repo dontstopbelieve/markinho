@@ -1,0 +1,217 @@
+# Markinho guide
+
+This guide explains, calmly and with examples, what each part of Markinho does and when it is worth using.
+Click a topic in the list on the side to jump to it.
+
+## What Markinho is and why use it
+
+Markinho turns documents (PDF, Word, Excel, PowerPoint, web pages, photos, scans…) into **Markdown**: plain
+text organized with headings, lists and tables, that any program understands.
+
+**Why is that useful?**
+
+- **To use with AI** (ChatGPT, Claude, Gemini…): AI understands clean text much better than a PDF.
+  Example: you have a 40-page contract in PDF and want the AI to summarize the penalty clauses. Convert it
+  in Markinho, copy the text and paste it into the AI.
+- **To edit and reuse**: the text comes out organized, ready to become a new Word document, a PDF or a page.
+- **Confidentially**: **everything happens on your computer**. No document goes to the internet. This
+  matters for contracts, legal cases, medical records and anything confidential.
+
+## First steps: converting a document
+
+The simplest way, in three steps (the bar at the top of the window shows which step you are on):
+
+1. **Add**: drag the file onto the window, or click **Add**.
+2. **Convert**: with **Convert when added** turned on (it comes on), conversion starts by itself. If it is
+   off, click **▶ Convert** (or press **F5**).
+3. **Save, copy or export**: the text appears on screen. Click **Save .md**, **Copy** or **Export…**.
+
+**Example:** drag `contract.pdf` onto the window → wait for the ✔ in the list → click **Copy** → paste it
+into the AI or an e-mail.
+
+**Simple mode and Full mode** (buttons at the top right): **Simple** shows only the essentials, great for
+beginners. **Full** shows the file list, the settings and all the tools. You can switch at any time
+(shortcuts **Ctrl+1** and **Ctrl+2**).
+
+## Many files at once
+
+Drag several files (or a whole folder, with **File › Add folder…**). They go into the list on the left and
+are converted one by one.
+
+- **Save all**: saves all results at once into a folder you choose.
+- **Merge all into one .md** (Tools menu): puts everything in a single file. Useful to send several
+  documents to the AI at once.
+- **If the computer shuts down halfway**: when you open it again, Markinho offers to continue where it
+  stopped, without redoing what was already done.
+
+**Example:** you received 30 invoices in PDF. Drag them all, wait for the conversion, click **Save all** and
+pick the folder.
+
+## Windows right-click (without opening the program)
+
+On Windows, right-click a file and choose **Markinho › Convert to Markdown here**. The `.md` file appears in
+the same folder, without opening the window. It works with several selected files.
+
+- On **Windows 11**, the menu is under **Show more options**.
+- To turn this menu on or off: **Tools › Windows right-click (Markinho menu)**.
+- It uses the same settings you left in the window.
+
+**Example:** in your Downloads folder, select five PDFs, right-click › Markinho › Convert to Markdown here.
+Done: five `.md` files next to the originals.
+
+## Scanned documents and photos (OCR)
+
+A scanned document is really a **photo** of the text. To turn it into real text, Markinho uses **OCR**
+(character recognition), which "reads" the image. This happens automatically when the PDF has no text.
+
+- **Automatic language**: Markinho recognizes whether the page is in Portuguese, English, Spanish, French,
+  German, Russian, Chinese or Arabic (the last six need the extra languages pack, see below).
+- **Small print**: on clean pages with small letters, Markinho uses a second reader (PP-OCR), which gets
+  more right in those cases.
+- **Always review**: OCR can get letters wrong, especially on old, stained or crooked paper. Markinho warns
+  you when the reading was weak and tells you which pages to check.
+
+**Example:** you photographed a book page with your phone. Drag the photo (JPG or PNG) onto the window: the
+text appears, ready to copy.
+
+## Quality, speed and engines
+
+The settings have three **modes**:
+
+- **Fast**: for many digital files (that already have text). Does not read scans.
+- **Balanced** (default): the best for most documents.
+- **Maximum quality**: slower, for difficult PDFs (complicated tables, scientific papers). In the COMPLETE
+  edition it uses a layout AI that runs on your computer.
+
+**Engines** are the different conversion "machines". Leave it on **Automatic**: Markinho picks the best one
+for each file. Engines that do not come with Markinho appear greyed out in the list.
+
+## Checking the result
+
+- **View original side by side**: shows the original PDF next to the text. As you scroll the text, the
+  original follows to the right page. Great for checking a table or a number.
+- **Preview**: shows the text already formatted (headings, bold, tables), as it will look.
+- **Outline**: lists the document headings; click one to jump to it.
+- **Fixes**: shows what Markinho fixed by itself (swapped accents, letters stuck together…).
+- You can **edit** the text directly in the **Markdown** tab before saving.
+
+## Copying and sending to AI
+
+- **Copy**: copies the text to paste anywhere.
+- **For AI**: prepares the text for ChatGPT, Claude, Gemini… It removes what only gets in the way (images,
+  page marks), measures the size in **tokens** (the "ruler" AIs use) and, if it is too big, splits it into
+  parts to paste one at a time.
+- **Just a piece**: select part of the text before clicking **Copy** or **For AI** — only that part goes.
+
+**Example:** a 200-page report does not fit in one chat. Click **For AI**, choose the part size, copy Part 1,
+paste it into the AI, then Part 2…
+
+Markinho does not use AI or spend anything here: it only prepares the text. You are the one who sends it,
+when you paste.
+
+## Exporting to Word, PDF and other formats
+
+Click **Export…** to turn the text into **Word, PDF, HTML, ODT, PowerPoint, EPUB** and others.
+
+- **ABNT template**: when exporting to Word you can use the Brazilian ABNT formatting (margins, font,
+  spacing) — useful for academic work in Brazil.
+- The reverse also works: open a `.md` file and export it to Word.
+
+**Example:** you converted an old PDF, fixed the text and want an editable Word file. **Export… › Word**.
+
+## Tables only, to Excel
+
+In **Export…**, the formats **Excel — tables only** and **CSV — tables only** take just the tables of the
+document, one per sheet, with numbers already as numbers (you can add them up).
+
+**Example:** a bank statement in PDF becomes a spreadsheet for you to filter and add up your expenses.
+
+## Anonymizing personal data
+
+Before sending a document to someone (or to an AI), you can **hide the personal data**.
+
+- Tick **Anonymize personal data** in the settings and click **Options…**, or use
+  **Tools › Anonymize a Markdown file…** for a file you already saved.
+- Markinho finds Brazilian **CPF, CNPJ, PIS, voter ID, card numbers** (checking the check digit),
+  **e-mail, phone, postal code, address, date of birth, case number, OAB, RG** and **names** after hints such
+  as "Sr.", "réu", "paciente".
+- **Your list**: write names it would not find by itself, one per line. To separate by type, create
+  **labels**: a line `[COMPANY]` makes the names below it become `[COMPANY 1]`, `[COMPANY 2]`… (or use the
+  **New label…** button).
+- **Warning about what is left**: if something remains that could still help find the person (an address,
+  an age), Markinho warns you. Removing only the name is not enough.
+- **Mapping table** (optional): keeps, in a separate file, who `[PESSOA 1]` is, so you can undo it later.
+  Keep that file somewhere safe, away from the document.
+
+**Example:** "O réu João da Silva, CPF 123.456.789-09, mora na Rua das Flores, 123" becomes
+"O réu [PESSOA 1], CPF [CPF 1], mora na [ENDEREÇO 1]".
+
+**Important:** automatic anonymization is never 100%. **Always review** the result before sharing.
+
+## Paste and convert
+
+Copy text from a web page, Word or an e-mail and click **Paste** (or **Ctrl+Shift+V**): it becomes Markdown
+right away. If you copy an **image** (a screenshot), Markinho reads the text in it.
+
+**Example:** you took a screenshot of a table on a website. Copy it and click **Paste**.
+
+## Splitting and merging
+
+- **Split by headings** (Tools): cuts a big document into several files, one per chapter.
+- **Merge all into one .md** (Tools): the opposite, joins several into one.
+
+**Example:** a 300-page handout becomes 12 files, one per chapter, to study in parts.
+
+## Comparing two versions
+
+**Tools › Compare two versions…** shows what changed between two documents: what was added, removed and
+altered, word by word.
+
+**Example:** the supplier sent the "revised contract". Compare it with the previous one and see exactly what
+they changed.
+
+## Watched folder
+
+**Tools › Watched folder…**: you choose a folder, and every file that lands in it is converted by itself
+while Markinho is open (and what arrived while it was closed is converted when you open it).
+
+**Example:** point it to the folder where your scanner saves documents. Each scanned page becomes text
+automatically.
+
+## Using with AI assistants
+
+- **Export as AI skill** (Tools): turns a big document (a manual, a regulation) into a package that
+  assistants like Claude can consult in parts.
+- **AI assistants (MCP)** (Tools): lets programs such as Claude Desktop, Cursor or VS Code convert files
+  through Markinho — only in the folders you authorize, and only saving if you allow it.
+
+## Extra packs
+
+Some features used by few people come separately, to keep the installer smaller (**Tools › Extra packs…**):
+
+- **OCR extra languages**: reading scans in Spanish, French, German, Russian, Chinese and Arabic.
+- **Formulas and code** (COMPLETE edition): turning equations into editable text (LaTeX).
+
+Download the `.zip` file once (in your browser) and click **Install from a file…**. After that it works
+offline. The Windows installer also offers these packs during installation.
+
+## Privacy and confidentiality
+
+- **Nothing leaves your computer.** Markinho does not send documents, has no ads and does not "count" what
+  you do.
+- It **does not check for updates by itself**: from time to time it reminds you to look at the project page.
+- If something goes wrong, **Help › Create error report…** creates a file **without the content of your
+  documents** for you to send, if you want.
+- When you **paste** text into an online AI, then yes, the text goes to that service. For confidential
+  documents, anonymize first.
+
+## Common problems
+
+- **"No text recognized"**: the file is a scan and OCR is off, or the image is too poor. Check in the
+  settings that OCR is on and try **Maximum quality** mode.
+- **Wrong or missing accents**: open the **Fixes** tab and check; for scans, image quality matters a lot.
+- **The table came out messy**: try **Maximum quality** (in the COMPLETE edition the layout AI gets more
+  tables right) or export **tables only** to Excel.
+- **It took long to open the first time**: that is normal right after installing (Windows antivirus checks
+  the files). Click once and wait for the small "Opening Markinho…" window.
+- **Want a new version?** **Help › Check for updates…** opens the page with the versions.

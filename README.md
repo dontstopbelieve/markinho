@@ -633,6 +633,9 @@ estão em **Ajuda > Licenças de terceiros**, na pasta `licenses/` e em
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). O Markinho é independente e não é afiliado
 a esses projetos. Obrigado a todos os desenvolvedores!
 
+> **Primeira vez?** No programa, **Ajuda › Guia do Markinho** (ou a tecla **F1**) explica cada funcionalidade com
+> exemplos simples, em português, inglês e espanhol.
+
 ## Anonimizar dados pessoais
 
 Marque **Anonimizar dados pessoais** nas configurações (botão **Opções…** para escolher o quê) ou use

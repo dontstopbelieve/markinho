@@ -368,6 +368,81 @@ class UpdateDialog(QDialog):
 
 
 # --------------------------------------------------------------------------- #
+# Guia (Ajuda > Guia do Markinho, F1)
+# --------------------------------------------------------------------------- #
+def guide_markdown(lang: str | None = None) -> str:
+    """Texto do guia no idioma da interface (português se faltar o arquivo do idioma)."""
+    from .i18n import language
+
+    lang = lang or language()
+    base = Path(__file__).resolve().parent / "resources" / "guia"
+    for name in (f"guia_{lang}.md", "guia_pt.md"):
+        f = base / name
+        if f.is_file():
+            return f.read_text(encoding="utf-8")
+    return ""
+
+
+def guide_sections(md: str) -> list[tuple[str, str]]:
+    """(título, âncora) de cada assunto do guia (os “## …”)."""
+    import re
+    import unicodedata
+
+    out = []
+    for m in re.finditer(r"^## (.+)$", md, re.M):
+        title = m.group(1).strip()
+        slug = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+        out.append((title, re.sub(r"[^a-z0-9]+", "-", slug).strip("-")))
+    return out
+
+
+class GuideDialog(QDialog):
+    """Guia com exemplos simples: assuntos à esquerda, texto à direita. Funciona sem internet."""
+
+    def __init__(self, parent=None, lang: str | None = None):
+        import html
+        import re
+
+        import markdown as md_lib
+        from PySide6.QtWidgets import QSplitter, QTextBrowser
+
+        super().__init__(parent)
+        self.setWindowTitle(tr("Guia do Markinho"))
+        self.resize(980, 700)
+        text = guide_markdown(lang)
+        self.sections = guide_sections(text)
+        body = md_lib.markdown(text, extensions=["tables"])
+        # cada assunto ganha uma âncora para a lista da esquerda levar até ele
+        slugs = iter(a for _t, a in self.sections)
+        body = re.sub(r"<h2>", lambda m: f'<h2><a name="{html.escape(next(slugs, ""))}"></a>', body)
+        lay = QVBoxLayout(self)
+        split = QSplitter()
+        self.topics = QListWidget()
+        self.topics.setWordWrap(True)                     # títulos longos quebram a linha em vez de cortar
+        self.topics.setMinimumWidth(240)
+        for title, _anchor in self.sections:
+            self.topics.addItem(title)
+        self.topics.currentRowChanged.connect(self._go)
+        self.view = QTextBrowser()
+        self.view.setOpenExternalLinks(False)
+        self.view.document().setDefaultStyleSheet("h1{font-size:20px} h2{font-size:17px;margin-top:18px} "
+                                                  "code{background:palette(alternate-base)} p,li{line-height:140%}")
+        self.view.setHtml(body)
+        split.addWidget(self.topics)
+        split.addWidget(self.view)
+        split.setStretchFactor(1, 1)
+        split.setSizes([260, 720])
+        lay.addWidget(split, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def _go(self, row: int) -> None:
+        if 0 <= row < len(self.sections):
+            self.view.scrollToAnchor(self.sections[row][1])
+
+
+# --------------------------------------------------------------------------- #
 # Pacotes extras (modelos opcionais)
 # --------------------------------------------------------------------------- #
 class PacksDialog(QDialog):
