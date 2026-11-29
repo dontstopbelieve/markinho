@@ -9,10 +9,8 @@ def test_source_run_has_no_edition():
 def test_marker_and_hints(tmp_path, monkeypatch):
     marker = tmp_path / "edition.txt"
     monkeypatch.setattr(edition, "_marker", lambda: marker)
-    marker.write_text("leve")                      # edição antiga: agora é a PADRÃO
-    assert edition.current() is edition.PADRAO
-    assert edition.upgrade_hint("pandoc") == "" and "COMPLETA" in edition.upgrade_hint("docling")
     marker.write_text("padrao")
+    assert edition.current() is edition.PADRAO
     assert edition.upgrade_hint("pandoc") == "" and "COMPLETA" in edition.upgrade_hint("docling")
     marker.write_text("completa")
     assert edition.upgrade_hint("docling") == ""

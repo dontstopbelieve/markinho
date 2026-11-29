@@ -2,9 +2,6 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Edições do Markinho: PADRÃO e COMPLETA.
 
-Até 27/11/2026 havia também a LEVE (sem OCR nem Pandoc); ela foi juntada à PADRÃO. Um marcador antigo
-“leve” é lido como PADRÃO.
-
 Os instaladores são "fechados": cada um já traz os componentes da sua edição. A
 edição de um instalador fica gravada em `resources/edition.txt` na hora do build.
 Rodando pelo código-fonte, o Markinho informa o que estiver instalado.
@@ -48,7 +45,6 @@ COMPLETA = Edition("completa", "COMPLETA", tr("Tudo: inclui a IA de layout (Docl
     tr("MarkItDown (Microsoft)"),
 ))
 EDITIONS = {e.id: e for e in (PADRAO, COMPLETA)}
-_ALIASES = {"leve": "padrao"}          # edição antiga, juntada à PADRÃO
 
 # o que cada edição adiciona, para a mensagem "disponível na edição X"
 REQUIRES = {"pandoc": "padrao", "ocr": "padrao", "docling": "completa", "markitdown": "completa",
@@ -63,7 +59,7 @@ def current() -> Edition | None:
     """Edição do instalador, ou None quando roda pelo código-fonte."""
     try:
         mark = _marker().read_text(encoding="utf-8").strip().lower()
-        return EDITIONS.get(_ALIASES.get(mark, mark))
+        return EDITIONS.get(mark)
     except OSError:
         return None
 

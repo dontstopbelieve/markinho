@@ -46,7 +46,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# pip install markinho            -> edição PADRÃO (a LEVE foi juntada à PADRÃO em 27/11/2026)
+# pip install markinho            -> edição PADRÃO
 # pip install "markinho[completa]"-> edição COMPLETA
 padrao = []                       # mantido para quem já usava "markinho[padrao]"
 completa = ["docling>=2.0",

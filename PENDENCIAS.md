@@ -16,10 +16,10 @@ sistema, privacidade, anonimização (com avisos), cobertura de testes, decisão
 aberto e **licença AGPL-3.0 aplicada**. Instalador PADRÃO (Windows/Linux) gerado sem erros na execução
 #10 (commit dfc39ec, ainda sem a licença).
 
-Instaladores **LEVE e PADRÃO** (Windows e Linux) gerados sem erros em 16/11/2026, já com a licença
+Instaladores **PADRÃO** (Windows e Linux) gerados sem erros em 16/11/2026, já com a licença
 AGPL-3.0 e o ícone novo — falta o teste no Windows.
 
-Instaladores **LEVE e PADRÃO** gerados de novo em 26/11/2026 (execução 45912923298, commit 815c412), já com a
+Instaladores **PADRÃO** gerados de novo em 26/11/2026 (execução 45912923298, commit 815c412), já com a
 interface nova (UX A+B) e as 7 correções da anonimização — falta o teste no Windows.
 
 **Próximos passos, em ordem:**
@@ -43,9 +43,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       pulada com aviso). Vale também para o botão direito e a pasta monitorada.
 - [x] **Lembrete de atualização sem internet** (27/11/2026): a cada 60 dias (contando da data do instalador,
       `resources/build-date.txt`), nunca na 1ª semana; Ajuda > Procurar atualizações…; `--version` mostra o link.
-- [x] **Edições: de 3 para 2** (decidido em 27/11/2026): a LEVE foi juntada à PADRÃO (a diferença era só
-      OCR + Pandoc, ~50 MB, e a falta de OCR confundia). Ficam **PADRÃO** (recomendada) e **COMPLETA**.
-      Marcador antigo “leve” é lido como PADRÃO; o .deb da PADRÃO substitui o antigo `markinho-leve`.
+- [x] **Duas edições** (27/11/2026): **PADRÃO** (recomendada) e **COMPLETA**.
 - [~] **Teste público olmOCR-bench** (Allen AI, licença ODC-BY; só medição, nada no repositório), avaliador
       oficial. Motor Nativo (PADRÃO): **33,7% → 42,5%** em 27/11/2026, sem IA (OCR em paralelo, colunas bem
       juntas, tabelas sem linhas + colunas pelos corredores, cabeçalho/rodapé de página única). Por categoria:
@@ -142,7 +140,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       anonimização (janela, painel, termos de uso do instalador, PRIVACIDADE.md) e o “como está” dos
       termos; sem venda, o risco é menor, mas vale (opcional) um advogado revisar antes de divulgar.
       Também revisar PRIVACIDADE.md (LGPD).
-- [x] **Instaladores LEVE no GitHub** (14/11/2026, execução #3): Windows completo (ZIP, EXE portátil,
+- [x] **Instaladores no GitHub** (14/11/2026, execução #3): Windows completo (ZIP, EXE portátil,
       instalador .exe e .msi) e Linux (.deb, .tar.gz, teste do programa) ✓. Corrigidos: console do
       Windows sem UTF-8, coleta do MCP sem typer, caractere inválido no termos.rtf (WiX), ações do
       GitHub para Node.js 24, macOS 14/13 aposentados → macos-latest / macos-15-intel.
@@ -155,13 +153,13 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [ ] **Instaladores: falta** testar no computador do dono (Windows), rodar o macOS (`macos`) e a
       edição COMPLETA.
 - [x] **Rodar os instaladores no GitHub** (só o dono consegue, o repositório é privado):
-      Actions > Instaladores > Run workflow > “Edições”: `leve`, “Sistemas”: `linux,windows`
+      Actions > Instaladores > Run workflow > “Edições”: `padrao`, “Sistemas”: `linux,windows`
       (o macOS gasta 10× a cota; deixe para depois) > Run workflow. Ao terminar,
       os arquivos ficam em “Artifacts”, no fim da página da execução. Se falhar, abrir o job em
       vermelho e copiar a mensagem de erro.
       **Custo**: em repositório **privado** no plano gratuito são 2.000 min/mês de Actions, e o
       macOS conta 10× e o Windows 2×; o armazenamento de artefatos é de 500 MB. Uma execução com as
-      3 edições pode consumir a maior parte da cota e a COMPLETA (1–2 GB) não cabe no armazenamento.
+      duas edições pode consumir a maior parte da cota e a COMPLETA (1–2 GB) não cabe no armazenamento.
       Em repositório **público**, o Actions é gratuito e sem esse limite.
 - [x] **Conferir os testes automáticos** (Actions > Testes; verdes em 14/11). Para economizar a cota, agora rodam só
       no Linux e só quando o código muda; o Windows é opcional (Run workflow > marcar “windows”).
@@ -208,8 +206,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;
       imagem 1280×640 para **Settings › General › Social preview** (o dono envia); GIF curto gravado pelo dono
       (ex.: ScreenToGif); depois, se quiser, site no GitHub Pages. Mostrar as imagens para aprovação antes.
-- [ ] **Descrição “About” do repositório** ainda fala de 3 edições: o dono troca na engrenagem ⚙ ao lado de
-      About (texto sugerido: “… Edições PADRÃO (com OCR) e COMPLETA (com IA de layout offline).”).
+- [x] **Descrição “About” do repositório** atualizada pelo dono (29/11/2026): só PADRÃO e COMPLETA.
 
 - [x] **Críticas e sugestões** (29/11/2026): Ajuda > Críticas e sugestões… (GitHub com formulário guiado e
       versão/edição/sistema preenchidos, ou e-mail **markinhoconverter@gmail.com**); contato nas boas-vindas
@@ -259,7 +256,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       - Ficam em português de propósito: relatório de erro (é para o dono ler), marcadores do texto anonimizado
         ([PESSOA 1], CPF…), marcas dentro do Markdown (`<!-- página N -->`), nomes das opções do terminal.
       - Testes (`tests/test_i18n.py`): todo `tr()` tem tradução, mesmos `{0}`, sem sobras, `tr()` só com texto
-        literal e nunca em códigos internos (“auto”, “leve”…). Decisões não podem depender do texto traduzido
+        literal e nunca em códigos internos (“auto”, “padrao”…). Decisões não podem depender do texto traduzido
         (ver `core._NO_RETRY` e `report.STATES`).
       - Estrutura: `markinho/i18n.py` (`tr()`, chave = texto em português) + `markinho/locale/<idioma>.json`;
         idioma automático pelo sistema ou escolhido em Configurações > Aparência (reiniciar para aplicar).

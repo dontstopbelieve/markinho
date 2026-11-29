@@ -58,7 +58,7 @@ def test_tr_so_aceita_texto_literal():
 
 
 def test_codigos_internos_nao_sao_traduzidos():
-    """Nomes de pacote, valores de opção e sinais (“auto”, “leve”, “,”) não podem passar por tr()."""
+    """Nomes de pacote, valores de opção e sinais (“auto”, “padrao”, “,”) não podem passar por tr()."""
     ruins = [k for k in _keys() if re.fullmatch(r"[a-z_0-9]+|[^A-Za-zÀ-ú]{0,3}", k)]
     assert not ruins, ruins
 

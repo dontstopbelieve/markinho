@@ -6,8 +6,8 @@ Lido automaticamente pelo Claude Code no início de cada sessão. Mantenha curto
 
 **Markinho — Conversor Markdown** (nome definido em 13/11/2026): conversor de documentos para
 Markdown e de Markdown para outros formatos, com interface gráfica (PySide6) e linha de comando.
-**Tudo roda no computador do usuário; nenhum documento vai para a internet.** Duas edições (PADRÃO e
-COMPLETA; a LEVE foi juntada à PADRÃO em 27/11/2026). **Decidido em 16/11/2026:** gratuito e aberto sob **AGPL-3.0** (aplicada: LICENSE, cabeçalho SPDX nos .py),
+**Tudo roda no computador do usuário; nenhum documento vai para a internet.** Duas edições: PADRÃO e
+COMPLETA. **Decidido em 16/11/2026:** gratuito e aberto sob **AGPL-3.0** (aplicada: LICENSE, cabeçalho SPDX nos .py),
 “como está”, sem obrigação de atualizações; **não aceita código de terceiros** (o dono é o único autor,
 para poder oferecer licença comercial no futuro).
 
@@ -62,7 +62,7 @@ markinho/
   models.py        modelos de IA offline (pasta do usuário / embutidos na COMPLETA)
   packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e
                    instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece
-  edition.py       edições PADRÃO / COMPLETA (marca gravada no build; “leve” antiga = PADRÃO)
+  edition.py       edições PADRÃO / COMPLETA (marca gravada no build)
   credits.py       créditos e textos de licença (Ajuda > Sobre)
   gui.py           interface: fila, comparar com original, configurações, exportar, MCP…
   quick.py         botão direito “Converter para Markdown aqui” (sem a janela; configurações salvas)

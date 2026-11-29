@@ -490,8 +490,7 @@ def build_deb() -> Path:
     if langs:   # OCR do sistema (Tesseract), com os idiomas da edição
         depends += ", tesseract-ocr, tesseract-ocr-por"
         recommends = "Recommends: " + ", ".join(f"tesseract-ocr-{DEB_LANG[x]}" for x in langs if x != "por") + "\n"
-    # “markinho-leve” continua aqui: o pacote da antiga LEVE é substituído ao instalar este
-    others = [f"markinho-{e}" for e in ("leve", "padrao", "completa") if e != EDITION]
+    others = [f"markinho-{e}" for e in ("padrao", "completa") if e != EDITION]
     (root / "DEBIAN" / "control").write_text(f"""Package: {pkg}
 Version: {VERSION}
 Section: text
@@ -569,7 +568,7 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[0] == "--edition":
         if len(argv) < 2 or argv[1] not in EDITION_FILE:
-            print("edição inválida. Use: padrao ou completa (a leve foi juntada à padrao)")
+            print("edição inválida. Use: padrao ou completa")
             return 2
         EDITION, argv = argv[1], argv[2:]
     targets = all_targets() if argv == ["all"] else argv

@@ -48,12 +48,12 @@ jobs:
           MAC_INTEL: ${{ github.event.inputs.mac_intel }}
           EVENT: ${{ github.event_name }}
         run: |
-          # aceita maiúsculas, espaços e acento (ex.: "Padrão, Completa"); “leve” (edição antiga) vira “padrao”;
+          # aceita maiúsculas, espaços e acento (ex.: "Padrão, Completa");
           # recusa valores desconhecidos
           tojson() { python3 -c 'import sys,json,unicodedata
           ok=set(sys.argv[1].split(","))
           t=unicodedata.normalize("NFKD",sys.stdin.read().lower()).encode("ascii","ignore").decode()
-          v=list(dict.fromkeys({"leve":"padrao"}.get(x.strip(),x.strip()) for x in t.split(",") if x.strip()))
+          v=list(dict.fromkeys(x.strip() for x in t.split(",") if x.strip()))
           bad=[x for x in v if x not in ok]
           if bad or not v: sys.exit("valor desconhecido: "+", ".join(bad or ["(vazio)"])+" (use: "+", ".join(sorted(ok))+")")
           print(json.dumps(v))' "$1"; }
