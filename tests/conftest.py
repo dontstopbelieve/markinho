@@ -32,3 +32,14 @@ def _registros_de_lote_isolados(monkeypatch, tmp_path_factory):
 
     d = tmp_path_factory.mktemp("lotes")
     monkeypatch.setattr(batch, "records_dir", lambda: d)
+
+
+@pytest.fixture(autouse=True)
+def _erros_da_sessao_limpos():
+    """Os erros guardados para o relatório não passam de um teste para outro (a janela de críticas marca
+    “levar o relatório” sozinha quando há erro)."""
+    from markinho import diagnostics
+
+    diagnostics._ERRORS.clear()
+    yield
+    diagnostics._ERRORS.clear()

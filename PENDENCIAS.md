@@ -203,6 +203,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
+- [ ] **Vitrine da página do GitHub** (pedido em 29/11/2026, deixado para depois): banner com o logo
+      (a partir de `packaging/icons/markinho.svg`), prints da janela (Simples, Completo, Ver original ao lado; só
+      com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;
+      imagem 1280×640 para **Settings › General › Social preview** (o dono envia); GIF curto gravado pelo dono
+      (ex.: ScreenToGif); depois, se quiser, site no GitHub Pages. Mostrar as imagens para aprovação antes.
+- [ ] **Descrição “About” do repositório** ainda fala de 3 edições: o dono troca na engrenagem ⚙ ao lado de
+      About (texto sugerido: “… Edições PADRÃO (com OCR) e COMPLETA (com IA de layout offline).”).
+
 - [x] **Críticas e sugestões** (29/11/2026): Ajuda > Críticas e sugestões… (GitHub com formulário guiado e
       versão/edição/sistema preenchidos, ou e-mail **markinhoconverter@gmail.com**); contato nas boas-vindas
       dos modos Simples e Completo e no Assistente inicial; formulários `.github/ISSUE_TEMPLATE` revistos;
