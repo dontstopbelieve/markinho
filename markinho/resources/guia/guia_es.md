@@ -1,6 +1,6 @@
 # Guía de Markinho
 
-Esta guía explica, con calma y con ejemplos, qué hace cada parte de Markinho y cuándo vale la pena usarla.
+Esta guía muestra qué hace cada parte de Markinho y cuándo usarla, con un ejemplo en cada tema.
 Haga clic en un tema de la lista lateral para ir directo a él.
 
 ## Qué es Markinho y por qué usarlo
@@ -8,7 +8,7 @@ Haga clic en un tema de la lista lateral para ir directo a él.
 Markinho transforma documentos (PDF, Word, Excel, PowerPoint, páginas web, fotos, escaneados…) en
 **Markdown**: un texto simple, organizado con títulos, listas y tablas, que cualquier programa entiende.
 
-**¿Por qué es útil?**
+**Para qué sirve:**
 
 - **Para usar con IA** (ChatGPT, Claude, Gemini…): la IA entiende mucho mejor un texto limpio que un PDF.
   Ejemplo: tiene un contrato de 40 páginas en PDF y quiere que la IA resuma las cláusulas de penalización.
@@ -176,7 +176,7 @@ partes.
 **Herramientas › Comparar dos versiones…** muestra qué cambió entre dos documentos: lo que entró, lo que
 salió y lo que se modificó, palabra por palabra.
 
-**Ejemplo:** el proveedor mandó el "contrato revisado". Compárelo con el anterior y vea exactamente qué
+**Ejemplo:** el proveedor mandó el "contrato revisado". Compárelo con el anterior y vea qué
 cambiaron.
 
 ## Carpeta vigilada
@@ -245,7 +245,7 @@ funciona sin internet. El instalador de Windows también ofrece estos paquetes d
 
 ## Críticas y sugerencias
 
-¿Algo le resultó confuso, echó de menos una función o encontró un error? ¡Cuéntenos! Así mejora Markinho.
+Si algo le resultó confuso, echó de menos una función o apareció un error, cuéntenos.
 
 - **Ayuda › Críticas y sugerencias…** abre una ventanita con dos caminos:
   - **GitHub** (necesita una cuenta gratuita): abre un formulario con la versión y el sistema ya completados.

@@ -1,6 +1,6 @@
 # Como colaborar com o Markinho
 
-Obrigado pelo interesse! Antes de tudo, leia isto:
+Obrigado pelo interesse. Antes de começar, leia isto:
 
 ## Código de terceiros não é aceito
 

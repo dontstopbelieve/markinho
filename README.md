@@ -5,25 +5,25 @@
 
 ## O conversor para documentos sigilosos
 
-Contratos, processos, prontuários, folhas de pagamento, balanços: o Markinho transforma esses documentos em
-texto limpo (Markdown) — para salvar, copiar para a IA, exportar para Word/PDF/Excel — **sem que nenhum deles
-saia do seu computador**. Funciona com a internet desligada, não tem telemetria e não depende de nenhuma
-empresa externa. Interface gráfica e linha de comando, em **português, inglês e espanhol**.
+O Markinho transforma contratos, processos, prontuários, folhas de pagamento e balanços em texto limpo
+(Markdown), que você salva, cola numa IA ou exporta para Word, PDF ou Excel. **Os documentos não saem do seu
+computador**: o programa funciona com a internet desligada, não coleta dados de uso e não depende de nenhuma
+empresa. Tem janela e linha de comando, em **português, inglês e espanhol**.
 
-### Por que isso importa
+### Onde ficam os seus documentos
 
-Muitos conversores “inteligentes” mandam o arquivo para um servidor de outra empresa. A partir daí você não
-controla mais onde ele fica, quem lê, por quanto tempo é guardado ou se é usado para treinar IA — um problema
-real para quem lida com dados de clientes, pacientes ou funcionários (sigilo profissional, LGPD, GDPR).
+Muitos conversores com IA mandam o arquivo para o servidor de outra empresa. Depois disso, você não controla
+onde ele fica, quem lê, por quanto tempo é guardado nem se ele vai servir para treinar IA. Para quem lida com
+dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profissional, na LGPD e no GDPR.
 
 | | Documento sai do computador? | Precisa de placa de vídeo? | Janela fácil (sem programar)? | Anonimiza dados pessoais? |
 |---|:---:|:---:|:---:|:---:|
 | Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…) | **sim** — vai para a empresa | — | — | não |
 | Modelos de IA locais (olmOCR, Qwen-VL, GOT-OCR) | não | sim, potente | não | não |
 | Conversores com IA (Marker, MinerU) | não | melhor com | não | não |
-| **Markinho** | **não — verificado** | **não** | **sim** | **sim** (CPF, CNPJ, nomes, PJe/SEI) |
+| **Markinho** | **não** (testado) | **não** | **sim** | **sim** (CPF, CNPJ, nomes, PJe/SEI) |
 
-### Sigilo verificado, não só prometido
+### Como o sigilo é testado
 
 - **Testado sem internet a cada mudança:** no GitHub, os testes de conversão rodam numa máquina **sem rede
   nenhuma** (PDF, escaneado com OCR, Word, Excel, formatos antigos, anonimização e exportação para 9 formatos).
@@ -34,19 +34,19 @@ real para quem lida com dados de clientes, pacientes ou funcionários (sigilo pr
 - **Código aberto (AGPL-3.0):** qualquer pessoa pode conferir o que o programa faz. Detalhes em
   [PRIVACIDADE.md](PRIVACIDADE.md) e [SEGURANCA.md](SEGURANCA.md).
 
-### Qualidade, com honestidade
+### Qualidade medida
 
 No teste público [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (Allen AI), a edição
-PADRÃO — que roda em qualquer computador, sem IA, a ~0,5 s por página — tirou **cerca de 46%** (42,5% antes das
-melhorias de cabeçalhos e colunas de 27/11/2026), e a COMPLETA, com IA de layout que também roda no computador, **53,5%**. Empata com
-os melhores em **não perder texto** (99,5%) e fica atrás dos programas com IA pesada em fórmulas matemáticas e
-escaneados muito antigos. Os líderes do teste usam IA com placa de vídeo ou serviços na nuvem (que mandam o
-documento para fora).
+PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página, tirou **cerca de 46%** (eram 42,5%
+antes das melhorias de cabeçalhos e colunas de 27/11/2026). A COMPLETA, com IA de layout rodando no próprio
+computador, tirou **53,5%**. Em **não perder texto**, o Markinho empata com os melhores (99,5%); em fórmulas
+matemáticas e escaneados muito antigos, fica atrás dos programas com IA pesada. Os primeiros colocados usam IA
+com placa de vídeo ou serviços na nuvem, que mandam o documento para fora.
 
-O Markinho reúne num só programa ideias do [markitdown](https://github.com/microsoft/markitdown), do
+O Markinho junta num só programa ideias do [markitdown](https://github.com/microsoft/markitdown), do
 [Docling](https://github.com/docling-project/docling), do [Marker](https://github.com/datalab-to/marker), do
-[Pandoc](https://pandoc.org) e do [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm) (sem copiar código) e
-já vem com soluções para os problemas mais comuns de conversão.
+[Pandoc](https://pandoc.org) e do [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm), sem copiar código deles.
+A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra o que ele resolve.
 
 ## Edições
 
@@ -82,9 +82,9 @@ já vem com soluções para os problemas mais comuns de conversão.
   letra miúda (no Windows, o modo *Máxima qualidade* usa modelos mais precisos).
   O **Pandoc** exporta para **21** formatos (Word, PDF, EPUB, ODT, PowerPoint, LaTeX, RTF…). Tem ainda
   correção de caracteres, pedaços e skills para IA, servidor MCP e o menu do botão direito no Windows.
-- **COMPLETA — PADRÃO + IA de layout.** O **Docling** entende a página como uma pessoa: ordem de leitura
-  em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet**
-  (os modelos vêm no instalador — por isso o tamanho). Traz também o MarkItDown (Microsoft). É mais lenta
+- **COMPLETA — PADRÃO + IA de layout.** O **Docling** analisa a página com IA para acertar a ordem de leitura
+  em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet**, porque os
+  modelos vêm no instalador (por isso o tamanho). Traz também o MarkItDown (Microsoft). É mais lenta
   em PDFs: a IA usa muito o processador.
 
 Para mudar de edição, instale a outra **por cima**: ela substitui a atual e as configurações
@@ -119,11 +119,11 @@ marque **Desbloquear** > **OK**, e só então extraia.
 
 **Botão direito no Windows** (instalador `.exe`): selecione um ou vários arquivos > **Markinho** >
 - **Converter para Markdown…**: pergunta onde salvar (com vários arquivos, só a pasta), mostra uma
-  janelinha com a porcentagem — que pode ser ocultada ou desligada — e avisa ao terminar, com
+  janelinha com a porcentagem (dá para ocultá-la ou desligá-la) e avisa ao terminar, com
   “Abrir arquivo” e “Abrir pasta”.
 - **Converter para Markdown aqui**: igual, mas sem perguntar: grava o `.md` ao lado de cada arquivo.
 - **Abrir no Markinho**: abre os arquivos na fila do programa (uma janela só, mesmo com vários arquivos).
-- Em arquivos **.md**: **Converter Markdown para…** escolhe o formato (Word — inclusive ABNT —, PDF,
+- Em arquivos **.md**: **Converter Markdown para…** escolhe o formato (Word, inclusive ABNT, PDF,
   HTML, ODT, EPUB…) e onde salvar, com a mesma janelinha de andamento e o aviso de concluído.
 
 Todas usam as configurações salvas no programa (modo, imagens, correção, padrão de nome).
@@ -319,7 +319,7 @@ interrompidos**, ligado por padrão):
 Como funciona: enquanto o lote roda, a **pasta interna do Markinho** (não a sua pasta de saída) guarda um
 registro com a **impressão digital (SHA-256)** de cada arquivo e das configurações usadas. Se o lote cair no
 meio, rodar de novo pula o que já ficou pronto e refaz o resto. **Quando o lote termina sem erros, o registro
-é apagado** — nada fica sobrando. (A pasta monitorada guarda o dela, também só na pasta interna, para lembrar
+é apagado**, sem deixar arquivos para trás. (A pasta monitorada guarda o dela, também só na pasta interna, para lembrar
 o que já converteu.) Os arquivos são gravados de forma **atômica** (primeiro num temporário, depois
 trocados): uma queda nunca deixa um arquivo pela metade. Por privacidade, o registro **não guarda o nome nem
 o caminho dos arquivos originais** (só impressões digitais), então a pasta de saída pode ser compartilhada,
@@ -623,7 +623,7 @@ Segurança: veja [SEGURANCA.md](SEGURANCA.md) (verificações já feitas e como 
 
 ## Críticas e sugestões
 
-Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte — críticas também são bem-vindas.
+Se algo ficou confuso, faltou uma função ou apareceu um erro, conte. Críticas também são bem-vindas.
 
 - **No programa:** **Ajuda > Críticas e sugestões…** (também nas telas de boas-vindas). Abre o formulário do
   GitHub ou o seu programa de e-mail já com a versão, a edição e o sistema; **nada é enviado pelo Markinho**
@@ -641,8 +641,8 @@ Não anexe documentos sigilosos. Ideias são muito bem-vindas, mas contribuiçõ
 ## Apoie o Markinho
 
 O Markinho é gratuito e continuará gratuito. Se ele foi útil e você quiser agradecer, pode fazer
-uma doação de qualquer valor por **Pix**. É totalmente **opcional** e **não cria nenhuma obrigação**
-de suporte, correções ou novas versões — o projeto continua “como está”.
+uma doação de qualquer valor por **Pix**. A doação é **opcional** e **não cria nenhuma obrigação**
+de suporte, correções ou novas versões: o projeto continua “como está”.
 
 <img src="markinho/resources/apoie-pix.png" alt="QR Code do Pix para apoiar o Markinho" width="200">
 
@@ -670,7 +670,7 @@ Markinho** mostra os créditos, com autores, licenças e links, além dos projet
 ideias (markitdown, Docling, Marker, Pandoc, Unstructured…). Os textos completos das licenças
 estão em **Ajuda > Licenças de terceiros**, na pasta `licenses/` e em
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). O Markinho é independente e não é afiliado
-a esses projetos. Obrigado a todos os desenvolvedores!
+a esses projetos. Obrigado a quem desenvolve cada um deles.
 
 > **Primeira vez?** No programa, **Ajuda › Guia do Markinho** (ou a tecla **F1**) explica cada funcionalidade com
 > exemplos simples, em português, inglês e espanhol.

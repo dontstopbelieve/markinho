@@ -214,8 +214,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [x] **Auditoria visual com o unslop** (01/12/2026, aprovada pelo dono): ícones Lucide (ISC/MIT) no lugar de
       emojis, selo offline só no cabeçalho, Completo sem repetições, etapas sem caixa azul, menos negrito,
       Visualização como folha de papel. Commit d64b107.
-- [ ] **Revisar os textos** (README, guia, vitrine) contra vícios de “texto de IA” (ideias do stop-slop /
-      no-ai-slop, adaptadas ao português, sem copiar).
+- [x] **Revisar os textos** (01/12/2026; ideias do stop-slop / no-ai-slop adaptadas ao português, sem copiar):
+      README (topo reescrito: sem “Por que isso importa”, “não só prometido”, “com honestidade”, travessões
+      40→26, Docling sem “entende como uma pessoa”), guia pt/en/es (abertura, pergunta-título, final de
+      efeito), CONTRIBUTING e duas telas com “!”. Falta, quando houver: a vitrine.
 - [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
       (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
 

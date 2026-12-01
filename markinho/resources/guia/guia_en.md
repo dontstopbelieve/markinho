@@ -1,6 +1,6 @@
 # Markinho guide
 
-This guide explains, calmly and with examples, what each part of Markinho does and when it is worth using.
+This guide shows what each part of Markinho does and when to use it, with an example for each topic.
 Click a topic in the list on the side to jump to it.
 
 ## What Markinho is and why use it
@@ -8,7 +8,7 @@ Click a topic in the list on the side to jump to it.
 Markinho turns documents (PDF, Word, Excel, PowerPoint, web pages, photos, scans…) into **Markdown**: plain
 text organized with headings, lists and tables, that any program understands.
 
-**Why is that useful?**
+**What it is for:**
 
 - **To use with AI** (ChatGPT, Claude, Gemini…): AI understands clean text much better than a PDF.
   Example: you have a 40-page contract in PDF and want the AI to summarize the penalty clauses. Convert it
@@ -171,7 +171,7 @@ right away. If you copy an **image** (a screenshot), Markinho reads the text in 
 **Tools › Compare two versions…** shows what changed between two documents: what was added, removed and
 altered, word by word.
 
-**Example:** the supplier sent the "revised contract". Compare it with the previous one and see exactly what
+**Example:** the supplier sent the "revised contract". Compare it with the previous one and see what
 they changed.
 
 ## Watched folder
@@ -238,7 +238,7 @@ offline. The Windows installer also offers these packs during installation.
 
 ## Feedback and suggestions
 
-Found something confusing, missed a feature or ran into an error? Tell us! That is how Markinho gets better.
+If something was confusing, a feature was missing or an error showed up, tell us.
 
 - **Help › Feedback and suggestions…** opens a small window with two ways:
   - **GitHub** (needs a free account): opens a form with the version and system already filled in. The

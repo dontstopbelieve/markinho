@@ -1800,7 +1800,7 @@ class AboutDialog(QDialog):
         insp = "".join(f'<tr><td><a href="{c.url}">{html.escape(c.name)}</a></td><td>{html.escape(c.author)}</td>'
                        f"<td>{html.escape(c.role)}</td></tr>" for c in INSPIRED_BY)
         cred.setHtml(
-            tr("<h3>Obrigado!</h3><p>O Markinho existe graças ao trabalho generoso destas pessoas e projetos.</p>"
+            tr("<h3>Agradecimentos</h3><p>O Markinho usa o trabalho destas pessoas e projetos.</p>"
             "<h4>Componentes incluídos</h4>"
             "<p style='color:gray'>✔ = presente nesta edição. Usados conforme suas licenças (textos na aba "
             "<b>Licenças</b>).</p>"
@@ -3636,7 +3636,7 @@ class MainWindow(QMainWindow):
             if on:
                 winshell.register()
                 QMessageBox.information(self, tr("Botão direito do Windows"),
-                                        tr("Pronto! Clique com o botão direito num PDF, Word, Excel ou imagem > Markinho.\n\n"
+                                        tr("Pronto. Clique com o botão direito num PDF, Word, Excel ou imagem > Markinho.\n\n"
                                         "No Windows 11, o menu fica em “Mostrar mais opções”. Se você mover a pasta do "
                                         "Markinho de lugar, ligue esta opção de novo."))
             else:
