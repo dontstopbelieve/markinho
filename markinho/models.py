@@ -34,9 +34,11 @@ def bundled_models_dir() -> Path | None:
     if env:
         return Path(env)
     if getattr(sys, "frozen", False):
-        portable = Path(sys.executable).parent / "models"
-        if portable.is_dir():
-            return portable
+        exe = Path(sys.executable).parent
+        # no macOS os modelos ficam em Markinho.app/Contents/Resources (a pasta MacOS é só para programas)
+        for folder in (exe / "models", exe.parent / "Resources" / "models"):
+            if folder.is_dir():
+                return folder
     return None
 
 

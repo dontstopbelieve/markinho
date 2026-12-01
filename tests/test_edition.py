@@ -20,3 +20,24 @@ def test_editions_are_cumulative():
     assert set(edition.PADRAO.features) < set(edition.COMPLETA.features)
     assert list(edition.EDITIONS) == ["padrao", "completa"]
     assert any("OCR" in f for f in edition.PADRAO.features) and any("Pandoc" in f for f in edition.PADRAO.features)
+
+
+def test_modelos_embutidos_no_windows_linux_e_mac(tmp_path, monkeypatch):
+    """COMPLETA: modelos ao lado do programa (Windows/Linux) ou em Markinho.app/Contents/Resources (macOS)."""
+    import sys
+
+    from markinho import models
+
+    monkeypatch.delenv("MARKINHO_MODELS", raising=False)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    win = tmp_path / "Markinho"
+    (win / "models").mkdir(parents=True)
+    monkeypatch.setattr(sys, "executable", str(win / "Markinho.exe"))
+    assert models.bundled_models_dir() == win / "models"
+    mac = tmp_path / "Markinho.app" / "Contents"
+    (mac / "MacOS").mkdir(parents=True)
+    (mac / "Resources" / "models").mkdir(parents=True)
+    monkeypatch.setattr(sys, "executable", str(mac / "MacOS" / "Markinho"))
+    assert models.bundled_models_dir() == mac / "Resources" / "models"
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "vazio" / "Markinho"))
+    assert models.bundled_models_dir() is None

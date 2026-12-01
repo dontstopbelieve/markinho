@@ -142,6 +142,17 @@ jobs:
         run: pip install -r requirements-${{ matrix.edition }}.txt pyinstaller
       - name: App, ZIP e DMG
         run: python packaging/build.py --edition ${{ matrix.edition }} app zip dmg
+      - name: Teste rápido do programa empacotado
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          APP=build/dist-${{ matrix.edition }}/Markinho.app
+          codesign --verify --deep --strict "$APP"      # assinatura local íntegra (senão: “app danificado”)
+          "$APP/Contents/MacOS/markinho-cli" --version
+          "$APP/Contents/MacOS/markinho-cli" --engines
+          "$APP/Contents/MacOS/markinho-cli" exemplos/relatorio.docx -t pdf -o /tmp/teste.pdf
+          "$APP/Contents/MacOS/markinho-cli" exemplos/relatorio.pdf --opt ocr=force --opt ocr_backend=rapidocr -o /tmp/ocr.md
+          grep -q "Relatório" /tmp/ocr.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: markinho-${{ matrix.edition }}-${{ matrix.os }}
