@@ -201,6 +201,22 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
+- [x] **`--json` no terminal** (01/12/2026): resumo único em JSON para assistentes de IA (arquivos, saída,
+      avisos, páginas a revisar, erros, anonimização, skill), códigos de saída 0/1/2, `--engines --json`; a skill
+      ensina a usar. Ideia do CLI-Anything (HKUDS), código próprio (`cli_json.py`).
+- [ ] **CLI-Hub** (catálogo do CLI-Anything, muito visitado por quem usa assistentes de IA): divulgar o
+      Markinho lá **depois** da primeira versão publicada e de ele ser instalável por um comando (ex.: `pip`).
+      Junto com a vitrine do GitHub.
+- [ ] **Auditoria visual com o unslop** (`heydamir/unslop`, CC BY 4.0; ferramenta de trabalho, nada vai para o
+      programa): apontar o “visual de IA” nas janelas — principalmente **emojis em botões e rótulos**
+      (📄 📋 🔒 💡 🐞 ✉ 💬) — e propor a direção visual; mostrar antes/depois para aprovação; adaptar à mão para o
+      Qt. Sem gerar imagens por serviços pagos. Depois, usar a mesma direção na vitrine. Se usado, creditar em
+      `INSPIRED_BY`.
+- [ ] **Revisar os textos** (README, guia, vitrine) contra vícios de “texto de IA” (ideias do stop-slop /
+      no-ai-slop, adaptadas ao português, sem copiar).
+- [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
+      (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
+
 - [ ] **Vitrine da página do GitHub** (pedido em 29/11/2026, deixado para depois): banner com o logo
       (a partir de `packaging/icons/markinho.svg`), prints da janela (Simples, Completo, Ver original ao lado; só
       com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;

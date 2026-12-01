@@ -96,6 +96,7 @@ markinho/
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
   sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
   __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
+  cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
                    windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
 tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste

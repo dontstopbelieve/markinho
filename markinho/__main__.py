@@ -87,6 +87,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--ext", default=".md", choices=[".md", ".markdown", ".txt"], help=tr("extensão do Markdown"))
     ap.add_argument("--se-existir", default="suffix", choices=["suffix", "overwrite", "skip"],
                     help=tr("arquivo já existe: suffix (acrescenta _2), overwrite (substitui) ou skip (pula)"))
+    ap.add_argument("--json", action="store_true",
+                    help=tr("para assistentes de IA: no fim, mostra só um resumo em JSON (arquivos, saída, avisos, "
+                            "páginas a revisar, erros); sem -o, o texto vai dentro do JSON. Saída 0 = tudo certo, "
+                            "1 = algum arquivo falhou"))
     ap.add_argument("--engines", action="store_true", help=tr("lista motores, OCR e formatos disponíveis"))
     ap.add_argument("--download-models", choices=["docling", "marker", "ppocr"],
                     help=tr("baixa os modelos de IA para uso offline"))
@@ -195,6 +199,13 @@ def cli(argv: list[str]) -> int:
             print(tr('erro: {0}').format(exc), file=sys.stderr)
             return 1
         return 0
+    if args.engines and args.json:
+        import json as _json
+
+        from .cli_json import engines_dict
+
+        print(_json.dumps(engines_dict(), ensure_ascii=False, indent=2))
+        return 0
     if args.engines:
         from . import ocr
         from .models import models_dir, status
@@ -265,6 +276,9 @@ def cli(argv: list[str]) -> int:
         multi = False
     manifest = cfg = None
     counts = {"ok": 0, "pulados": 0, "erro": 0}
+    from .cli_json import JsonReport
+
+    report = JsonReport() if args.json else None
     if args.retomar:
         if args.skill is not None or not multi or out is None or (args.chunks and not args.output):
             ap.error(tr("--retomar precisa de uma pasta de saída (-o pasta/) e não funciona com --skill"))
@@ -278,7 +292,7 @@ def cli(argv: list[str]) -> int:
         if args.anonimizar_lista:
             anon_list = file_hash(args.anonimizar_lista)
         cfg = config_key({k: v for k, v in vars(args).items()
-                          if k not in ("arquivos", "output", "retomar", "report", "gui", "version")}
+                          if k not in ("arquivos", "output", "retomar", "report", "gui", "version", "json")}
                          | {"anon_list": anon_list})
     if multi and out:
         out.mkdir(parents=True, exist_ok=True)
@@ -291,10 +305,15 @@ def cli(argv: list[str]) -> int:
                 print(tr('erro: {0}').format(exc), file=sys.stderr)
                 status = 1
                 counts["erro"] += 1
+                if report is not None:
+                    report.error(f, str(exc))
                 continue
             if manifest.is_done(f, sha, cfg):
                 print(tr("{0}: já convertido e sem mudanças — pulado").format(f), file=sys.stderr)
                 counts["pulados"] += 1
+                if report is not None:
+                    report.skipped(f, "unchanged", out / manifest.output_name(f, cfg) if manifest.output_name(f, cfg)
+                                   else None)
                 continue
         engine, eng_opts = args.engine, dict(opts)
         if args.modo and args.engine == "auto":      # o modo escolhe o motor, a menos que -e seja dado
@@ -309,6 +328,8 @@ def cli(argv: list[str]) -> int:
             res = convert(f, engine, eng_opts, fix, output, fallback=args.engine == "auto")
         except ConversionError as exc:
             print(tr('erro: {0}').format(exc), file=sys.stderr)
+            if report is not None:
+                report.error(f, str(exc))
             if manifest is not None:
                 manifest.fail(f, sha, cfg, str(exc))
                 counts["erro"] += 1
@@ -324,6 +345,8 @@ def cli(argv: list[str]) -> int:
             print(f"--- {f} ({res.converter})\n{res.fix_report.to_markdown()}\n", file=sys.stderr)
         if args.skill is not None:
             skill_docs.append((res.metadata.get("title") or res.title or Path(f).stem, res.markdown))
+            if report is not None:
+                report.ok(f, res)
             continue
         if out is None and args.chunks:      # pedaços direto na tela
             from .chunker import chunk_markdown, to_json, to_jsonl
@@ -331,14 +354,23 @@ def cli(argv: list[str]) -> int:
             chunks = chunk_markdown(res.markdown, args.chunk_size, args.chunk_overlap, args.chunk_by,
                                     source=Path(f).name)
             meta = {**res.metadata, "source": Path(f).name}
+            if report is not None:
+                import json as _json
+
+                report.ok(f, res, chunks=_json.loads(to_json(chunks, meta)))
+                continue
             sys.stdout.write(to_jsonl(chunks, meta) if args.chunks == "jsonl" else to_json(chunks, meta))
             continue
         if out is None:
-            sys.stdout.write(res.markdown)
+            n = 0
+            if report is None:
+                sys.stdout.write(res.markdown)
             if res.assets and output.images == "folder":
                 n = write_assets(res.markdown, res.assets, Path.cwd())
                 if n:
                     print(tr('{0} imagem(ns) salva(s) em ./{1}/').format(n, next(iter(res.assets)).split('/')[0]), file=sys.stderr)
+            if report is not None:
+                report.ok(f, res, markdown=res.markdown, images=n or None)
             continue
         if multi:   # vários arquivos numa pasta: nome pelo padrão (--nome), na ordem da linha de comando
             ctx = NameContext.from_result(Path(f), title=res.metadata.get("title") or res.title, engine=res.engine)
@@ -356,6 +388,8 @@ def cli(argv: list[str]) -> int:
                 manifest.start(f, sha, cfg, name)
             elif target.exists() and naming.conflict == "skip":
                 print(tr('{0}: {1} já existe — pulado').format(f, target), file=sys.stderr)
+                if report is not None:
+                    report.skipped(f, "exists", target)
                 continue
         else:
             target = out
@@ -374,17 +408,22 @@ def cli(argv: list[str]) -> int:
                 partial.unlink(missing_ok=True)
                 print(tr('erro ao exportar {0}: {1}').format(f, exc), file=sys.stderr)
                 status = 1
+                if report is not None:
+                    report.error(f, str(exc))
                 if manifest is not None:
                     manifest.finish(f, False, str(exc))
                     counts["erro"] += 1
                 continue
             print(f"{f} -> {target} ({res.converter} → {via})", file=sys.stderr)
+            if report is not None:
+                report.ok(f, res, target, format=args.to, exported_with=via)
         else:
             from .batch import atomic_write
 
             md, files = rename_assets(res.markdown, res.assets, target.stem)   # pasta de imagens acompanha o nome
             atomic_write(target, md)
             n = write_assets(md, files, target.parent)
+            table = None
             if args.anonimizar_tabela and res.anon_report is not None:
                 from .anonymize import write_mapping
 
@@ -394,6 +433,8 @@ def cli(argv: list[str]) -> int:
                           .format(table), file=sys.stderr)
             extra = tr(', {0} imagem(ns)').format(n) if n else ""
             print(f"{f} -> {target} ({res.converter}{extra})", file=sys.stderr)
+            if report is not None:
+                report.ok(f, res, target, images=n or None, mapping=str(table) if table else None)
         if manifest is not None:
             manifest.finish(f, True)
             counts["ok"] += 1
@@ -404,11 +445,16 @@ def cli(argv: list[str]) -> int:
             print(tr("o registro do lote ficou guardado para retomar: rode o mesmo comando de novo"),
                   file=sys.stderr)
     if args.skill is not None and skill_docs:
-        status = max(status, _write_skill(skill_docs, args.skill, out))
+        code, skill_path = _write_skill(skill_docs, args.skill, out)
+        status = max(status, code)
+        if report is not None:
+            report.extra["skill"] = str(skill_path) if skill_path else None
+    if report is not None:
+        report.dump()
     return status
 
 
-def _write_skill(docs: list[tuple[str, str]], name: str, out: Path | None) -> int:
+def _write_skill(docs: list[tuple[str, str]], name: str, out: Path | None) -> tuple[int, Path | None]:
     """--skill: grava a skill numa pasta (ou .zip) e diz onde ficou."""
     from .skillpack import build_skill, summary, to_zip, write_folder
 
@@ -422,9 +468,9 @@ def _write_skill(docs: list[tuple[str, str]], name: str, out: Path | None) -> in
             target = write_folder(pack, out or Path("."))
     except (OSError, ValueError) as exc:
         print(tr("erro: {0}").format(exc), file=sys.stderr)
-        return 1
+        return 1, None
     print(tr("skill “{0}” criada em {1} — {2}").format(pack.name, target, summary(pack)), file=sys.stderr)
-    return 0
+    return 0, target
 
 
 QUICK_FLAG = "--converter-aqui"          # botão direito > Converter para Markdown aqui (sem perguntar)

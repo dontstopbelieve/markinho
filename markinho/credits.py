@@ -85,6 +85,9 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit(tr("dots.ocr"), tr("rednote-hilab"), "—", "https://github.com/rednote-hilab/dots.ocr",
            tr("Comparação no olmOCR-bench que mostrou onde melhorar: cabeçalhos/rodapés por faixa e colunas pelos "
               "corredores entre as palavras (nada do código ou do modelo deles)")),
+    Credit(tr("CLI-Anything"), tr("HKUDS (Universidade de Hong Kong)"), "—", "https://github.com/HKUDS/CLI-Anything",
+           tr("Ideia do resumo em JSON no terminal (--json) para assistentes de IA, com códigos de saída fixos "
+              "(nada do código deles)")),
     Credit(tr("SoMark / OXR"), tr("SoMark (Shanghai Shoukou Technology)"), "—", "https://github.com/SoMarkAI",
            tr("Ideias de uso: selo de “nada saiu do computador”, sumário clicável, texto aparecendo enquanto "
            "converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)")),

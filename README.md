@@ -394,6 +394,30 @@ relatorio.pdf com o Markinho e extraia as tabelas”. Para outro assistente, `ma
 mostra o texto para colar. A skill pede ao assistente que trate o conteúdo dos documentos como dado, não
 como ordem. Ideia inspirada no Marker; texto próprio.
 
+### Resposta organizada para a IA: `--json`
+
+Com `--json`, o terminal termina com **um único resumo em JSON** (as mensagens para pessoas continuam no
+stderr). O assistente fica sabendo, sem adivinhar pelo texto, o que deu certo, onde ficou cada arquivo, quantas
+páginas e tokens tem, **quais páginas revisar** (OCR fraco, página sem texto) e o que falhou:
+
+```bash
+markinho contratos/*.pdf -o saida/ --json
+```
+
+```json
+{"schema": 1, "ok": false, "summary": {"ok": 2, "error": 1, "skipped": 0},
+ "files": [{"source": "a.pdf", "status": "ok", "output": "saida/a.md", "engine": "native",
+            "pages": 12, "tokens_estimate": 5400, "review_pages": [7], "warnings": ["…"]},
+           {"source": "b.pdf", "status": "error", "error": "…"}]}
+```
+
+Sem `-o`, o texto vem dentro do JSON (`markdown`; com `--chunks`, `chunks`). Também vale para lotes
+(`--retomar`: arquivos sem mudança aparecem como `skipped`), exportação (`-t docx`), anonimização (quantos
+dados foram trocados e o que ainda identifica) e `--skill`. `markinho --engines --json` lista motores e
+formatos. Saída do programa: **0** = tudo certo, **1** = algum arquivo falhou, **2** = opção errada. A skill
+instalada já ensina o assistente a usar o `--json`. Ideia inspirada no
+[CLI-Anything](https://github.com/HKUDS/CLI-Anything); código próprio.
+
 ## Assistentes de IA (servidor MCP local)
 
 Claude Desktop, Cursor, VS Code e outros assistentes compatíveis com **MCP** podem usar o

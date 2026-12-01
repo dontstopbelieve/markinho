@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 dontstopbelieve — Markinho
+"""Resposta organizada do terminal para assistentes de IA (`markinho ... --json`).
+
+Com --json, o stdout recebe **só** um objeto JSON no fim (as mensagens para pessoas continuam no stderr). Assim um
+assistente (Claude Code, Codex…) sabe, sem adivinhar pelo texto, o que deu certo, onde ficou cada arquivo, que
+páginas revisar e o que falhou. Códigos de saída: 0 = tudo certo (pulados contam como certo), 1 = algum arquivo
+falhou, 2 = comando mal escrito (opção inválida). Ideia inspirada no CLI-Anything (HKUDS), sem código dele.
+
+Campos estáveis: ``schema``, ``ok``, ``summary`` e, em cada item de ``files``, ``source``, ``status``
+(ok/error/skipped), ``output``, ``engine``, ``review_pages``, ``error``. Os textos de ``warnings`` e ``error``
+seguem o idioma do programa: decida pelos campos, não pelo texto.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+SCHEMA = 1
+
+
+class JsonReport:
+    def __init__(self) -> None:
+        self.files: list[dict[str, Any]] = []
+        self.extra: dict[str, Any] = {}
+
+    def ok(self, source: str, res, output: Path | str | None = None, **extra: Any) -> dict[str, Any]:
+        """Arquivo convertido. ``res`` é o ConversionResult; ``extra``: markdown, chunks, images, mapping…"""
+        from .aitools import estimate_tokens
+
+        entry: dict[str, Any] = {
+            "source": str(source), "status": "ok", "output": str(output) if output is not None else None,
+            "engine": res.engine, "converter": res.converter, "seconds": round(res.seconds, 2),
+            "title": res.metadata.get("title") or res.title, "pages": res.metadata.get("pages"),
+            "chars": len(res.markdown), "tokens_estimate": estimate_tokens(res.markdown),
+            "warnings": list(res.warnings), "review_pages": sorted(set(res.review_pages)),
+            "fixes": res.fix_report.total if res.fix_report is not None else 0,
+        }
+        if res.anon_report is not None:
+            entry["anonymized"] = {"replaced": dict(res.anon_report.counts),
+                                   "still_identifying": dict(res.anon_report.residual)}
+        entry.update({k: v for k, v in extra.items() if v is not None})
+        self.files.append(entry)
+        return entry
+
+    def error(self, source: str, message: str) -> None:
+        self.files.append({"source": str(source), "status": "error", "error": str(message)})
+
+    def skipped(self, source: str, reason: str, output: Path | str | None = None) -> None:
+        self.files.append({"source": str(source), "status": "skipped", "reason": reason,
+                           "output": str(output) if output is not None else None})
+
+    def to_dict(self) -> dict[str, Any]:
+        from . import __version__
+
+        summary = {k: sum(1 for f in self.files if f["status"] == k) for k in ("ok", "error", "skipped")}
+        return {"schema": SCHEMA, "markinho": __version__, "ok": summary["error"] == 0, "summary": summary,
+                "files": self.files, **self.extra}
+
+    def dump(self, stream=None) -> None:
+        stream = stream or sys.stdout
+        json.dump(self.to_dict(), stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+
+
+def engines_dict() -> dict[str, Any]:
+    """`--engines --json`: motores, OCR e formatos de exportação disponíveis."""
+    from . import ocr
+    from .engines import ENGINES
+    from .exporter import available_formats
+
+    engines = []
+    for eng in ENGINES.values():
+        ok, why = eng.available()
+        engines.append({"id": eng.id, "available": ok, "detail": why, "license": eng.license or None,
+                        "extensions": sorted(eng.extensions()) if ok else [],
+                        "install": None if ok else eng.install_hint})
+    return {"schema": SCHEMA, "engines": engines, "ocr": ocr.describe_status(),
+            "export_formats": [f.id for f in available_formats()]}
