@@ -150,8 +150,8 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       O .msi (WiX) não tem o menu do botão direito (só o instalador .exe).
 - [x] **Instaladores PADRÃO no GitHub** (14/11/2026, execução #6, commit 6118499): Windows e Linux ✓,
       já com OCR melhorado e menu do botão direito.
-- [ ] **Instaladores: falta** testar no computador do dono (Windows), rodar o macOS (`macos`) e a
-      edição COMPLETA.
+- [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e rodar o macOS (`macos`).
+      PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
 - [x] **Rodar os instaladores no GitHub** (só o dono consegue, o repositório é privado):
       Actions > Instaladores > Run workflow > “Edições”: `padrao`, “Sistemas”: `linux,windows`
       (o macOS gasta 10× a cota; deixe para depois) > Run workflow. Ao terminar,
