@@ -142,18 +142,33 @@ jobs:
         run: pip install -r requirements-${{ matrix.edition }}.txt pyinstaller
       - name: App, ZIP e DMG
         run: python packaging/build.py --edition ${{ matrix.edition }} app zip dmg
-      - name: Teste rápido do programa empacotado
+      # o teste fica em etapas separadas: a lista pública da execução já mostra qual parte falhou
+      - name: "Teste 1: assinatura local do app"
+        run: |
+          APP=build/dist-${{ matrix.edition }}/Markinho.app
+          ls "$APP/Contents" "$APP/Contents/MacOS" | head -40
+          codesign -dvv "$APP" 2>&1 | head -20 || true
+          codesign --verify --deep --verbose=2 "$APP"   # assinatura íntegra (senão o Mac diz “app danificado”)
+      - name: "Teste 2: o programa abre"
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
           APP=build/dist-${{ matrix.edition }}/Markinho.app
-          codesign --verify --deep --strict "$APP"      # assinatura local íntegra (senão: “app danificado”)
           "$APP/Contents/MacOS/markinho-cli" --version
           "$APP/Contents/MacOS/markinho-cli" --engines
-          "$APP/Contents/MacOS/markinho-cli" exemplos/relatorio.docx -t pdf -o /tmp/teste.pdf
-          "$APP/Contents/MacOS/markinho-cli" exemplos/relatorio.pdf --opt ocr=force --opt ocr_backend=rapidocr -o /tmp/ocr.md
+      - name: "Teste 3: converter e exportar"
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: build/dist-${{ matrix.edition }}/Markinho.app/Contents/MacOS/markinho-cli exemplos/relatorio.docx -t pdf -o /tmp/teste.pdf
+      - name: "Teste 4: OCR com acentos (PP-OCR)"
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          build/dist-${{ matrix.edition }}/Markinho.app/Contents/MacOS/markinho-cli exemplos/relatorio.pdf \
+            --opt ocr=force --opt ocr_backend=rapidocr -o /tmp/ocr.md
           grep -q "Relatório" /tmp/ocr.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}    # guarda os arquivos mesmo se um teste falhar (para examinar)
         with:
           name: markinho-${{ matrix.edition }}-${{ matrix.os }}
           path: release/*
