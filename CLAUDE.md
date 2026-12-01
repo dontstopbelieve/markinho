@@ -33,7 +33,9 @@ para poder oferecer licença comercial no futuro).
 4. **Sem custos**: o dono não paga assinatura digital, serviços ou planos. O repositório é **público**
    desde 26/11/2026 (Actions e armazenamento gratuitos, inclusive macOS).
 5. Arquivo `.py` novo começa com `# SPDX-License-Identifier: AGPL-3.0-only` e a linha de copyright.
-6. Commit e push **ao fim de cada etapa**, com mensagem em português e as linhas de atribuição.
+6. Commit e push **ao fim de cada etapa**, com mensagem em português e as linhas de atribuição. Autor e committer
+   são sempre o dono (`dontstopbelieve`, já configurado no repositório): **não trocar para “Claude”** (decidido em
+   01/12/2026; ele é o único autor). O aviso de commit “não verificado” do GitHub pode ser ignorado.
 
 ## Estrutura
 

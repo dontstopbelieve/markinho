@@ -211,11 +211,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [ ] **CLI-Hub** (catálogo do CLI-Anything, muito visitado por quem usa assistentes de IA): divulgar o
       Markinho lá **depois** da primeira versão publicada e de ele ser instalável por um comando (ex.: `pip`).
       Junto com a vitrine do GitHub.
-- [ ] **Auditoria visual com o unslop** (`heydamir/unslop`, CC BY 4.0; ferramenta de trabalho, nada vai para o
-      programa): apontar o “visual de IA” nas janelas — principalmente **emojis em botões e rótulos**
-      (📄 📋 🔒 💡 🐞 ✉ 💬) — e propor a direção visual; mostrar antes/depois para aprovação; adaptar à mão para o
-      Qt. Sem gerar imagens por serviços pagos. Depois, usar a mesma direção na vitrine. Se usado, creditar em
-      `INSPIRED_BY`.
+- [x] **Auditoria visual com o unslop** (01/12/2026, aprovada pelo dono): ícones Lucide (ISC/MIT) no lugar de
+      emojis, selo offline só no cabeçalho, Completo sem repetições, etapas sem caixa azul, menos negrito,
+      Visualização como folha de papel. Commit d64b107.
 - [ ] **Revisar os textos** (README, guia, vitrine) contra vícios de “texto de IA” (ideias do stop-slop /
       no-ai-slop, adaptadas ao português, sem copiar).
 - [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
