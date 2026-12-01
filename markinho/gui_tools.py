@@ -157,7 +157,7 @@ class SkillDialog(QDialog):
                                "Claude.ai, Codex, Copilot…) lê o índice e abre só o capítulo de que precisa, em vez de "
                                "carregar o documento inteiro — gasta bem menos tokens e responde pelo texto real. "
                                "Feito aqui, sem IA e sem internet: os capítulos vêm dos títulos do documento.")))
-        lay.addWidget(_hint(tr("🔒 O Markinho só cria os arquivos aqui. Se você usar a skill num assistente on-line "
+        lay.addWidget(_hint(tr("O Markinho só cria os arquivos aqui. Se você usar a skill num assistente on-line "
                                "(Claude.ai, por exemplo), o texto dos capítulos vai para esse serviço — em documentos "
                                "sigilosos, anonimize antes.")))
         form = QFormLayout()
@@ -852,7 +852,7 @@ class FirstRunDialog(QDialog):
                             "Markdown aqui.")))
         from .feedback import EMAIL
 
-        lay.addWidget(_hint(tr("💬 Críticas e sugestões: {0} ou Ajuda > Críticas e sugestões…").format(EMAIL)))
+        lay.addWidget(_hint(tr("Críticas e sugestões: {0} ou Ajuda > Críticas e sugestões…").format(EMAIL)))
         bb = QDialogButtonBox(QDialogButtonBox.Ok)
         bb.button(QDialogButtonBox.Ok).setText(tr("Começar"))
         bb.accepted.connect(self._ok)
@@ -1319,10 +1319,14 @@ class FeedbackDialog(QDialog):
         gh.setWordWrap(True)
         lay.addWidget(gh)
         row = QHBoxLayout()
-        b_idea = QPushButton(tr("💡 Sugerir uma melhoria"))
+        from . import icons
+
+        b_idea = QPushButton(tr("Sugerir uma melhoria"))
+        b_idea.setIcon(icons.icon("lightbulb"))
         b_idea.clicked.connect(lambda: self._github("sugestao"))
         row.addWidget(b_idea)
-        b_bug = QPushButton(tr("🐞 Relatar um problema"))
+        b_bug = QPushButton(tr("Relatar um problema"))
+        b_bug.setIcon(icons.icon("bug"))
         b_bug.clicked.connect(lambda: self._github("problema"))
         row.addWidget(b_bug)
         lay.addLayout(row)
@@ -1334,7 +1338,8 @@ class FeedbackDialog(QDialog):
                            " border-radius: 4px; background: palette(base); }")
         lay.addWidget(addr)
         row2 = QHBoxLayout()
-        b_mail = QPushButton(tr("✉ Escrever e-mail"))
+        b_mail = QPushButton(tr("Escrever e-mail"))
+        b_mail.setIcon(icons.icon("mail"))
         b_mail.clicked.connect(self._mail)
         row2.addWidget(b_mail)
         self.b_copy = QPushButton(tr("Copiar endereço"))
@@ -1394,7 +1399,7 @@ class FeedbackDialog(QDialog):
     def _after(self, report: str | None, fits: bool, message: str) -> None:
         if report and not fits:
             QGuiApplication.clipboard().setText(report)
-            self.status.setText("📋 " + message)
+            self.status.setText(message)
             self.status.setVisible(True)
         else:
             self.status.setVisible(False)
@@ -1421,7 +1426,7 @@ class SupportDialog(QDialog):
         self.setMinimumWidth(520)
         lay = QVBoxLayout(self)
         if milestone:
-            head = QLabel(tr('<h3>🎉 Você já converteu {0} documentos com o Markinho!</h3>').format(num(milestone)))
+            head = QLabel(tr('<h3>Você já converteu {0} documentos com o Markinho</h3>').format(num(milestone)))
             head.setWordWrap(True)
             lay.addWidget(head)
         txt = QLabel(tr("O Markinho é gratuito e continuará sendo. Se ele foi útil e você quiser agradecer, "

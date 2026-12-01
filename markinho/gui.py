@@ -157,16 +157,24 @@ class FileList(QListWidget):
             p = QPainter(self.viewport())
             p.setPen(self.palette().placeholderText().color())
             p.drawText(self.viewport().rect(), Qt.AlignCenter | Qt.TextWordWrap,
-                       tr("Arraste arquivos ou pastas para cá\n(ou para qualquer lugar da janela)\n\n"
-                       "Eles ficam na fila; clique em “Converter” (F5)\nquando terminar de adicionar"))
+                       tr("Nenhum arquivo na fila"))
 
 
 class PreviewBrowser(QTextBrowser):
     """Visualização que encontra as imagens extraídas (guardadas em memória)."""
 
+    PAGE_WIDTH = 860            # largura máxima da “folha”: linhas compridas demais cansam a leitura
+
     def __init__(self):
         super().__init__()
         self.assets: dict[str, bytes] = {}
+        self.document().setDocumentMargin(20)
+
+    def resizeEvent(self, e):
+        """Centraliza o texto numa coluna de leitura, como uma folha de papel, quando a janela é larga."""
+        extra = max(0, (self.width() - self.PAGE_WIDTH) // 2)
+        self.setViewportMargins(extra, 0, extra, 0)
+        super().resizeEvent(e)
 
     def loadResource(self, rtype, url):
         if rtype == QTextDocument.ImageResource:
@@ -1830,7 +1838,7 @@ class AboutDialog(QDialog):
 
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         bb.button(QDialogButtonBox.Close).setText(tr("Fechar"))
-        b_sup = bb.addButton(tr("Gostou? Apoie o Markinho ❤"), QDialogButtonBox.ActionRole)
+        b_sup = bb.addButton(tr("Gostou? Apoie o Markinho"), QDialogButtonBox.ActionRole)
         b_sup.clicked.connect(lambda: __import__("markinho.gui_tools", fromlist=["SupportDialog"])
                               .SupportDialog(self).exec())
         bb.rejected.connect(self.reject)
@@ -1898,7 +1906,9 @@ class MainWindow(QMainWindow):
         from PySide6.QtWidgets import QMenu as _QMenu, QToolButton as _QToolButton
 
         add_menu = _QMenu(self)
-        add_menu.addAction(st.standardIcon(QStyle.SP_FileIcon), tr("Adicionar arquivos…"), self.add_files_dialog)
+        from . import icons as _icons
+
+        add_menu.addAction(_icons.icon("file-plus"), tr("Adicionar arquivos…"), self.add_files_dialog)
         add_menu.addAction(self.act_folder)
         add_menu.addAction(self.act_new)
         add_btn_tb = tb.widgetForAction(self.act_add)
@@ -1959,6 +1969,16 @@ class MainWindow(QMainWindow):
                                  tip=tr("Converter o Markdown para Word, PDF, HTML, ODT, EPUB, LaTeX… (Ctrl+E)"))
         self.act_export.setIcon(draw_icon("export"))
         self.act_convert.setIcon(draw_icon("convert"))
+        from . import icons as _ic
+
+        for a, name in ((self.act_add, "file-plus"), (self.act_folder, "folder-plus"), (self.act_new, "file-pen-line"),
+                        (self.act_paste, "clipboard-paste"), (self.act_cancel, "square"), (self.act_copy, "copy"),
+                        (self.act_ai, "bot"), (self.act_save_all, "save-all"), (self.act_export, "file-output"),
+                        (self.act_remove, "trash-2"), (self.act_clear, "list-x"), (self.act_merge, "files")):
+            a.setIcon(_ic.icon(name))
+        self._icon_names = {self.act_convert: "play", self.act_save: "save"}
+        for a, name in self._icon_names.items():     # começam em destaque (azul): ícone branco
+            a.setIcon(_ic.icon(name, "#ffffff"))
         self._toolbar = tb
         # botões principais em destaque (azul): “Converter” e, depois de converter, “Salvar”
         for a in (self.act_convert, self.act_save):
@@ -1967,7 +1987,7 @@ class MainWindow(QMainWindow):
                 w_.setObjectName("primaryButton")
         tb.setStyleSheet(
             "QToolButton#primaryButton:enabled { background: #1565C0; color: white; border-radius: 6px;"
-            " padding: 3px 10px; font-weight: bold; }"
+            " padding: 3px 10px; font-weight: 600; }"
             "QToolButton#primaryButton:enabled:hover { background: #0D47A1; }")
         self._secondary = [self.act_paste, self.act_cancel, self.act_copy, self.act_ai, self.act_save_all]
         from PySide6.QtWidgets import QMenu, QToolButton
@@ -2016,7 +2036,7 @@ class MainWindow(QMainWindow):
         help_menu.addAction(tr("Página do projeto"), self.open_project_page)
         help_menu.addAction(tr("Procurar atualizações…"), self.check_updates)
         help_menu.addSeparator()
-        help_menu.addAction(tr("Apoie o Markinho ❤…"), self.support)
+        help_menu.addAction(tr("Apoie o Markinho…"), self.support)
         edit_menu = self.menuBar().addMenu(tr("Editar"))
         edit_menu.addAction(self.act_paste)
         edit_menu.addAction(self.act_copy)
@@ -2040,7 +2060,7 @@ class MainWindow(QMainWindow):
         self.menuBar().insertMenu(help_menu.menuAction(), tool_menu)
         # menus Arquivo e Exibir (Arquivo é o primeiro, como em todo programa)
         file_menu = QMenu(tr("Arquivo"), self)
-        a_addf = QAction(st.standardIcon(QStyle.SP_FileIcon), tr("Adicionar arquivos…"), self)
+        a_addf = QAction(_icons.icon("file-plus"), tr("Adicionar arquivos…"), self)
         a_addf.triggered.connect(self.add_files_dialog)
         file_menu.addAction(a_addf)
         file_menu.addAction(self.act_folder)
@@ -2099,9 +2119,6 @@ class MainWindow(QMainWindow):
         head.setWordWrap(True)                 # sem isso a coluna não encolhia
         lv.addWidget(head)
         lv.addWidget(self.list, 1)
-        add_btn = QPushButton(tr("Adicionar arquivos…"))
-        add_btn.clicked.connect(self.add_files_dialog)
-        lv.addWidget(add_btn)
         lv.addWidget(self.act_auto)
         fmt = QLabel(tr('Lê {0} tipos de arquivo: PDF, Word, Excel, PowerPoint, páginas da web, e-books, fotos e escaneados…').format(len(all_input_extensions())))
         fmt.setWordWrap(True)
@@ -2270,9 +2287,9 @@ class MainWindow(QMainWindow):
         wl.addWidget(wt)
         brow = QHBoxLayout()
         brow.addStretch(1)
-        b_pick = QPushButton(tr("  Escolher arquivos…  "))
-        b_pick.setStyleSheet("QPushButton { background: #1565C0; color: white; font-weight: bold; padding: 10px 18px;"
-                             " border-radius: 6px; font-size: 14px; } QPushButton:hover { background: #0D47A1; }")
+        b_pick = QPushButton(tr("Escolher arquivos…"))
+        b_pick.setProperty("primary", True)
+        b_pick.setStyleSheet("QPushButton { padding: 10px 18px; font-size: 14px; }")
         b_pick.clicked.connect(self.add_files_dialog)
         brow.addWidget(b_pick)
         b_folder = QPushButton(tr("Uma pasta inteira…"))
@@ -2284,14 +2301,14 @@ class MainWindow(QMainWindow):
         brow.addStretch(1)
         wl.addLayout(brow)
         tips = QLabel(tr("Dicas: <b>Ctrl+Shift+V</b> cola e converte um texto ou imagem copiados · no Windows, clique "
-                      "com o botão direito num arquivo › <b>Markinho</b> · 🔒 nada sai do seu computador"))
+                      "com o botão direito num arquivo › <b>Markinho</b>"))
         tips.setAlignment(Qt.AlignCenter)
         tips.setWordWrap(True)
         tips.setStyleSheet("color: palette(window-text); font-size: 12px; margin-top: 18px;")
         wl.addWidget(tips)
         wl.addWidget(self._feedback_label())
         wl.addStretch(2)
-        welcome.setStyleSheet("QWidget#welcome { border: 2px dashed palette(mid); border-radius: 12px; }")
+        welcome.setObjectName("dropZone")          # a mesma moldura da área de soltar do modo Simples
         self.center_stack = QStackedWidget()
         self.center_stack.addWidget(welcome)
         self.center_stack.addWidget(center)
@@ -2312,9 +2329,11 @@ class MainWindow(QMainWindow):
         left.setMinimumWidth(120)
         split.setCollapsible(0, True)
         for sp in (split, self.compare_split):           # divisórias visíveis e fáceis de arrastar
-            sp.setHandleWidth(8)
-            sp.setStyleSheet("QSplitter::handle { background: palette(midlight); border-left: 1px solid palette(mid);"
-                             " border-right: 1px solid palette(mid); margin: 0 2px; }"
+            from . import icons as _ic
+
+            line = "#3d4046" if _ic.is_dark() else "#d0d4da"
+            sp.setHandleWidth(7)
+            sp.setStyleSheet(f"QSplitter::handle {{ background: {line}; margin: 0 3px; }}"
                              "QSplitter::handle:hover { background: palette(highlight); }")
         self._main_split, self._left = split, left
         self.setCentralWidget(split)
@@ -2388,8 +2407,9 @@ class MainWindow(QMainWindow):
         self.watch_label = QLabel()
         self.watch_label.setStyleSheet("color: palette(window-text);")
         self.statusBar().addPermanentWidget(self.watch_label)
-        self.offline_label = QLabel(tr("🔒 Offline — seus documentos não saem do computador"))
-        self.offline_label.setStyleSheet("color: #1b5e20; font-weight: bold; padding: 0 8px;")
+        self.offline_label = QLabel(tr("Offline — seus documentos não saem do computador"))
+        self.offline_label.setStyleSheet("padding: 0 8px;")
+        self.offline_label.setVisible(False)          # o selo fica só no cabeçalho (um só, como um carimbo)
         self.offline_label.setToolTip(tr("Toda a conversão, o OCR, a anonimização e a exportação acontecem aqui, no "
                                       "seu computador. O Markinho não envia documentos, textos nem nomes de "
                                       "arquivos para a internet. Detalhes em Ajuda > Privacidade."))
@@ -2610,16 +2630,17 @@ class MainWindow(QMainWindow):
 
     def _decorate(self, item: QListWidgetItem) -> None:
         e = self.entries[item.data(ROLE_PATH)]
-        st = self.style()
+        from . import icons as _ic
+
         if e.queued and not e.busy:
-            item.setIcon(st.standardIcon(QStyle.SP_MediaPause))
+            item.setIcon(_ic.icon("clock", _ic.muted_color()))
             item.setToolTip(tr('{0}\n\nNa fila — clique em “Converter” (F5)').format(e.path))
         elif e.busy:
-            item.setIcon(st.standardIcon(QStyle.SP_BrowserReload))
+            item.setIcon(_ic.icon("refresh-cw"))
             prog = tr(' — página {0} de {1}').format(e.progress[0], e.progress[1]) if e.progress and e.progress[1] > 1 else ""
             item.setToolTip(tr('{0}\n\nConvertendo{1}… (Esc para parar)').format(e.path, prog))
         elif e.error:
-            item.setIcon(st.standardIcon(QStyle.SP_MessageBoxCritical))
+            item.setIcon(_ic.icon("circle-x", _ic.semantic("error")))
             item.setToolTip(f"{e.path}\n\n{e.error}")
         else:
             rep = e.result.fix_report
@@ -2627,7 +2648,8 @@ class MainWindow(QMainWindow):
 
             warn = (rep is not None and bool(rep.warnings())) or any(is_alert(w) for w in e.result.warnings) \
                 or bool(e.result.review_pages)
-            item.setIcon(st.standardIcon(QStyle.SP_MessageBoxWarning if warn else QStyle.SP_DialogApplyButton))
+            item.setIcon(_ic.icon("triangle-alert", _ic.semantic("warn")) if warn
+                         else _ic.icon("circle-check", _ic.semantic("ok")))
             secs = f"{e.result.seconds:.2f}".replace(".", ",")
             tip = tr("{0}\n\n{1} • {2} caracteres • {3} s").format(e.path, e.result.converter, num_br(len(e.text)), secs)
             if rep is not None:
@@ -3134,20 +3156,22 @@ class MainWindow(QMainWindow):
         hint = {1: tr("Solte arquivos na janela ou clique aqui para escolher"),
                 2: tr("Os arquivos estão na fila: clique aqui para converter (ou aperte F5)") if not busy
                 else tr("Aguarde: convertendo…"),
-                3: tr("Pronto! Clique aqui para salvar, ou use Copiar / Exportar na barra de cima")}[step]
+                3: tr("Pronto: clique aqui para salvar, ou use Copiar / Exportar na barra de cima")}[step]
         actions = {1: "add", 2: "convert", 3: "save"}
+        from . import icons as _ic
+
+        accent = "#6ea8ff" if _ic.is_dark() else "#1565c0"
         parts = []
         for k, n in enumerate(names, 1):
             if k == step:
-                label = ("▶ " + n) if (k == 2 and not busy) else n
-                box = f"<span style='background:#1565C0;color:white;'><b>&nbsp;{label}&nbsp;</b></span>"
+                box = f"<span style='color:{accent};font-weight:600;'>{n}</span>"
                 if not (k == 2 and busy):
-                    box = f"<a href='{actions[k]}' style='text-decoration:none;'>{box}</a>"
+                    box = f"<a href='{actions[k]}' style='color:{accent};text-decoration:underline;'>{box}</a>"
                 parts.append(box)
             elif k < step:
-                parts.append(f"<span style='color:#2e7d32'>✓ {n}</span>")
+                parts.append(f"<span style='color:{_ic.semantic('ok')}'>✓ {n}</span>")
             else:
-                parts.append(f"<span style='color:gray'>{n}</span>")
+                parts.append(f"<span style='color:{_ic.muted_color()}'>{n}</span>")
         self.steps.setText("&nbsp;&nbsp;→&nbsp;&nbsp;".join(parts)
                            + f"<br><span style='color:palette(window-text);font-size:12px;'>{hint}</span>")
         self.steps.setToolTip(hint)
@@ -3168,6 +3192,11 @@ class MainWindow(QMainWindow):
         if w_ is None or (w_.objectName() == "primaryButton") == on:
             return
         w_.setObjectName("primaryButton" if on else "")
+        name = getattr(self, "_icon_names", {}).get(act)
+        if name:                                  # no botão azul o ícone fica branco; fora dele, cor do texto
+            from . import icons
+
+            act.setIcon(icons.icon(name, "#ffffff") if on else icons.icon(name))
         w_.style().unpolish(w_)
         w_.style().polish(w_)
 
@@ -3745,7 +3774,7 @@ class MainWindow(QMainWindow):
         self.mode = mode
         self.menuBar().setVisible(not simple)
         self._toolbar.setVisible(not simple)
-        self.offline_label.setVisible(not simple)       # o selo já está no cabeçalho
+        self.offline_label.setVisible(False)            # o selo já está no cabeçalho
         if simple:
             self._dock.setVisible(False)
             self.simple.list_slot.addWidget(self.list)
@@ -3841,7 +3870,7 @@ class MainWindow(QMainWindow):
         """Linha das boas-vindas com o contato (o link abre a janela Críticas e sugestões)."""
         from .feedback import EMAIL
 
-        lab = QLabel(tr("💬 Críticas e sugestões: <a href=\"#\">{0}</a> — conte o que pode melhorar").format(EMAIL))
+        lab = QLabel(tr("Críticas e sugestões: <a href=\"#\">{0}</a> — conte o que pode melhorar").format(EMAIL))
         lab.setObjectName("feedbackLabel")
         lab.setAlignment(Qt.AlignCenter)
         lab.setWordWrap(True)
@@ -4010,6 +4039,7 @@ def _light_palette(app) -> QPalette:
     p = app.style().standardPalette()
     p.setColor(QPalette.PlaceholderText, QColor(85, 85, 85))
     p.setColor(QPalette.Mid, QColor(70, 70, 70))
+    p.setColor(QPalette.Link, QColor(21, 101, 192))          # o azul do Markinho, não o azul de navegador
     return p
 
 
@@ -4042,7 +4072,7 @@ def apply_theme(theme: str) -> None:
                         (QPalette.ToolTipText, text), (QPalette.Text, text), (QPalette.Button, QColor(50, 50, 52)),
                         (QPalette.ButtonText, text), (QPalette.BrightText, QColor(255, 80, 80)),
                         (QPalette.Highlight, QColor(42, 130, 218)), (QPalette.HighlightedText, QColor(255, 255, 255)),
-                        (QPalette.Link, QColor(90, 160, 255)), (QPalette.PlaceholderText, mid), (QPalette.Mid, mid)]:
+                        (QPalette.Link, QColor(110, 168, 255)), (QPalette.PlaceholderText, mid), (QPalette.Mid, mid)]:
         p.setColor(role, color)
     for role in (QPalette.Text, QPalette.ButtonText, QPalette.WindowText):
         p.setColor(QPalette.Disabled, role, QColor(110, 110, 110))

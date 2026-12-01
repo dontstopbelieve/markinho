@@ -87,6 +87,7 @@ markinho/
   support.py       Apoie o Markinho: Pix e agradecimento único aos 100/1.000 documentos
   privacy.py       texto de privacidade (Ajuda > Privacidade); PRIVACIDADE.md é cópia (teste confere)
   watch.py         pasta monitorada (QFileSystemWatcher + varredura)
+  icons.py         ícones Lucide (ISC/MIT; resources/icons/ + LICENSE) na cor do tema: icon(nome), pixmap(); sem emojis na janela
   gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro)
   gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
                    texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)

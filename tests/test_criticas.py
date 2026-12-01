@@ -58,7 +58,7 @@ def test_janela_abre_os_links(monkeypatch):
     from PySide6.QtWidgets import QPushButton
 
     buttons = {b.text(): b for b in d.findChildren(QPushButton)}
-    for text in ("💡 Sugerir uma melhoria", "🐞 Relatar um problema", "✉ Escrever e-mail"):
+    for text in ("Sugerir uma melhoria", "Relatar um problema", "Escrever e-mail"):
         buttons[text].click()
     assert "sugestao.yml" in d.opened[0] and "problema.yml" in d.opened[1]
     assert d.opened[2].startswith("mailto:" + feedback.EMAIL)
@@ -123,10 +123,10 @@ def test_janela_marca_o_relatorio_quando_houve_erro(monkeypatch):
         d = FeedbackDialog(None)
         assert d.with_report.isChecked()
         buttons = {b.text(): b for b in d.findChildren(QPushButton)}
-        buttons["🐞 Relatar um problema"].click()
+        buttons["Relatar um problema"].click()
         assert "relatorio=" in d.opened[-1] and "ValueError" in unquote(d.opened[-1])
         monkeypatch.setattr(feedback, "MAIL_LIMIT", 10)    # não cabe: vai para a área de transferência
-        buttons["✉ Escrever e-mail"].click()
+        buttons["Escrever e-mail"].click()
         assert "ValueError" not in unquote(d.opened[-1])
         assert "ValueError" in QGuiApplication.clipboard().text()
         assert not d.status.isHidden() and "Ctrl+V" in d.status.text()

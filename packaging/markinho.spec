@@ -76,7 +76,7 @@ binaries += _b
 hidden += _h + ["onnxruntime", "cv2", "pyclipper", "shapely"]
 
 datas += collect_data_files("pypandoc")          # executável do Pandoc (pypandoc_binary)
-hidden += ["pypandoc", "pytesseract"]
+hidden += ["pypandoc", "pytesseract", "PySide6.QtSvg"]     # QtSvg: ícones Lucide (markinho/icons.py)
 tess = ROOT / "packaging" / "vendor" / "tesseract"   # Tesseract embutido (o CI do Windows coloca aqui)
 if tess.is_dir():
     datas.append((str(tess), "tesseract"))

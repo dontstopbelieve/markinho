@@ -30,6 +30,8 @@ INCLUDED: tuple[Credit, ...] = (
            tr("Código colorido na visualização e no HTML exportado"), "pygments"),
     Credit(tr("Raleway (fonte)"), tr("The Raleway Project Authors"), "OFL-1.1", "https://github.com/impallari/Raleway",
            tr("Letras “MD” do ícone (convertidas em desenho; a fonte não é instalada)")),
+    Credit(tr("Lucide (ícones)"), tr("Lucide Icons e colaboradores; Cole Bemis (Feather)"), tr("ISC · MIT (Feather)"),
+           "https://lucide.dev", tr("Ícones de traço fino da janela (só os usados, sem alteração)")),
     Credit(tr("Qt / PySide6"), tr("The Qt Company e colaboradores"), "LGPL-3.0", "https://www.qt.io/qt-for-python",
            tr("Interface gráfica e visualizador de PDF"), tr("PySide6")),
     Credit("pypdf", tr("Mathieu Fenniak e colaboradores"), tr("BSD-3-Clause"), "https://github.com/py-pdf/pypdf",
@@ -88,6 +90,9 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit(tr("CLI-Anything"), tr("HKUDS (Universidade de Hong Kong)"), "—", "https://github.com/HKUDS/CLI-Anything",
            tr("Ideia do resumo em JSON no terminal (--json) para assistentes de IA, com códigos de saída fixos "
               "(nada do código deles)")),
+    Credit("unslop", tr("Damir Sokolovsky (@heydamir)"), "CC-BY-4.0", "https://github.com/heydamir/unslop",
+           tr("Auditoria do “visual de IA” das janelas: ícones no lugar de emojis, um selo só, menos negrito, texto "
+              "como folha de papel (só as ideias; nada do código ou dos textos deles)")),
     Credit(tr("SoMark / OXR"), tr("SoMark (Shanghai Shoukou Technology)"), "—", "https://github.com/SoMarkAI",
            tr("Ideias de uso: selo de “nada saiu do computador”, sumário clicável, texto aparecendo enquanto "
            "converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)")),

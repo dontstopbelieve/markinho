@@ -66,7 +66,7 @@ Homepage = "https://github.com/dontstopbelieve/markinho"
 packages = ["markinho"]
 
 [tool.setuptools.package-data]
-markinho = ["resources/*", "locale/*"]
+markinho = ["resources/*", "resources/guia/*", "resources/icons/*", "locale/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "markinho.__version__" }

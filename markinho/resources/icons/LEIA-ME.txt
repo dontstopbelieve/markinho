@@ -1,0 +1,3 @@
+Ícones do Lucide (https://lucide.dev), versão 1.85.0 do pacote lucide-static.
+Licença ISC (alguns derivados do Feather, MIT): veja LICENSE nesta pasta.
+Só os ícones usados pelo Markinho foram copiados, sem alteração.

@@ -51,36 +51,37 @@ QPushButton {{ background: {c['card']}; border: 1px solid {c['line']}; border-ra
 QPushButton:hover {{ border-color: {c['blue']}; }}
 QPushButton:pressed, QPushButton:checked {{ background: {c['sel']}; }}
 QPushButton:disabled {{ color: {c['muted']}; }}
-QPushButton[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white; font-weight: bold; }}
+QPushButton[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white; font-weight: 600; }}
 QPushButton[primary="true"]:hover {{ background: {c['blue2']}; }}
 QLineEdit, QComboBox, QSpinBox {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 6px; padding: 4px 6px; }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {c['blue']}; }}
 QTabWidget::pane {{ border: 1px solid {c['line']}; border-radius: 9px; top: -1px; background: {c['card']}; }}
 QTabBar::tab {{ padding: 7px 16px; border: 1px solid transparent; border-bottom: 2px solid transparent; }}
-QTabBar::tab:selected {{ color: {c['blue']}; font-weight: bold; border-bottom: 2px solid {c['blue']}; }}
+QTabBar::tab:selected {{ color: {c['blue']}; font-weight: 600; border-bottom: 2px solid {c['blue']}; }}
 QTabBar::tab:hover:!selected {{ background: {c['hover']}; border-radius: 6px; }}
 QGroupBox {{ border: 1px solid {c['line']}; border-radius: 9px; margin-top: 16px; padding: 10px 8px 8px 8px;
     background: {c['card']}; }}
-QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; font-weight: bold; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; font-weight: 600; }}
 QDockWidget::title {{ background: {c['card']}; padding: 7px 10px; border-bottom: 1px solid {c['line']}; }}
 QScrollArea {{ border: none; background: transparent; }}
 #modeHeader {{ background: {c['card']}; }}
-#appName {{ font-size: 17px; font-weight: bold; }}
+#appName {{ font-size: 17px; font-weight: 600; }}
 #appSub, #muted {{ color: {c['muted']}; }}
-#lockLabel {{ color: {c['ok']}; font-weight: bold; }}
+#lockLabel {{ color: {c['ok']}; font-weight: 500; }}
 QPushButton#zoomBtn {{ padding: 3px 0; }}
-QPushButton#segLeft, QPushButton#segRight {{ padding: 6px 18px; font-weight: bold; color: {c['muted']};
+QPushButton#segLeft, QPushButton#segRight {{ padding: 6px 18px; font-weight: 600; color: {c['muted']};
     background: {c['bg']}; border: 1px solid {c['line']}; border-radius: 15px; min-height: 18px; }}
 QPushButton#segLeft:checked, QPushButton#segRight:checked {{ background: {c['blue']}; color: white; border-color: {c['blue2']}; }}
 #dropZone {{ border: 2px dashed {c['drop']}; border-radius: 16px; background: {c['card']}; }}
-#dropTitle {{ font-size: 24px; font-weight: bold; }}
+#dropTitle {{ font-size: 24px; font-weight: 600; }}
 #card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 12px; }}
-#cardTitle {{ font-weight: bold; padding: 2px 2px 6px 2px; }}
-QPushButton#bigAction, QToolButton#bigAction {{ font-size: 15px; font-weight: bold; padding: 11px 20px; border-radius: 9px;
+#cardTitle {{ font-weight: 600; padding: 2px 2px 6px 2px; }}
+QPushButton#bigAction, QToolButton#bigAction {{ font-size: 15px; font-weight: 500; padding: 11px 20px; border-radius: 9px;
     background: {c['card']}; border: 1px solid {c['line']}; }}
 QToolButton#bigAction:hover {{ border-color: {c['blue']}; }}
 QToolButton#bigAction::menu-indicator {{ subcontrol-position: right center; right: 8px; }}
-QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white; }}
+QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white;
+    font-weight: 600; }}
 QPushButton#bigAction[primary="true"]:hover {{ background: {c['blue2']}; }}
 #warnBar {{ background: {c['warn_bg']}; border: 1px solid {c['warn_line']}; color: {c['warn_text']}; border-radius: 9px;
     padding: 8px 12px; }}
@@ -140,12 +141,22 @@ class ModeHeader(QWidget):
         self.help_btn.setPopupMode(QToolButton.InstantPopup)
         self.help_btn.setMenu(help_menu)
         lay.addWidget(self.help_btn)
-        lock = QLabel(tr("🔒 Nada sai do seu computador"))
+        from . import icons
+
+        tip = tr("Toda a conversão, o OCR, a anonimização e a exportação acontecem aqui, no "
+                 "seu computador. O Markinho não envia documentos, textos nem nomes de "
+                 "arquivos para a internet. Detalhes em Ajuda > Privacidade.")
+        seal = QHBoxLayout()                    # o selo: cadeado + frase, um só na janela
+        seal.setSpacing(6)
+        lock_icon = QLabel()
+        lock_icon.setPixmap(icons.pixmap("lock", 16, icons.semantic("ok")))
+        lock_icon.setToolTip(tip)
+        lock = QLabel(tr("Nada sai do seu computador"))
         lock.setObjectName("lockLabel")
-        lock.setToolTip(tr("Toda a conversão, o OCR, a anonimização e a exportação acontecem aqui, no "
-                           "seu computador. O Markinho não envia documentos, textos nem nomes de "
-                           "arquivos para a internet. Detalhes em Ajuda > Privacidade."))
-        lay.addWidget(lock)
+        lock.setToolTip(tip)
+        seal.addWidget(lock_icon)
+        seal.addWidget(lock)
+        lay.addLayout(seal)
 
     def set_mode(self, mode: str) -> None:
         self.simple_btn.setChecked(mode == "simple")
@@ -174,9 +185,11 @@ class SimpleView(QWidget):
         page.setObjectName("dropZone")
         v = QVBoxLayout(page)
         v.addStretch(2)
-        icon = QLabel("📄")
+        from . import icons
+
+        icon = QLabel()
+        icon.setPixmap(icons.pixmap("file-text", 56, icons.muted_color()))
         icon.setAlignment(Qt.AlignCenter)
-        icon.setStyleSheet("font-size: 54px;")
         v.addWidget(icon)
         title = QLabel(tr("Arraste seus documentos para cá"))
         title.setObjectName("dropTitle")
@@ -192,7 +205,8 @@ class SimpleView(QWidget):
         pick = _primary(QPushButton(tr("Escolher arquivos…")))
         pick.setObjectName("bigAction")
         pick.clicked.connect(self.mw.add_files_dialog)
-        paste = QPushButton(tr("📋 Colar"))
+        paste = QPushButton(tr("Colar"))
+        paste.setIcon(icons.icon("clipboard-paste"))
         paste.setObjectName("bigAction")
         paste.setToolTip(tr("Cola e converte um texto ou imagem copiados (Ctrl+Shift+V)"))
         paste.clicked.connect(self.mw.act_paste.trigger)
@@ -239,9 +253,13 @@ class SimpleView(QWidget):
         sv.addWidget(self.count)
         self.list_slot = QVBoxLayout()           # a lista de arquivos do Completo é emprestada aqui
         sv.addLayout(self.list_slot, 1)
-        more = QPushButton(tr("＋ Adicionar mais"))
+        from . import icons
+
+        more = QPushButton(tr("Adicionar mais"))
+        more.setIcon(icons.icon("file-plus"))
         more.clicked.connect(self.mw.add_files_dialog)
-        save_all = QPushButton(tr("💾 Salvar todos"))
+        save_all = QPushButton(tr("Salvar todos"))
+        save_all.setIcon(icons.icon("save-all"))
         save_all.clicked.connect(self.mw.save_all)
         sv.addWidget(more)
         sv.addWidget(save_all)
@@ -251,17 +269,22 @@ class SimpleView(QWidget):
         right.setSpacing(10)
         acts = QHBoxLayout()
         acts.setSpacing(10)
-        self.save_btn = _primary(QPushButton(tr("💾 Salvar")))
+        self.save_btn = _primary(QPushButton(tr("Salvar")))
+        self.save_btn.setIcon(icons.icon("save", "#ffffff"))
         self.save_btn.setToolTip(tr("Salvar o documento aberto como .md (Ctrl+S)"))
         self.save_btn.clicked.connect(self.mw.save_current)
-        self.copy_btn = QPushButton(tr("📋 Copiar"))
+        self.copy_btn = QPushButton(tr("Copiar"))
+        self.copy_btn.setIcon(icons.icon("copy"))
         self.copy_btn.setToolTip(tr("Copiar o texto (Markdown) para colar em outro programa"))
         self.copy_btn.clicked.connect(self.mw.copy_current)
-        self.ai_btn = QPushButton(tr("✨ Copiar para IA"))
+        self.ai_btn = QPushButton(tr("Copiar para IA"))
+        self.ai_btn.setIcon(icons.icon("bot"))
         self.ai_btn.setToolTip(tr("Texto enxuto, contagem de tokens e divisão em partes para ChatGPT, Claude, Gemini…"))
         self.ai_btn.clicked.connect(self.mw.copy_for_ai)
         self.export_btn = QToolButton()
-        self.export_btn.setText(tr("⤴ Exportar"))
+        self.export_btn.setText(tr("Exportar"))
+        self.export_btn.setIcon(icons.icon("file-output"))
+        self.export_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.export_btn.setPopupMode(QToolButton.InstantPopup)
         self.export_btn.setMenu(self._export_menu())
         for b in (self.save_btn, self.copy_btn, self.ai_btn, self.export_btn):

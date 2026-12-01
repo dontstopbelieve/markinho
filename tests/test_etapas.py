@@ -32,7 +32,7 @@ def test_etapa_atual_vira_botao(win, monkeypatch):
     win.add_paths([str(ROOT / "exemplos" / "clientes.csv")])
     win._update_steps(pending=True)
     text = win.steps.text()
-    assert "href='convert'" in text and "▶" in text and "clique aqui para converter" in text
+    assert "href='convert'" in text and "clique aqui para converter" in text
     win._step_clicked("add")
     win._step_clicked("convert")
     assert calls == ["add", "convert"]
