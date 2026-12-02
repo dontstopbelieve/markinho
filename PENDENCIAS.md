@@ -152,7 +152,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       já com OCR melhorado e menu do botão direito.
 - [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e rodar o macOS (`macos`).
       PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
-      **macOS nunca foi gerado** (todas as rodadas o deixaram de fora). Preparado em 01/12/2026: modelos da COMPLETA
+      **macOS gerado em 02/12/2026** (execução 46773109132): PADRÃO e COMPLETA, Apple (arm64) e Intel, com os 4
+      testes do Actions aprovados (assinatura, abre, converte, OCR). Falta testar num Mac de verdade.
+      Antes disso, várias rodadas ficaram sem máquina Mac no GitHub (falta de capacidade, não erro do Markinho).
+      Histórico: o macOS nunca tinha sido gerado (todas as rodadas o deixaram de fora). Preparado em 01/12/2026: modelos da COMPLETA
       em `Markinho.app/Contents/Resources/models` (na pasta MacOS estragariam a assinatura → “app danificado”),
       nova assinatura local depois de embutir, e teste automático no Actions (assinatura, --version, --engines,
       exportar PDF, PP-OCR). Rodar: Actions > Instaladores > Run workflow > Sistemas: `macos`.
