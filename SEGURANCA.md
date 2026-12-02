@@ -197,6 +197,37 @@ Revisão do pacote inteiro com a ferramenta de revisão do Claude Code. Corrigid
 - Endereço em inglês (“42 Oak Street”) e pistas de nome/data em inglês e espanhol: quantidades limitadas, sem
   `.*?`; texto preparado não trava (`test_endereco_em_ingles_nao_trava`).
 
+### 02/12/2026 — Auditoria de publicação do repositório (roteiro `repo-publication-auditor`)
+
+Roteiro do catálogo Claude Code Templates (aitmpl.com, MIT), usado como guia; o repositório já era público
+(26/11), então a auditoria separa o que já saiu do que ainda dá para reduzir. Tudo conferido no **histórico
+inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atuais.
+
+- **Autoria:** 76 de 76 commits com `dontstopbelieve@users.noreply.github.com` (autor e committer); coautor
+  `Claude Opus 5.5 <noreply@anthropic.com>`. Nenhum e-mail pessoal do dono no histórico.
+- **Credenciais:** nenhuma no histórico (chaves AWS, GitHub, GitLab, Slack, SendGrid, Twilio, Anthropic,
+  OpenAI, Google, Hugging Face, chaves privadas PEM, endereços de banco com senha). O GitHub já tem varredura de
+  segredos e bloqueio no envio ligados.
+- **Dados da máquina:** os caminhos (`/home/fulano/`, `C:\Users\USUARIOX`, `C:\Users\Nome`) e o IP
+  `192.168.0.10` são exemplos inventados nos testes do relatório de erro e da anonimização.
+- **E-mails:** só o do projeto (`markinhoconverter@gmail.com`) e o do autor da fonte Raleway (no texto da licença).
+- **Pix:** chave aleatória, nome “MARKINHO”, cidade “BRASIL”. O QR antigo removido de `docs/` é idêntico ao
+  atual (mesmo blob), sem exposição a mais.
+- **Metadados dos 16 documentos do repositório** (exemplos, testes, ícones, termos): sem nome de pessoa; os
+  autores são as bibliotecas que geraram os arquivos (python-docx, openpyxl, ReportLab) e o autor do
+  python-pptx (modelo padrão). Imagens sem EXIF.
+- **“Nada sai do computador”:** acesso à rede só em `models.download_models`/`ocr.download_ppocr` (pedido da
+  pessoa) e no Ollama, que recusa endereço que não seja localhost (`describe._LOCAL_HOSTS`); o teste sem rede roda
+  no CI com `unshare -rn` (`tests.yml`).
+- **Itens do passo final:** LICENSE (AGPL-3.0) igual ao README e ao `pyproject.toml`; ramo padrão `main`; nada de
+  `.env`, pastas de editor ou bancos de dados rastreados; maior arquivo: `tests/fixtures/slides.ppt` (633 KB,
+  de propósito); relato privado de falhas ligado.
+- **Não conferido:** as medições do README (olmOCR-bench) refeitas a partir de uma cópia limpa; as configurações
+  do GitHub que só o dono vê. O histórico anterior a 16/11/2026 fica só no arquivo local
+  `markinho-historico-ate-2026-11-16.bundle`, que **não** está no GitHub (manter privado).
+- **Opcional:** os alertas do Dependabot (avisos de biblioteca vulnerável, sem abrir pedidos de código) estão
+  desligados; ligar em Settings › Code security não custa nada.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).
