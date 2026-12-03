@@ -235,6 +235,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       `oil-oil/oil-ui` (só a versão aberta; a “Pro” é paga) **apenas se** fizermos um site no GitHub Pages: compara 3
       direções visuais. Descartados: stageshow (telas de produto inventadas; usar prints/GIF reais),
       dimensional-drawing e emil-design-eng (feitos para web/React, não se aplicam ao Qt).
+      Também para a vitrine/site (avaliados em 03/12/2026, artigo da Snyk sobre skills de UI/UX):
+      `nextlevelbuilder/ui-ux-pro-max-skill` (MIT) para **paleta e pares de fontes**, e `anthropics/skills`
+      › `frontend-design` para a **direção visual** de um site. Descartados para o programa: Vercel
+      web-design-guidelines, React best practices, composition patterns e React Native (web/React), Bencium (web;
+      repetiria o unslop) e AccessLint (só páginas web; a acessibilidade do Markinho pede teste com leitor de tela —
+      NVDA no Windows, VoiceOver no Mac — e navegação só pelo teclado).
 - [x] **Descrição “About” do repositório** atualizada pelo dono (29/11/2026): só PADRÃO e COMPLETA.
 
 - [x] **Críticas e sugestões** (29/11/2026): Ajuda > Críticas e sugestões… (GitHub com formulário guiado e
