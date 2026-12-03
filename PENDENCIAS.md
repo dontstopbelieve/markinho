@@ -60,7 +60,8 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       **OCR automático Tesseract + PP-OCR latino (27/11):** texto miúdo **63% → 74%**, escaneados antigos
       21,5% (igual: lá o Tesseract continua). O PP-OCR é lento (4–12 s/página de letra miúda neste servidor);
       OpenVINO deixa 2× mais rápido, mas tem 180 MB e um pacote de telemetria — avaliar só como pacote extra.
-- [ ] **Destino da COMPLETA**: gerar no GitHub (Windows e Linux) para ver o tamanho real (limite de 2 GB
+- [x] **Destino da COMPLETA** (resolvido: gerada em Windows, Linux e macOS; cada instalador ~1,1–1,2 GB, abaixo do
+      limite de 2 GB das Releases; fórmulas num pacote extra): gerar no GitHub (Windows e Linux) para ver o tamanho real (limite de 2 GB
       por arquivo nas Releases) e comparar a qualidade Docling × Nativo. Se o ganho for pequeno, ficar com
       uma versão só.
       **27/11/2026 — COMPLETA mais leve + pacotes extras:** a primeira geração no Linux deu 3 arquivos de
@@ -150,7 +151,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       O .msi (WiX) não tem o menu do botão direito (só o instalador .exe).
 - [x] **Instaladores PADRÃO no GitHub** (14/11/2026, execução #6, commit 6118499): Windows e Linux ✓,
       já com OCR melhorado e menu do botão direito.
-- [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e rodar o macOS (`macos`).
+- [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e, se possível, num Mac de verdade.
       PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
       **macOS gerado em 02/12/2026** (execução 46773109132): PADRÃO e COMPLETA, Apple (arm64) e Intel, com os 4
       testes do Actions aprovados (assinatura, abre, converte, OCR). Falta testar num Mac de verdade.
