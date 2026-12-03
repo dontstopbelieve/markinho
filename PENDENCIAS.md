@@ -229,6 +229,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;
       imagem 1280×640 para **Settings › General › Social preview** (o dono envia); GIF curto gravado pelo dono
       (ex.: ScreenToGif); depois, se quiser, site no GitHub Pages. Mostrar as imagens para aprovação antes.
+      **Ferramentas para a vitrine** (avaliadas em 03/12/2026; só ferramentas de trabalho, nada vai para o programa):
+      `fatihaydost/brand-identity-skill` (MIT) no modo **paleta e regras para o logo existente** ou crítica da
+      identidade (sem trocar o “MD”), para banner e imagem de compartilhamento; baixa fontes do Google Fonts (OFL).
+      `oil-oil/oil-ui` (só a versão aberta; a “Pro” é paga) **apenas se** fizermos um site no GitHub Pages: compara 3
+      direções visuais. Descartados: stageshow (telas de produto inventadas; usar prints/GIF reais),
+      dimensional-drawing e emil-design-eng (feitos para web/React, não se aplicam ao Qt).
 - [x] **Descrição “About” do repositório** atualizada pelo dono (29/11/2026): só PADRÃO e COMPLETA.
 
 - [x] **Críticas e sugestões** (29/11/2026): Ajuda > Críticas e sugestões… (GitHub com formulário guiado e
