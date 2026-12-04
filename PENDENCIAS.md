@@ -209,7 +209,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
-- [x] **Velocidade** (medição de 04/12/2026, 4 núcleos a 2,3 GHz; ver SEGURANCA/README não muda): PDF digital
+- [x] **Velocidade** (medição de 04/12/2026, 4 núcleos a 2,3 GHz): PDF digital
       0,06–0,36 s/pág (70% nas bibliotecas pdfminer/pdfplumber, só 3–4% no código do Markinho → fast-anything não
       ajuda). Feito: **OCR com várias páginas ao mesmo tempo** (`perf.py`, grupo único; só Tesseract 15,1 → 6,8 s
       em 4 páginas, automático 31,8 → 23,5 s; texto idêntico) e **janela abre sem executar o Pandoc** (eram 9
