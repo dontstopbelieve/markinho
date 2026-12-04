@@ -222,3 +222,10 @@ def test_unescape_math_e_limpeza_da_formula_da_ia():
     assert unescape_math(r"a\_b e $x\_{1}$") == r"a\_b e $x_{1}$"
     assert _clean_model_formula(r"\text{se}x") == r"\text{se}x"
     assert _clean_model_formula(r"\text{one two three four}") == r"\text{one two three four}"
+
+
+def test_diferente_e_nao_pertence_com_traco_combinante():
+    """Alguns PDFs escrevem ≠ como "=" com um traço por cima (U+0338): LaTeX inválido se ficar assim."""
+    ws = seq("Seja", SP, ("x", "CMMI10"), SP, ("\u0338", "CMSY10"), ("=", "CMR10"), SP, "0", SP,
+             ("\u0338", "CMSY10"), ("∈", "CMSY10"), SP, ("A", "CMMI10"))
+    assert pdfmath.line_text(ws) == r"Seja $x \neq 0 \notin A$"

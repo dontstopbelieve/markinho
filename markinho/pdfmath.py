@@ -244,6 +244,10 @@ def _span_tex(ws: list[dict], body: float, mid: float) -> str:
     out = re.sub(r"[ ]{2,}", " ", out).strip()
     out = re.sub(r"\\cdot\s*\\cdot\s*\\cdot ?", r"\\cdots ", out)
     out = re.sub(r"([({\[]) ", r"\1", out)
+    # "≠" e "∉" escritos como traço combinante + "=" / "∈" (U+0338): comando do LaTeX; traço solto sai
+    out = re.sub("\u0338\\s*=", r"\\neq ", out)
+    out = re.sub("\u0338\\s*\\\\in\\b", r"\\notin", out).replace("\u0338", "")
+    out = re.sub(r"[ ]{2,}", " ", out)
     return re.sub(r" ([_^}),.;=+\-])", r"\1", out).strip()
 
 
