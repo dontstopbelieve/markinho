@@ -37,11 +37,25 @@ dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profission
 ### Qualidade medida
 
 No teste público [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (Allen AI), a edição
-PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página, tirou **cerca de 46%** (eram 42,5%
-antes das melhorias de cabeçalhos e colunas de 27/11/2026). A COMPLETA, com IA de layout rodando no próprio
-computador, tirou **53,5%**. Em **não perder texto**, o Markinho empata com os melhores (99,5%); em fórmulas
-matemáticas e escaneados muito antigos, fica atrás dos programas com IA pesada. Os primeiros colocados usam IA
-com placa de vídeo ou serviços na nuvem, que mandam o documento para fora.
+PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página de PDF digital, tirou **47,4%**
+(medido em 04/12/2026; era 42,5% em 27/11, antes das melhorias de cabeçalhos, colunas e letra miúda). A
+COMPLETA, com IA de layout rodando no próprio computador, tirou **53,5%**.
+
+| Categoria do teste | PADRÃO | COMPLETA |
+|---|:---:|:---:|
+| Não perder texto (base) | 99,5% | — |
+| Cabeçalhos e rodapés | 79,2% | 90,8% |
+| Letra miúda | 74,0% | 67,6% |
+| Várias colunas | 59,0% | 75,2% |
+| Tabelas | 46,3% | 68,4% |
+| Escaneados antigos | 21,5% | 26,4% |
+| Fórmulas (artigos e escaneados) | 0% | 0% sem o pacote Fórmulas |
+
+Os primeiros colocados do ranking oficial (72% a 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker,
+MinerU, Mistral OCR…) usam modelos grandes de IA que precisam de **placa de vídeo** ou **mandam o documento para
+um serviço na nuvem**. O Markinho roda em processador comum, sem internet e sem enviar o
+documento. Em **não perder texto** ele empata com os melhores; onde mais perde é em fórmulas, que contratos,
+processos e relatórios quase não têm.
 
 O Markinho junta num só programa ideias do [markitdown](https://github.com/microsoft/markitdown), do
 [Docling](https://github.com/docling-project/docling), do [Marker](https://github.com/datalab-to/marker), do

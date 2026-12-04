@@ -57,6 +57,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       dots.ocr (IA de 3B, placa de vídeo, licença própria): 79,1%. Onde ele ainda ganha longe: tabelas (88%
       × 46%) e fórmulas (82% × 0%) — precisam de IA que lê a imagem. Próximo passo possível: medir o Docling
       com o pacote Fórmulas na categoria de fórmulas.
+      **Medição completa de 04/12/2026 (PADRÃO): 47,4%** (base 99,5 · cabeçalhos 79,2 · letra miúda 74,0 ·
+      colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0). Ranking oficial: líderes 72–83% (Chandra,
+      Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU, Mistral OCR), todos com placa de vídeo ou nuvem.
       **OCR automático Tesseract + PP-OCR latino (27/11):** texto miúdo **63% → 74%**, escaneados antigos
       21,5% (igual: lá o Tesseract continua). O PP-OCR é lento (4–12 s/página de letra miúda neste servidor);
       OpenVINO deixa 2× mais rápido, mas tem 180 MB e um pacote de telemetria — avaliar só como pacote extra.
