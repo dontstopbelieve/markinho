@@ -58,7 +58,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       × 46%) e fórmulas (82% × 0%) — precisam de IA que lê a imagem. Próximo passo possível: medir o Docling
       com o pacote Fórmulas na categoria de fórmulas.
       **Medição completa de 04/12/2026 (PADRÃO): 47,4%** (base 99,5 · cabeçalhos 79,2 · letra miúda 74,0 ·
-      colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0). Ranking oficial: líderes 72–83% (Chandra,
+      colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0, depois 44,8: ver abaixo). Ranking oficial: líderes 72–83% (Chandra,
       Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU, Mistral OCR), todos com placa de vídeo ou nuvem.
       **Pacote Fórmulas (COMPLETA, 04/12/2026)**, amostra de 45 PDFs: fórmulas de artigos **0% → 17,3%**, de
       escaneados antigos **0% → 30,7%**; ~50 s/página. A 1ª medição deu 0% por um defeito: o OCR punha
@@ -68,6 +68,13 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       com o texto junto). `omml.py` próprio (frações, potências, raízes, somatórios, delimitadores, funções,
       matrizes, acentos…); `$…$` na linha e `$$…$$` destacada; o mdformat não mexe nas fórmulas
       (`postprocess.protect_math`). ODT já saía em LaTeX pelo AnyDoc. Falta: equações antigas (Equation Editor 3, .doc).
+- [x] **Fórmulas em PDF digital pelas fontes de matemática** (04/12/2026, `pdfmath.py`, sem IA, opção `pdf_math`):
+      lê CMMI/CMSY/MSBM… com a linha de base das letras (índices, expoentes, frações pequenas, acentos, ℝ/𝒜).
+      PADRÃO, categoria arxiv_math inteira (2.927 testes): **0% → 44,8%**; cabeçalhos, colunas (−1 teste em 884),
+      tabelas e base iguais. COMPLETA: `enrich_docling` refaz os parágrafos do Docling que têm fórmula (só quando
+      o texto bate; símbolos da CMSY e ordem de índices empilhados não contam) e preenche fórmulas destacadas
+      vazias. Amostra de 30 páginas: **sem pacote 0% → 53,8%; com o pacote 17,3% → 62,2%**. Ainda falham:
+      fórmulas grandes de várias linhas (sem o pacote), `\left(`, operadores de várias letras, PDF escaneado.
       **OCR automático Tesseract + PP-OCR latino (27/11):** texto miúdo **63% → 74%**, escaneados antigos
       21,5% (igual: lá o Tesseract continua). O PP-OCR é lento (4–12 s/página de letra miúda neste servidor);
       OpenVINO deixa 2× mais rápido, mas tem 180 MB e um pacote de telemetria — avaliar só como pacote extra.

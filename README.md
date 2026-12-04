@@ -49,11 +49,15 @@ COMPLETA, com IA de layout rodando no próprio computador, tirou **53,5%**.
 | Várias colunas | 59,0% | 75,2% |
 | Tabelas | 46,3% | 68,4% |
 | Escaneados antigos | 21,5% | 26,4% |
-| Fórmulas em artigos | 0% | 17,3% com o pacote Fórmulas |
+| Fórmulas em artigos (PDF digital) | 44,8% | 53,8% sem o pacote · 62,2% com o pacote Fórmulas* |
 | Fórmulas em escaneados antigos | 0% | 30,7% com o pacote Fórmulas |
 
-Os 53,5% da COMPLETA foram medidos sem o pacote Fórmulas. Com ele, as fórmulas saem em LaTeX, mas a conversão
-fica bem mais lenta (cerca de 50 s por página com fórmulas neste teste, contra 7 s sem o pacote).
+Os 53,5% da COMPLETA foram medidos sem o pacote Fórmulas. Desde 04/12/2026 as fórmulas de PDF digital (artigos
+feitos em LaTeX) são reconhecidas pelas **fontes de matemática** do arquivo, sem IA e em qualquer edição: na
+PADRÃO, a categoria de fórmulas em artigos foi de 0% para 44,8% (2.927 testes), sem mudar as outras categorias.
+\*Na COMPLETA, medida numa amostra de 30 páginas da mesma categoria (onde a PADRÃO tira 53,8%): 53,8% sem o
+pacote e 62,2% com ele (antes, 0% e 17,3%). O pacote ajuda nas fórmulas grandes, de várias linhas, e deixa a
+conversão mais lenta.
 
 Os primeiros colocados do ranking oficial (72% a 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker,
 MinerU, Mistral OCR…) usam modelos grandes de IA que precisam de **placa de vídeo** ou **mandam o documento para
@@ -229,7 +233,7 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Windows (PADRÃO/COMPLETA) usa os modelos *best* do Tesseract, mais precisos |
 | **Várias colunas** | O leitor de PDF acha o espaço entre as colunas e lê uma coluna inteira antes da outra |
 | **Cabeçalhos e rodapés** | Remove linhas repetidas no topo/rodapé das páginas e/ou corta uma margem fixa (%) |
-| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) em qualquer edição; antes, elas sumiam. Em PDF: Docling com o pacote Fórmulas |
+| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) em qualquer edição; antes, elas sumiam. Em PDF digital, fórmulas reconhecidas pelas fontes de matemática, em qualquer edição; fórmulas grandes e de escaneados: COMPLETA com o pacote Fórmulas |
 | **Palavras grudadas** | PDFs gerados pelo LaTeX (artigos científicos) e jornais usam espaços muito estreitos; o Markinho mede o espaço pelo tamanho da letra e separa as palavras certo |
 | **Caracteres trocados** | Correção de mojibake (`Ã§` → `ç`), acentos soltos, ligaduras, hifenização e mais, com relatório do antes e depois |
 | **Dialetos de Markdown** | Perfis de saída: GitHub (GFM), padronizado (mdformat), **Obsidian** e **Texto para IA** (sem imagens nem comentários, para economizar tokens) |
@@ -278,7 +282,8 @@ Como instalar:
 
 O Markinho **não baixa nada sozinho**: quem baixa é o navegador ou o instalador, e só o pacote. Ao instalar,
 o Markinho confere cada arquivo (SHA-256 e tamanho) e recusa pacotes danificados ou adulterados. Sem o
-pacote de fórmulas, elas saem como texto simples ou imagem, e o Markinho avisa qual pacote resolve.
+pacote de fórmulas, as de PDF digital saem em LaTeX pelas fontes de matemática; as de PDF escaneado saem como
+texto simples ou imagem, e o Markinho avisa qual pacote resolve.
 
 Depois de instalar os idiomas, o Markinho **reconhece sozinho** o idioma de cada página escaneada (idioma do
 OCR em `auto`, o padrão): lê em português e inglês e, se a escrita for cirílica, árabe ou chinesa — ou o texto
