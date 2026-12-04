@@ -16,3 +16,4 @@ htmlcov/
 
 # backup do histórico (nunca enviar ao GitHub)
 *.bundle
+packaging/vitrine/saida/

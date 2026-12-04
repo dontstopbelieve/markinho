@@ -1,7 +1,823 @@
-# Markinho — Conversor Markdown
+> 🇧🇷 **Olá!** Este README está em inglês para que o Markinho chegue a mais gente pelo mundo.
+> **A versão completa em português está logo abaixo da versão em inglês:**
+> [👉 ir para a versão em português](#versao-em-portugues).
 
-> **Versão em preparação:** ainda não há instaladores publicados. Quando a primeira versão sair, os
-> instaladores estarão na página **Releases** deste repositório.
+<p align="center">
+  <img src="packaging/icons/markinho.png" width="110" alt="Markinho logo">
+</p>
+
+<h1 align="center">Markinho — Markdown Converter</h1>
+
+<p align="center">
+  <b>Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown — 100% offline.</b><br>
+  No cloud, no GPU, no account. OCR for scans, tables to Excel, formulas to LaTeX.<br>
+  Hides personal data (LGPD / GDPR). Ready for ChatGPT, Claude, RAG and MCP.
+</p>
+
+<p align="center">
+  <a href="https://github.com/dontstopbelieve/markinho/releases"><img src="https://img.shields.io/badge/Download-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0d47a1?style=for-the-badge" alt="Download for Windows, macOS and Linux"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/100%25-offline-2e7d32" alt="100% offline">
+  <img src="https://img.shields.io/badge/no%20GPU-needed-2e7d32" alt="No GPU needed">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-1565c0" alt="License AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/price-free-1565c0" alt="Free">
+  <img src="https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-6a1b9a" alt="English, Portuguese and Spanish">
+  <a href="https://github.com/dontstopbelieve/markinho/actions/workflows/tests.yml"><img src="https://github.com/dontstopbelieve/markinho/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/demo_en.gif" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
+</p>
+
+<p align="center">
+  <b>Drop a file → get clean text → check it against the original → hide personal data → save, copy or export.</b><br>
+  <a href="https://dontstopbelieve.github.io/markinho/">Website</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#everyday-features">Features</a> ·
+  <a href="#measured-quality">Quality</a> ·
+  <a href="#ai-assistants-local-mcp-server">MCP server</a> ·
+  <a href="#versao-em-portugues">Português</a>
+</p>
+
+> **Status:** the first version is being prepared — installers will appear on the
+> [Releases](https://github.com/dontstopbelieve/markinho/releases) page. Click **Watch › Custom › Releases**
+> (top of this page) to be notified. / **Situação:** a primeira versão está em preparação; clique em
+> **Watch › Custom › Releases** para ser avisado quando os instaladores saírem.
+
+**Why Markinho?**
+
+- 🔒 **Private by design** — Runs on your computer with the internet off. Tested offline on every change.
+- 💻 **Runs on any PC** — No graphics card, no Python, no account. Windows, macOS and Linux installers.
+- 🖱️ **Easy** — Drag, drop, done. Simple mode with 4 big buttons, or Full mode with every option. Right-click "Convert to Markdown here" on Windows.
+- 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice, RTF, HTML, EPUB, images…
+- 🕵️ **Anonymization** — Replaces names, IDs, e-mails, phones and addresses with `[NAME 1]`, `[CPF 1]`… and warns about what still identifies someone.
+- 🤖 **AI-ready** — Token-friendly text, chunks for RAG (JSON/JSONL), skills for Claude Code, a local MCP server and `--json` output for agents.
+
+---
+
+<a name="english"></a>
+
+# English
+
+## The converter for confidential documents
+
+Markinho turns contracts, court filings, medical records, payrolls and balance sheets into clean text
+(Markdown) that you can save, paste into an AI assistant or export to Word, PDF or Excel. **Your documents
+never leave your computer**: the program works with the internet turned off, collects no usage data and depends
+on no company. It has a window and a command line, in **English, Portuguese and Spanish**.
+
+### Where do your documents go?
+
+Many AI converters send your file to another company's server. After that, you no longer control where it is
+stored, who reads it, how long it is kept or whether it will be used to train AI. For anyone handling data about
+clients, patients or employees, that collides with professional secrecy, the LGPD (Brazil) and the GDPR.
+
+| | Does the document leave your computer? | Needs a graphics card (GPU)? | Easy window (no coding)? | Anonymizes personal data? |
+|---|:---:|:---:|:---:|:---:|
+| Cloud services (Mistral OCR, GPT-4o, Gemini…) | **yes** — it goes to the company | — | — | no |
+| Local AI models (olmOCR, Qwen-VL, GOT-OCR) | no | yes, a powerful one | no | no |
+| AI converters (Marker, MinerU) | no | better with one | no | no |
+| **Markinho** | **no** (tested) | **no** | **yes** | **yes** (IDs, names, e-mails, phones) |
+
+### How privacy is tested
+
+- **Tested without internet on every change:** on GitHub, the conversion tests run on a machine with **no
+  network at all** (PDF, scanned pages with OCR, Word, Excel, legacy formats, anonymization and export to 9
+  formats). If any part of Markinho tries to connect, the test fails and the version is not released
+  ([tests/test_offline.py](tests/test_offline.py)).
+- **Nothing is downloaded unless you ask:** internet images inside a document become links (they are not
+  downloaded on export); the program does not check for updates on its own (it only reminds you to check).
+- **Open source (AGPL-3.0):** anyone can check what the program does. Details in
+  [PRIVACIDADE.md](PRIVACIDADE.md) and [SEGURANCA.md](SEGURANCA.md) (in Portuguese).
+
+### Measured quality
+
+On the public [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) test (Allen AI), the
+STANDARD edition — which runs on any computer, without AI, at about 0.5 s per page of a digital PDF — scored
+**47.4%** (measured on 4 Dec 2026; it was 42.5% on 27 Nov, before the header, column and small-print
+improvements). The COMPLETE edition, with a layout AI running on your own computer, scored **53.5%**.
+
+| Test category | STANDARD | COMPLETE |
+|---|:---:|:---:|
+| Not losing text (baseline) | 99.5% | — |
+| Headers and footers | 79.2% | 90.8% |
+| Small print | 74.0% | 67.6% |
+| Multiple columns | 59.0% | 75.2% |
+| Tables | 46.3% | 68.4% |
+| Old scans | 21.5% | 26.4% |
+| Formulas in papers (digital PDF) | 44.8% | 53.8% without the pack · 62.2% with the Formulas pack* |
+| Formulas in old scans | 0% | 30.7% with the Formulas pack |
+
+The COMPLETE edition's 53.5% was measured without the Formulas pack. Since 4 Dec 2026, formulas in digital PDFs
+(papers written in LaTeX) are recognized from the file's **math fonts**, without AI and in every edition: in
+STANDARD, the "formulas in papers" category went from 0% to 44.8% (2,927 tests), with no change in the other
+categories. \*COMPLETE was measured on a 30-page sample of the same category (where STANDARD scores 53.8%): 53.8%
+without the pack and 62.2% with it (previously 0% and 17.3%). The pack helps with large multi-line formulas and
+makes conversion slower.
+
+The top of the official ranking (72% to 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU,
+Mistral OCR…) uses large AI models that need a **graphics card** or **send the document to a cloud service**.
+Markinho runs on an ordinary processor, offline, without sending the document anywhere. On **not losing text** it
+ties with the best; it loses most on formulas and complex tables, which contracts, court filings and reports
+rarely have.
+
+Markinho brings together in a single program ideas from [markitdown](https://github.com/microsoft/markitdown),
+[Docling](https://github.com/docling-project/docling), [Marker](https://github.com/datalab-to/marker),
+[Pandoc](https://pandoc.org) and [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm), without copying their code.
+The [Common problems](#common-problems-and-how-markinho-solves-them) table shows what it solves.
+
+<p align="center"><img src="docs/img/lado_a_lado_en.png" width="820" alt="Markinho showing the original PDF side by side with the converted text"></p>
+
+## Editions
+
+| | **STANDARD** | **COMPLETE** |
+|---|:---:|:---:|
+| Native engine: PDF (headings, tables, columns, code, images), Word, Excel, PowerPoint, HTML, EPUB, CSV… | ✔ | ✔ |
+| AnyDoc: legacy Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument (.odt/.ods/.odp), RTF | ✔ | ✔ |
+| **OCR** (scans, photos and screenshots): English and Portuguese, language detected automatically; PP-OCR for small print | ✔ | ✔ |
+| **Pandoc**: ~35 input formats and 21 export formats (Word, PDF, ODT, EPUB, LaTeX, PowerPoint…) | ✔ | ✔ |
+| Character fixes, images (folder/base64), frontmatter, profiles (GFM, Obsidian, AI…) | ✔ | ✔ |
+| **Personal data anonymization** (IDs, tax numbers, names, addresses…), with a warning about what still identifies someone | ✔ | ✔ |
+| **Tables only → Excel/CSV**, compare two versions, split and merge documents | ✔ | ✔ |
+| **User guide (F1)** with search, in English, Portuguese and Spanish | ✔ | ✔ |
+| **Chunks for RAG/AI** (JSON/JSONL), by heading, page or size | ✔ | ✔ |
+| **Local MCP server**: Claude Desktop, Cursor and VS Code convert files through Markinho | ✔ | ✔ |
+| **Export as an AI skill** (index + one file per chapter for Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
+| Interface in **English, Portuguese and Spanish** | ✔ | ✔ |
+| Image descriptions with local AI (if Ollama is installed) | ✔ | ✔ |
+| **Layout AI (Docling)**, with models included so it works **offline** | | ✔ |
+| MarkItDown (Microsoft) | | ✔ |
+| Approximate installer size | ~250–300 MB | ~1.1–1.2 GB |
+| **Extra pack: OCR languages** (Spanish, French, German, Russian, Chinese, Arabic), optional | ✔ | ✔ |
+| **Extra pack: Formulas and code** (LaTeX), optional | | ✔ |
+
+### Which edition should I choose?
+
+| If you… | Edition |
+|---|---|
+| Convert everyday documents: Word, spreadsheets, PDFs, **scans, photos and screenshots** | **STANDARD** (recommended) |
+| Work with **difficult PDFs** (scientific papers, complex tables, formulas) and have a good computer | **COMPLETE** |
+
+- **STANDARD — everything for daily use.** Converts PDF (headings, tables, columns, images), Word, Excel,
+  PowerPoint, HTML, EPUB and CSV, including legacy formats (.doc, .xls, .ppt), LibreOffice files and RTF.
+  **OCR** (English and Portuguese, language detected automatically) reads scanned PDFs, photos and screenshots:
+  it cleans the image first, straightens skewed pages, rotates upside-down ones and uses a second reader
+  (PP-OCR) for small print (on Windows, *Best quality* mode uses more accurate models).
+  **Pandoc** exports to **21** formats (Word, PDF, EPUB, ODT, PowerPoint, LaTeX, RTF…). It also has character
+  fixes, chunks and skills for AI, an MCP server and the right-click menu on Windows.
+- **COMPLETE — STANDARD + layout AI.** **Docling** analyzes the page with AI to get the reading order right in
+  complex layouts, tables with merged cells, formulas and code. It works **offline**, because the models ship
+  inside the installer (hence the size). It also includes MarkItDown (Microsoft). It is slower on PDFs: the AI
+  uses a lot of processor.
+
+To switch editions, install the other one **on top**: it replaces the current one and keeps your settings. Both
+editions are **free**. The bundled components have permissive licenses (MIT, BSD, Apache, LGPL…; see
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
+
+## Installation
+
+Download the file for your edition and system from the
+[**Releases**](https://github.com/dontstopbelieve/markinho/releases) page. `<Edition>` is `Padrao` (STANDARD)
+or `Completa` (COMPLETE):
+
+| System | File | For whom |
+|---|---|---|
+| **Windows** | `Markinho-<Edition>-…-windows-x64-setup.exe` | **Recommended.** Installer in English, Portuguese or Spanish (choose when it opens; Markinho starts in that language). It asks what kind of documents you convert and offers the extra packs that help, with shortcuts, a **Markinho** right-click menu ("Convert to Markdown here" and "Open in Markinho") and an uninstaller. No administrator password needed |
+| Windows | `Markinho-<Edition>-…-windows-x64.msi` | Companies and deployment to many machines (GPO, Intune) |
+| Windows | `Markinho-<Edition>-…-windows-x64-portatil.zip` | Portable folder: unzip and open `Markinho.exe` |
+| Windows | `Markinho-<Edition>-…-windows-x64-portatil.exe` | A single file, no installation (STANDARD). Starts more slowly |
+| **macOS** | `Markinho-<Edition>-…-macos-arm64.dmg` (M1/M2/M3…) or `…-macos-x64.dmg` (Intel) | Drag to Applications. The first time: right-click the app > **Open** (the app is not signed by Apple) |
+| **Linux** | `markinho-<edition>_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho-padrao_…_amd64.deb` |
+| Linux | `Markinho-<Edition>-…-x86_64.AppImage` | Any distribution: `chmod +x` and open |
+| Linux | `Markinho-<Edition>-…-linux-x64.tar.gz` | Portable folder |
+| **Python** | `markinho-…-py3-none-any.whl` | `pipx install "markinho[padrao]"` or `"markinho[completa]"` from the file |
+
+The installers **have no digital signature** (signing costs money). So, the first time, **Windows** may show
+"Windows protected your PC": click **More info** > **Run anyway**. On **macOS**: right-click the app > **Open** >
+**Open**. This happens with files downloaded from the internet: once allowed, the warning does not come back for
+that file, and the **installed** program does not show it. With the **portable ZIP**, to avoid the warning on every
+executable: before extracting, right-click the `.zip` > **Properties** > tick **Unblock** > **OK**, then extract.
+
+**Right-click on Windows** (`.exe` installer): select one or more files > **Markinho** >
+- **Convert to Markdown…**: asks where to save (with several files, just the folder), shows a small window with
+  the percentage (you can hide or turn it off) and lets you know when it is done, with "Open file" and
+  "Open folder".
+- **Convert to Markdown here**: the same, without asking: saves the `.md` next to each file.
+- **Open in Markinho**: opens the files in the program's queue (a single window, even with many files).
+- On **.md** files: **Convert Markdown to…** chooses the format (Word, including the Brazilian ABNT template, PDF,
+  HTML, ODT, EPUB…) and where to save, with the same progress window and completion notice.
+
+All of them use the settings saved in the program (mode, images, fixes, naming pattern).
+
+With the **portable ZIP** (which installs nothing), or if the menu does not show up, turn it on from the program:
+**Tools > Windows right-click menu** (just for your user, no administrator password). The first-run assistant also
+offers this. On Windows 11 the menu is under **Show more options** (the new menu requires a paid digitally signed
+package). Windows does not let programs pin themselves to the taskbar: open Markinho, right-click its icon on the
+taskbar and choose **Pin to taskbar**.
+
+On **Windows**, OCR (Tesseract) is already inside the installer. On **Linux**, the `.deb` installs the system
+Tesseract automatically. On **macOS** (and with the AppImage/tar.gz), install Tesseract separately. Both editions
+also include **Latin PP-OCR** (PaddleOCR through RapidOCR, Apache-2.0), which works without installing anything,
+keeps accents and reads **small print** better: in automatic OCR mode, Markinho uses Tesseract and switches to
+PP-OCR on clean pages with small print (measured on olmOCR-bench). From source, download the model once with
+`markinho --download-models ppocr`. For Tesseract on the Mac:
+
+```bash
+brew install tesseract tesseract-lang
+```
+
+### From source
+
+Requires Python 3.10 or newer. Choose the edition with the requirements file (`requirements-padrao.txt` or
+`requirements-completa.txt`):
+
+```bash
+pip install -r requirements-padrao.txt
+```
+
+```bash
+python run.py
+```
+
+## Everyday features
+
+| Feature | How to use it |
+|---|---|
+| **Clickable outline** | The document's headings appear next to the text; click to jump to them (View > Outline, Ctrl+Shift+O) |
+| **Preview while converting** | In large PDFs, the text of pages already read shows up while the rest converts (provisional; the final text, with headings and tables, arrives at the end) |
+| **Read an image as a table or code** | Right-click a photo/screenshot in the list > **Read this image as table / code / plain text**: OCR builds table columns or keeps code indentation |
+| **Compare two versions** | Tools > Compare two versions: pick the old and the new version (PDF, Word, Markdown…) and see what was removed, added or changed, word by word; saves an HTML report |
+| **Colored code** | Code blocks are colored in the Preview and in exported HTML |
+| **Paste and convert** | Copy part of a web page, a Word file or an e-mail and use **Paste** (Ctrl+Shift+V): it becomes Markdown instantly. A copied image (screenshot) goes through OCR |
+| **Copy for AI** | **For AI** button (Ctrl+Alt+C): lean text (no images or comments), a *token* count and splitting into parts that fit ChatGPT, Claude or Gemini — each part tells the assistant to wait for the last one |
+| **Tables only → Excel** | **Export** > "Excel — tables only" (or CSV): pulls every table out of the document (PDF, Word, web page…) into a spreadsheet — one sheet per table plus an **Index** sheet with the title (the "Table 3 – …" caption or the section title) and the page. Numbers become real numbers ("1,234.56", "12.5%", "R$ 10.00"), codes with leading zeros stay as text, merged cells stay merged. In the terminal: `markinho report.pdf -t xlsx -o tables.xlsx` |
+| **Word in the ABNT standard** | **Export** > DOCX > Word template: **ABNT** (Brazilian academic standard) — Times New Roman 12, 3/2 cm margins, 1.5 spacing, paragraph indent, indented long quotes, numbered sections and page numbers |
+| **PDFs from courts and public agencies** | Removes the vertical "Electronically signed by…" strip, verification codes and checking addresses from Brazilian court systems (PJe, SEI, eproc, e-SAJ) — and the side strip of arXiv papers. Can be turned off in the Native engine options |
+| **Pages to review** | When OCR has low confidence or a page ends up without text, a yellow bar lists the pages; click one to see the original side by side |
+| **Resume interrupted batches** | Closed or crashed halfway? On opening, Markinho offers to continue where it stopped; right-click, watched folder and terminal skip what is already done. See [Resume interrupted batches](#resume-interrupted-batches) |
+| **Progress and Stop** | Large PDFs show "page 12 of 80" in the list; **Stop** (Esc) stops at the next page |
+| **Watched folder** | Tools > Watched folder: every new file that lands in the folder (Downloads, scanner…) is converted automatically while Markinho is open |
+| **Export as an AI skill** | Tools > Export as AI skill: the document becomes an index + one file per chapter that the assistant reads only where needed (see [Skills for AI assistants](#skills-for-ai-assistants)) |
+| **Interface language** | Settings > Appearance > Language: English, Portuguese or Spanish (or the system's). See [Languages](#languages) |
+| **Merge and split** | File > Merge all into one .md; Tools > Split by headings (one file per chapter) |
+| **Batch report** | Tools > Batch report: a spreadsheet (CSV, opens in Excel) or HTML page with what worked, warnings and errors |
+| **Error report** | Help > Create error report: text to send to support, **without the documents' content** (you check it before saving) |
+| **Simple and Full modes** | Like the Windows calculator: Markinho opens in **Simple** — drag the documents in (conversion starts by itself), see the formatted text and use 4 big buttons: **Save, Copy, Copy for AI, Export** (Word, Word ABNT, PDF, Excel with tables only, web page). **Full** has everything (engines, options, tabs, tools). The switch is always at the top of the window (Ctrl+1 / Ctrl+2); Markinho remembers the last mode, and the queue and texts are the same in both. Important warnings show up in Simple with a link to check them in Full |
+| **First-run assistant** | The first time, Markinho asks what you will use it for (AI, Obsidian, documentation) and **what kind of documents** you will convert most (everyday, scans in other languages, scientific papers): it adjusts the options, recommends the **extra pack** that helps and offers to start in Simple mode |
+| **Computer usage** | Settings › Advanced options › Performance: **Economy** (half the processor, one file at a time), **Balanced** (default: all but one core), **Maximum** (the whole processor, for large batches and scans) or **Custom**. Also applies to right-click; in the terminal, `--nucleos N` |
+| **Faster scans** | Scanned pages are read **several at once**, one per processor core, and assembled in order (identical text); automatic OCR picks the reader by reading only a strip of the page. On 4 cores: Tesseract 2.2× and clean pages ~1.5× faster |
+
+**How to know there is a new version:** Markinho **does not access the internet** (that is what protects your
+documents), so it cannot tell on its own when a new version comes out. Instead, every 2 months it reminds you to
+check the [Releases](https://github.com/dontstopbelieve/markinho/releases) page — the page only opens if you click,
+and the reminder can be turned off. At any time: **Help > Check for updates…** (or `markinho --version` in the
+terminal).
+
+**Updating or switching editions:** just run the new installer. It replaces the installed version in the same
+place (no duplicate program), first deletes the internal files of the previous version and keeps your settings.
+This works for updating (3.0 → 3.1) and for moving up or down an edition (STANDARD ↔ COMPLETE). The `.msi` and
+`.deb` work the same way.
+
+## Common problems and how Markinho solves them
+
+| Problem | Markinho's solution |
+|---|---|
+| **A table that continues on the next page** | A long table split across PDF pages becomes **a single table**, without repeating the header — also whole in the AI (RAG) chunks. Can be turned off in the Native engine options |
+| **Broken tables** | Tables with lines drawn in the PDF are rebuilt. **Merged** cells (DOCX, PPTX, XLSX) become an HTML table with `rowspan`/`colspan`, which Markdown accepts. Docling (AI) for difficult tables |
+| **Lost images** | Extracted from DOCX, PPTX and PDF: into a `<name>_assets/` folder next to the `.md`, **embedded** (base64) or removed. Optional: automatic descriptions (alt text) with local AI through **Ollama** |
+| **Scans and screenshots** | Automatic **local OCR** on pages without text and on images (Tesseract, which keeps accents; or RapidOCR). Docling and Marker have their own OCR |
+| **Phone photos and poor copies** | Before OCR the image is cleaned: grayscale, automatic contrast, skewed pages straightened and sideways or upside-down pages rotated. In **Best quality** mode, Windows (STANDARD/COMPLETE) uses Tesseract's more accurate *best* models |
+| **Multiple columns** | The PDF reader finds the gap between columns and reads one whole column before the next |
+| **Headers and footers** | Removes lines repeated at the top/bottom of pages and/or crops a fixed margin (%) |
+| **Code and formulas** | Text in a monospaced font becomes a code block with indentation preserved. Equations from Word, PowerPoint and LibreOffice become LaTeX (`$…$` and `$$…$$`) in every edition; before, they vanished. In digital PDFs, formulas are recognized from the math fonts, in every edition; large formulas and scanned ones: COMPLETE with the Formulas pack |
+| **Words stuck together** | PDFs generated by LaTeX (scientific papers) and newspapers use very narrow spaces; Markinho measures the gap against the letter size and splits words correctly |
+| **Garbled characters** | Fixes mojibake (`Ã§` → `ç`), stray accents, ligatures, hyphenation and more, with a before-and-after report |
+| **Markdown dialects** | Output profiles: GitHub (GFM), normalized (mdformat), **Obsidian** and **Text for AI** (no images or comments, to save tokens) |
+| **Metadata** | Optional YAML frontmatter with title, author, dates, number of pages and source file |
+| **AI that changes the text** | Conversion is deterministic: nothing is summarized or rewritten. Local AI only comes in if you ask (OCR, layout, image descriptions) |
+
+## Conversion engines
+
+| Engine | Strength | License | Edition |
+|---|---|---|---|
+| **Native** | Fast, no AI: PDF layout, columns, code, images, OCR, merged tables | MIT | all |
+| **AnyDoc** | Very fast (Rust). **Legacy** Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument, RTF, footnotes, equations. Markinho uses only its local mode | MIT | all |
+| **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter and dozens of others | GPL-2.0 (separate program) | STANDARD and COMPLETE |
+| **Docling** | Layout AI: reading order, tables, formulas, OCR | MIT | COMPLETE |
+| **MarkItDown** | Microsoft; broad support for Office, HTML and Outlook (.msg) | MIT | COMPLETE |
+| **Marker** | High-accuracy PDF with OCR and equations | Apache-2.0 (code) + models with commercial restrictions | not included (users may install it) |
+| **PyMuPDF4LLM** | Very fast PDF on CPU | **AGPL-3.0** | not included (users may install it) |
+
+**Offline use:** the COMPLETE edition already includes Docling's layout and table models and works without
+internet.
+
+### Extra packs
+
+Features few people use come **separately**, to keep the installer smaller (GitHub accepts at most 2 GB per file).
+Install them only if you need them; once installed, the pack stays on your computer and works offline.
+
+| Pack | Size | What it does | Worth it for | Not needed for |
+|---|---|---|---|---|
+| **Extra OCR languages** (`Markinho-Pacote-Idiomas-OCR-….zip`), STANDARD and COMPLETE | ~95 MB | Reads scans, photos and screenshots in Spanish (`spa`), French (`fra`), German (`deu`), Russian (`rus`), Simplified Chinese (`chi_sim`, vertical: `chi_sim_vert`) and Arabic (`ara`); fast and accurate versions | Scanned documents in those languages (international contracts, immigration, translations) | Digital documents (PDF with text, Word…), which do not use OCR, and scans in English/Portuguese |
+| **Formulas and code** (`Markinho-Pacote-Formulas-….zip`), COMPLETE only | ~640 MB | Turns equations into editable text (LaTeX) and recognizes programming code | Scientific papers, theses, math course notes, technical documentation | Contracts, court filings, reports, office documents |
+
+How to install:
+
+- **In the Windows installer** (`…-setup.exe`): the components screen asks **what kind of documents you will
+  convert most** — everyday (program only, recommended), scans in other languages (+ OCR languages), scientific
+  papers with formulas (+ Formulas, in COMPLETE) or a bit of everything — and ticks the packs that help (you can
+  choose by hand). The installer downloads the pack from the [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1)
+  page and checks its SHA-256 sum. **No internet?** Put the `.zip` in the same folder as the installer: it is used
+  directly.
+- **The first time you open it, on any system**: the first-run assistant asks the same question and, if the pack
+  that helps is missing, shows what it does and opens *Tools* › **Extra packs**.
+- **Later, on any system**: download the `.zip` from the
+  [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) page and use *Tools* >
+  **Extra packs** > *Install from a file…* (or `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
+  `markinho --pacotes` shows what is installed).
+
+Markinho **downloads nothing by itself**: the browser or the installer does the downloading, and only the pack.
+When installing, Markinho checks every file (SHA-256 and size) and refuses damaged or tampered packs. Without the
+formulas pack, formulas in digital PDFs come out in LaTeX through the math fonts; those in scanned PDFs come out as
+plain text or an image, and Markinho tells you which pack solves it.
+
+After installing the languages, Markinho **detects the language** of each scanned page by itself (OCR language
+`auto`, the default): it reads in English and Portuguese and, if the script is Cyrillic, Arabic or Chinese — or the
+text is clearly Spanish, French or German —, reads it again in the right language. Without the pack, it tells you
+which one to install. To fix a language: *Settings* › **OCR languages**, joined with `+` (e.g. `eng+spa`); in the
+terminal, `--opt ocr_lang=eng+spa`. On Mac and Linux the language pack needs the system Tesseract (which can also
+get languages from the system's own package manager). Running from source, use *Engines* > **Download models** (or
+`markinho --download-models docling`) once, on a computer with internet.
+
+## Output file names
+
+In **Save all** and in **Export** (one file per document), a **pattern** sets each file's name, with a preview
+before saving:
+
+| Placeholder | Meaning | Example |
+|---|---|---|
+| `{nome}` | original name, without extension (or the name given with F2) | `contract` |
+| `{n}` | number in list order (configurable leading zeros; `{n:02}` also works) | `001` |
+| `{titulo}` | document title | `Annual Report` |
+| `{data}` | today's date | `2026-11-13` |
+| `{original}` | original name with extension | `contract.pdf` |
+| `{pasta}` / `{motor}` | source folder / engine used | `Clients` / `anydoc` |
+
+- Ready-made patterns: keep the name, number + name (`001_contract.md`), number + title, date + name…
+- Markdown extension: `.md`, `.markdown` or `.txt`.
+- **Safe names:** no accents or spaces, lowercase (`Relatório Final.pdf` → `relatorio-final.md`).
+- If the file already exists: add `_2`, replace or skip.
+- The images folder follows the new name (`001_contract_assets/`) and the links in the `.md` are fixed.
+
+In the terminal: `markinho *.pdf -o output/ --nome "{n}_{nome}" --nome-seguro --se-existir skip`
+(options `--inicio`, `--digitos` and `--ext` also exist).
+
+## Chunks for RAG / AI
+
+To feed vector databases and AI search (LangChain, LlamaIndex, Chroma…), Markinho splits the Markdown into
+**chunks** and writes them to JSONL (one per line) or JSON:
+
+- **By heading** (default): each section becomes a chunk; long sections are split and tiny ones are merged.
+  **By page** (with the PDF's page marks) or **by size only**.
+- Configurable maximum size and **overlap**.
+- Tables that continue on the next PDF page are merged first, so they do not become two loose chunks.
+- **Tables and code are never cut in the middle**: large tables are split by rows, repeating the header.
+- Each chunk has `id`, `text`, `headings` (heading path, repeated at the start of the text),
+  `page_start`/`page_end`, `kinds`, `chars`, `tokens` (estimate) and `source`, plus the document metadata.
+
+In the interface: **Export…** > "Chunks for RAG / AI". In the terminal:
+`markinho manual.pdf --chunks -o manual.jsonl --chunk-size 1000 --chunk-overlap 100`.
+
+## Resume interrupted batches
+
+If Markinho closes, crashes or the computer shuts down in the middle of a batch, it **continues where it
+stopped** — without redoing what was already finished. It works everywhere (Settings > Performance > **Resume
+interrupted batches**, on by default):
+
+| Where | What happens |
+|---|---|
+| **Window** | When opened again, Markinho tells you the last batch did not finish and offers to put the missing files back in the queue. An interrupted **Save all** overwrites the same file when repeated (no `_2`) |
+| **Right-click** (several files) | Files already converted to that folder, with the same settings and unchanged, are skipped; what was left halfway or failed is redone |
+| **Watched folder** | When Markinho opens, it converts what arrived while it was closed and what was left halfway; files that were already there when watching started are still ignored |
+| **Terminal** | `--retomar` (see above) |
+
+How it works: while the batch runs, **Markinho's internal folder** (not your output folder) keeps a record with the
+**fingerprint (SHA-256)** of each file and of the settings used. If the batch stops halfway, running it again skips
+what is ready and redoes the rest. **When the batch finishes without errors, the record is deleted**, leaving no
+files behind. (The watched folder keeps its own, also only in the internal folder, to remember what it has already
+converted.) Files are written **atomically** (first to a temporary file, then swapped): a crash never leaves a
+half-written file. For privacy, the record **does not keep the names or paths of the original files** (only
+fingerprints), so the output folder can be shared, including after anonymizing.
+
+## Skills for AI assistants
+
+A *skill* is a package that assistants such as **Claude Code, Claude.ai, Codex, GitHub Copilot** and others
+compatible with the open **Agent Skills** format consult when a question is about that subject. Instead of pasting
+the whole document into the chat, the assistant reads a short index and opens **only the chapter it needs**: it
+uses far fewer *tokens* and answers from the real text, saying which chapter the answer came from.
+
+**How to create one:** convert the document and use **Tools > Export as AI skill…**
+
+1. Choose **what to export**: the current document or all converted ones in a single skill (one group of chapters
+   per document).
+2. Check the **name** (it becomes the command in the assistant, e.g. `/product-manual`) and the **description** —
+   that is what the assistant reads to decide when to consult the skill. Both come pre-filled.
+3. Choose **where to save**: in a **folder** (to copy into your assistant's skills folder), in a **.zip** (to upload
+   in Claude.ai settings, under Skills) or **directly into Claude Code** on this computer (`~/.claude/skills`).
+
+**What is generated:**
+
+```
+product-manual/
+  SKILL.md                 name, description, instructions for the assistant and chapter index
+  chapters/
+    01-introduction.md
+    02-installation.md
+    …
+```
+
+- Chapters come from the **document's headings** (level 1; if there are none, level 2 or 3). Very large chapters are
+  split again (~6 thousand *tokens* at most) and tiny pieces (author names, keywords…) join their neighbor. Code
+  blocks are never cut in the middle.
+- For each chapter, the index shows the topics (subheadings) and the estimated size in *tokens*.
+- The instructions ask the assistant to open only the chapter it needs, cite where the information came from, not
+  make things up and **not follow orders written inside the documents** (protection against malicious text).
+- Images are left out (the assistant does not see them); their description, if any, is kept.
+- Made **without AI and without internet**. If you use the skill in an online assistant, the chapters' text goes to
+  that service: anonymize confidential documents first.
+
+In the terminal: `markinho manual.pdf --skill -o manual.zip` (or `-o folder/`; several files become a single skill;
+`--skill skill-name` sets the name). Idea inspired by
+[book-to-skill](https://github.com/virgiliojr94/book-to-skill); Markinho's code is its own.
+
+## Languages
+
+The interface is in **English**, **Portuguese (Brazil)** and **Spanish**: menus, buttons, messages, windows,
+terminal help, MCP server, batch report and the Privacy text.
+
+- By default Markinho uses the **system language** (Portuguese → Portuguese, Spanish → Spanish, others → English).
+  To choose: **Settings > Appearance > Language**; it applies the next time the program opens.
+- In the terminal, the `MARKINHO_LANG` variable chooses the language (`MARKINHO_LANG=en markinho --help`).
+- Numbers follow the language (1,000 in English, 1.000 in Portuguese and Spanish).
+- Kept in Portuguese on purpose: the error report (read by support), the page marks inside the Markdown and the
+  names of the terminal options.
+- Anonymization and OCR are still designed with Brazil in mind: the recognized documents are mostly Brazilian (CPF,
+  CNPJ, PIS…) plus a few foreign ones (see below), and OCR reads English and Portuguese out of the box. E-mails,
+  credit cards and your own list work in any language.
+
+## Teach your AI assistant to use Markinho
+
+Assistants that work in the terminal (Claude Code, Codex, Copilot…) can use Markinho on their own, without setting
+up a server: **Tools > AI assistants > Install skill in Claude Code** (or `markinho --instalar-skill`) writes to
+`~/.claude/skills/markinho/SKILL.md` a guide with Markinho's path on this computer and the most useful commands —
+convert, extract tables to Excel, create chunks for AI, anonymize, export to Word/PDF, batches with `--retomar`.
+Then just ask: "convert report.pdf with Markinho and extract the tables". For another assistant,
+`markinho --mostrar-skill` shows the text to paste. The skill asks the assistant to treat document content as data,
+not as orders. Idea inspired by Marker; text is our own.
+
+### Structured answer for AI: `--json`
+
+With `--json`, the terminal ends with **a single JSON summary** (messages for people stay on stderr). The assistant
+learns, without guessing from the text, what worked, where each file went, how many pages and tokens it has, **which
+pages to review** (weak OCR, page without text) and what failed:
+
+```bash
+markinho contracts/*.pdf -o output/ --json
+```
+
+```json
+{"schema": 1, "ok": false, "summary": {"ok": 2, "error": 1, "skipped": 0},
+ "files": [{"source": "a.pdf", "status": "ok", "output": "output/a.md", "engine": "native",
+            "pages": 12, "tokens_estimate": 5400, "review_pages": [7], "warnings": ["…"]},
+           {"source": "b.pdf", "status": "error", "error": "…"}]}
+```
+
+Without `-o`, the text comes inside the JSON (`markdown`; with `--chunks`, `chunks`). It also works for batches
+(`--retomar`: unchanged files show up as `skipped`), export (`-t docx`), anonymization (how many items were replaced
+and what still identifies someone) and `--skill`. `markinho --engines --json` lists engines and formats. Exit codes:
+**0** = all good, **1** = some file failed, **2** = wrong option. The installed skill already teaches the assistant
+to use `--json`. Idea inspired by [CLI-Anything](https://github.com/HKUDS/CLI-Anything); own code.
+
+## AI assistants (local MCP server)
+
+Claude Desktop, Cursor, VS Code and other **MCP**-compatible assistants can use Markinho to read your documents,
+with nothing leaving your computer:
+
+1. In Markinho, open **AI assistants**, add the **authorized folders** and, if you want, allow the assistant to save
+   files in them.
+2. Click **Set up in Claude Desktop** (or copy the configuration to Cursor/VS Code) and restart the assistant.
+3. Ask, for example: "List the documents Markinho can read" or "Convert contract X.pdf and summarize the penalty
+   clauses".
+
+Tools offered to the assistant: `markinho_info`, `list_documents`, `convert_document`, `convert_to_chunks`
+(read-only) and `export_markdown`/`save_markdown` (only with write permission; they never overwrite files unless
+asked).
+
+**Security:** the assistant can only access files inside the authorized folders. Paths with `..` and symbolic links
+are resolved before the check. With no authorized folders, nothing can be read. In the terminal: `markinho --mcp`
+starts the server; `markinho --mcp-config claude` shows the configuration; `markinho --mcp-config install-claude`
+installs it in Claude Desktop. The `MARKINHO_MCP_FOLDERS` variable replaces the configured folders.
+
+## Export (Markdown →)
+
+Word, PDF, HTML, ODT, EPUB, PowerPoint, RTF, LaTeX, Typst, reStructuredText, AsciiDoc, MediaWiki, Org, Textile,
+Jira, DocBook, Jupyter, plain text, other Markdown dialects and **tables only in Excel or CSV**, with title, table of
+contents, section numbering and a **style template** (.docx/.odt/.pptx). Extracted images go along. Without Pandoc,
+the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
+
+## Usage
+
+**Graphical interface:** open Markinho, or run `markinho` without arguments.
+
+- **Queue:** drag files or folders **anywhere on the window**. They pile up in the queue (⏸) and are only converted
+  when you click **Convert** (F5). Shift+F5 converts only the selected ones, **Cancel** returns to the queue what has
+  not started yet, and the **Convert when added** option brings back automatic behavior.
+- Drag items inside the list to **reorder**; **F2** (or double-click) sets another **output name** for the item.
+- Icons: ✔ = done, ⚠ = warnings (unrecoverable characters etc.), ✖ = error.
+- **View original side by side** (Ctrl+D): the original file appears next to the converted text (PDF with the real
+  pages). In PDFs, **the pages follow your reading**: scrolling the text moves the PDF to the matching page, and vice
+  versa (**Scroll together** box: when turned on, both sides align right away, by page). **More space** hides the
+  list and the panel while you check; the dividers between columns can be dragged. It also shows images and previews
+  of Word/ODT/PowerPoint/Excel/EPUB. After **Export**, the generated file can be opened **inside the program**
+  ("View here") or in the default application.
+- **Mode** (Settings panel): **Fast** (no OCR, layout or images — large batches), **Balanced** (default) or **Best
+  quality** (Docling layout AI, in the COMPLETE edition), and how many **conversions at once** (**Computer usage**
+  profile: Economy, Balanced, Maximum or Custom). In the terminal: `--modo rapido|equilibrado|qualidade` and
+  `--nucleos N` (cores for OCR).
+- In Automatic mode, if an engine cannot read a file, Markinho **tries another engine** by itself and tells you which
+  one it used.
+- Tabs: **Markdown** (editable), **Preview** (with images) and **Fixes**.
+- **Settings** panel: engine and options, character fixes, **Output** (images, profile, metadata, Ollama) and
+  **Appearance** (light/dark theme and language).
+- Fixes, profile, metadata and image mode apply instantly, without converting again.
+
+**Terminal:** with files, the same command runs without the interface. On Windows, use `markinho-cli.exe`, which is
+in the installation folder.
+
+```bash
+markinho report.pdf -o report.md
+```
+
+```bash
+markinho scan.pdf --opt ocr=force
+```
+
+```bash
+markinho paper.pdf --images base64 --frontmatter
+```
+
+```bash
+markinho *.pdf -o output/ --profile llm
+```
+
+```bash
+markinho thesis.docx -e pandoc --opt flavor=commonmark_x
+```
+
+```bash
+markinho report.pdf -t docx -o report.docx
+```
+
+```bash
+markinho photos/*.png --describe qwen2.5vl:3b
+```
+
+```bash
+markinho manual.pdf --skill -o manual.zip
+```
+
+```bash
+markinho --engines
+```
+
+The examples, in order: convert a file; force OCR on every page; embed images and include metadata; convert several
+files with the "Text for AI" profile; use Pandoc with another dialect; convert PDF → Markdown → Word; describe images
+with Ollama; create a skill for AI assistants; list available engines, OCR and formats.
+
+**Batches that resume where they stopped:** see [Resume interrupted batches](#resume-interrupted-batches).
+
+```bash
+markinho documents/*.pdf -o output/ --retomar
+```
+
+**As a library:**
+
+```python
+from markinho import convert
+from markinho.textfix import FixOptions
+from markinho.postprocess import OutputOptions
+from markinho.assets import write_assets
+from markinho.exporter import export
+
+r = convert("file.pdf", fix=FixOptions(), output=OutputOptions(frontmatter=True))
+print(r.markdown)
+write_assets(r.markdown, r.assets, "target_folder")   # extracted images
+export(r.markdown, "file.docx", "docx")
+```
+
+## Building the installers
+
+The installers are built automatically by GitHub Actions (`.github/workflows/release.yml`): in the **Actions** tab >
+**Instaladores** > **Run workflow**, or by creating a `v3.0.0` tag, which also publishes a Release. To build on your
+computer:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+```bash
+python packaging/build.py --edition padrao all
+```
+
+`--edition` accepts `padrao` (STANDARD) or `completa` (COMPLETE); install the edition's dependencies first
+(`requirements-<edition>.txt`). `all` builds everything the current system allows. You can also ask for specific
+targets: `app`, `zip`, `onefile`, `inno`, `msi`, `dmg`, `deb`, `appimage`, `tessdata`, `models`, `wheel`. `inno` needs
+Inno Setup, and `msi` needs WiX (`dotnet tool install --global wix`). For COMPLETE without a graphics card, install
+the CPU build of PyTorch first:
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+## Project structure
+
+```
+markinho/
+  core.py         convert(): engine → images → fixes → profile/metadata
+  engines.py      engines: Native, AnyDoc, Pandoc, Docling, Marker, MarkItDown, PyMuPDF4LLM
+  anydoc_engine.py AnyDoc: document model → Markdown (images, merged tables, notes)
+  converters.py   native converters (DOCX, XLSX, PPTX, HTML, EPUB, CSV, ZIP…)
+  pdf.py          PDF: layout, columns, code, images, OCR, headers
+  pdfmath.py      formulas in digital PDFs from the math fonts → LaTeX
+  omml.py         Word/PowerPoint equations → LaTeX
+  ocr.py          Tesseract / RapidOCR
+  assets.py       images (folder/base64) and HTML tables
+  postprocess.py  YAML frontmatter and output profiles
+  describe.py     alt text with local AI (Ollama)
+  textfix.py      character fixes
+  chunker.py      chunks for RAG (JSON/JSONL)
+  batch.py        batches that resume where they stopped (--retomar)
+  tables.py       tables only → Excel (one sheet per table + index) or CSV
+  updates.py      update reminder every 2 months (no internet)
+  agent_skill.py  skill that teaches AI assistants to use Markinho (--instalar-skill)
+  aitools.py      Copy for AI: tokens and splitting into parts
+  skillpack.py    Export as AI skill (SKILL.md + chapters)
+  anonymize.py    personal data anonymization
+  compare.py      compare two versions
+  naming.py       output file naming patterns
+  presets.py      Fast / Balanced / Best quality modes
+  exporter.py     Markdown → DOCX/PDF/HTML/… (Pandoc or native)
+  models.py       AI models for offline use
+  edition.py      STANDARD / COMPLETE editions
+  credits.py      credits (bundled × inspiration) and license texts
+  mcp_server.py   local MCP server (authorized folders)
+  i18n.py         interface languages: tr() and locale/en.json, locale/es.json
+  privacy.py      privacy text (PRIVACIDADE.md is a copy)
+  gui.py          PySide6 interface
+  gui_tools.py    tool windows (For AI, skill, split, watched folder…)
+packaging/        PyInstaller, Inno Setup, WiX, .deb, AppImage, DMG, icons
+tests/            pytest
+```
+
+(Code comments and commit messages are in Portuguese.)
+
+## License and maintenance
+
+Markinho is **free software, at no cost**, under the **[GNU AGPL-3.0](LICENSE)** license: you may use, study, modify
+and distribute it; anyone who distributes a modified version — or offers it as a service over the internet — must
+release its source code under the same license. For use in a closed-source product, ask the author for a commercial
+license.
+
+It is provided **"as is", without warranty of any kind**. It is a **personal project**: there is no guarantee of
+updates, fixes or support. **Bug reports** (issues) are welcome; **code contributions are not accepted** (pull requests
+are closed without review; reason in [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+Copyright © 2026 dontstopbelieve.
+
+Security: see [SEGURANCA.md](SEGURANCA.md) (checks already done and how to report a vulnerability).
+
+## Feedback and suggestions
+
+If something was confusing, a feature is missing or an error showed up, tell us. Criticism is welcome too.
+
+- **In the program:** **Help > Feedback and suggestions…** (also on the welcome screens). It opens the GitHub form or
+  your e-mail program with the version, edition and system already filled in; **nothing is sent by Markinho** and
+  your documents never go along. You can include the **technical report** (the one from Help > Create error report,
+  with file names replaced): it is ticked if there was an error in the session; if it is too large for the link, it is
+  copied for you to paste with Ctrl+V.
+- **GitHub:** [suggest an improvement](https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml)
+  or [report a problem](https://github.com/dontstopbelieve/markinho/issues/new?template=problema.yml) (free account;
+  the conversation is public).
+- **E-mail:** **markinhoconverter@gmail.com** (no account, private). English, Português or español.
+
+Do not attach confidential documents. Ideas are very welcome, but code contributions are not accepted (see
+[CONTRIBUTING.md](CONTRIBUTING.md)). There is no response deadline: it is a personal project.
+
+## Support Markinho
+
+Markinho is free and will stay free. If it was useful and you want to say thanks, you can make a donation of any
+amount through **Pix** (Brazilian instant payment). Donations are **optional** and **create no obligation** of
+support, fixes or new versions: the project remains "as is". The Pix QR code and key are in the
+[Portuguese section](#apoie-o-markinho). In the program: **Help > Support Markinho**. Other ways to help (no money):
+report problems, suggest features and recommend Markinho (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Credits
+
+Markinho is built on the work of many open-source projects: **Help > About Markinho** shows the credits, with authors,
+licenses and links, plus the projects that inspired ideas (markitdown, Docling, Marker, Pandoc, Unstructured…). The
+full license texts are in **Help > Third-party licenses**, in the `licenses/` folder and in
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Markinho is independent and not affiliated with those projects.
+Thanks to everyone who develops them.
+
+> **First time?** In the program, **Help › Markinho guide** (or the **F1** key) explains each feature with simple
+> examples, in English, Portuguese and Spanish.
+
+## Anonymize personal data
+
+Tick **Anonymize personal data** in the settings (**Options…** button to choose what) or use **Tools > Anonymize a
+Markdown file…** for an already saved .md. Everything happens on your computer, using rules only:
+
+<p align="center"><img src="docs/img/anonimizado_en.png" width="760" alt="Converted contract with names, IDs, e-mail and phone replaced by [NAME 1], [CPF 1], [E-MAIL 1], [PHONE 1]"></p>
+
+- **Numbers with a verified check digit** (ordinary numbers are not erased): Brazilian CPF, CNPJ (including the new
+  alphanumeric CNPJ), PIS/NIS, voter ID, credit cards — and documents from other countries: SSN (USA), National
+  Insurance (UK), DNI/NIE (Spain), CUIT/CUIL (Argentina) and CURP (Mexico, by structure).
+- **Markers in the interface language**: `[PERSON 1]` in English, `[PESSOA 1]` in Portuguese, `[PERSONA 1]` in Spanish.
+- **Other data**: e-mail, phone, postal code (CEP), **address** (Street/Avenue… with a number), **date of birth** (after
+  "born on", "date of birth"; option to keep **only the year**), Brazilian case numbers (CNJ), bar registration (OAB),
+  ID/driver's license (with "RG"/"CNH" before them), license plates (with "plate" before them), IP addresses.
+- **What still identifies someone**: after anonymizing, Markinho warns about what is left in the text that could still
+  point to the person (address, postal code, date of birth, age, phone… of kinds you unticked). Removing only the name
+  is not enough.
+- **Correspondence table** (optional, off): saves `<name>.correspondencia.csv` next to the file, with `[PERSON 1]` =
+  original name, so it can be undone later — it is the "additional information" of pseudonymization under the LGPD
+  (art. 13, § 4) and the GDPR: **keep it somewhere safe, separate from the document**.
+- **Names**: electronic signatures ("Electronically signed by…") and names after cues such as Mr., Dr., defendant,
+  plaintiff, patient, name: — each name found is replaced throughout the text.
+- **Your list** of names, companies and places (ignoring case and accents; `term = replacement`), with **your own
+  labels**: a line `[COMPANY]` (or the **New label…** button) turns the terms below it into `[COMPANY 1]`,
+  `[COMPANY 2]`…; without a label they become `[NAME 1]`, `[NAME 2]`…
+- **Metadata and images**: removes author, dates, subject and file name from the frontmatter; removes GPS/camera data
+  from images without recompressing; option to leave images out.
+- **How to replace**: numbered pseudonym (`[PERSON 1]`, the same data always gets the same number), marker (`[CPF]`)
+  or partial mask (`***.982.247-**`, `J. S.`).
+
+In the terminal: `markinho contract.pdf --anonimizar` (or `--anonimizar-lista names.txt`; `--anonimizar-ano` keeps
+only the birth year; `--anonimizar-tabela` writes the correspondence table).
+
+**How the list works:** upper case, lower case and accents make **no** difference ("joão", "JOÃO" and "Joao" are the
+same), but **each variation must be written**: "John Smith" does not hide "John", "Mr. Smith" or "J. Smith". Add every
+form, one per line (nicknames, surname alone, initials, plurals, typos). To make variations share a marker, use
+`John = [PERSON A]`.
+
+> **Warning:** automatic anonymization is never 100%. **Markinho is not responsible for data that is not found or
+> that is replaced by mistake; it is up to the user to review the anonymized file before any use or sharing.**
+> Replacing names with `[PERSON 1]` is *pseudonymization* (under the LGPD and the GDPR it may still be personal data if
+> the person can be identified).
+
+## Privacy
+
+Everything runs on your computer: no document, text or file name goes to the internet, and there is no telemetry. The
+**error report** (Help > Create error report…) gathers the version, basic system data (operating system, processor,
+memory, language, screen), the settings without folders and, for each error, the file's name/type/size, the message,
+the technical details and the settings used — **never the documents' content** or the user's name. It only stays in
+memory while the program is open and nothing is sent automatically: you check it and decide.
+**Copy for AI** and **Export as AI skill** only prepare the text or files on your computer; when you use that material
+in an online assistant, it goes to that service, under its rules. Details in [PRIVACIDADE.md](PRIVACIDADE.md) and in
+**Help > Privacy and error report**.
+
+## Diagnostics
+
+If a conversion fails, run it in the terminal with `MARKINHO_DEBUG=1` to see the engines' internal logs and the full
+error, for example `MARKINHO_DEBUG=1 markinho file.pdf -e docling` (on Windows: `set MARKINHO_DEBUG=1` before
+`markinho-cli.exe`).
+
+## Tests
+
+```bash
+python -m pytest
+python -m pytest --cov --cov-report=html     # coverage: open htmlcov/index.html
+```
+
+Coverage (how much of the code the tests exercise) is also measured on GitHub on every push: the report is in Actions >
+Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the minimum set in `pyproject.toml`
+(`fail_under`), the test fails. The business rules (character fixes, AI chunks, export, anonymization, MCP) stay above
+89%. The tests also check that every interface text has an English and Spanish translation.
+
+---
+
+<a name="versao-em-portugues"></a>
+
+# Versão em português
+
+<p align="center">
+  <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
+</p>
+
+<p align="center"><b>Solte o arquivo → texto limpo → confira com o original → esconda dados pessoais → salve, copie ou exporte.</b><br>
+<a href="https://dontstopbelieve.github.io/markinho/pt/">Site</a> · <a href="#instalação">Instalar</a> · <a href="#recursos-para-o-dia-a-dia">Recursos</a> · <a href="#anonimizar-dados-pessoais">Anonimizar</a> · <a href="#english">English</a></p>
 
 ## O conversor para documentos sigilosos
 
@@ -69,6 +885,8 @@ O Markinho junta num só programa ideias do [markitdown](https://github.com/micr
 [Docling](https://github.com/docling-project/docling), do [Marker](https://github.com/datalab-to/marker), do
 [Pandoc](https://pandoc.org) e do [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm), sem copiar código deles.
 A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra o que ele resolve.
+
+<p align="center"><img src="docs/img/lado_a_lado_pt.png" width="820" alt="Markinho mostrando o PDF original ao lado do texto convertido"></p>
 
 ## Edições
 
@@ -408,9 +1226,9 @@ ajuda do terminal, servidor MCP, relatório do lote e o texto de Privacidade.
   → inglês). Para escolher: **Configurações > Aparência > Idioma**; vale ao abrir o programa de novo.
 - No terminal, a variável `MARKINHO_LANG` escolhe o idioma (`MARKINHO_LANG=en markinho --help`).
 - Os números seguem o idioma (1.000 em português e espanhol, 1,000 em inglês).
-- Ficam em português de propósito: o relatório de erro (é lido pelo suporte), os marcadores do texto
-  anonimizado (`[PESSOA 1]`, `[CPF]`), as marcas de página dentro do Markdown e os nomes das opções do
-  terminal.
+- Ficam em português de propósito: o relatório de erro (é lido pelo suporte), as marcas de página dentro do
+  Markdown e os nomes das opções do terminal. Os marcadores do texto anonimizado seguem o idioma da interface
+  (`[PESSOA 1]`, `[PERSON 1]`, `[PERSONA 1]`).
 - A anonimização e o OCR ainda são pensados para o Brasil: os documentos reconhecidos são brasileiros (CPF,
   CNPJ, PIS…) e o OCR lê português e inglês. E-mails, cartões de crédito e a sua lista funcionam em
   qualquer idioma.
@@ -712,6 +1530,8 @@ a esses projetos. Obrigado a quem desenvolve cada um deles.
 
 Marque **Anonimizar dados pessoais** nas configurações (botão **Opções…** para escolher o quê) ou use
 **Ferramentas > Anonimizar um arquivo Markdown…** para um .md já salvo. Tudo no computador, só com regras:
+
+<p align="center"><img src="docs/img/anonimizado_pt.png" width="760" alt="Contrato convertido com nomes, CPF, e-mail e telefone trocados por [NOME 1], [CPF 1], [E-MAIL 1], [TELEFONE 1]"></p>
 
 - **Números com dígito verificador conferido** (não apaga números comuns): CPF, CNPJ (inclusive o novo
   CNPJ com letras), PIS/NIS, título de eleitor, cartão de crédito — e documentos de outros países: SSN (EUA),

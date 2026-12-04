@@ -229,8 +229,9 @@ class FileViewer(QWidget):
                        (self.zoom_in_btn, tr("Aproximar (Ctrl + rodinha do mouse)")),
                        (self.fit_btn, tr("Ajustar a página à largura"))):
             b.setToolTip(tip)
-        self.zoom_out_btn.setFixedWidth(28)
-        self.zoom_in_btn.setFixedWidth(28)
+        for b in (self.zoom_out_btn, self.zoom_in_btn):
+            b.setFixedWidth(32)
+            b.setStyleSheet("padding: 2px 0px;")       # com o enchimento do tema, o “−”/“+” sumia
         self.zoom_out_btn.clicked.connect(lambda: self.zoom(1 / 1.2))
         self.zoom_in_btn.clicked.connect(lambda: self.zoom(1.2))
         self.fit_btn.clicked.connect(self.fit_width)
@@ -2305,7 +2306,7 @@ class MainWindow(QMainWindow):
         ow = QWidget()
         ol = QVBoxLayout(ow)
         ol.setContentsMargins(0, 0, 0, 0)
-        ol.addWidget(QLabel("<b>Sumário</b>"))
+        ol.addWidget(QLabel("<b>" + tr("Sumário") + "</b>"))
         ol.addWidget(self.outline, 1)
         self.outline_box = ow
         self.outline_split = QSplitter()

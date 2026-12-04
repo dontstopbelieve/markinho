@@ -135,7 +135,7 @@ def test_opcao_desliga(monkeypatch):
     try:
         from markinho.pdf import _make_seg
 
-        assert _make_seg(ws)["text"] == "x 2"
+        assert _make_seg(ws)["text"] == "x2"          # colado, sem $…$
     finally:
         core._OPTIONS.reset(token)
     from markinho.pdf import _make_seg
@@ -240,3 +240,11 @@ def test_comparacao_com_o_docling_ignora_simbolos_e_ordem_dos_indices():
     assert pdfmath._same_text("a" * 200 + "b", "a" * 200 + "c")        # quase igual
     assert not pdfmath._same_text("outrotexto", "maisumtexto")
     assert not pdfmath._same_text("abc", "abcdefgh")
+
+
+def test_palavras_coladas_por_troca_de_fonte_nao_ganham_espaco():
+    from markinho.pdf import _join_words
+
+    ws = [{"text": "the", "x0": 0, "x1": 14, "size": 10}, {"text": "Client", "x0": 16.5, "x1": 40, "size": 10},
+          {"text": ",", "x0": 39.999, "x1": 42, "size": 10}, {"text": "and", "x0": 44.5, "x1": 60, "size": 10}]
+    assert _join_words(ws) == "the Client, and"

@@ -324,11 +324,25 @@ def words_to_segments(words: list[dict], split_x: float | None = None, gap: floa
     return segs
 
 
+def _join_words(ws: list[dict]) -> str:
+    """Junta as palavras da linha com espaço, menos quando estão coladas: a troca de fonte no meio separa
+    “**Client**,” em duas palavras, e o espaço a mais virava “Client ,”."""
+    out = ""
+    prev = None
+    for w in ws:
+        if prev is not None:
+            size = w.get("size") or prev.get("size") or 10
+            out += "" if -0.2 * size < w["x0"] - prev["x1"] < 0.08 * size else " "
+        out += w["text"]
+        prev = w
+    return out
+
+
 def _make_seg(ws: list[dict]) -> dict:
     sizes = [round(w.get("size", 10) or 10, 1) for w in ws]
     fonts = [w.get("fontname", "") or "" for w in ws]
     n = len(ws)
-    text = " ".join(w["text"] for w in ws)
+    text = _join_words(ws)
     if option("pdf_math", True):
         from .pdfmath import has_math, line_text
 
