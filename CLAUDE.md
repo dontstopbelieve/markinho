@@ -46,6 +46,9 @@ markinho/
   engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown, PyMuPDF4LLM
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
+  pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
+                   enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
+  omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
   perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
                    padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
@@ -165,4 +168,6 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
 - PP-OCR: um por vez (`ocr._RAPID_LOCK`), ele já usa todos os núcleos; dividir núcleos entre vários ficou mais lento.
 - OCR automático: o Tesseract lê só `ocr.SAMPLE_BAND` (35–65% da altura) para decidir; página limpa com letra miúda
   vai direto ao PP-OCR. Mudou a decisão? Confira no olmOCR-bench (letra miúda + escaneados) antes de juntar.
+- Fórmulas em PDF: use a linha de base das letras (`w["base"]`, de `return_chars`), não a caixa: a do CMSY vem
+  deslocada e ≥/∀ caíam em outra linha. Índices pequenos se juntam à linha certa em `pdf._math_rows`.
 - Console do Windows é cp1252: não imprima “→”/acentos sem `reconfigure` (já feito em build.py e __main__).

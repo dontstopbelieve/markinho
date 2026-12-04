@@ -256,7 +256,9 @@ Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en t
 - **Tardó en abrir la primera vez**: es normal justo después de instalar (el antivirus de Windows revisa los
   archivos). Haga clic una vez y espere la ventanita "Abriendo Markinho…".
 - **Ecuaciones**: las de Word, PowerPoint y LibreOffice salen en LaTeX (`$x^2$` dentro del texto,
-  `$$…$$` cuando van destacadas), en cualquier edición. En PDF, use la COMPLETA con el paquete **Fórmulas**.
+  `$$…$$` cuando van destacadas), en cualquier edición. En PDF digital (hecho en la computadora, como artículos de
+  LaTeX), Markinho reconoce las fórmulas por las fuentes matemáticas, en cualquier edición; las grandes, de varias
+  líneas, y las de PDF escaneado salen mejor en la COMPLETA con el paquete **Fórmulas**.
 - **¿Quiere una versión nueva?** **Ayuda › Buscar actualizaciones…** abre la página con las versiones.
 
 ## Críticas y sugerencias

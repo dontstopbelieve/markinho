@@ -250,7 +250,9 @@ modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações
 - **Demorou para abrir na primeira vez**: é normal logo depois de instalar (o antivírus do Windows examina os
   arquivos). Clique uma vez e espere a telinha "Abrindo o Markinho…".
 - **Equações**: as do Word, do PowerPoint e do LibreOffice saem em LaTeX (`$x^2$` no meio do texto,
-  `$$…$$` quando destacadas), em qualquer edição. Em PDF, use a COMPLETA com o pacote **Fórmulas**.
+  `$$…$$` quando destacadas), em qualquer edição. Em PDF digital (feito no computador, como artigos do LaTeX), o
+  Markinho reconhece as fórmulas pelas fontes de matemática, em qualquer edição; as grandes, de várias linhas, e as de
+  PDF escaneado saem melhores na COMPLETA com o pacote **Fórmulas**.
 - **Quer ver uma versão nova?** **Ajuda › Procurar atualizações…** abre a página com as versões.
 
 ## Críticas e sugestões
