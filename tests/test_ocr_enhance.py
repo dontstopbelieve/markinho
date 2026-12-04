@@ -88,8 +88,12 @@ def test_ocr_um_nucleo_por_tesseract_e_limite_de_tempo(monkeypatch):
 
     from markinho import ocr
 
-    assert os.environ.get("OMP_THREAD_LIMIT") == "1"
-    pytesseract = pytest.importorskip("pytesseract")
+    pytest.importorskip("pytesseract")
+    pytesseract = ocr._pytesseract()
+    # o limite vai só para o Tesseract; no programa todo ele quebrava o modelo de fórmulas (04/12/2026)
+    assert pytesseract.pytesseract.environ is ocr.TESSERACT_ENV
+    assert ocr.TESSERACT_ENV["OMP_THREAD_LIMIT"] == "1" or os.environ.get("OMP_THREAD_LIMIT")
+    assert "OMP_THREAD_LIMIT" in dict(ocr.TESSERACT_ENV.items())
     calls = {}
 
     def lento(*a, **k):
@@ -125,3 +129,24 @@ def test_pagina_com_ocr_lento_e_pulada(tmp_path, monkeypatch):
     monkeypatch.setattr(ocr, "pick_backend", lambda *a, **k: "tesseract")
     res = convert(target, "native", {"ocr": "force"})
     assert any("demorou mais de" in w for w in res.warnings)
+
+
+def test_limite_de_nucleos_nao_vaza_para_o_programa(monkeypatch):
+    """Carregar o OCR não pode pôr OMP_THREAD_LIMIT no programa: o PyTorch lia e as fórmulas saíam vazias."""
+    import subprocess
+    import sys
+
+    monkeypatch.delenv("OMP_THREAD_LIMIT", raising=False)
+    code = ("import os, markinho.ocr as o; o._pytesseract(); "
+            "print(os.environ.get('OMP_THREAD_LIMIT'), o.TESSERACT_ENV['OMP_THREAD_LIMIT'], "
+            "o.TESSERACT_ENV['PATH'] == os.environ['PATH'], len(o.TESSERACT_ENV) == len(os.environ) + 1)")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["None", "1", "True", "True"]
+
+
+def test_limite_escolhido_pela_pessoa_e_respeitado(monkeypatch):
+    from markinho import ocr
+
+    monkeypatch.setenv("OMP_THREAD_LIMIT", "3")
+    assert ocr.TESSERACT_ENV["OMP_THREAD_LIMIT"] == "3"
+    assert list(ocr.TESSERACT_ENV).count("OMP_THREAD_LIMIT") == 1

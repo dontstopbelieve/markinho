@@ -2219,10 +2219,11 @@ class MainWindow(QMainWindow):
                 a.triggered.connect(lambda _c=False, st=step: self.text_zoom(st))
                 self.addAction(a)
         self._base_pt = {id(w): w.font().pointSizeF() for w in (self.editor, self.preview)}
-        QTimer.singleShot(0, lambda: self.text_zoom(None))     # aplica o tamanho guardado
+        # temporizadores presos à janela: se ela fechar antes, o Qt os cancela (sem erro de objeto apagado)
+        QTimer.singleShot(0, self, lambda: self.text_zoom(None))     # aplica o tamanho guardado
         # avisos da abertura: só com a janela na tela (nunca por trás nem depois de fechada)
-        QTimer.singleShot(300, lambda: self.isVisible() and self.offer_resume())     # lote que não terminou
-        QTimer.singleShot(2500, lambda: self.isVisible() and self.remind_updates())  # a cada 2 meses
+        QTimer.singleShot(300, self, lambda: self.isVisible() and self.offer_resume())     # lote que não terminou
+        QTimer.singleShot(2500, self, lambda: self.isVisible() and self.remind_updates())  # a cada 2 meses
 
         center = QWidget()
         cv = QVBoxLayout(center)
@@ -2853,7 +2854,7 @@ class MainWindow(QMainWindow):
             return
         if not pending and getattr(self, "_support_due", None):
             due, self._support_due = self._support_due, None
-            QTimer.singleShot(1200, lambda: self.support(due))
+            QTimer.singleShot(1200, self, lambda: self.support(due))
         if pending:
             self.progress.setVisible(True)
             self.progress.setRange(0, max(total, 1))
@@ -2987,7 +2988,7 @@ class MainWindow(QMainWindow):
         if page:
             self._syncing = True
             self.original.go_to_page(page)
-            QTimer.singleShot(250, lambda: setattr(self, "_syncing", False))
+            QTimer.singleShot(250, self, lambda: setattr(self, "_syncing", False))
 
     def _sync_from_original(self, page: int) -> None:
         """PDF rolou: leva o texto ao começo da página que está à vista."""
@@ -3010,7 +3011,7 @@ class MainWindow(QMainWindow):
             return
         self._syncing = True
         scroll_text_to(widget, pos)
-        QTimer.singleShot(250, lambda: setattr(self, "_syncing", False))
+        QTimer.singleShot(250, self, lambda: setattr(self, "_syncing", False))
 
     def _load_original(self) -> None:
         if not self.original.isVisible():
@@ -3807,7 +3808,7 @@ class MainWindow(QMainWindow):
         page = int(link.split(":", 1)[1])
         if not self.compare_btn.isChecked():
             self.compare_btn.setChecked(True)
-        QTimer.singleShot(150, lambda: self.original.go_to_page(page))
+        QTimer.singleShot(150, self, lambda: self.original.go_to_page(page))
 
     def about(self, tab: int = 0) -> None:
         AboutDialog(self, tab).exec()
@@ -4215,7 +4216,7 @@ def main(listener=None, early: dict | None = None, splash=None, claimed: bool = 
     win = MainWindow()
     holder["win"] = win
     if ran_wizard:                     # pacote extra recomendado para o tipo de documento: avisa com a janela aberta
-        QTimer.singleShot(800, lambda: win.suggest_packs(str(settings.value("ui/doc_kind", "dia_a_dia"))))
+        QTimer.singleShot(800, win, lambda: win.suggest_packs(str(settings.value("ui/doc_kind", "dia_a_dia"))))
     win._single = listener
     win.show()
     if splash is not None:

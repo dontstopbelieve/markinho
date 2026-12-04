@@ -18,13 +18,46 @@ import os
 import threading
 import shutil
 import sys
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
 # Cada Tesseract usa uma linha de execução só. Sem isso, cada um tenta usar todos os núcleos (OpenMP) e,
 # com várias conversões ao mesmo tempo (padrão: 4), eles se atropelam e quase param — páginas de 2 s
 # levavam 30 min (achado no teste público de 27/11/2026). As conversões em paralelo já usam os núcleos.
-os.environ.setdefault("OMP_THREAD_LIMIT", "1")
+# O limite vai SÓ para o Tesseract (ambiente do processo filho): posto no programa inteiro, ele também
+# chegava ao PyTorch e o modelo de fórmulas do Docling devolvia tudo vazio, sem erro (achado em 04/12/2026).
+_OMP = "OMP_THREAD_LIMIT"
+
+
+class _TesseractEnv(Mapping):
+    """O ambiente atual do programa, mais ``OMP_THREAD_LIMIT=1`` (se a pessoa não escolheu outro valor)."""
+
+    def __getitem__(self, key: str) -> str:
+        if key == _OMP:
+            return os.environ.get(_OMP) or "1"
+        return os.environ[key]
+
+    def __iter__(self):
+        yield from os.environ
+        if _OMP not in os.environ:
+            yield _OMP
+
+    def __len__(self) -> int:
+        return len(os.environ) + (_OMP not in os.environ)
+
+
+TESSERACT_ENV = _TesseractEnv()
+
+
+def _pytesseract():
+    """O pytesseract, já com o ambiente que limita o Tesseract a uma linha de execução."""
+    import pytesseract
+
+    pytesseract.pytesseract.environ = TESSERACT_ENV
+    return pytesseract
+
+
 TESS_TIMEOUT = 180       # segundos por página: uma imagem patológica não trava o lote inteiro
 
 
@@ -166,7 +199,7 @@ def _has_osd() -> bool:
     if not cmd:
         return False
     try:
-        import pytesseract
+        pytesseract = _pytesseract()
 
         pytesseract.pytesseract.tesseract_cmd = cmd
         return "osd" in pytesseract.get_languages(config="")
@@ -180,7 +213,7 @@ def tesseract_languages() -> tuple[str, ...]:
     if not cmd:
         return ()
     try:
-        import pytesseract
+        pytesseract = _pytesseract()
 
         pytesseract.pytesseract.tesseract_cmd = cmd
         return tuple(sorted(set(pytesseract.get_languages(config="")) - {"osd"}))
@@ -388,7 +421,7 @@ def _option(key: str, default):
 
 
 def _tess_data(img, lang: str, config: str):
-    import pytesseract
+    pytesseract = _pytesseract()
 
     try:
         data = pytesseract.image_to_data(img, lang=lang, config=config, output_type=pytesseract.Output.DICT,
@@ -436,7 +469,7 @@ def _auto_language(img, data: dict, conf: float) -> str | None:
     script = None
     if conf < 65 and _has_osd():                       # leitura ruim: talvez seja outro alfabeto
         try:
-            import pytesseract
+            pytesseract = _pytesseract()
 
             osd = pytesseract.image_to_osd(img, config="--psm 0", output_type=pytesseract.Output.DICT)
             script = str(osd.get("script", "")).lower()
@@ -475,7 +508,7 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
     if be == "tesseract":
-        import pytesseract
+        pytesseract = _pytesseract()
 
         pytesseract.pytesseract.tesseract_cmd = tesseract_cmd()
         if enhance_img is None:
@@ -625,7 +658,7 @@ def ocr_words(img, backend: str = "auto", lang: str = "por+eng") -> list[dict]:
         img = img.convert("RGB")
     if be != "tesseract":
         return ocr_lines(img, backend, lang)
-    import pytesseract
+    pytesseract = _pytesseract()
 
     pytesseract.pytesseract.tesseract_cmd = tesseract_cmd()
     if _option("ocr_enhance", True):
@@ -689,7 +722,7 @@ def ocr_code(img, backend: str = "auto", lang: str = "por+eng") -> str:
         raise RuntimeError(describe_status())
     if be != "tesseract":
         return "\n".join(ln["text"] for ln in sorted(ocr_lines(img, backend, lang), key=lambda ln: ln["top"]))
-    import pytesseract
+    pytesseract = _pytesseract()
 
     pytesseract.pytesseract.tesseract_cmd = tesseract_cmd()
     if img.mode not in ("RGB", "L"):

@@ -159,6 +159,9 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
   nada comparando texto traduzido. Testes rodam em português (`MARKINHO_LANG=pt` no conftest).
 - Abrir a janela **não executa programas** (Pandoc incluído é achado pelo arquivo: `engines.bundled_pandoc`;
   versão só quando mostrada: `pandoc_version_if_known`). O teste `test_desempenho` confere.
+- `OMP_THREAD_LIMIT=1` só no ambiente do Tesseract (`ocr.TESSERACT_ENV`, via `ocr._pytesseract()`): no programa
+  todo ele chega ao PyTorch e o modelo de fórmulas do Docling devolve tudo vazio, sem erro. Em medições, não exporte.
+- Temporizador da janela: `QTimer.singleShot(ms, self, func)` (preso ao objeto), senão dispara depois de fechada.
 - PP-OCR: um por vez (`ocr._RAPID_LOCK`), ele já usa todos os núcleos; dividir núcleos entre vários ficou mais lento.
 - OCR automático: o Tesseract lê só `ocr.SAMPLE_BAND` (35–65% da altura) para decidir; página limpa com letra miúda
   vai direto ao PP-OCR. Mudou a decisão? Confira no olmOCR-bench (letra miúda + escaneados) antes de juntar.
