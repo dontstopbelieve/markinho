@@ -18,6 +18,7 @@ from .i18n import tr
 
 import importlib.util
 import re
+import os
 import shutil
 import subprocess
 import sys
@@ -164,16 +165,52 @@ MD_FLAVORS = [
 
 
 @lru_cache(maxsize=1)
-def pandoc_path() -> str | None:
+def bundled_pandoc() -> str | None:
+    """O Pandoc que vem com o Markinho (pacote pypandoc_binary), achado pelo arquivo — sem executá-lo. Abrir o
+    programa não roda o Pandoc: no Windows, logo depois de instalar, o antivírus examina cada programa executado
+    pela primeira vez (o Pandoc tem mais de 100 MB), e isso atrasava a primeira abertura."""
     try:
+        import importlib.util
+
+        spec = importlib.util.find_spec("pypandoc")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    exe = Path(spec.origin).parent / "files" / ("pandoc.exe" if os.name == "nt" else "pandoc")
+    return str(exe) if exe.is_file() else None
+
+
+@lru_cache(maxsize=1)
+def pandoc_path() -> str | None:
+    exe = bundled_pandoc() or shutil.which("pandoc")
+    if exe:
+        return exe
+    try:                                   # instalação diferente: deixa o pypandoc procurar (executa o Pandoc)
         import pypandoc
 
-        p = pypandoc.get_pandoc_path()
-        if p:
-            return p
+        return pypandoc.get_pandoc_path() or None
     except Exception:  # noqa: BLE001
-        pass
-    return shutil.which("pandoc")
+        return None
+
+
+def pandoc_reads(fmt: str) -> bool:
+    """O Pandoc lê este formato? O incluído (Pandoc 3) lê todos os de PANDOC_READERS, sem precisar perguntar."""
+    if not pandoc_path():
+        return False
+    return (bundled_pandoc() is not None and fmt in PANDOC_READERS.values()) or fmt in pandoc_formats("in")
+
+
+def pandoc_writes(fmt: str) -> bool:
+    """O Pandoc grava este formato? O incluído grava todos os da lista de exportação, sem precisar perguntar."""
+    if not pandoc_path():
+        return False
+    return bundled_pandoc() is not None or fmt in pandoc_formats("out")
+
+
+def pandoc_version_if_known() -> str:
+    """A versão, se já foi perguntada (não executa o Pandoc só para mostrar um número)."""
+    return pandoc_version() if pandoc_version.cache_info().currsize else ""
 
 
 @lru_cache(maxsize=4)
@@ -229,14 +266,13 @@ class PandocEngine(Engine):
 
     def available(self) -> tuple[bool, str]:
         if pandoc_path():
-            return True, f"Pandoc {pandoc_version()}"
+            return True, f"Pandoc {pandoc_version_if_known()}".strip()
         from .edition import upgrade_hint
 
         return False, upgrade_hint("pandoc") or tr("Pandoc não encontrado.")
 
     def extensions(self) -> set[str]:
-        fmts = pandoc_formats("in")
-        return {ext for ext, fmt in PANDOC_READERS.items() if fmt in fmts}
+        return {ext for ext, fmt in PANDOC_READERS.items() if pandoc_reads(fmt)}
 
     def convert(self, path: Path, opts: dict[str, Any]) -> str:
         reader = PANDOC_READERS[path.suffix.lower()]

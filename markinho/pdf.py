@@ -912,14 +912,23 @@ def _layout_pdf(path: Path) -> str:
     with pdf:
         idx = parse_pages(option("pages", ""), len(pdf.pages))
         pages: list[tuple[int, list[dict]]] = []
-        for k, i in enumerate(idx):
-            check_cancel()
-            report_progress(k, len(idx))
+        from collections import deque
+
+        from . import perf
+        from .ocr import OcrTimeout
+
+        queue: deque = deque()       # páginas preparadas, à espera de finalizar (na ordem)
+        done = 0
+
+        def prepare(i: int) -> dict:
+            """Lê a página (texto, tabelas, imagens). Página escaneada: manda o OCR para o grupo de
+            trabalhadores e segue para a próxima, sem esperar."""
+            nonlocal ocr_pages
             page = pdf.pages[i]
             W, H = float(page.width), float(page.height)
-            blocks: list[dict] = []
-            page_gutter = None              # corredor entre colunas (achado pelas palavras, se houver texto)
-            rivers: list = []
+            st = {"i": i, "W": W, "H": H, "blocks": [], "gutter": None, "rivers": [], "future": None,
+                  "use_ocr": False, "n_chars": 0}
+            blocks = st["blocks"]
             tables = page.find_tables() if option("pdf_tables", True) else []
             bboxes = []
             for t in tables:
@@ -950,32 +959,21 @@ def _layout_pdf(path: Path) -> str:
             # texto da página inclui o das tabelas: página só com tabela não é “escaneada” (senão o OCR
             # repetia a tabela inteira como texto solto)
             n_chars = sum(len(w["text"]) for w in words) + sum(len(b["text"]) for b in blocks if b["kind"] == "table")
+            st["n_chars"] = n_chars
             use_ocr = backend is not None and (mode == "force" or (mode == "auto" and n_chars < 25))
+            st["use_ocr"] = use_ocr
             if use_ocr:
                 from .safety import safe_resolution
 
                 img = page.to_image(resolution=safe_resolution(W, H, 300)).original
-                blocks = [b for b in blocks if b["kind"] == "table"] if mode != "force" else []
-                from .ocr import OcrTimeout
-
-                try:
-                    segs = _ocr_page_blocks(img, 72 / 300, backend, lang)
-                except OcrTimeout as exc:                 # página patológica: segue com as outras
-                    warn(f"{exc} ({tr('página {0}').format(i + 1)})", [i + 1])
-                    segs = []
-                blocks += segs
+                st["blocks"] = [b for b in blocks if b["kind"] == "table"] if mode != "force" else []
+                # várias páginas escaneadas ao mesmo tempo (grupo único do programa; ver perf.py)
+                st["future"] = perf.submit(_ocr_page_blocks, img, 72 / 300, backend, lang)
                 ocr_pages += 1
-                if columns:                               # colunas da página escaneada, pelas linhas lidas
-                    rivers = column_rivers([dict(x, upright=True) for x in segs if x.get("kind") == "line"],
-                                           W, min_words=1)
-                conf = mean_confidence(segs)
-                if conf is not None and conf < 70:
-                    weak_ocr.append((i + 1, conf))
-                elif conf is None:
-                    empty_pages.append(i + 1)
             else:
                 page_gutter = word_gutter(words, W) if columns else None
                 rivers = column_rivers(words, W) if columns else []
+                st["gutter"], st["rivers"] = page_gutter, rivers
                 segs = words_to_segments(words, page_gutter, rivers=rivers)
                 if option("pdf_tables", True):                    # tabelas sem linhas desenhadas
                     found, segs = borderless_tables(segs, W, words_to_segments(words, page_gutter, gap=1.0,
@@ -998,6 +996,28 @@ def _layout_pdf(path: Path) -> str:
                         if ref:
                             blocks.append({"kind": "image", "text": ref, "x0": x0, "x1": x1,
                                            "top": top, "bottom": bottom})
+            return st
+
+        def finish(st: dict) -> None:
+            """Junta o resultado do OCR (se houver) e arruma a página — sempre na ordem das páginas."""
+            nonlocal done
+            i, W, H, blocks = st["i"], st["W"], st["H"], st["blocks"]
+            rivers, page_gutter = st["rivers"], st["gutter"]
+            if st["future"] is not None:
+                try:
+                    segs = st["future"].result()
+                except OcrTimeout as exc:                 # página patológica: segue com as outras
+                    warn(f"{exc} ({tr('página {0}').format(i + 1)})", [i + 1])
+                    segs = []
+                blocks += segs
+                if columns:                               # colunas da página escaneada, pelas linhas lidas
+                    rivers = column_rivers([dict(x, upright=True) for x in segs if x.get("kind") == "line"],
+                                           W, min_words=1)
+                conf = mean_confidence(segs)
+                if conf is not None and conf < 70:
+                    weak_ocr.append((i + 1, conf))
+                elif conf is None:
+                    empty_pages.append(i + 1)
             for b in blocks:
                 b["margin"] = b["top"] < H * 0.08 or b["bottom"] > H * 0.92
             if option("pdf_strip_headers", True):
@@ -1008,7 +1028,7 @@ def _layout_pdf(path: Path) -> str:
                 if len(kept) < len(blocks):
                     stamps.add(i)
                     blocks = kept
-            if not use_ocr and n_chars < 25 and not any(b["kind"] == "table" for b in blocks):
+            if not st["use_ocr"] and st["n_chars"] < 25 and not any(b["kind"] == "table" for b in blocks):
                 empty_pages.append(i + 1)
             if m_top or m_bot:
                 blocks = [b for b in blocks if b["top"] >= H * m_top and b["bottom"] <= H * (1 - m_bot)]
@@ -1019,6 +1039,25 @@ def _layout_pdf(path: Path) -> str:
             # prévia: texto provisório da página (títulos e tabelas são arrumados no fim)
             report_partial(i + 1, "\n\n".join(b["text"] for b in ordered
                                                if b.get("kind") != "image" and b.get("text")))
+            done += 1
+            report_progress(done, len(idx))
+
+        # no máximo ~2 páginas por trabalhador esperando: segura a memória (cada imagem a 300 dpi ~25 MB)
+        ahead = max(2, 2 * perf.workers())
+        try:
+            report_progress(0, len(idx))
+            for i in idx:
+                check_cancel()
+                queue.append(prepare(i))
+                while queue and (len(queue) > ahead or queue[0]["future"] is None or queue[0]["future"].done()):
+                    finish(queue.popleft())
+            while queue:
+                check_cancel()
+                finish(queue.popleft())
+        finally:
+            for st in queue:                              # parou no meio: não deixa OCR rodando à toa
+                if st["future"] is not None:
+                    st["future"].cancel()
         meta_title = (pdf.metadata or {}).get("Title")
         report_progress(len(idx), len(idx))
     if weak_ocr:

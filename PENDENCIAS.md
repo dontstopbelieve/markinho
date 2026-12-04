@@ -209,6 +209,18 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
+- [x] **Velocidade** (medição de 04/12/2026, 4 núcleos a 2,3 GHz; ver SEGURANCA/README não muda): PDF digital
+      0,06–0,36 s/pág (70% nas bibliotecas pdfminer/pdfplumber, só 3–4% no código do Markinho → fast-anything não
+      ajuda). Feito: **OCR com várias páginas ao mesmo tempo** (`perf.py`, grupo único; só Tesseract 15,1 → 6,8 s
+      em 4 páginas, automático 31,8 → 23,5 s; texto idêntico) e **janela abre sem executar o Pandoc** (eram 9
+      execuções; 0,96 → 0,16 s aqui; no Windows recém-instalado o antivírus examinava cada uma).
+- [ ] **Velocidade, próximos passos (medidos, ainda não feitos):** (2) OCR automático sem ler a página limpa duas
+      vezes (Tesseract decide, PP-OCR lê; ganho estimado 30–40%, conferir no olmOCR-bench antes); (4) lotes de PDFs
+      digitais em processos separados (4 threads 9,7 s → 4 processos 4,9 s; mexe no progresso/Parar e no
+      PyInstaller); (5) leitor de PDF digital mais rápido (pypdfium2), mudança grande. Não medido: Máxima qualidade.
+- [ ] **Uso da máquina ajustável na janela:** `perf.set_workers` já existe (padrão núcleos − 1); falta a opção em
+      Configurações e ligar ao limite de conversões simultâneas (`queue/threads`).
+
 - [x] **`--json` no terminal** (01/12/2026): resumo único em JSON para assistentes de IA (arquivos, saída,
       avisos, páginas a revisar, erros, anonimização, skill), códigos de saída 0/1/2, `--engines --json`; a skill
       ensina a usar. Ideia do CLI-Anything (HKUDS), código próprio (`cli_json.py`).

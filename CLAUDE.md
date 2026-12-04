@@ -47,6 +47,8 @@ markinho/
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
+  perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
+                   padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n)
   ocr.py           Tesseract (principal) / PP-OCR latino (RapidOCR, modelos locais em ppocr/; letra miúda limpa no
                    modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas) · nunca deixar o RapidOCR baixar nada
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML
@@ -154,4 +156,7 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
 - Idiomas: texto novo na tela = `tr("...")` com texto literal (f-string vira `tr("{0}").format(x)`) **e** a
   tradução em `locale/en.json` e `locale/es.json` (o teste `test_i18n` acusa). Nunca passe códigos internos por `tr()` nem decida
   nada comparando texto traduzido. Testes rodam em português (`MARKINHO_LANG=pt` no conftest).
+- Abrir a janela **não executa programas** (Pandoc incluído é achado pelo arquivo: `engines.bundled_pandoc`;
+  versão só quando mostrada: `pandoc_version_if_known`). O teste `test_desempenho` confere.
+- PP-OCR: um por vez (`ocr._RAPID_LOCK`), ele já usa todos os núcleos; dividir núcleos entre vários ficou mais lento.
 - Console do Windows é cp1252: não imprima “→”/acentos sem `reconfigure` (já feito em build.py e __main__).

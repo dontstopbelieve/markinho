@@ -15,6 +15,7 @@ from __future__ import annotations
 from .i18n import tr
 
 import os
+import threading
 import shutil
 import sys
 from functools import lru_cache
@@ -566,10 +567,16 @@ def prefer_ppocr(lines: list[dict], image_height: int) -> bool:
     return conf >= 75 and 0 < height / image_height < 0.024
 
 
+_RAPID_LOCK = threading.Lock()
+
+
 def _rapid_lines(img) -> list[dict]:
     import numpy as np
 
-    result = _rapid()(np.array(img.convert("RGB")))
+    # um PP-OCR por vez: ele já usa todos os núcleos numa página; vários ao mesmo tempo só disputam o processador
+    # (medido: 3 juntos ficam mais lentos que um por vez). Os Tesseracts, de um núcleo cada, seguem em paralelo.
+    with _RAPID_LOCK:
+        result = _rapid()(np.array(img.convert("RGB")))
     if isinstance(result, tuple):          # rapidocr_onnxruntime: (resultado, tempos)
         items = result[0] or []
     else:                                  # rapidocr >= 2: objeto com boxes/txts/scores

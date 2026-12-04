@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .engines import pandoc_formats, pandoc_path, run_pandoc
+from .engines import pandoc_path, pandoc_writes, run_pandoc
 
 
 @dataclass(frozen=True)
@@ -79,7 +79,7 @@ def available_pdf_engines() -> list[str]:
 def format_backends(fmt: ExportFormat) -> list[str]:
     """Backends capazes de gerar o formato: 'pandoc' e/ou 'native'."""
     out = []
-    if fmt.pandoc and pandoc_path() and fmt.pandoc in pandoc_formats("out"):
+    if fmt.pandoc and pandoc_writes(fmt.pandoc):
         if fmt.id != "pdf" or available_pdf_engines():
             out.append("pandoc")
     if fmt.native:
