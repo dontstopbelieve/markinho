@@ -229,3 +229,14 @@ def test_diferente_e_nao_pertence_com_traco_combinante():
     ws = seq("Seja", SP, ("x", "CMMI10"), SP, ("\u0338", "CMSY10"), ("=", "CMR10"), SP, "0", SP,
              ("\u0338", "CMSY10"), ("∈", "CMSY10"), SP, ("A", "CMMI10"))
     assert pdfmath.line_text(ws) == r"Seja $x \neq 0 \notin A$"
+
+
+def test_comparacao_com_o_docling_ignora_simbolos_e_ordem_dos_indices():
+    # na CMSY, "h"/"i" são ⟨ ⟩ e "6" é o traço do ≠: o Docling já os decodificou
+    assert pdfmath._plain_word({"text": "h", "fontname": "ABC+CMSY10"}) == ""
+    assert pdfmath._plain_word({"text": "A", "fontname": "ABC+CMSY10"}) == "A"
+    assert pdfmath._plain_word({"text": "x", "fontname": "ABC+CMMI10"}) == "x"
+    assert pdfmath._same_text("v1iv1j", "vi1vj1")                    # índice/expoente empilhados
+    assert pdfmath._same_text("a" * 200 + "b", "a" * 200 + "c")        # quase igual
+    assert not pdfmath._same_text("outrotexto", "maisumtexto")
+    assert not pdfmath._same_text("abc", "abcdefgh")

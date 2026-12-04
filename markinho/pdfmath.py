@@ -296,6 +296,29 @@ def _plain(s: str) -> str:
     return re.sub(r"[^0-9A-Za-zÀ-ÿ]", "", s).lower()
 
 
+_SYMBOL_FONT = re.compile(r"(?i)(?:^|\+)(?:CMSY|CMBSY|CMEX|MSAM|LMMathSymbols|LMMathExtension|txsy|pxsy|txex|pxex)")
+
+
+def _plain_word(w: dict) -> str:
+    """Texto da palavra para comparar com o do Docling: nas fontes de símbolos, letras minúsculas e números são
+    símbolos (⟨ vem como "h", ≠ como "6", ‖ como "k") e o Docling já os decodificou; ficam de fora."""
+    if _SYMBOL_FONT.search(w.get("fontname", "")):
+        return re.sub(r"[^A-Z]", "", w["text"])
+    return w["text"]
+
+
+def _same_text(docling: str, ours: str) -> bool:
+    """Mesmo parágrafo? Igual; as mesmas letras em outra ordem (índice e expoente empilhados: o Docling lê v¹ᵢ como
+    "1i", nós como "i1"); ou quase igual (até 2% das letras diferentes, por símbolos que cada um lê de um jeito)."""
+    if docling == ours or sorted(docling) == sorted(ours):
+        return True
+    if abs(len(docling) - len(ours)) > max(2, len(ours) // 50):
+        return False
+    import difflib
+
+    return difflib.SequenceMatcher(None, docling, ours, autojunk=False).ratio() >= 0.98
+
+
 def _region_lines(words: list[dict]) -> list[list[dict]]:
     from .pdf import _word_rows
 
@@ -365,8 +388,8 @@ def enrich_docling(doc, pdf_path) -> int:
                     item.orig = item.orig or tex
                     changed += 1
                 continue
-            plain_ours = _plain(" ".join(w["text"] for r in rows for w in r))
-            if not plain_ours or _plain(item.text) != plain_ours:
+            plain_ours = _plain(" ".join(_plain_word(w) for r in rows for w in r))
+            if not plain_ours or not _same_text(_plain(item.text), plain_ours):
                 continue                       # região não bate com o texto do Docling: não mexe
             new = " ".join(line_text(r) for r in rows)
             new = re.sub(r"([a-zà-ÿ])- ([a-zà-ÿ])", r"\1\2", new)     # palavra quebrada no fim da linha
