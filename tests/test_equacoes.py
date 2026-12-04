@@ -228,3 +228,8 @@ def test_mdformat_nao_escapa_formulas_nem_confunde_dinheiro():
     texto, guardado = protect_math("custa $ 5 e $x$")
     assert guardado == ["$x$"] and restore_math(texto, guardado) == "custa $ 5 e $x$"
     assert restore_math("nada", []) == "nada"
+
+
+def test_letras_matematicas_do_unicode_viram_letras_comuns():
+    """A Cambria Math (Word) grava 𝑥 e 𝛼 como caracteres especiais; no LaTeX são letras comuns."""
+    assert omml.latex_text("𝑥+𝑦=𝛼ℎ𝟐") == r"x+y=\alpha h2"

@@ -117,15 +117,76 @@ def word_gutter(words: list[dict], width: float) -> float | None:
     return None
 
 
+def _set_baseline(w: dict) -> None:
+    """Guarda a linha de base da palavra (de cima para baixo, como "top") e descarta as letras.
+
+    A caixa das letras vem da fonte e, em fontes de matemática (CMSY…), sai deslocada: "≥" parecia
+    estar meia linha abaixo. A linha de base é a posição real em que a letra foi escrita."""
+    chars = w.pop("chars", None) or []
+    if not chars or not w.get("upright", True):
+        return
+    c = chars[0]
+    m = c.get("matrix")
+    if m and len(m) == 6 and c.get("y1") is not None:
+        w["base"] = c["top"] + (c["y1"] - m[5])
+
+
 def _word_rows(words: list[dict]) -> list[list[dict]]:
     """Palavras agrupadas por linha (mesma altura), cada linha da esquerda para a direita."""
+    if option("pdf_math", True) and any("base" in w for w in words):
+        from .pdfmath import has_math
+
+        if has_math(words):
+            return _math_rows(words)
+    return _basic_rows(words)
+
+
+def _math_rows(words: list[dict]) -> list[list[dict]]:
+    """Linhas de página com fórmulas: primeiro as letras de tamanho normal; depois cada letra pequena
+    (índice ou expoente) entra na linha cuja base fica logo acima ou abaixo dela, dentro da largura da
+    linha. O que não encaixa forma linha própria, como antes."""
+    sizes = sorted(w.get("size", 10) or 10 for w in words)
+    body = sizes[len(sizes) // 2]
+    big = [w for w in words if (w.get("size", 10) or 10) >= 0.8 * body or "base" not in w]
+    small = [w for w in words if not ((w.get("size", 10) or 10) >= 0.8 * body or "base" not in w)]
+    rows = _basic_rows(big)
+    info = []
+    for row in rows:
+        mains = [w for w in row if "base" in w]
+        info.append((statistics.median(w["base"] for w in mains) if mains else None,
+                     max((w.get("size", 10) or 10) for w in row),
+                     min(w["x0"] for w in row), max(w["x1"] for w in row)))
+    rest = []
+    for w in small:
+        best, best_d = None, None
+        size = w.get("size", 10) or 10
+        for k, (rb, rs, x0, x1) in enumerate(info):
+            if rb is None or size >= 0.88 * rs:
+                continue
+            d = w["base"] - rb
+            if -0.6 * rs <= d <= 0.45 * rs and x0 - 2 * rs <= w["x0"] <= x1 + 2 * rs \
+                    and (best_d is None or abs(d) < best_d):
+                best, best_d = k, abs(d)
+        if best is None:
+            rest.append(w)
+        else:
+            rows[best].append(w)
+    rows += _basic_rows(rest)
+    for row in rows:
+        row.sort(key=lambda w: w["x0"])
+    rows.sort(key=lambda r: min(w["top"] for w in r))
+    return rows
+
+
+def _basic_rows(words: list[dict]) -> list[list[dict]]:
     rows: list[list[dict]] = []
     for w in sorted(words, key=lambda w: (round(w["top"]), w["x0"])):
         size = w.get("size", 10) or 10
         for row in reversed(rows[-4:]):
             ref = row[0]
             if abs(w["top"] - ref["top"]) <= 0.45 * min(size, ref.get("size", size) or size) \
-                    or abs(w["bottom"] - ref["bottom"]) <= 0.3 * size:
+                    or abs(w["bottom"] - ref["bottom"]) <= 0.3 * size \
+                    or ("base" in w and "base" in ref and abs(w["base"] - ref["base"]) <= 0.2 * size):
                 row.append(w)
                 break
         else:
@@ -267,7 +328,13 @@ def _make_seg(ws: list[dict]) -> dict:
     sizes = [round(w.get("size", 10) or 10, 1) for w in ws]
     fonts = [w.get("fontname", "") or "" for w in ws]
     n = len(ws)
-    return {"kind": "line", "text": " ".join(w["text"] for w in ws),
+    text = " ".join(w["text"] for w in ws)
+    if option("pdf_math", True):
+        from .pdfmath import has_math, line_text
+
+        if has_math(ws):                    # fonte de matemática na linha: fórmulas em $…$
+            text = line_text(sorted(ws, key=lambda w: w["x0"]))
+    return {"kind": "line", "text": text,
             "x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
             "top": min(w["top"] for w in ws), "bottom": max(w["bottom"] for w in ws),
             "size": statistics.median(sizes),
@@ -944,7 +1011,10 @@ def _layout_pdf(path: Path) -> str:
                 return any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in _b)
 
             words = [w for w in page.extract_words(extra_attrs=["size", "fontname", "upright"],
-                                                   keep_blank_chars=False, **WORD_GAP) if not inside(w)]
+                                                   keep_blank_chars=False, return_chars=True, **WORD_GAP)
+                     if not inside(w)]
+            for w in words:
+                _set_baseline(w)
             if strip_stamps:
                 # texto vertical nas laterais (faixa “Assinado eletronicamente por…” do PJe/SEI, carimbo do
                 # arXiv): só quando forma uma frase longa — rótulos curtos de gráficos ficam

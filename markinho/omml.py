@@ -21,12 +21,12 @@ _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 # Caracteres → comandos do LaTeX
 # --------------------------------------------------------------------------- #
 _GREEK = {
-    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon", "ϵ": "epsilon", "ζ": "zeta",
+    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon", "ϵ": "epsilon", "ǫ": "epsilon", "ζ": "zeta",
     "η": "eta", "θ": "theta", "ϑ": "vartheta", "ι": "iota", "κ": "kappa", "λ": "lambda", "μ": "mu", "µ": "mu",
     "ν": "nu", "ξ": "xi", "π": "pi", "ϖ": "varpi", "ρ": "rho", "ϱ": "varrho", "σ": "sigma", "ς": "varsigma",
     "τ": "tau", "υ": "upsilon", "φ": "varphi", "ϕ": "phi", "χ": "chi", "ψ": "psi", "ω": "omega",
     "Γ": "Gamma", "Δ": "Delta", "Θ": "Theta", "Λ": "Lambda", "Ξ": "Xi", "Π": "Pi", "Σ": "Sigma",
-    "Υ": "Upsilon", "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega",
+    "Υ": "Upsilon", "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega", "∆": "Delta", "\u2126": "Omega",
 }
 _SYMBOLS = {
     "≤": "leq", "≥": "geq", "≠": "neq", "≈": "approx", "≡": "equiv", "∼": "sim", "≃": "simeq", "≅": "cong",
@@ -76,6 +76,13 @@ _FONTS = {"double-struck": "mathbb", "script": "mathcal", "fraktur": "mathfrak",
 
 
 def _char(ch: str) -> str:
+    if "\U0001d400" <= ch <= "\U0001d7ff" or ch == "\u210e":
+        # letras matemáticas do Unicode (𝑥, 𝐀, 𝛼 — a Cambria Math do Word grava assim): letra comum
+        import unicodedata
+
+        plain = unicodedata.normalize("NFKC", ch)
+        if plain != ch:
+            return _char(plain) if len(plain) == 1 else plain
     if ch in _PLAIN:
         return _PLAIN[ch]
     name = _GREEK.get(ch) or _SYMBOLS.get(ch)

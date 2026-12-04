@@ -415,13 +415,28 @@ class DoclingEngine(Engine):
     def convert(self, path: Path, opts: dict[str, Any]) -> str:
         result = self._converter(opts).convert(str(path))
         doc = result.document
+        math = False
+        if path.suffix.lower() == ".pdf" and opts.get("pdf_math", True):
+            # fórmulas no meio do texto: o Docling deixa como texto comum; as fontes de matemática do PDF dizem
+            # onde estão (o mesmo reconhecedor do motor nativo). Também preenche as destacadas sem leitura.
+            try:
+                from .pdfmath import enrich_docling
+
+                math = enrich_docling(doc, path) > 0
+            except Exception:  # noqa: BLE001  - PDF que o pdfplumber não abre: fica o resultado do Docling
+                math = False
         try:
             from docling_core.types.doc import ImageRefMode
 
             mode = ImageRefMode.EMBEDDED if opts.get("_extract_images") else ImageRefMode.PLACEHOLDER
-            return doc.export_to_markdown(image_mode=mode)
+            md = doc.export_to_markdown(image_mode=mode)
         except Exception:  # noqa: BLE001
-            return doc.export_to_markdown()
+            md = doc.export_to_markdown()
+        if math:
+            from .pdfmath import unescape_math
+
+            md = unescape_math(md)
+        return md
 
 
 # --------------------------------------------------------------------------- #
