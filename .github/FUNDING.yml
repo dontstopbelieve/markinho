@@ -1,0 +1,4 @@
+# Botão "Sponsor" do repositório. Por enquanto só o Pix (seção "Apoie o Markinho" do README).
+# Quando o GitHub Sponsors for aprovado, acrescente a linha:  github: dontstopbelieve
+custom:
+  - "https://github.com/dontstopbelieve/markinho#apoie-o-markinho"

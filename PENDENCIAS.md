@@ -293,8 +293,8 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       seção no Guia (3 idiomas) e no README. Falta só o **GitHub Sponsors** (item abaixo), quando aprovado.
 
 - [ ] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026, **em análise** pelo GitHub; conta
-      bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). Quando aprovado: criar
-      `.github/FUNDING.yml` (`github: dontstopbelieve`), seção “Apoie o Markinho” no README (opcional, sem
+      bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). `.github/FUNDING.yml` criado em 04/12/2026 só com o Pix (botão Sponsor → seção
+      “Apoie o Markinho”); quando aprovado: acrescentar `github: dontstopbelieve` nele, seção “Apoie o Markinho” no README (opcional, sem
       obrigação de suporte ou atualização) e, se o dono quiser, Ajuda > Apoie o Markinho. **Pix** (chave aleatória)
       publicado no README em 27/11/2026, com QR Code em `markinho/resources/apoie-pix.png` (nome no código: MARKINHO).
 - [x] **Ideias de usabilidade inspiradas na SoMark** (todas implementadas em 27/11/2026) (27/11/2026; só ideias, sem código nem o modelo OXR, cuja
