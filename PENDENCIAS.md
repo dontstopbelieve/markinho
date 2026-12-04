@@ -261,7 +261,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
       (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
 
-- [ ] **Vitrine da página do GitHub** (pedido em 29/11/2026, deixado para depois): banner com o logo
+- [x] **Vitrine feita** (04/12/2026): README em inglês com aviso e versão em português abaixo; animações e telas
+      reais en/pt/es (`packaging/vitrine/`: amostra*.py, telas.py, gif.py); `docs/img/social_preview.png`; site
+      estático en/pt/es em `docs/` gerado por `packaging/vitrine/site.py` (rode de novo após mudar textos).
+      **Falta o dono** (o ambiente do Claude não pode mudar configurações): ligar o Pages (main, /docs),
+      descrição/site/tópicos, enviar a prévia social, Search Console — passo a passo e textos de divulgação em
+      `packaging/vitrine/divulgacao.md`. Depois da 1ª Release: Microsoft Store (grátis p/ pessoa física),
+      pedido à SignPath Foundation (assinatura grátis p/ código aberto) e winget.
+- [x] ~~Vitrine da página do GitHub~~ (pedido em 29/11/2026; registro original): banner com o logo
       (a partir de `packaging/icons/markinho.svg`), prints da janela (Simples, Completo, Ver original ao lado; só
       com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;
       imagem 1280×640 para **Settings › General › Social preview** (o dono envia); GIF curto gravado pelo dono

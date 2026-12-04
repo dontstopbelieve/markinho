@@ -108,6 +108,7 @@ markinho/
   cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
                    windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
+packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do GitHub Pages em docs/); divulgacao.md
 tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste
 SEGURANCA.md       registro das verificações de segurança: acrescente uma entrada a cada nova verificação
 ```
