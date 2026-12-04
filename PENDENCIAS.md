@@ -64,6 +64,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       escaneados antigos **0% → 30,7%**; ~50 s/página. A 1ª medição deu 0% por um defeito: o OCR punha
       `OMP_THREAD_LIMIT=1` no programa todo e o modelo de fórmulas saía vazio (corrigido: só no Tesseract).
       Os 53,5% da COMPLETA (27/11) foram medidos com esse limite; vale medir de novo um dia.
+- [x] **Equações do Word/PowerPoint → LaTeX** (04/12/2026): antes sumiam sem aviso (no PowerPoint, a caixa inteira,
+      com o texto junto). `omml.py` próprio (frações, potências, raízes, somatórios, delimitadores, funções,
+      matrizes, acentos…); `$…$` na linha e `$$…$$` destacada; o mdformat não mexe nas fórmulas
+      (`postprocess.protect_math`). ODT já saía em LaTeX pelo AnyDoc. Falta: equações antigas (Equation Editor 3, .doc).
       **OCR automático Tesseract + PP-OCR latino (27/11):** texto miúdo **63% → 74%**, escaneados antigos
       21,5% (igual: lá o Tesseract continua). O PP-OCR é lento (4–12 s/página de letra miúda neste servidor);
       OpenVINO deixa 2× mais rápido, mas tem 180 MB e um pacote de telemetria — avaliar só como pacote extra.

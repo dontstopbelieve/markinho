@@ -160,18 +160,43 @@ def strip_frontmatter(md: str) -> str:
 # --------------------------------------------------------------------------- #
 # Perfis
 # --------------------------------------------------------------------------- #
+# fórmulas em LaTeX: $$ em linha própria até o próximo $$; $x$ na linha (sem espaço logo depois do 1º $ nem
+# antes do 2º, e sem número logo depois: "R$10 e R$20" não vira fórmula). Sem ".*?": nada de retrocesso longo.
+_MATH_BLOCK = re.compile(r"^\$\$[ \t]*\n(?:(?!\$\$)[^\n]*\n)*?\$\$[ \t]*$"
+                         r"|^\$\$(?:[^$\n]|\$(?!\$))+\$\$[ \t]*$", re.M)
+_MATH_INLINE = re.compile(r"(?<![\\$])\$(?![\s$])[^$\n]{1,2000}(?<![\s\\])\$(?!\d)")
+
+
+def protect_math(md: str) -> tuple[str, list[str]]:
+    """Troca as fórmulas por marcadores que nenhum formatador mexe (o mdformat escaparia \\ e _)."""
+    saved: list[str] = []
+
+    def keep(m):
+        saved.append(m.group(0))
+        return f"MKMATH{len(saved) - 1}X"
+
+    md = _MATH_BLOCK.sub(keep, md)
+    return _MATH_INLINE.sub(keep, md), saved
+
+
+def restore_math(md: str, saved: list[str]) -> str:
+    return re.sub(r"MKMATH(\d+)X", lambda m: saved[int(m.group(1))], md) if saved else md
+
+
 def mdformat_text(md: str) -> str:
     try:
         import mdformat
     except ImportError:
         return md
+    md, saved = protect_math(md)
     try:
-        return mdformat.text(md, extensions={"gfm"}, options={"wrap": "keep", "number": False})
+        out = mdformat.text(md, extensions={"gfm"}, options={"wrap": "keep", "number": False})
     except Exception:  # noqa: BLE001  - plugin gfm ausente ou erro de parse: tenta sem
         try:
-            return mdformat.text(md, options={"wrap": "keep"})
+            out = mdformat.text(md, options={"wrap": "keep"})
         except Exception:  # noqa: BLE001
-            return md
+            out = md
+    return restore_math(out, saved)
 
 
 def strip_comments(md: str) -> str:

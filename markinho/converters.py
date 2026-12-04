@@ -183,6 +183,8 @@ def table_md(rows_spans: list[list[tuple[str, int, int]]], flat_rows: list[list[
 # --------------------------------------------------------------------------- #
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _A_BLIP = ".//{http://schemas.openxmlformats.org/drawingml/2006/main}blip"
+_M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+_OMATH = f"{_M}oMath"
 _R_EMBED = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed"
 
 
@@ -232,21 +234,43 @@ def _runs_md(paragraph, part) -> str:
         parts.append(_fmt_run(run.text, run.bold, run.italic, bool(font.strike), mono))
         parts.extend(" " + r + " " for r in _run_images(run, part))
 
-    inner = getattr(paragraph, "iter_inner_content", None)
-    if inner is None:
-        for run in paragraph.runs:
-            do_run(run)
+    def do_link(item):
+        text = "".join(r.text for r in item.runs).strip()
+        url = getattr(item, "url", "") or item.address
+        if item.fragment and not url:
+            url = "#" + item.fragment
+        parts.append(f"[{text}]({url})" if url and text else text)
+
+    if paragraph._p.find(f".//{_OMATH}") is not None:
+        # tem equação: percorre o XML na ordem (texto, links e equações misturados)
+        from docx.text.hyperlink import Hyperlink
+        from docx.text.run import Run
+
+        from . import omml
+
+        for child in paragraph._p.iterchildren():
+            tag = child.tag if isinstance(child.tag, str) else ""
+            if tag == f"{_W}r":
+                do_run(Run(child, paragraph))
+            elif tag == f"{_W}hyperlink":
+                do_link(Hyperlink(child, paragraph))
+            elif tag in (f"{_M}oMath", f"{_M}oMathPara"):
+                parts.append(omml.markdown(child))
     else:
-        for item in inner():
-            if hasattr(item, "runs") and hasattr(item, "address"):   # hiperlink
-                text = "".join(r.text for r in item.runs).strip()
-                url = getattr(item, "url", "") or item.address
-                if item.fragment and not url:
-                    url = "#" + item.fragment
-                parts.append(f"[{text}]({url})" if url and text else text)
-            else:
-                do_run(item)
+        inner = getattr(paragraph, "iter_inner_content", None)
+        if inner is None:
+            for run in paragraph.runs:
+                do_run(run)
+        else:
+            for item in inner():
+                if hasattr(item, "runs") and hasattr(item, "address"):   # hiperlink
+                    do_link(item)
+                else:
+                    do_run(item)
     text = "".join(parts)
+    if "$" in text and "\n$$\n" in text:
+        # equação destacada: sem espaços duplicados dentro dela nem linhas sobrando em volta
+        return re.sub(r"\n{3,}", "\n\n", text).strip()
     return re.sub(r"\*\*\*\*|\*\*\s\*\*", " ", text).replace("  ", " ")
 
 
@@ -498,6 +522,53 @@ def _pptx_table(table) -> str:
     return table_md(spans, flat)
 
 
+_MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+_A14_MATH = "{http://schemas.microsoft.com/office/drawing/2010/main}m"
+_DML = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+
+def _pptx_alternate_shapes(slide) -> list:
+    """Formas guardadas em mc:AlternateContent (é assim que o PowerPoint grava caixas com equação).
+
+    O python-pptx não as lista: sem isto, a caixa inteira sumia, com o texto comum junto. Usa só a
+    versão nova (mc:Choice); a cópia de compatibilidade (mc:Fallback, uma imagem da equação) fica de fora."""
+    from pptx.shapes.shapetree import SlideShapeFactory
+
+    out = []
+    for alt in slide.shapes._spTree.iterchildren(f"{_MC}AlternateContent"):
+        choice = alt.find(f"{_MC}Choice")
+        if choice is None:
+            continue
+        for el in choice:
+            try:
+                out.append(SlideShapeFactory(el, slide.shapes))
+            except Exception:  # noqa: BLE001
+                continue
+    return out
+
+
+def _pptx_para_md(para) -> str:
+    """Texto de um parágrafo do PowerPoint, com negrito/itálico e as equações em LaTeX."""
+    if para._p.find(f".//{_A14_MATH}") is None:
+        return "".join(_fmt_run(r.text, r.font.bold, r.font.italic) for r in para.runs).strip()
+    from pptx.text.text import _Run
+
+    from . import omml
+
+    parts: list[str] = []
+    for child in para._p.iterchildren():
+        if child.tag == f"{_DML}r":
+            r = _Run(child, para)
+            parts.append(_fmt_run(r.text, r.font.bold, r.font.italic))
+        elif child.tag == f"{_DML}br":
+            parts.append(" ")
+        elif child.tag == _A14_MATH:
+            for eq in child:
+                if eq.tag in (f"{_M}oMath", f"{_M}oMathPara"):
+                    parts.append(omml.markdown(eq))
+    return re.sub(r"\n{3,}", "\n\n", "".join(parts)).strip()
+
+
 @register("PowerPoint", ".pptx")
 def convert_pptx(path: Path) -> str:
     from pptx import Presentation
@@ -549,12 +620,15 @@ def convert_pptx(path: Path) -> str:
             return
         if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
             lines = []
-            paras = [p for p in shape.text_frame.paragraphs if "".join(r.text for r in p.runs).strip()]
-            for para in paras:
-                t = "".join(_fmt_run(r.text, r.font.bold, r.font.italic) for r in para.runs).strip()
-                lines.append("  " * para.level + f"- {t}" if len(paras) > 1 else t)
+            texts = [(para, _pptx_para_md(para)) for para in shape.text_frame.paragraphs]
+            texts = [(para, t) for para, t in texts if t]
+            for para, t in texts:
+                if t.startswith("$$"):           # equação destacada: bloco próprio, fora da lista
+                    lines.append(f"\n{t}\n")
+                else:
+                    lines.append("  " * para.level + f"- {t}" if len(texts) > 1 else t)
             if lines:
-                yield "\n".join(lines)
+                yield re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
     for i, slide in enumerate(prs.slides, 1):
         title_shape = slide.shapes.title
@@ -567,7 +641,7 @@ def convert_pptx(path: Path) -> str:
             except Exception:  # noqa: BLE001
                 return (0, 0)
 
-        shapes = sorted(slide.shapes, key=_pos)
+        shapes = sorted([*slide.shapes, *_pptx_alternate_shapes(slide)], key=_pos)
         for shape in shapes:
             try:
                 if title_shape is not None and shape.shape_id == title_shape.shape_id:

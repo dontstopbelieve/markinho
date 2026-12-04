@@ -255,6 +255,8 @@ Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en t
   acierta más tablas) o exporte **solo las tablas** a Excel.
 - **Tardó en abrir la primera vez**: es normal justo después de instalar (el antivirus de Windows revisa los
   archivos). Haga clic una vez y espere la ventanita "Abriendo Markinho…".
+- **Ecuaciones**: las de Word, PowerPoint y LibreOffice salen en LaTeX (`$x^2$` dentro del texto,
+  `$$…$$` cuando van destacadas), en cualquier edición. En PDF, use la COMPLETA con el paquete **Fórmulas**.
 - **¿Quiere una versión nueva?** **Ayuda › Buscar actualizaciones…** abre la página con las versiones.
 
 ## Críticas y sugerencias

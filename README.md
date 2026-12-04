@@ -229,7 +229,7 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Windows (PADRÃO/COMPLETA) usa os modelos *best* do Tesseract, mais precisos |
 | **Várias colunas** | O leitor de PDF acha o espaço entre as colunas e lê uma coluna inteira antes da outra |
 | **Cabeçalhos e rodapés** | Remove linhas repetidas no topo/rodapé das páginas e/ou corta uma margem fixa (%) |
-| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Fórmulas em LaTeX: Docling (opção “fórmulas”) ou Marker |
+| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) em qualquer edição; antes, elas sumiam. Em PDF: Docling com o pacote Fórmulas |
 | **Palavras grudadas** | PDFs gerados pelo LaTeX (artigos científicos) e jornais usam espaços muito estreitos; o Markinho mede o espaço pelo tamanho da letra e separa as palavras certo |
 | **Caracteres trocados** | Correção de mojibake (`Ã§` → `ç`), acentos soltos, ligaduras, hifenização e mais, com relatório do antes e depois |
 | **Dialetos de Markdown** | Perfis de saída: GitHub (GFM), padronizado (mdformat), **Obsidian** e **Texto para IA** (sem imagens nem comentários, para economizar tokens) |

@@ -248,6 +248,8 @@ and points you to the Formulas pack, which turns equations into editable text.
   tables right) or export **tables only** to Excel.
 - **It took long to open the first time**: that is normal right after installing (Windows antivirus checks
   the files). Click once and wait for the small "Opening Markinho…" window.
+- **Equations**: those from Word, PowerPoint and LibreOffice come out in LaTeX (`$x^2$` inside the text,
+  `$$…$$` when displayed), in any edition. For PDFs, use the COMPLETE edition with the **Formulas** pack.
 - **Want a new version?** **Help › Check for updates…** opens the page with the versions.
 
 ## Feedback and suggestions
