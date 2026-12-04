@@ -268,6 +268,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       descrição/site/tópicos, enviar a prévia social, Search Console — passo a passo e textos de divulgação em
       `packaging/vitrine/divulgacao.md`. Depois da 1ª Release: Microsoft Store (grátis p/ pessoa física),
       pedido à SignPath Foundation (assinatura grátis p/ código aberto) e winget.
+      **Microsoft Store: só por pacote MSIX** (a loja assina de graça); .exe/.msi exigem certificado pago (regra 4).
+      Falta: dono criar a conta e reservar o nome “Markinho” no Partner Center e passar os dados de “Product
+      identity” (Name, Publisher CN=…, PublisherDisplayName) → gerar o .msix no GitHub Actions (makeappx, saída
+      “onedir” do PyInstaller). No MSIX o registro do Windows é isolado: o botão direito (winshell.py/HKCU) precisa
+      virar extensão do manifesto; conferir também pacotes extras e pastas de dados.
 - [x] ~~Vitrine da página do GitHub~~ (pedido em 29/11/2026; registro original): banner com o logo
       (a partir de `packaging/icons/markinho.svg`), prints da janela (Simples, Completo, Ver original ao lado; só
       com arquivos de `exemplos/`), selos (licença, sistemas, 100% offline) e README com vitrine no topo;

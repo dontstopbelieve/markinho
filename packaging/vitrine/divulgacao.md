@@ -49,7 +49,7 @@ porque o programa não tem assinatura digital. Três caminhos **gratuitos**, do 
 
 | Caminho | Custo | Tira o aviso? | O que exige |
 |---|---|---|---|
-| **Microsoft Store** | Grátis para pessoa física (a taxa de US$ 19 acabou em 2025) | **Sim** — a loja assina e instala | Conta de desenvolvedor individual; enviar o instalador (.exe/.msi) com política de privacidade (já temos: PRIVACIDADE.md) |
+| **Microsoft Store** | Grátis para pessoa física (a taxa de US$ 19 acabou em 2025) | **Sim** — a loja assina e instala | Conta de desenvolvedor individual; enviar um pacote **MSIX** (a loja assina de graça). **Não** enviar .exe/.msi: a loja exige que eles venham assinados com certificado pago |
 | **winget** (`winget install Markinho`) | Grátis | Não sozinho — mas quem instala pelo terminal não vê o aviso do navegador | Um pedido (PR) no repositório `microsoft/winget-pkgs` com o link do instalador da Release |
 | **SignPath Foundation** | Grátis para código aberto | **Sim**, para todos os downloads | Projeto com licença aberta (AGPL ok), build automático no GitHub Actions (já temos), verificação em 2 etapas no GitHub, página de política de assinatura e o texto “Free code signing provided by SignPath.io, certificate by SignPath Foundation”. O “editor” que aparece no Windows passa a ser a SignPath Foundation. |
 
