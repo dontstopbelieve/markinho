@@ -493,16 +493,32 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
                     return "--psm 3 " + _tessdata_arg(best)
             return "--psm 3"
 
-        def read(tl: str):
+        def read(tl: str, im=None):
+            im = img if im is None else im
             cfg = config_for(tl)
             try:
-                return (*_tess_data(img, tl, cfg), cfg)
+                return (*_tess_data(im, tl, cfg), cfg)
             except Exception:  # noqa: BLE001 — modelos “best” com problema: usa os normais em vez de falhar
                 if "--tessdata-dir" not in cfg:
                     raise
-                return (*_tess_data(img, tl, "--psm 3"), "--psm 3")
+                return (*_tess_data(im, tl, "--psm 3"), "--psm 3")
 
         tl = _tess_lang(lang)
+        tried_pp = False
+        # automático, página limpa com letra miúda → quem lê é o PP-OCR. Para decidir, o Tesseract lê só uma
+        # faixa do meio da página (antes lia a página inteira só para isso: ~30% do tempo da página limpa).
+        if backend == "auto" and not tl.startswith(("rus", "ara", "chi")) and img.height >= 600 and ppocr_ready():
+            y0, y1 = int(img.height * SAMPLE_BAND[0]), int(img.height * SAMPLE_BAND[1])
+            sample = _lines_from_data(read(tl, img.crop((0, y0, img.width, y1)))[0], dy=y0)
+            if prefer_ppocr(sample, img.height):
+                try:
+                    pp = _rapid_lines(img)
+                except Exception:  # noqa: BLE001 — se o PP-OCR falhar, segue com o Tesseract
+                    pp = []
+                in_band = sum(ln["chars"] for ln in pp if y0 <= (ln["top"] + ln["bottom"]) / 2 <= y1)
+                if in_band >= 0.7 * sum(ln["chars"] for ln in sample):     # leu a faixa tão bem quanto
+                    return pp
+                tried_pp = True
         data, conf, config = read(tl)
         if lang.strip().lower() == AUTO_LANG:          # idioma automático: relê no idioma certo, se instalado
             alt = _auto_language(img, data, conf)
@@ -522,27 +538,10 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
                 data2, conf2 = _tess_data(turned, tl, config)
                 if conf2 > conf:
                     data = data2
-        groups: dict[tuple, list[int]] = {}
-        for i, word in enumerate(data["text"]):
-            if not word.strip() or float(data["conf"][i]) < 0:
-                continue
-            key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
-            groups.setdefault(key, []).append(i)
-        lines = []
-        for idxs in groups.values():
-            x0 = min(data["left"][i] for i in idxs)
-            x1 = max(data["left"][i] + data["width"][i] for i in idxs)
-            top = min(data["top"][i] for i in idxs)
-            bottom = max(data["top"][i] + data["height"][i] for i in idxs)
-            # altura típica das palavras (ignora letras como "g" e "j" esticando a caixa)
-            heights = sorted(data["height"][i] for i in idxs)
-            confs = [float(data["conf"][i]) for i in idxs]
-            lines.append({"text": cjk_join(" ".join(data["text"][i] for i in idxs)), "x0": x0, "x1": x1,
-                          "top": top, "bottom": bottom, "height": heights[len(heights) // 2],
-                          "conf": sum(confs) / len(confs), "chars": sum(len(data["text"][i]) for i in idxs)})
+        lines = _lines_from_data(data)
         # automático: página limpa com letra miúda → o PP-OCR latino lê melhor (medido no olmOCR-bench)
-        if backend == "auto" and not tl.startswith(("rus", "ara", "chi")) and prefer_ppocr(lines, img.height) \
-                and ppocr_ready():
+        if backend == "auto" and not tried_pp and not tl.startswith(("rus", "ara", "chi")) \
+                and prefer_ppocr(lines, img.height) and ppocr_ready():
             try:
                 pp = _rapid_lines(img)
             except Exception:  # noqa: BLE001 — se o PP-OCR falhar, fica a leitura do Tesseract
@@ -551,6 +550,32 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
                 return pp
         return lines
     return _rapid_lines(img)
+
+
+SAMPLE_BAND = (0.35, 0.65)        # faixa da página que o Tesseract lê para decidir o leitor no automático
+
+
+def _lines_from_data(data: dict, dy: int = 0) -> list[dict]:
+    """Palavras do Tesseract agrupadas em linhas (``dy``: deslocamento vertical, para uma faixa recortada)."""
+    groups: dict[tuple, list[int]] = {}
+    for i, word in enumerate(data["text"]):
+        if not word.strip() or float(data["conf"][i]) < 0:
+            continue
+        key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+        groups.setdefault(key, []).append(i)
+    lines = []
+    for idxs in groups.values():
+        x0 = min(data["left"][i] for i in idxs)
+        x1 = max(data["left"][i] + data["width"][i] for i in idxs)
+        top = min(data["top"][i] for i in idxs) + dy
+        bottom = max(data["top"][i] + data["height"][i] for i in idxs) + dy
+        # altura típica das palavras (ignora letras como "g" e "j" esticando a caixa)
+        heights = sorted(data["height"][i] for i in idxs)
+        confs = [float(data["conf"][i]) for i in idxs]
+        lines.append({"text": cjk_join(" ".join(data["text"][i] for i in idxs)), "x0": x0, "x1": x1,
+                      "top": top, "bottom": bottom, "height": heights[len(heights) // 2],
+                      "conf": sum(confs) / len(confs), "chars": sum(len(data["text"][i]) for i in idxs)})
+    return lines
 
 
 def prefer_ppocr(lines: list[dict], image_height: int) -> bool:
