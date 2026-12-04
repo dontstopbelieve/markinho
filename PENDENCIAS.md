@@ -214,6 +214,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       ajuda). Feito: **OCR com várias páginas ao mesmo tempo** (`perf.py`, grupo único; só Tesseract 15,1 → 6,8 s
       em 4 páginas, automático 31,8 → 23,5 s; texto idêntico) e **janela abre sem executar o Pandoc** (eram 9
       execuções; 0,96 → 0,16 s aqui; no Windows recém-instalado o antivírus examinava cada uma).
+- [x] **Ajustes do PP-OCR testados (04/12/2026), nenhum entra:** lotes de leitura maiores (16/32) ficam 2× mais
+      lentos; lote de 1 linha = mesmo tempo (alternando as versões, medianas 5,19 × 5,16 s/pág; um ganho de 24% visto
+      antes era variação da máquina); dividir os núcleos entre vários PP-OCR fica mais lento; reduzir a página para
+      achar as linhas (1600 px) ganha ~15% mas perde 1 teste de letra miúda no olmOCR-bench (74,0 → 73,8%).
+      O PP-OCR já usa todos os núcleos: o ganho que sobra é não ler a página limpa duas vezes (item 2 abaixo).
 - [ ] **Velocidade, próximos passos (medidos, ainda não feitos):** (2) OCR automático sem ler a página limpa duas
       vezes (Tesseract decide, PP-OCR lê; ganho estimado 30–40%, conferir no olmOCR-bench antes); (4) lotes de PDFs
       digitais em processos separados (4 threads 9,7 s → 4 processos 4,9 s; mexe no progresso/Parar e no
