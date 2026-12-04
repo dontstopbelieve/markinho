@@ -159,4 +159,6 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
 - Abrir a janela **não executa programas** (Pandoc incluído é achado pelo arquivo: `engines.bundled_pandoc`;
   versão só quando mostrada: `pandoc_version_if_known`). O teste `test_desempenho` confere.
 - PP-OCR: um por vez (`ocr._RAPID_LOCK`), ele já usa todos os núcleos; dividir núcleos entre vários ficou mais lento.
+- OCR automático: o Tesseract lê só `ocr.SAMPLE_BAND` (35–65% da altura) para decidir; página limpa com letra miúda
+  vai direto ao PP-OCR. Mudou a decisão? Confira no olmOCR-bench (letra miúda + escaneados) antes de juntar.
 - Console do Windows é cp1252: não imprima “→”/acentos sem `reconfigure` (já feito em build.py e __main__).

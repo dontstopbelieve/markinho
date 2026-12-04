@@ -219,8 +219,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       antes era variação da máquina); dividir os núcleos entre vários PP-OCR fica mais lento; reduzir a página para
       achar as linhas (1600 px) ganha ~15% mas perde 1 teste de letra miúda no olmOCR-bench (74,0 → 73,8%).
       O PP-OCR já usa todos os núcleos: o ganho que sobra é não ler a página limpa duas vezes (item 2 abaixo).
-- [ ] **Velocidade, próximos passos (medidos, ainda não feitos):** (2) OCR automático sem ler a página limpa duas
-      vezes (Tesseract decide, PP-OCR lê; ganho estimado 30–40%, conferir no olmOCR-bench antes); (4) lotes de PDFs
+- [ ] **Velocidade, próximos passos (medidos, ainda não feitos):** (2) ~~OCR automático sem ler a página limpa duas
+      vezes~~ (feito 04/12/2026: o Tesseract lê só a faixa do meio para decidir; letra miúda 50,6 → 36,1 s em 12 págs,
+      escaneados antigos 105 → 101 s; olmOCR-bench igual, 48,9%); (4) lotes de PDFs
       digitais em processos separados (4 threads 9,7 s → 4 processos 4,9 s; mexe no progresso/Parar e no
       PyInstaller); (5) leitor de PDF digital mais rápido (pypdfium2), mudança grande. Não medido: Máxima qualidade.
 - [ ] **Uso da máquina ajustável na janela:** `perf.set_workers` já existe (padrão núcleos − 1); falta a opção em
