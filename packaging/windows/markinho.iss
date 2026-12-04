@@ -86,31 +86,49 @@ english.FinishedLabel=Markinho has been installed.%n%nTip: to pin it to the task
     #define TxtFormulasEn "Formulas and code: turns equations into editable text (LaTeX) and recognizes programming code. Worth it for scientific papers, theses and STEM material; not needed for contracts, reports and office documents.%n%n"
     #define TxtFormulasEs "Fórmulas y código: convierte ecuaciones en texto editable (LaTeX) y reconoce código de programación. Vale la pena para artículos científicos, tesis y apuntes de ciencias; prescindible para contratos, expedientes, informes y documentos de oficina.%n%n"
   #else
-    #define TxtFormulasPt ""
-    #define TxtFormulasEn ""
-    #define TxtFormulasEs ""
+    #define TxtFormulasPt "Artigos científicos com fórmulas: use a edição COMPLETA (traz a IA de layout e o pacote Fórmulas).%n%n"
+    #define TxtFormulasEn "Scientific papers with formulas: use the COMPLETE edition (it brings the layout AI and the Formulas pack).%n%n"
+    #define TxtFormulasEs "Artículos científicos con fórmulas: use la edición COMPLETA (trae la IA de diseño y el paquete Fórmulas).%n%n"
   #endif
-brazilianportuguese.SelectComponentsLabel2=Os pacotes extras são opcionais: instale só o que for usar. Cada um fica no computador e funciona sem internet; dá para instalar depois em Ferramentas > Pacotes extras.%n%n{#TxtIdiomasPt}{#TxtFormulasPt}Os pacotes marcados são baixados do GitHub agora (só o pacote: nenhum documento seu é enviado). Sem internet? Coloque o arquivo .zip do pacote na mesma pasta deste instalador.
-english.SelectComponentsLabel2=Extra packs are optional: install only what you will use. Each one stays on your computer and works offline; you can also install them later in Tools > Extra packs.%n%n{#TxtIdiomasEn}{#TxtFormulasEn}Ticked packs are downloaded from GitHub now (only the pack: none of your documents is sent). Offline? Put the pack's .zip file in the same folder as this installer.
-spanish.SelectComponentsLabel2=Los paquetes extra son opcionales: instale solo lo que vaya a usar. Cada uno queda en el equipo y funciona sin internet; también puede instalarlos después en Herramientas > Paquetes extra.%n%n{#TxtIdiomasEs}{#TxtFormulasEs}Los paquetes marcados se descargan de GitHub ahora (solo el paquete: no se envía ninguno de sus documentos). ¿Sin internet? Ponga el archivo .zip del paquete en la misma carpeta que este instalador.
+brazilianportuguese.SelectComponentsLabel2=Que tipo de documento você mais vai converter? Escolha na lista acima e o instalador marca os pacotes extras que ajudam (ou escolha à mão). Os pacotes são opcionais: instale só o que for usar. Cada um fica no computador e funciona sem internet; dá para instalar depois em Ferramentas > Pacotes extras.%n%n{#TxtIdiomasPt}{#TxtFormulasPt}Os pacotes marcados são baixados do GitHub agora (só o pacote: nenhum documento seu é enviado). Sem internet? Coloque o arquivo .zip do pacote na mesma pasta deste instalador.
+english.SelectComponentsLabel2=What kind of document will you convert the most? Choose it in the list above and the installer ticks the extra packs that help (or choose them yourself). The packs are optional: install only what you will use. Each one stays on your computer and works offline; you can also install them later in Tools > Extra packs.%n%n{#TxtIdiomasEn}{#TxtFormulasEn}Ticked packs are downloaded from GitHub now (only the pack: none of your documents is sent). Offline? Put the pack's .zip file in the same folder as this installer.
+spanish.SelectComponentsLabel2=¿Qué tipo de documento va a convertir más? Elíjalo en la lista de arriba y el instalador marca los paquetes extra que ayudan (o elíjalos a mano). Los paquetes son opcionales: instale solo lo que vaya a usar. Cada uno queda en el equipo y funciona sin internet; también puede instalarlos después en Herramientas > Paquetes extra.%n%n{#TxtIdiomasEs}{#TxtFormulasEs}Los paquetes marcados se descargan de GitHub ahora (solo el paquete: no se envía ninguno de sus documentos). ¿Sin internet? Ponga el archivo .zip del paquete en la misma carpeta que este instalador.
 #endif
 
 #ifdef HasPacks
 ; Pacotes extras: a pessoa marca o que quer. Se o .zip estiver na mesma pasta deste instalador, ele é
 ; usado sem internet; senão, o instalador baixa das Releases e confere o SHA-256. Quem descompacta e
 ; confere arquivo por arquivo é o próprio Markinho (--instalar-pacote), depois de instalado.
+; Os tipos de instalação são TIPOS DE DOCUMENTO: a pessoa diz o que vai converter e o instalador marca os
+; pacotes que ajudam (o tipo também fica gravado para o assistente inicial do programa já abrir com ele).
+#ifdef PackIdiomasFile
+  #define TIdi "idiomas "
+#else
+  #define TIdi ""
+#endif
+#ifdef PackFormulasFile
+  #define TCien "ciencia "
+#else
+  #define TCien ""
+#endif
 [Types]
-Name: "padrao"; Description: "{cm:TypeRecommended}"
+Name: "diaadia"; Description: "{cm:TypeEveryday}"
+#ifdef PackIdiomasFile
+Name: "idiomas"; Description: "{cm:TypeLanguages}"
+#endif
+#ifdef PackFormulasFile
+Name: "ciencia"; Description: "{cm:TypeScience}"
+#endif
 Name: "tudo"; Description: "{cm:TypeAll}"
 Name: "escolher"; Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
-Name: "programa"; Description: "{cm:CompProgram,{#Edition}}"; Types: padrao tudo escolher; Flags: fixed
+Name: "programa"; Description: "{cm:CompProgram,{#Edition}}"; Types: diaadia {#TIdi}{#TCien}tudo escolher; Flags: fixed
 #ifdef PackIdiomasFile
-Name: "idiomas"; Description: "{cm:CompIdiomas,{#PackIdiomasSize}}"; Types: tudo
+Name: "idiomas"; Description: "{cm:CompIdiomas,{#PackIdiomasSize}}"; Types: idiomas tudo
 #endif
 #ifdef PackFormulasFile
-Name: "formulas"; Description: "{cm:CompFormulas,{#PackFormulasSize}}"; Types: tudo
+Name: "formulas"; Description: "{cm:CompFormulas,{#PackFormulasSize}}"; Types: ciencia tudo
 #endif
 
 #endif
@@ -133,6 +151,13 @@ Name: "{autodesktop}\Markinho"; Filename: "{app}\Markinho.exe"; Tasks: desktopic
 Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "pt"; Languages: brazilianportuguese; Flags: createvalueifdoesntexist
 Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "en"; Languages: english; Flags: createvalueifdoesntexist
 Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "lang"; ValueData: "es"; Languages: spanish; Flags: createvalueifdoesntexist
+#ifdef HasPacks
+; tipo de documento escolhido na instalação → o assistente inicial do programa já abre com ele marcado
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "doc_kind"; ValueData: "dia_a_dia"; Check: SetupTypeIs('diaadia')
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "doc_kind"; ValueData: "idiomas"; Check: SetupTypeIs('idiomas')
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "doc_kind"; ValueData: "cientificos"; Check: SetupTypeIs('ciencia')
+Root: HKCU; Subkey: "Software\Markinho\Markinho\ui"; ValueType: string; ValueName: "doc_kind"; ValueData: "tudo"; Check: SetupTypeIs('tudo')
+#endif
 ; Botão direito: submenu “Markinho”. Documentos: “Converter para Markdown…” (escolhe onde salvar),
 ; “Converter para Markdown aqui” (sem perguntar) e “Abrir no Markinho”. Arquivos .md: “Converter Markdown
 ; para…” (Word, PDF, HTML…). No Windows 11 aparece em “Mostrar mais opções” (o menu novo exige pacote assinado).
@@ -459,15 +484,21 @@ Type: filesandordirs; Name: "{app}\models"
 Filename: "{app}\Markinho.exe"; Description: "{cm:RunNow}"; Flags: nowait postinstall skipifsilent
 
 [CustomMessages]
-brazilianportuguese.TypeRecommended=Recomendada (sem pacotes extras)
-english.TypeRecommended=Recommended (no extra packs)
-spanish.TypeRecommended=Recomendada (sin paquetes extra)
-brazilianportuguese.TypeAll=Com todos os pacotes extras
-english.TypeAll=With all extra packs
-spanish.TypeAll=Con todos los paquetes extra
-brazilianportuguese.TypeCustom=Escolher
-english.TypeCustom=Choose
-spanish.TypeCustom=Elegir
+brazilianportuguese.TypeEveryday=Documentos do dia a dia: contratos, processos, relatórios, planilhas (recomendado)
+english.TypeEveryday=Everyday documents: contracts, case files, reports, spreadsheets (recommended)
+spanish.TypeEveryday=Documentos del día a día: contratos, expedientes, informes, hojas de cálculo (recomendado)
+brazilianportuguese.TypeLanguages=Escaneados em espanhol, francês, alemão, russo, chinês ou árabe
+english.TypeLanguages=Scans in Spanish, French, German, Russian, Chinese or Arabic
+spanish.TypeLanguages=Escaneados en español, francés, alemán, ruso, chino o árabe
+brazilianportuguese.TypeScience=Artigos científicos, teses, apostilas de exatas (com fórmulas)
+english.TypeScience=Scientific papers, theses, math and science handouts (with formulas)
+spanish.TypeScience=Artículos científicos, tesis, apuntes de ciencias exactas (con fórmulas)
+brazilianportuguese.TypeAll=Um pouco de tudo (todos os pacotes extras)
+english.TypeAll=A bit of everything (all extra packs)
+spanish.TypeAll=Un poco de todo (todos los paquetes extra)
+brazilianportuguese.TypeCustom=Escolher os pacotes à mão
+english.TypeCustom=Choose the packs myself
+spanish.TypeCustom=Elegir los paquetes a mano
 brazilianportuguese.CompProgram=Markinho %1 (obrigatório)
 english.CompProgram=Markinho %1 (required)
 spanish.CompProgram=Markinho %1 (obligatorio)
@@ -516,6 +547,12 @@ english.PackInstalling=Checking and installing the extra pack…
 
 [Code]
 const EnvKeyUser = 'Environment';
+
+{ tipo de instalação (= tipo de documento) escolhido na página de componentes }
+function SetupTypeIs(T: String): Boolean;
+begin
+  Result := WizardSetupType(False) = T;
+end;
 
 #ifdef HasPacks
 var
