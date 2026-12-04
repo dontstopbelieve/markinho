@@ -974,6 +974,9 @@ class SettingsPanel(QWidget):
             combo.setCurrentIndex(max(0, combo.findData(self.settings.value(key, default))))
         self.frontmatter.setChecked(self.settings.value("out/frontmatter", False, type=bool))
         self.anon.setChecked(self.settings.value("anon/enabled", False, type=bool))
+        i = self.mode.findData(self.settings.value("mode", "equilibrado"))     # o assistente pode trocar o modo
+        if i >= 0 and i != self.mode.currentIndex():
+            self.mode.setCurrentIndex(i)
 
     def engine_options(self, eid: str | None = None) -> dict[str, Any]:
         eid = eid or self.engine_id()
@@ -3705,6 +3708,27 @@ class MainWindow(QMainWindow):
         if FirstRunDialog(self, self.settings).exec() == QDialog.Accepted:
             self.panel.reload_output()
             self.set_mode(str(self.settings.value("ui/mode", "simple")))
+            self.suggest_packs(str(self.settings.value("ui/doc_kind", "dia_a_dia")))
+
+    def suggest_packs(self, kind: str) -> None:
+        """Depois do assistente: se o tipo de documento pede um pacote extra que falta, avisa e oferece abrir
+        Ferramentas › Pacotes extras."""
+        from .gui_tools import pack_advice
+
+        advice = pack_advice(kind)
+        if not advice:
+            return
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("Pacotes extras recomendados"))
+        box.setTextFormat(Qt.RichText)
+        box.setText(tr("Para esse tipo de documento, o Markinho funciona melhor com:") + "<br><br>" + advice
+                    + "<br><br>" + tr("Os pacotes são baixados uma vez e depois funcionam sem internet. Dá para "
+                                      "instalar quando quiser em Ferramentas › Pacotes extras."))
+        b_open = box.addButton(tr("Abrir Pacotes extras"), QMessageBox.AcceptRole)
+        box.addButton(tr("Agora não"), QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is b_open:
+            self.open_packs()
 
     def anonymize_file(self) -> None:
         """Anonimiza um .md já salvo (ou o documento aberto, se for o caso) e salva uma cópia."""
@@ -4185,9 +4209,13 @@ def main(listener=None, early: dict | None = None, splash=None, claimed: bool = 
         if splash is not None:
             splash.close()
             splash = None
-        FirstRunDialog(None, settings).exec()          # antes da janela: o painel já abre com as escolhas
+        ran_wizard = FirstRunDialog(None, settings).exec() == QDialog.Accepted   # antes da janela: o painel já
+    else:                                                                          # abre com as escolhas
+        ran_wizard = False
     win = MainWindow()
     holder["win"] = win
+    if ran_wizard:                     # pacote extra recomendado para o tipo de documento: avisa com a janela aberta
+        QTimer.singleShot(800, lambda: win.suggest_packs(str(settings.value("ui/doc_kind", "dia_a_dia"))))
     win._single = listener
     win.show()
     if splash is not None:

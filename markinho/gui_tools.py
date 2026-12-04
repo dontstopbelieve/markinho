@@ -815,6 +815,27 @@ PURPOSES = [
 ]
 
 
+def DOC_KIND_LABELS() -> list[tuple[str, str]]:  # noqa: N802 — lista traduzida na hora (idioma da janela)
+    return [("dia_a_dia", tr("Documentos do dia a dia: contratos, processos, relatórios, planilhas")),
+            ("idiomas", tr("Escaneados em espanhol, francês, alemão, russo, chinês ou árabe")),
+            ("cientificos", tr("Artigos científicos, teses, apostilas de exatas (com fórmulas)")),
+            ("tudo", tr("Um pouco de tudo"))]
+
+
+def pack_advice(kind: str) -> str:
+    """Texto do que falta instalar para esse tipo de documento (vazio = nada a fazer)."""
+    from . import packs
+
+    lines = []
+    for pk, st in packs.suggestions(kind):
+        if st == "falta":
+            lines.append(tr("• <b>{0}</b> (~{1} MB): {2}").format(pk.name, pk.size_mb, pk.what))
+        elif st == "edicao":
+            lines.append(tr("• <b>{0}</b>: precisa da edição <b>COMPLETA</b> do Markinho (a IA de layout). "
+                            "Instale-a por cima desta; as configurações continuam.").format(pk.name))
+    return "<br>".join(lines)
+
+
 class FirstRunDialog(QDialog):
     def __init__(self, parent, settings: QSettings):
         super().__init__(parent)
@@ -836,6 +857,19 @@ class FirstRunDialog(QDialog):
         if self.group.checkedId() < 0:
             self.group.button(len(PURPOSES) - 1).setChecked(True)
         lay.addWidget(box)
+        lay.addWidget(QLabel(tr("<b>Que tipo de documento você mais vai converter?</b>")))
+        kbox = QGroupBox()
+        kl = QVBoxLayout(kbox)
+        self.kinds = QButtonGroup(self)
+        kind_now = str(settings.value("ui/doc_kind", "dia_a_dia"))
+        for k, (kid, label) in enumerate(DOC_KIND_LABELS()):
+            rb = QRadioButton(label)
+            rb.setChecked(kid == kind_now)
+            self.kinds.addButton(rb, k)
+            kl.addWidget(rb)
+        if self.kinds.checkedId() < 0:
+            self.kinds.button(0).setChecked(True)
+        lay.addWidget(kbox)
         self.simple = QCheckBox(tr("Começar no modo simples (dá para trocar a qualquer momento no alto da janela)"))
         self.simple.setChecked(str(settings.value("ui/mode", "simple")) == "simple")
         lay.addWidget(self.simple)
@@ -863,6 +897,12 @@ class FirstRunDialog(QDialog):
         for k, v in values.items():
             self.settings.setValue(k, v)
         self.settings.setValue("ui/purpose", pid)
+        kind = DOC_KIND_LABELS()[max(0, self.kinds.checkedId())][0]
+        self.settings.setValue("ui/doc_kind", kind)
+        from . import packs
+
+        if kind in ("cientificos", "tudo") and packs.docling_available():
+            self.settings.setValue("mode", "qualidade")      # IA de layout + fórmulas (COMPLETA)
         self.settings.setValue("ui/mode", "simple" if self.simple.isChecked() else "complete")
         self.settings.setValue("ui/first_run_done", True)
         if self.shell.isVisible() and self.shell.isChecked():

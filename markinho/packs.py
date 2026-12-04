@@ -432,3 +432,23 @@ def uninstall(pack: Pack) -> bool:
             removed = True
     _refresh_ocr()
     return removed
+
+
+# ---- pacotes sugeridos pelo tipo de documento (assistente inicial; o instalador do Windows faz o mesmo) ----
+DOC_KINDS = ("dia_a_dia", "idiomas", "cientificos", "tudo")
+_KIND_PACKS = {"dia_a_dia": (), "idiomas": ("idiomas",), "cientificos": ("formulas",), "tudo": ("idiomas", "formulas")}
+
+
+def suggestions(kind: str) -> list[tuple[Pack, str]]:
+    """Pacotes que ajudam esse tipo de documento e a situação de cada um: ``ok`` (já instalado), ``falta``
+    (dá para instalar) ou ``edicao`` (precisa de outra edição — fórmulas só na COMPLETA)."""
+    out = []
+    for pid in _KIND_PACKS.get(kind, ()):
+        pk = PACKS_BY_ID[pid]
+        if installed(pk):
+            out.append((pk, "ok"))
+        elif not available(pk):
+            out.append((pk, "edicao"))
+        else:
+            out.append((pk, "falta"))
+    return out
