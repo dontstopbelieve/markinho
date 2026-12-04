@@ -60,6 +60,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       **Medição completa de 04/12/2026 (PADRÃO): 47,4%** (base 99,5 · cabeçalhos 79,2 · letra miúda 74,0 ·
       colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0). Ranking oficial: líderes 72–83% (Chandra,
       Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU, Mistral OCR), todos com placa de vídeo ou nuvem.
+      **Pacote Fórmulas (COMPLETA, 04/12/2026)**, amostra de 45 PDFs: fórmulas de artigos **0% → 17,3%**, de
+      escaneados antigos **0% → 30,7%**; ~50 s/página. A 1ª medição deu 0% por um defeito: o OCR punha
+      `OMP_THREAD_LIMIT=1` no programa todo e o modelo de fórmulas saía vazio (corrigido: só no Tesseract).
+      Os 53,5% da COMPLETA (27/11) foram medidos com esse limite; vale medir de novo um dia.
       **OCR automático Tesseract + PP-OCR latino (27/11):** texto miúdo **63% → 74%**, escaneados antigos
       21,5% (igual: lá o Tesseract continua). O PP-OCR é lento (4–12 s/página de letra miúda neste servidor);
       OpenVINO deixa 2× mais rápido, mas tem 180 MB e um pacote de telemetria — avaliar só como pacote extra.

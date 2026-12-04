@@ -49,13 +49,17 @@ COMPLETA, com IA de layout rodando no próprio computador, tirou **53,5%**.
 | Várias colunas | 59,0% | 75,2% |
 | Tabelas | 46,3% | 68,4% |
 | Escaneados antigos | 21,5% | 26,4% |
-| Fórmulas (artigos e escaneados) | 0% | 0% sem o pacote Fórmulas |
+| Fórmulas em artigos | 0% | 17,3% com o pacote Fórmulas |
+| Fórmulas em escaneados antigos | 0% | 30,7% com o pacote Fórmulas |
+
+Os 53,5% da COMPLETA foram medidos sem o pacote Fórmulas. Com ele, as fórmulas saem em LaTeX, mas a conversão
+fica bem mais lenta (cerca de 50 s por página com fórmulas neste teste, contra 7 s sem o pacote).
 
 Os primeiros colocados do ranking oficial (72% a 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker,
 MinerU, Mistral OCR…) usam modelos grandes de IA que precisam de **placa de vídeo** ou **mandam o documento para
 um serviço na nuvem**. O Markinho roda em processador comum, sem internet e sem enviar o
-documento. Em **não perder texto** ele empata com os melhores; onde mais perde é em fórmulas, que contratos,
-processos e relatórios quase não têm.
+documento. Em **não perder texto** ele empata com os melhores; onde mais perde é em fórmulas e tabelas
+complicadas, que contratos, processos e relatórios quase não têm.
 
 O Markinho junta num só programa ideias do [markitdown](https://github.com/microsoft/markitdown), do
 [Docling](https://github.com/docling-project/docling), do [Marker](https://github.com/datalab-to/marker), do
