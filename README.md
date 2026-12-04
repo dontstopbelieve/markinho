@@ -57,6 +57,9 @@ A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra 
 | **OCR** (escaneados, fotos e prints): português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda | ✔ | ✔ |
 | **Pandoc**: ~35 formatos de entrada e 21 de exportação (Word, PDF, ODT, EPUB, LaTeX, PowerPoint…) | ✔ | ✔ |
 | Correção de caracteres, imagens (pasta/base64), frontmatter, perfis (GFM, Obsidian, IA…) | ✔ | ✔ |
+| **Anonimização de dados pessoais** (CPF, CNPJ, nomes, endereços…), com aviso do que ainda identifica | ✔ | ✔ |
+| **Só as tabelas → Excel/CSV**, comparar duas versões, dividir e juntar documentos | ✔ | ✔ |
+| **Guia de uso (F1)** com busca, em português, inglês e espanhol | ✔ | ✔ |
 | **Pedaços para RAG/IA** (JSON/JSONL), por título, página ou tamanho | ✔ | ✔ |
 | **Servidor MCP local**: Claude Desktop, Cursor e VS Code convertem arquivos pelo Markinho | ✔ | ✔ |
 | **Exportar como skill para IA** (índice + um arquivo por capítulo para Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
@@ -99,7 +102,7 @@ Baixe o arquivo da edição e do sistema na página
 
 | Sistema | Arquivo | Para quem |
 |---|---|---|
-| **Windows** | `Markinho-<Edição>-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma), com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
+| **Windows** | `Markinho-<Edição>-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma) que pergunta o tipo de documento e oferece os pacotes extras que ajudam, com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
 | Windows | `Markinho-<Edição>-…-windows-x64.msi` | Empresas e implantação em várias máquinas (GPO, Intune) |
 | Windows | `Markinho-<Edição>-…-windows-x64-portatil.zip` | Pasta portátil: descompacte e abra `Markinho.exe` |
 | Windows | `Markinho-<Edição>-…-windows-x64-portatil.exe` | Um arquivo só, sem instalar (PADRÃO). Abre mais devagar |
@@ -182,7 +185,9 @@ python run.py
 | **Relatório do lote** | Ferramentas > Relatório do lote: planilha (CSV, abre no Excel) ou página HTML com o que deu certo, avisos e erros |
 | **Relatório de erro** | Ajuda > Gerar relatório de erro: texto para mandar ao suporte, **sem o conteúdo dos documentos** (você confere antes de salvar) |
 | **Modos Simples e Completo** | Como a calculadora do Windows: o Markinho abre no **Simples** — arrastar os documentos (a conversão começa sozinha), ver o texto formatado e usar 4 botões grandes: **Salvar, Copiar, Copiar para IA, Exportar** (Word, Word ABNT, PDF, Excel só com as tabelas, página web). O **Completo** tem tudo (motores, opções, abas, ferramentas). A troca fica sempre no alto da janela (Ctrl+1 / Ctrl+2); o Markinho lembra o último modo, e a fila e os textos são os mesmos nos dois. Avisos importantes aparecem no Simples com um link para conferir no Completo |
-| **Assistente inicial** | Na primeira abertura, o Markinho pergunta para que você vai usá-lo (IA, Obsidian, documentação), ajusta as opções e oferece começar no modo simples |
+| **Assistente inicial** | Na primeira abertura, o Markinho pergunta para que você vai usá-lo (IA, Obsidian, documentação) e **que tipo de documento** mais vai converter (dia a dia, escaneados em outros idiomas, artigos científicos): ajusta as opções, recomenda o **pacote extra** que ajuda e oferece começar no modo simples |
+| **Uso do computador** | Configurações › Opções avançadas › Desempenho: **Econômico** (metade do processador, um arquivo por vez), **Equilibrado** (padrão: tudo menos um núcleo), **Máximo** (o processador inteiro, para lotes grandes e escaneados) ou **Personalizado**. Vale também no botão direito; no terminal, `--nucleos N` |
+| **Escaneados mais rápidos** | As páginas escaneadas são lidas **várias ao mesmo tempo**, uma por núcleo do processador, e montadas na ordem (texto idêntico); o OCR automático decide o leitor lendo só uma faixa da página. Em 4 núcleos: Tesseract 2,2× e página limpa ~1,5× mais rápidos |
 
 **Como saber se há versão nova:** o Markinho **não acessa a internet** (é isso que protege os seus
 documentos), então ele não sabe sozinho quando sai uma versão nova. Em vez disso, a cada 2 meses ele
@@ -241,9 +246,13 @@ funciona sem internet.
 
 Como instalar:
 
-- **No instalador do Windows** (`…-setup.exe`): na tela “Selecionar componentes”, marque o pacote. O
-  instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
+- **No instalador do Windows** (`…-setup.exe`): a tela de componentes pergunta **que tipo de documento você
+  mais vai converter** — dia a dia (só o programa, recomendado), escaneados em outros idiomas (+ Idiomas do
+  OCR), artigos científicos com fórmulas (+ Fórmulas, na COMPLETA) ou um pouco de tudo — e marca os pacotes
+  que ajudam (dá para escolher à mão). O instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
   na mesma pasta do instalador: ele é usado direto.
+- **Na primeira abertura, em qualquer sistema**: o assistente inicial faz a mesma pergunta e, se faltar o pacote
+  que ajuda, mostra o que ele faz e abre *Ferramentas* › **Pacotes extras**.
 - **Depois, em qualquer sistema**: baixe o `.zip` na página
   [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) e use *Ferramentas* > **Pacotes extras** >
   *Instalar de um arquivo…* (ou `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
@@ -469,7 +478,8 @@ precisar de LaTeX), HTML e TXT.
   gerado pode ser aberto **dentro do programa** (“Ver aqui”) ou no aplicativo padrão.
 - **Modo** (painel Configurações): **Rápido** (sem OCR, layout e imagens — lotes grandes),
   **Equilibrado** (padrão) ou **Máxima qualidade** (IA de layout Docling, na edição COMPLETA), e
-  quantas **conversões ao mesmo tempo**. No terminal: `--modo rapido|equilibrado|qualidade`.
+  quantas **conversões ao mesmo tempo** (perfil **Uso do computador**: Econômico, Equilibrado, Máximo ou
+  Personalizado). No terminal: `--modo rapido|equilibrado|qualidade` e `--nucleos N` (núcleos para o OCR).
 - No modo Automático, se um motor não conseguir ler um arquivo, o Markinho **tenta outro motor**
   sozinho e avisa qual usou.
 - Abas: **Markdown** (editável), **Visualização** (com imagens) e **Correções**.

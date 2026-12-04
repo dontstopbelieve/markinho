@@ -221,6 +221,14 @@ Alguns recursos usados por poucas pessoas vêm à parte, para o instalador ficar
 Baixe o arquivo `.zip` uma vez (pelo navegador) e clique em **Instalar de um arquivo…**. Depois funciona
 sem internet. O instalador do Windows também oferece esses pacotes durante a instalação.
 
+**Qual instalar?** Na instalação (Windows) e na primeira abertura do programa, o Markinho pergunta **que tipo de
+documento você mais vai converter** e recomenda o pacote certo: escaneados em outros idiomas → Idiomas do OCR;
+artigos científicos com fórmulas → Fórmulas (na edição COMPLETA). Para contratos, processos e relatórios, não
+precisa de nenhum. Dá para refazer a pergunta em **Ferramentas › Assistente inicial**.
+
+**Exemplo:** você converte artigos de física para estudar. Responda "Artigos científicos": o Markinho liga o
+modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações em texto editável.
+
 ## Privacidade e sigilo
 
 - **Nada sai do seu computador.** O Markinho não envia documentos, não tem propaganda e não "conta" o que

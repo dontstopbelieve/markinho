@@ -221,6 +221,14 @@ Some features used by few people come separately, to keep the installer smaller 
 Download the `.zip` file once (in your browser) and click **Install from a file…**. After that it works
 offline. The Windows installer also offers these packs during installation.
 
+**Which one to install?** During installation (Windows) and when you first open the program, Markinho asks
+**what kind of document you will convert the most** and recommends the right pack: scans in other languages →
+OCR languages; scientific papers with formulas → Formulas (COMPLETE edition). Contracts, case files and reports
+need none. You can answer again in **Tools › Setup assistant**.
+
+**Example:** you convert physics papers to study. Answer "Scientific papers": Markinho turns on Maximum quality
+and points you to the Formulas pack, which turns equations into editable text.
+
 ## Privacy and confidentiality
 
 - **Nothing leaves your computer.** Markinho does not send documents, has no ads and does not "count" what

@@ -267,7 +267,7 @@ jobs:
 
             | Edição | O que traz |
             |---|---|
-            | **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda) para escaneados e fotos, Pandoc (21 formatos de exportação), correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows |
+            | **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda) para escaneados e fotos, Pandoc (21 formatos de exportação), anonimização de dados pessoais, só as tabelas para Excel/CSV, correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows, guia de uso (F1) |
             | **COMPLETA** | PADRÃO + IA de layout (Docling, funciona offline) + MarkItDown |
 
             **Qual escolher?**
@@ -279,7 +279,8 @@ jobs:
             Para mudar de edição, instale a outra por cima: as configurações são mantidas.
             **Pacotes extras (opcionais):** Idiomas do OCR (espanhol, francês, alemão, russo, chinês e árabe; as duas edições)
             e Fórmulas e código (COMPLETA) ficam na página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1).
-            O instalador do Windows oferece baixá-los; nos outros casos, baixe o .zip e use Ferramentas › Pacotes extras.
+            O instalador do Windows pergunta que tipo de documento você mais vai converter e marca os pacotes que ajudam;
+            nos outros sistemas, o assistente da primeira abertura recomenda o pacote e abre Ferramentas › Pacotes extras.
 
             ## Escolha o arquivo
 
