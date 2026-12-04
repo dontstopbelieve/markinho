@@ -322,6 +322,9 @@ def main(paths: list[str], mode: str = "aqui") -> int:
     app.setWindowIcon(QIcon(str(ip)) if ip else QIcon())
     s = settings()
     snapshot = SettingsSnapshot(s)
+    from . import perf
+
+    perf.apply_settings(snapshot)          # “Uso do computador” escolhido na janela
     add(paths)
 
     def ask_destination() -> bool:

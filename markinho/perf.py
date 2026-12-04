@@ -63,3 +63,45 @@ def submit(fn, *args):
 
     ctx = contextvars.copy_context()
     return ocr_pool().submit(ctx.run, fn, *args)
+
+
+# ---- “Uso do computador” (Configurações › Desempenho) ----
+PROFILES = ("economico", "equilibrado", "maximo", "personalizado")
+
+
+def profile_workers(profile: str, custom: int | None = None) -> int:
+    """Páginas de OCR ao mesmo tempo para cada perfil."""
+    n = cpu_count()
+    if profile == "economico":
+        return max(1, n // 2)
+    if profile == "maximo":
+        return n
+    if profile == "personalizado" and custom:
+        return max(1, min(int(custom), 64))
+    return default_workers()                          # equilibrado (padrão)
+
+
+def profile_files(profile: str, custom: int | None = None) -> int:
+    """Arquivos convertidos ao mesmo tempo na janela para cada perfil."""
+    n = cpu_count()
+    if profile == "economico":
+        return 1
+    if profile == "maximo":
+        return n
+    if profile == "personalizado" and custom:
+        return max(1, min(int(custom), 64))
+    return min(4, n)                                  # equilibrado (padrão)
+
+
+def apply_settings(settings) -> int:
+    """Aplica o perfil salvo (QSettings ou quick.SettingsSnapshot). Devolve as páginas de OCR ao mesmo tempo."""
+    profile = str(settings.value("perf/profile", "equilibrado") or "equilibrado")
+    if profile not in PROFILES:
+        profile = "equilibrado"
+    try:
+        custom = int(settings.value("perf/workers", 0) or 0)
+    except (TypeError, ValueError):
+        custom = 0
+    n = profile_workers(profile, custom)
+    set_workers(None if profile == "equilibrado" else n)
+    return n

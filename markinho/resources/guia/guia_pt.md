@@ -88,6 +88,12 @@ Nas configurações há três **modos**:
 Os **motores** são as diferentes "máquinas" de conversão. Deixe em **Automático**: o Markinho escolhe o
 melhor para cada arquivo. Motores que não vêm no Markinho aparecem apagados na lista.
 
+**Uso do computador** (Configurações › Opções avançadas › Desempenho): **Econômico** usa metade do processador
+e deixa o computador folgado para outras coisas; **Equilibrado** (padrão) usa tudo menos um núcleo; **Máximo**
+usa o processador inteiro e termina antes lotes grandes e escaneados. Em **Personalizado** você escolhe os números.
+
+**Exemplo:** vai converter um processo escaneado de 300 páginas no fim do dia? Escolha **Máximo** e deixe rodando.
+
 ## Conferir o resultado
 
 - **Ver original ao lado**: mostra o PDF original ao lado do texto. Ao rolar o texto, o original acompanha

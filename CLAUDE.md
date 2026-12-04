@@ -48,7 +48,8 @@ markinho/
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
   perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
-                   padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n)
+                   padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
+                   (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)
   ocr.py           Tesseract (principal) / PP-OCR latino (RapidOCR, modelos locais em ppocr/; letra miúda limpa no
                    modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas) · nunca deixar o RapidOCR baixar nada
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML

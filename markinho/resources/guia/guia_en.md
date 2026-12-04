@@ -86,6 +86,12 @@ The settings have three **modes**:
 **Engines** are the different conversion "machines". Leave it on **Automatic**: Markinho picks the best one
 for each file. Engines that do not come with Markinho appear greyed out in the list.
 
+**Computer usage** (Settings › Advanced options › Performance): **Light** uses half of the processor and leaves
+the computer free for other things; **Balanced** (default) uses all but one core; **Maximum** uses the whole
+processor and finishes large batches and scans sooner. In **Custom** you choose the numbers.
+
+**Example:** converting a 300-page scanned case file at the end of the day? Choose **Maximum** and let it run.
+
 ## Checking the result
 
 - **View original side by side**: shows the original PDF next to the text. As you scroll the text, the

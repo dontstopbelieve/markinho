@@ -544,7 +544,38 @@ class SettingsPanel(QWidget):
         lay.addWidget(self.advanced)
         perf = QGroupBox(tr("Desempenho"))
         pf = QFormLayout(perf)
+        from . import perf as _perf
+
+        self.perf_profile = QComboBox()
+        for pid, label, tip in (
+                ("economico", tr("Econômico"), tr("Usa metade do processador e um arquivo por vez: dá para continuar "
+                                                 "usando o computador com folga enquanto converte.")),
+                ("equilibrado", tr("Equilibrado (recomendado)"), tr("Usa todo o processador menos um núcleo, que fica "
+                                                                   "livre para a janela e os outros programas.")),
+                ("maximo", tr("Máximo"), tr("Usa todo o processador: o mais rápido para lotes grandes e escaneados, mas o "
+                                            "computador fica mais lento para outras coisas enquanto converte.")),
+                ("personalizado", tr("Personalizado"), tr("Você escolhe os números abaixo."))):
+            self.perf_profile.addItem(label, pid)
+            self.perf_profile.setItemData(self.perf_profile.count() - 1, tip, Qt.ToolTipRole)
+        self.perf_profile.setToolTip(tr("Quanto do computador o Markinho pode usar ao converter. Mais = termina "
+                                        "antes; menos = sobra mais para outros programas."))
+        self.perf_workers = QSpinBox()
+        self.perf_workers.setRange(1, max(1, _perf.cpu_count()))
+        self.perf_workers.setToolTip(tr("Quantas páginas escaneadas o OCR lê ao mesmo tempo (um núcleo do "
+                                        "processador para cada)."))
+        self.perf_info = QLabel()
+        self.perf_info.setWordWrap(True)
+        self.perf_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        pf.addRow(tr("Uso do computador:"), self.perf_profile)
+        pf.addRow(tr("Páginas de OCR ao mesmo tempo:"), self.perf_workers)
         pf.addRow(tr("Conversões ao mesmo tempo:"), self.threads)
+        pf.addRow(self.perf_info)
+        saved = str(self.settings.value("perf/profile", "equilibrado"))
+        self.perf_profile.setCurrentIndex(max(0, self.perf_profile.findData(saved)))
+        self.perf_workers.setValue(int(self.settings.value("perf/workers", 0) or 0) or _perf.default_workers())
+        self.perf_profile.currentIndexChanged.connect(lambda _i: self._perf_changed())
+        self.perf_workers.valueChanged.connect(lambda _v: self._perf_changed())
+        self._perf_changed(initial=True)
         self.resume = QCheckBox(tr("Retomar lotes interrompidos"))
         self.resume.setChecked(self.settings.value("batch/resume", True, type=bool))
         self.resume.setToolTip(tr("Se o Markinho fechar ou o computador desligar no meio de um lote, ele continua de "
@@ -800,6 +831,28 @@ class SettingsPanel(QWidget):
         self.mode.currentIndexChanged.connect(self._mode_selected)
 
     # --- motor ---
+    def _perf_changed(self, initial: bool = False) -> None:
+        """Perfil de uso do computador: ajusta as páginas de OCR e os arquivos ao mesmo tempo."""
+        from . import perf as _perf
+
+        profile = self.perf_profile.currentData()
+        custom = profile == "personalizado"
+        self.perf_workers.setEnabled(custom)
+        self.threads.setEnabled(custom)
+        if not custom:
+            for w, v in ((self.perf_workers, _perf.profile_workers(profile)),
+                         (self.threads, _perf.profile_files(profile))):
+                w.blockSignals(w is self.perf_workers)
+                w.setValue(v)
+                w.blockSignals(False)
+        if not initial:
+            self.settings.setValue("perf/profile", profile)
+            self.settings.setValue("perf/workers", self.perf_workers.value())
+            self.settings.setValue("queue/threads", self.threads.value())
+        n = _perf.apply_settings(self.settings)
+        self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) "
+                                  "ao mesmo tempo.").format(n, _perf.cpu_count(), self.threads.value()))
+
     def engine_id(self) -> str:
         return self.engine.currentData()
 
@@ -2344,6 +2397,7 @@ class MainWindow(QMainWindow):
         self.panel.output_changed.connect(self._refix_all)
         self.panel.theme_changed.connect(apply_theme)
         self.panel.threads_changed.connect(self.pool.setMaxThreadCount)
+        self.pool.setMaxThreadCount(self.panel.threads.value())     # segue o “Uso do computador”
         self.panel.reconvert.connect(self.reconvert)
         self.panel.reconvert_needed.connect(self._settings_changed)
         scroll = QScrollArea()

@@ -87,6 +87,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--ext", default=".md", choices=[".md", ".markdown", ".txt"], help=tr("extensão do Markdown"))
     ap.add_argument("--se-existir", default="suffix", choices=["suffix", "overwrite", "skip"],
                     help=tr("arquivo já existe: suffix (acrescenta _2), overwrite (substitui) ou skip (pula)"))
+    ap.add_argument("--nucleos", type=int, metavar="N",
+                    help=tr("quantos núcleos do processador usar para ler páginas escaneadas ao mesmo tempo "
+                            "(padrão: todos menos um)"))
     ap.add_argument("--json", action="store_true",
                     help=tr("para assistentes de IA: no fim, mostra só um resumo em JSON (arquivos, saída, avisos, "
                             "páginas a revisar, erros); sem -o, o texto vai dentro do JSON. Saída 0 = tudo certo, "
@@ -130,6 +133,10 @@ def cli(argv: list[str]) -> int:
 
         logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", force=True)
 
+    if args.nucleos:
+        from . import perf
+
+        perf.set_workers(args.nucleos)
     if args.version:
         from .updates import RELEASES_URL, build_date
 

@@ -89,6 +89,12 @@ En la configuración hay tres **modos**:
 Los **motores** son las distintas "máquinas" de conversión. Déjelo en **Automático**: Markinho elige el mejor
 para cada archivo. Los motores que no vienen con Markinho aparecen atenuados en la lista.
 
+**Uso del equipo** (Configuración › Opciones avanzadas › Rendimiento): **Económico** usa la mitad del procesador
+y deja el equipo libre para otras cosas; **Equilibrado** (por defecto) usa todo menos un núcleo; **Máximo** usa el
+procesador entero y termina antes los lotes grandes y los escaneados. En **Personalizado** usted elige los números.
+
+**Ejemplo:** ¿va a convertir un expediente escaneado de 300 páginas al final del día? Elija **Máximo** y déjelo trabajar.
+
 ## Revisar el resultado
 
 - **Ver original al lado**: muestra el PDF original junto al texto. Al desplazar el texto, el original

@@ -224,9 +224,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       escaneados antigos 105 → 101 s; olmOCR-bench igual, 48,9%); (4) lotes de PDFs
       digitais em processos separados (4 threads 9,7 s → 4 processos 4,9 s; mexe no progresso/Parar e no
       PyInstaller); (5) leitor de PDF digital mais rápido (pypdfium2), mudança grande. Não medido: Máxima qualidade.
-- [ ] **Uso da máquina ajustável na janela:** `perf.set_workers` já existe (padrão núcleos − 1); falta a opção em
-      Configurações e ligar ao limite de conversões simultâneas (`queue/threads`).
-
+- [x] **Uso do computador ajustável** (04/12/2026): Configurações › Opções avançadas › Desempenho › Econômico
+      (metade dos núcleos, 1 arquivo), Equilibrado (núcleos − 1, até 4 arquivos), Máximo (todos), Personalizado;
+      vale na janela, no botão direito (perfil salvo) e no terminal (`--nucleos N`). Guia (F1) explica.
 - [x] **`--json` no terminal** (01/12/2026): resumo único em JSON para assistentes de IA (arquivos, saída,
       avisos, páginas a revisar, erros, anonimização, skill), códigos de saída 0/1/2, `--engines --json`; a skill
       ensina a usar. Ideia do CLI-Anything (HKUDS), código próprio (`cli_json.py`).
