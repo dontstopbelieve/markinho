@@ -19,7 +19,7 @@ def snap(name):
     app.processEvents(); w.grab().save(OUT + name); print("ok", name, flush=True)
 def step1():
     if not ANON: snap("1_simples_vazio.png")
-    w.add_paths([V + ("contrato_servicos.pdf" if LANG == "pt" else "service_agreement.pdf")])
+    w.add_paths([V + {"pt": "contrato_servicos.pdf", "es": "contrato_servicios.pdf"}.get(LANG, "service_agreement.pdf")])
     if hasattr(w, "convert_queue"): w.convert_queue(False)
     if not ANON: QTimer.singleShot(120, lambda: snap("2_convertendo.png"))
     QTimer.singleShot(400, wait)

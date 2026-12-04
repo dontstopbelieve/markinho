@@ -5,6 +5,7 @@ import sys
 V = str(__import__('pathlib').Path(__file__).resolve().parent / 'saida') + '/'
 CAP = {
  "en": ["1  Drop a PDF, Word, Excel or scanned file", "2  Clean, editable text in seconds", "3  Check it against the original, side by side", "4  Hide names, IDs, e-mails and phones (LGPD/GDPR)"],
+ "es": ["1  Suelte un PDF, Word, Excel o escaneado", "2  Texto limpio y editable en segundos", "3  Compárelo con el original, lado a lado", "4  Oculte nombres, documentos, correos y teléfonos"],
  "pt": ["1  Solte um PDF, Word, Excel ou escaneado", "2  Texto limpo e editável em segundos", "3  Confira com o original, lado a lado", "4  Esconda nomes, CPF, e-mails e telefones (LGPD)"],
 }
 FR = ["1_simples_vazio.png", "3_simples_pronto.png", "6_lado_a_lado.png", "7_anonimizado.png"]
@@ -29,4 +30,4 @@ def build(lang):
     pal = [f.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for f in frames]
     pal[0].save(V + f"demo_{lang}.gif", save_all=True, append_images=pal[1:], duration=[2200, 3000, 3200, 3600], loop=0, optimize=True)
     frames[1].save(V + f"tela_{lang}.png")
-for l in ("en", "pt"): build(l)
+for l in ("en", "pt", "es"): build(l)

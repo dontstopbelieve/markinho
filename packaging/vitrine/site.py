@@ -1,0 +1,694 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 dontstopbelieve — Markinho
+"""Gera o site do GitHub Pages (pasta docs/): página principal + páginas por assunto, em inglês, português e
+espanhol. Cada página mira uma busca (“pdf to markdown”, “anonimizar documentos LGPD”…). Rodar de novo depois
+de mudar os textos:  python packaging/vitrine/site.py"""
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2] / "docs"
+SITE = "https://dontstopbelieve.github.io/markinho/"
+REPO = "https://github.com/dontstopbelieve/markinho"
+RELEASES = REPO + "/releases"
+LANGS = ("en", "pt", "es")
+PREFIX = {"en": "", "pt": "pt/", "es": "es/"}
+HTML_LANG = {"en": "en", "pt": "pt-BR", "es": "es"}
+LANG_NAME = {"en": "English", "pt": "Português", "es": "Español"}
+
+# páginas por assunto: chave → nome do arquivo em cada idioma
+SLUGS = {
+    "pdf": {"en": "pdf-to-markdown", "pt": "pdf-para-markdown", "es": "pdf-a-markdown"},
+    "ocr": {"en": "scanned-pdf-to-text", "pt": "pdf-escaneado-para-texto", "es": "pdf-escaneado-a-texto"},
+    "anon": {"en": "anonymize-documents", "pt": "anonimizar-documentos-lgpd", "es": "anonimizar-documentos"},
+    "ai": {"en": "documents-for-ai", "pt": "documentos-para-ia", "es": "documentos-para-ia"},
+}
+
+UI = {
+    "en": {
+        "nav_features": "Features", "nav_privacy": "Privacy", "nav_faq": "FAQ", "nav_download": "Download",
+        "download": "Download free", "github": "View on GitHub",
+        "soon": "First release coming soon — click “Watch › Custom › Releases” on GitHub to be notified.",
+        "platforms": "Windows · macOS · Linux · English · Português · Español",
+        "more": "More about", "home": "Home", "footer": "Free and open source (AGPL-3.0). Made in Brazil. "
+        "Markinho is independent and not affiliated with the projects it mentions.",
+        "contact": "Feedback", "read_more": "Read more",
+    },
+    "pt": {
+        "nav_features": "Recursos", "nav_privacy": "Privacidade", "nav_faq": "Dúvidas", "nav_download": "Baixar",
+        "download": "Baixar grátis", "github": "Ver no GitHub",
+        "soon": "Primeira versão em breve — clique em “Watch › Custom › Releases” no GitHub para ser avisado.",
+        "platforms": "Windows · macOS · Linux · Português · English · Español",
+        "more": "Mais sobre", "home": "Início", "footer": "Gratuito e de código aberto (AGPL-3.0). Feito no Brasil. "
+        "O Markinho é independente e não é afiliado aos projetos citados.",
+        "contact": "Críticas e sugestões", "read_more": "Saiba mais",
+    },
+    "es": {
+        "nav_features": "Funciones", "nav_privacy": "Privacidad", "nav_faq": "Preguntas", "nav_download": "Descargar",
+        "download": "Descargar gratis", "github": "Ver en GitHub",
+        "soon": "Primera versión muy pronto: pulse “Watch › Custom › Releases” en GitHub para recibir el aviso.",
+        "platforms": "Windows · macOS · Linux · Español · English · Português",
+        "more": "Más sobre", "home": "Inicio", "footer": "Gratuito y de código abierto (AGPL-3.0). Hecho en Brasil. "
+        "Markinho es independiente y no está afiliado a los proyectos que menciona.",
+        "contact": "Comentarios", "read_more": "Leer más",
+    },
+}
+
+HOME = {
+    "en": {
+        "title": "Markinho — Free offline PDF to Markdown converter (Word, Excel, OCR)",
+        "desc": "Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown on your own computer. "
+                "No cloud, no GPU. OCR, tables to Excel, formulas to LaTeX, personal data anonymization (GDPR/LGPD).",
+        "h1": "Convert PDF, Word and scanned documents to clean Markdown — offline",
+        "lead": "Markinho turns contracts, reports, court filings and scanned pages into clean, editable text you can "
+                "save, paste into ChatGPT or Claude, or export to Word, PDF and Excel. "
+                "<b>Your documents never leave your computer.</b>",
+        "trust": [("Nothing leaves your computer", "Works with the internet off. No account, no telemetry. "
+                   "Tested offline on every change."),
+                  ("No graphics card needed", "Runs on an ordinary laptop. The STANDARD edition converts a digital "
+                   "PDF page in about half a second."),
+                  ("Free and open source", "AGPL-3.0 license. Anyone can check what the program does.")],
+        "features_h": "Everything you need to turn documents into text",
+        "features": [
+            ("90 file types", "PDF, Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice, RTF, HTML, EPUB, "
+             "photos and screenshots."),
+            ("OCR for scans", "Reads scanned PDFs and phone photos: straightens pages, fixes rotation and detects the "
+             "language. Small print gets a second reader."),
+            ("Tables that survive", "Multi-page tables become one table; merged cells are kept. Export only the "
+             "tables to Excel, with real numbers."),
+            ("Formulas in LaTeX", "Equations from Word, PowerPoint and digital PDFs become $LaTeX$ — no AI needed."),
+            ("Hide personal data", "Names, IDs, e-mails, phones and addresses become [NAME 1], [PHONE 1]… with a "
+             "warning about what still identifies someone."),
+            ("Check against the original", "See the original PDF side by side with the text; the pages follow as "
+             "you scroll."),
+            ("Ready for AI", "Token-friendly text, chunks for RAG, skills for Claude Code, a local MCP server and "
+             "JSON output for agents."),
+            ("Simple or Full", "Simple mode: drag, drop and four big buttons. Full mode: every engine and option. "
+             "Right-click “Convert to Markdown here” on Windows."),
+        ],
+        "compare_h": "Where do your documents go?",
+        "compare_cols": ["", "Leaves your computer?", "Needs a GPU?", "Easy window?", "Anonymizes?"],
+        "compare_rows": [["Cloud services (Mistral OCR, GPT-4o, Gemini…)", "yes", "—", "—", "no"],
+                         ["Local AI models (olmOCR, Qwen-VL…)", "no", "yes", "no", "no"],
+                         ["AI converters (Marker, MinerU)", "no", "better with", "no", "no"],
+                         ["Markinho", "no (tested)", "no", "yes", "yes"]],
+        "who_h": "Made for people who handle confidential documents",
+        "who": ["Lawyers and courts", "Public servants", "Accountants and HR", "Health professionals",
+                "Researchers and students", "Obsidian and note-taking", "Developers and AI agents"],
+        "quality_h": "Measured, not promised",
+        "quality": "On the public olmOCR-bench test, the STANDARD edition (no AI, any computer) scored about 53% "
+                   "and keeps 99.5% of the text. The COMPLETE edition, with a layout AI that runs on your own "
+                   "computer, goes further on tables, columns and formulas. Details in the README.",
+        "faq": [
+            ("Is Markinho really free?", "Yes. It is free and open source (AGPL-3.0), with no ads and no paid plan. "
+             "Donations are optional."),
+            ("Does it need the internet?", "No. Everything runs on your computer and the conversion tests run on a "
+             "machine with no network at all. Nothing is uploaded."),
+            ("Which systems does it run on?", "Windows, macOS (Apple Silicon and Intel) and Linux (.deb, AppImage). "
+             "There is also a command line and a Python library."),
+            ("Windows says “Windows protected your PC”. Is it safe?", "The installers are not digitally signed yet "
+             "(signing costs money). Click “More info” › “Run anyway”. The source code is public."),
+            ("What is Markdown?", "A simple text format with headings, lists and tables that opens anywhere and is the "
+             "favorite format of AI assistants, Obsidian and documentation sites."),
+            ("STANDARD or COMPLETE?", "STANDARD (~300 MB) handles everyday documents and scans. COMPLETE (~1.2 GB) adds "
+             "a layout AI for difficult PDFs such as scientific papers."),
+        ],
+    },
+    "pt": {
+        "title": "Markinho — Conversor de PDF para Markdown grátis e sem internet (Word, Excel, OCR)",
+        "desc": "Converta PDF, Word, Excel, PowerPoint e escaneados em texto limpo (Markdown) no seu computador. Sem "
+                "nuvem e sem placa de vídeo. OCR, tabelas para Excel, fórmulas, anonimização de CPF e nomes (LGPD).",
+        "h1": "Converta PDF, Word e escaneados em texto limpo — sem internet",
+        "lead": "O Markinho transforma contratos, processos, relatórios e páginas escaneadas em texto editável que você "
+                "salva, cola no ChatGPT ou no Claude, ou exporta para Word, PDF e Excel. "
+                "<b>Os seus documentos não saem do computador.</b>",
+        "trust": [("Nada sai do seu computador", "Funciona com a internet desligada. Sem conta, sem coleta de dados. "
+                   "Testado sem internet a cada mudança."),
+                  ("Não precisa de placa de vídeo", "Roda num notebook comum. A edição PADRÃO converte uma página de PDF "
+                   "digital em cerca de meio segundo."),
+                  ("Gratuito e de código aberto", "Licença AGPL-3.0. Qualquer pessoa pode conferir o que o programa "
+                   "faz.")],
+        "features_h": "Tudo para transformar documentos em texto",
+        "features": [
+            ("90 tipos de arquivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antigos, LibreOffice, RTF, HTML, "
+             "EPUB, fotos e prints."),
+            ("OCR para escaneados", "Lê PDFs escaneados e fotos de celular: endireita a página, corrige a rotação e "
+             "reconhece o idioma. Letra miúda ganha um segundo leitor."),
+            ("Tabelas inteiras", "Tabela que continua na outra página vira uma só; células mescladas continuam "
+             "mescladas. Exporte só as tabelas para o Excel, com números de verdade."),
+            ("Fórmulas em LaTeX", "Equações do Word, do PowerPoint e de PDFs digitais viram $LaTeX$ — sem IA."),
+            ("Esconda dados pessoais", "Nomes, CPF, CNPJ, e-mails, telefones e endereços viram [NOME 1], [CPF 1]… "
+             "com aviso do que ainda identifica a pessoa."),
+            ("Confira com o original", "Veja o PDF original ao lado do texto; as páginas acompanham a leitura."),
+            ("Pronto para IA", "Texto enxuto em tokens, pedaços para RAG, skills para o Claude Code, servidor MCP "
+             "local e resposta em JSON para agentes."),
+            ("Simples ou Completo", "Modo Simples: arrastar e quatro botões grandes. Completo: todos os motores e "
+             "opções. Botão direito “Converter para Markdown aqui” no Windows."),
+        ],
+        "compare_h": "Para onde vão os seus documentos?",
+        "compare_cols": ["", "Sai do computador?", "Precisa de placa de vídeo?", "Janela fácil?", "Anonimiza?"],
+        "compare_rows": [["Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…)", "sim", "—", "—", "não"],
+                         ["Modelos de IA locais (olmOCR, Qwen-VL…)", "não", "sim", "não", "não"],
+                         ["Conversores com IA (Marker, MinerU)", "não", "melhor com", "não", "não"],
+                         ["Markinho", "não (testado)", "não", "sim", "sim"]],
+        "who_h": "Feito para quem lida com documentos sigilosos",
+        "who": ["Advocacia e tribunais (PJe, SEI, eproc)", "Servidores públicos", "Contabilidade e RH",
+                "Profissionais de saúde", "Pesquisa e estudantes (ABNT)", "Obsidian e anotações",
+                "Desenvolvedores e agentes de IA"],
+        "quality_h": "Qualidade medida, não prometida",
+        "quality": "No teste público olmOCR-bench, a edição PADRÃO (sem IA, em qualquer computador) tira cerca de "
+                   "53% e preserva 99,5% do texto. A COMPLETA, com IA de layout rodando no seu próprio computador, "
+                   "vai além em tabelas, colunas e fórmulas. Detalhes no README.",
+        "faq": [
+            ("O Markinho é gratuito mesmo?", "Sim. É gratuito e de código aberto (AGPL-3.0), sem propaganda e sem "
+             "plano pago. Doação por Pix é opcional."),
+            ("Precisa de internet?", "Não. Tudo roda no seu computador, e os testes de conversão rodam numa máquina sem "
+             "rede nenhuma. Nada é enviado."),
+            ("Serve para processos do PJe e do SEI?", "Sim. Ele tira a faixa “Assinado eletronicamente por…”, os "
+             "códigos verificadores e os endereços de conferência, e esconde CPF, nomes e endereços se você pedir."),
+            ("O Windows avisou “O Windows protegeu o computador”. É seguro?", "Os instaladores ainda não têm "
+             "assinatura digital (que é paga). Clique em “Mais informações” › “Executar assim mesmo”. O código é "
+             "público."),
+            ("O que é Markdown?", "Um formato de texto simples, com títulos, listas e tabelas, que abre em qualquer "
+             "lugar e é o preferido dos assistentes de IA, do Obsidian e de sites de documentação. Se preferir, "
+             "exporte para Word."),
+            ("PADRÃO ou COMPLETA?", "A PADRÃO (~300 MB) resolve documentos do dia a dia e escaneados. A COMPLETA "
+             "(~1,2 GB) acrescenta IA de layout para PDFs difíceis, como artigos científicos."),
+        ],
+    },
+    "es": {
+        "title": "Markinho — Convertidor gratuito de PDF a Markdown sin internet (Word, Excel, OCR)",
+        "desc": "Convierta PDF, Word, Excel, PowerPoint y documentos escaneados en Markdown limpio en su propio equipo. "
+                "Sin nube ni tarjeta gráfica. OCR, tablas a Excel, fórmulas y anonimización de datos personales (RGPD).",
+        "h1": "Convierta PDF, Word y escaneados en texto limpio — sin internet",
+        "lead": "Markinho convierte contratos, informes, expedientes y páginas escaneadas en texto editable que puede "
+                "guardar, pegar en ChatGPT o Claude, o exportar a Word, PDF y Excel. "
+                "<b>Sus documentos nunca salen de su equipo.</b>",
+        "trust": [("Nada sale de su equipo", "Funciona sin internet. Sin cuenta ni telemetría. Probado sin conexión "
+                   "en cada cambio."),
+                  ("Sin tarjeta gráfica", "Funciona en un portátil normal. La edición ESTÁNDAR convierte una página de "
+                   "PDF digital en medio segundo aproximadamente."),
+                  ("Gratuito y de código abierto", "Licencia AGPL-3.0. Cualquiera puede comprobar qué hace el "
+                   "programa.")],
+        "features_h": "Todo para convertir documentos en texto",
+        "features": [
+            ("90 tipos de archivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antiguos, LibreOffice, RTF, HTML, "
+             "EPUB, fotos y capturas."),
+            ("OCR para escaneados", "Lee PDF escaneados y fotos del móvil: endereza la página, corrige la rotación y "
+             "detecta el idioma."),
+            ("Tablas completas", "Una tabla que sigue en la página siguiente se convierte en una sola; las celdas "
+             "combinadas se mantienen. Exporte solo las tablas a Excel."),
+            ("Fórmulas en LaTeX", "Las ecuaciones de Word, PowerPoint y PDF digitales se convierten en $LaTeX$ — sin "
+             "IA."),
+            ("Oculte datos personales", "Nombres, documentos de identidad, correos, teléfonos y direcciones se "
+             "convierten en [NOMBRE 1], [TELÉFONO 1]… con aviso de lo que aún identifica."),
+            ("Compare con el original", "Vea el PDF original junto al texto; las páginas siguen la lectura."),
+            ("Listo para IA", "Texto ligero en tokens, fragmentos para RAG, skills para Claude Code, servidor MCP "
+             "local y salida JSON para agentes."),
+            ("Simple o Completo", "Modo Simple: arrastrar y cuatro botones grandes. Completo: todos los motores y "
+             "opciones. Clic derecho “Convertir a Markdown aquí” en Windows."),
+        ],
+        "compare_h": "¿Adónde van sus documentos?",
+        "compare_cols": ["", "¿Sale del equipo?", "¿Necesita GPU?", "¿Ventana fácil?", "¿Anonimiza?"],
+        "compare_rows": [["Servicios en la nube (Mistral OCR, GPT-4o, Gemini…)", "sí", "—", "—", "no"],
+                         ["Modelos de IA locales (olmOCR, Qwen-VL…)", "no", "sí", "no", "no"],
+                         ["Convertidores con IA (Marker, MinerU)", "no", "mejor con", "no", "no"],
+                         ["Markinho", "no (probado)", "no", "sí", "sí"]],
+        "who_h": "Hecho para quien maneja documentos confidenciales",
+        "who": ["Abogacía y tribunales", "Administración pública", "Contabilidad y RR. HH.", "Profesionales de la salud",
+                "Investigación y estudiantes", "Obsidian y notas", "Desarrolladores y agentes de IA"],
+        "quality_h": "Calidad medida, no prometida",
+        "quality": "En la prueba pública olmOCR-bench, la edición ESTÁNDAR (sin IA, en cualquier equipo) obtiene cerca "
+                   "del 53% y conserva el 99,5% del texto. La COMPLETA, con una IA de diseño que funciona en su propio "
+                   "equipo, llega más lejos en tablas, columnas y fórmulas. Detalles en el README.",
+        "faq": [
+            ("¿Markinho es realmente gratis?", "Sí. Es gratuito y de código abierto (AGPL-3.0), sin publicidad ni "
+             "planes de pago."),
+            ("¿Necesita internet?", "No. Todo funciona en su equipo y las pruebas de conversión se ejecutan en una "
+             "máquina sin red. No se sube nada."),
+            ("¿En qué sistemas funciona?", "Windows, macOS (Apple Silicon e Intel) y Linux (.deb, AppImage). También "
+             "tiene línea de comandos y biblioteca de Python."),
+            ("Windows dice “Windows protegió su PC”. ¿Es seguro?", "Los instaladores aún no tienen firma digital (que "
+             "es de pago). Pulse “Más información” › “Ejecutar de todas formas”. El código es público."),
+            ("¿Qué es Markdown?", "Un formato de texto sencillo, con títulos, listas y tablas, que se abre en "
+             "cualquier lugar y es el preferido de los asistentes de IA, Obsidian y la documentación."),
+            ("¿ESTÁNDAR o COMPLETA?", "La ESTÁNDAR (~300 MB) resuelve documentos del día a día y escaneados. La "
+             "COMPLETA (~1,2 GB) añade IA de diseño para PDF difíciles, como artículos científicos."),
+        ],
+    },
+}
+
+TOPICS = {
+    "pdf": {
+        "img": "resultado",
+        "en": {"title": "Convert PDF to Markdown offline — free desktop app | Markinho",
+               "desc": "Free PDF to Markdown converter that runs on your computer: headings, tables, columns, images "
+                       "and formulas, without uploading your file. Also Word, Excel and PowerPoint to Markdown.",
+               "h1": "Convert PDF to Markdown — on your own computer",
+               "lead": "Online converters upload your PDF to someone else's server. Markinho converts it locally, "
+                       "keeps headings, lists, tables and images, and gives you clean Markdown in seconds.",
+               "steps": ["Drag the PDF (or Word, Excel, PowerPoint) onto the window.",
+                         "Conversion starts by itself — see the formatted text next to the original.",
+                         "Save the .md, copy it, or export to Word, PDF, HTML or Excel."],
+               "points": ["Headings, bold, lists and links preserved", "Two-column papers read in the right order",
+                          "Tables rebuilt — even when they continue on the next page",
+                          "Images extracted to a folder or embedded", "Formulas from LaTeX PDFs become $LaTeX$",
+                          "Removes repeated headers, footers and page numbers",
+                          "Batch conversion with names you choose, and a right-click menu on Windows"]},
+        "pt": {"title": "Converter PDF para Markdown sem internet — programa grátis | Markinho",
+               "desc": "Conversor gratuito de PDF para Markdown que roda no seu computador: títulos, tabelas, colunas, "
+                       "imagens e fórmulas, sem enviar o arquivo. Também Word, Excel e PowerPoint para Markdown.",
+               "h1": "Converter PDF para Markdown — no seu próprio computador",
+               "lead": "Conversores on-line mandam o seu PDF para o servidor de outra empresa. O Markinho converte no "
+                       "seu computador, mantém títulos, listas, tabelas e imagens e entrega o Markdown em segundos.",
+               "steps": ["Arraste o PDF (ou Word, Excel, PowerPoint) para a janela.",
+                         "A conversão começa sozinha — veja o texto formatado ao lado do original.",
+                         "Salve o .md, copie, ou exporte para Word, PDF, HTML ou Excel."],
+               "points": ["Títulos, negrito, listas e links preservados", "Artigos em duas colunas lidos na ordem certa",
+                          "Tabelas reconstruídas — inclusive as que continuam na outra página",
+                          "Imagens extraídas para uma pasta ou embutidas", "Fórmulas de PDFs do LaTeX viram $LaTeX$",
+                          "Remove cabeçalhos, rodapés e números de página repetidos",
+                          "Conversão em lote, com nomes do seu jeito, e botão direito no Windows"]},
+        "es": {"title": "Convertir PDF a Markdown sin internet — programa gratuito | Markinho",
+               "desc": "Convertidor gratuito de PDF a Markdown que funciona en su equipo: títulos, tablas, columnas, "
+                       "imágenes y fórmulas, sin subir el archivo. También Word, Excel y PowerPoint a Markdown.",
+               "h1": "Convertir PDF a Markdown — en su propio equipo",
+               "lead": "Los convertidores en línea suben su PDF al servidor de otra empresa. Markinho lo convierte en "
+                       "su equipo, mantiene títulos, listas, tablas e imágenes y entrega Markdown en segundos.",
+               "steps": ["Arrastre el PDF (o Word, Excel, PowerPoint) a la ventana.",
+                         "La conversión empieza sola: vea el texto con formato junto al original.",
+                         "Guarde el .md, cópielo o expórtelo a Word, PDF, HTML o Excel."],
+               "points": ["Títulos, negritas, listas y enlaces conservados",
+                          "Artículos a dos columnas leídos en el orden correcto",
+                          "Tablas reconstruidas, incluso las que siguen en la página siguiente",
+                          "Imágenes extraídas a una carpeta o incrustadas", "Fórmulas de PDF de LaTeX en $LaTeX$",
+                          "Quita encabezados, pies y números de página repetidos",
+                          "Conversión por lotes y menú de clic derecho en Windows"]},
+    },
+    "ocr": {
+        "img": "lado_a_lado",
+        "en": {"title": "Scanned PDF to text with free offline OCR | Markinho",
+               "desc": "Turn scanned PDFs, phone photos and screenshots into editable text with free OCR that runs on "
+                       "your computer. Straightens pages, detects the language and flags pages to review.",
+               "h1": "Scanned PDF to editable text — free OCR, no upload",
+               "lead": "Markinho reads scanned documents and photos with OCR on your own computer. No account, no "
+                       "page limits, nothing sent to the cloud.",
+               "steps": ["Drop the scanned PDF, photo or screenshot.",
+                         "Markinho cleans the image, straightens and rotates pages and reads the text.",
+                         "Review the pages it flags, side by side with the original, and save."],
+               "points": ["Tesseract plus a second reader (PP-OCR) for small print",
+                          "Skewed, sideways and upside-down pages fixed automatically",
+                          "Language detected page by page (extra pack: Spanish, French, German, Russian, Chinese, "
+                          "Arabic)", "Several pages read at once, one per processor core",
+                          "Read a screenshot as a table or as code", "Yellow bar with low-confidence pages to review",
+                          "Searchable text for archives, AI and Obsidian"]},
+        "pt": {"title": "PDF escaneado para texto com OCR grátis e sem internet | Markinho",
+               "desc": "Transforme PDFs escaneados, fotos de celular e prints em texto editável com OCR gratuito que "
+                       "roda no seu computador. Endireita páginas, reconhece o idioma e aponta páginas a revisar.",
+               "h1": "PDF escaneado para texto editável — OCR grátis, sem enviar nada",
+               "lead": "O Markinho lê documentos escaneados e fotos com OCR no seu próprio computador. Sem conta, sem "
+                       "limite de páginas e sem mandar nada para a nuvem. Ótimo para processos, certidões e contratos "
+                       "antigos.",
+               "steps": ["Solte o PDF escaneado, a foto ou o print.",
+                         "O Markinho trata a imagem, endireita e gira as páginas e lê o texto, com acentos.",
+                         "Confira as páginas que ele apontar, ao lado do original, e salve."],
+               "points": ["Tesseract mais um segundo leitor (PP-OCR) para letra miúda",
+                          "Páginas tortas, de lado ou de cabeça para baixo corrigidas sozinhas",
+                          "Idioma reconhecido página a página (pacote extra: espanhol, francês, alemão, russo, chinês, "
+                          "árabe)", "Várias páginas lidas ao mesmo tempo, uma por núcleo do processador",
+                          "Leia um print como tabela ou como código",
+                          "Faixa amarela com as páginas de baixa confiança para revisar",
+                          "Texto pesquisável para arquivo, IA e Obsidian"]},
+        "es": {"title": "PDF escaneado a texto con OCR gratis y sin internet | Markinho",
+               "desc": "Convierta PDF escaneados, fotos del móvil y capturas en texto editable con OCR gratuito que "
+                       "funciona en su equipo. Endereza páginas, detecta el idioma y señala páginas a revisar.",
+               "h1": "PDF escaneado a texto editable — OCR gratis, sin subir nada",
+               "lead": "Markinho lee documentos escaneados y fotos con OCR en su propio equipo. Sin cuenta, sin límite "
+                       "de páginas y sin enviar nada a la nube.",
+               "steps": ["Suelte el PDF escaneado, la foto o la captura.",
+                         "Markinho limpia la imagen, endereza y gira las páginas y lee el texto.",
+                         "Revise las páginas que señale, junto al original, y guarde."],
+               "points": ["Tesseract más un segundo lector (PP-OCR) para letra pequeña",
+                          "Páginas torcidas, de lado o al revés corregidas automáticamente",
+                          "Idioma detectado página a página (paquete extra con español, francés, alemán, ruso, chino y "
+                          "árabe)", "Varias páginas a la vez, una por núcleo del procesador",
+                          "Lea una captura como tabla o como código",
+                          "Barra amarilla con las páginas de baja confianza"]},
+    },
+    "anon": {
+        "img": "anonimizado",
+        "en": {"title": "Anonymize documents offline (GDPR) — hide names, IDs, e-mails | Markinho",
+               "desc": "Free tool to anonymize or pseudonymize documents on your own computer: names, ID numbers, "
+                       "e-mails, phones and addresses replaced, with a report of what still identifies someone.",
+               "h1": "Anonymize documents before sharing them — without uploading them",
+               "lead": "Sending a contract or a medical record to an AI or to a colleague? Markinho replaces personal "
+                       "data with markers like [NAME 1] and [PHONE 1] on your own computer, using rules — no AI, no "
+                       "cloud.",
+               "steps": ["Tick “Hide personal data” (or add your own list of names and companies).",
+                         "Convert the document: the data is replaced in the whole text.",
+                         "Read the warning about what may still identify the person, review and save."],
+               "points": ["ID numbers with verified check digits: Brazilian CPF/CNPJ, US SSN, UK National Insurance, "
+                          "Spanish DNI/NIE, Argentine CUIT, Mexican CURP, credit cards",
+                          "E-mails, phones, addresses, dates of birth (keep only the year), IP addresses",
+                          "Names after cues (Mr., Dr., patient, defendant…) and electronic signatures",
+                          "Your own list with custom labels: [COMPANY 1], [PLACE 1]…",
+                          "Removes author and GPS/camera data from images",
+                          "Optional correspondence table to reverse it later, kept apart from the document"],
+               "note": "Automatic anonymization is never 100%: always review the result."},
+        "pt": {"title": "Anonimizar documentos (LGPD) sem internet — esconder CPF e nomes | Markinho",
+               "desc": "Ferramenta gratuita para anonimizar ou pseudonimizar documentos no seu computador: CPF, CNPJ, "
+                       "nomes, e-mails, telefones e endereços trocados, com aviso do que ainda identifica a pessoa.",
+               "h1": "Anonimize documentos antes de compartilhar — sem enviá-los a ninguém",
+               "lead": "Vai mandar um contrato, um processo ou um prontuário para uma IA ou para um colega? O Markinho "
+                       "troca os dados pessoais por marcadores como [NOME 1] e [CPF 1] no seu próprio computador, só "
+                       "com regras — sem IA e sem nuvem.",
+               "steps": ["Marque “Esconder dados pessoais” (ou acrescente a sua lista de nomes e empresas).",
+                         "Converta o documento: os dados são trocados no texto todo.",
+                         "Leia o aviso do que ainda pode identificar a pessoa, revise e salve."],
+               "points": ["CPF, CNPJ (inclusive o novo, com letras), PIS/NIS, título de eleitor e cartão com dígito "
+                          "verificador conferido — números comuns não são apagados",
+                          "E-mail, telefone, CEP, endereço, data de nascimento (opção de manter só o ano), processo "
+                          "(CNJ), OAB, RG/CNH, placa",
+                          "Nomes depois de pistas (Sr., Dra., réu, autor, paciente…) e assinaturas eletrônicas do "
+                          "PJe/SEI", "A sua lista, com rótulos seus: [EMPRESA 1], [LOCAL 1]…",
+                          "Tira autor dos metadados e GPS/câmera das imagens",
+                          "Tabela de correspondência opcional (pseudonimização da LGPD, art. 13 § 4º), guardada à "
+                          "parte"],
+               "note": "A anonimização automática nunca é 100%: revise sempre o resultado."},
+        "es": {"title": "Anonimizar documentos sin internet (RGPD) — ocultar nombres y DNI | Markinho",
+               "desc": "Herramienta gratuita para anonimizar o seudonimizar documentos en su equipo: nombres, DNI/NIE, "
+                       "CUIT, CURP, correos, teléfonos y direcciones reemplazados, con aviso de lo que aún identifica.",
+               "h1": "Anonimice documentos antes de compartirlos — sin subirlos",
+               "lead": "¿Va a enviar un contrato o un historial clínico a una IA o a un colega? Markinho reemplaza los "
+                       "datos personales por marcadores como [NOMBRE 1] y [TELÉFONO 1] en su propio equipo, solo con "
+                       "reglas: sin IA y sin nube.",
+               "steps": ["Marque “Ocultar datos personales” (o añada su lista de nombres y empresas).",
+                         "Convierta el documento: los datos se reemplazan en todo el texto.",
+                         "Lea el aviso de lo que aún puede identificar a la persona, revise y guarde."],
+               "points": ["Documentos con dígito de control verificado: DNI/NIE (España), CUIT/CUIL (Argentina), CURP "
+                          "(México), CPF/CNPJ (Brasil), tarjetas de crédito",
+                          "Correos, teléfonos, direcciones, fechas de nacimiento (opción de mantener solo el año), IP",
+                          "Nombres tras pistas (Sr., Dra., paciente…) y firmas electrónicas",
+                          "Su propia lista con etiquetas propias: [EMPRESA 1], [LUGAR 1]…",
+                          "Quita el autor de los metadatos y el GPS de las imágenes",
+                          "Tabla de correspondencia opcional para revertir, guardada aparte"],
+               "note": "La anonimización automática nunca es 100%: revise siempre el resultado."},
+    },
+    "ai": {
+        "img": "resultado",
+        "en": {"title": "Prepare documents for ChatGPT, Claude and RAG — offline converter | Markinho",
+               "desc": "Turn PDFs and Office files into lean Markdown for ChatGPT, Claude and Gemini, chunks for RAG "
+                       "(JSONL), skills for Claude Code and a local MCP server — without uploading the originals.",
+               "h1": "Documents ready for ChatGPT, Claude and RAG",
+               "lead": "AI assistants understand Markdown best. Markinho converts your files locally, counts tokens, "
+                       "splits long documents into parts that fit, and can hide personal data before anything goes to "
+                       "an online assistant.",
+               "steps": ["Convert the document (PDF, Word, Excel, scans…).",
+                         "Click “Copy for AI”: lean text, token count and parts that fit the chat.",
+                         "Or export chunks for RAG, a skill for Claude Code, or let an assistant use Markinho via MCP."],
+               "points": ["“Text for AI” profile: no images or comments, fewer tokens",
+                          "Chunks for RAG (JSON/JSONL) by heading, page or size — tables never cut in half",
+                          "Export as an AI skill: index + one file per chapter (Claude Code, Claude.ai, Codex…)",
+                          "Local MCP server for Claude Desktop, Cursor and VS Code, limited to authorized folders",
+                          "Command line with --json output for AI agents",
+                          "Deterministic: nothing is summarized or rewritten"]},
+        "pt": {"title": "Documentos prontos para ChatGPT, Claude e RAG — conversor sem internet | Markinho",
+               "desc": "Transforme PDFs e arquivos do Office em Markdown enxuto para ChatGPT, Claude e Gemini, pedaços "
+                       "para RAG (JSONL), skills para o Claude Code e servidor MCP local — sem enviar os originais.",
+               "h1": "Documentos prontos para ChatGPT, Claude e RAG",
+               "lead": "Assistentes de IA entendem melhor o Markdown. O Markinho converte seus arquivos no computador, "
+                       "conta os tokens, divide documentos longos em partes que cabem e pode esconder dados pessoais "
+                       "antes de qualquer coisa ir para um assistente on-line.",
+               "steps": ["Converta o documento (PDF, Word, Excel, escaneado…).",
+                         "Clique em “Copiar para IA”: texto enxuto, contagem de tokens e partes que cabem no chat.",
+                         "Ou exporte pedaços para RAG, uma skill para o Claude Code, ou deixe um assistente usar o "
+                         "Markinho pelo MCP."],
+               "points": ["Perfil “Texto para IA”: sem imagens nem comentários, menos tokens",
+                          "Pedaços para RAG (JSON/JSONL) por título, página ou tamanho — tabelas nunca cortadas ao "
+                          "meio", "Exportar como skill: índice + um arquivo por capítulo (Claude Code, Claude.ai, "
+                          "Codex…)", "Servidor MCP local para Claude Desktop, Cursor e VS Code, só nas pastas "
+                          "autorizadas", "Terminal com resposta --json para agentes de IA",
+                          "Determinístico: nada é resumido nem reescrito"]},
+        "es": {"title": "Documentos listos para ChatGPT, Claude y RAG — convertidor sin internet | Markinho",
+               "desc": "Convierta PDF y archivos de Office en Markdown ligero para ChatGPT, Claude y Gemini, fragmentos "
+                       "para RAG (JSONL), skills para Claude Code y un servidor MCP local, sin subir los originales.",
+               "h1": "Documentos listos para ChatGPT, Claude y RAG",
+               "lead": "Los asistentes de IA entienden mejor Markdown. Markinho convierte sus archivos en su equipo, "
+                       "cuenta los tokens, divide documentos largos en partes que caben y puede ocultar datos "
+                       "personales antes de enviar nada a un asistente en línea.",
+               "steps": ["Convierta el documento (PDF, Word, Excel, escaneado…).",
+                         "Pulse “Copiar para IA”: texto ligero, recuento de tokens y partes que caben en el chat.",
+                         "O exporte fragmentos para RAG, una skill para Claude Code, o deje que un asistente use "
+                         "Markinho por MCP."],
+               "points": ["Perfil “Texto para IA”: sin imágenes ni comentarios, menos tokens",
+                          "Fragmentos para RAG (JSON/JSONL) por título, página o tamaño; las tablas nunca se cortan",
+                          "Exportar como skill: índice + un archivo por capítulo",
+                          "Servidor MCP local para Claude Desktop, Cursor y VS Code, limitado a carpetas autorizadas",
+                          "Línea de comandos con salida --json para agentes", "Determinista: nada se resume ni reescribe"]},
+    },
+}
+
+TOPIC_LABEL = {
+    "pdf": {"en": "PDF to Markdown", "pt": "PDF para Markdown", "es": "PDF a Markdown"},
+    "ocr": {"en": "Scanned PDF to text (OCR)", "pt": "PDF escaneado para texto (OCR)", "es": "PDF escaneado a texto (OCR)"},
+    "anon": {"en": "Anonymize documents", "pt": "Anonimizar documentos (LGPD)", "es": "Anonimizar documentos"},
+    "ai": {"en": "Documents for AI", "pt": "Documentos para IA", "es": "Documentos para IA"},
+}
+
+e = html.escape
+
+
+def url(lang: str, key: str | None) -> str:
+    return SITE + PREFIX[lang] + (SLUGS[key][lang] + ".html" if key else "")
+
+
+def rel(lang_from: str, lang_to: str, key: str | None) -> str:
+    """Caminho relativo da página atual (idioma lang_from) para outra página."""
+    up = "../" if PREFIX[lang_from] else ""
+    return up + PREFIX[lang_to] + (SLUGS[key][lang_to] + ".html" if key else "")
+
+
+def head(lang: str, key: str | None, title: str, desc: str, extra: str = "") -> str:
+    up = "../" if PREFIX[lang] else ""
+    alts = "".join(f'<link rel="alternate" hreflang="{HTML_LANG[l]}" href="{url(l, key)}">' for l in LANGS)
+    alts += f'<link rel="alternate" hreflang="x-default" href="{url("en", key)}">'
+    return f"""<!doctype html>
+<html lang="{HTML_LANG[lang]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url(lang, key)}">
+{alts}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url(lang, key)}">
+<meta property="og:image" content="{SITE}img/social_preview.png">
+<meta property="og:locale" content="{HTML_LANG[lang].replace('-', '_')}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{up}img/icon.png">
+<link rel="stylesheet" href="{up}assets/site.css">
+{extra}
+</head>
+<body>
+"""
+
+
+def header(lang: str, key: str | None) -> str:
+    u = UI[lang]
+    home = rel(lang, lang, None)
+    langs = " ".join(
+        f'<a href="{rel(lang, l, key)}"{" aria-current=page" if l == lang else ""} hreflang="{HTML_LANG[l]}">'
+        f'{l.upper()}</a>' for l in LANGS)
+    return f"""<header class="top"><div class="wrap bar">
+<a class="brand" href="{home}"><img src="{'../' if PREFIX[lang] else ''}img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
+<nav><a href="{home}#features">{u['nav_features']}</a><a href="{home}#privacy">{u['nav_privacy']}</a><a href="{home}#faq">{u['nav_faq']}</a>
+<a class="btn small" href="{RELEASES}">{u['nav_download']}</a></nav>
+<div class="langs">{langs}</div>
+</div></header>
+"""
+
+
+def cta(lang: str) -> str:
+    u = UI[lang]
+    return f"""<div class="cta"><a class="btn" href="{RELEASES}">{u['download']}</a>
+<a class="btn ghost" href="{REPO}">{u['github']}</a></div>
+<p class="muted small">{u['platforms']}<br>{u['soon']}</p>
+"""
+
+
+def footer(lang: str) -> str:
+    u = UI[lang]
+    links = " · ".join(f'<a href="{rel(lang, lang, k)}">{e(TOPIC_LABEL[k][lang])}</a>' for k in SLUGS)
+    fb = REPO + "/issues/new?template=sugestao.yml"
+    return f"""<footer><div class="wrap">
+<p>{links}</p>
+<p><a href="{REPO}">GitHub</a> · <a href="{fb}">{u['contact']}</a> · markinhoconverter@gmail.com</p>
+<p class="muted small">{u['footer']}</p>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def img(lang: str, name: str, alt: str) -> str:
+    up = "../" if PREFIX[lang] else ""
+    return f'<img class="shot" src="{up}img/{name}_{lang}.png" alt="{e(alt)}" loading="lazy" width="1000">'
+
+
+def home_page(lang: str) -> str:
+    h = HOME[lang]
+    up = "../" if PREFIX[lang] else ""
+    ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Markinho",
+          "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows, macOS, Linux",
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": h["desc"],
+          "url": url(lang, None), "downloadUrl": RELEASES, "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+          "inLanguage": ["en", "pt-BR", "es"], "image": SITE + "img/social_preview.png"}
+    faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in h["faq"]]}
+    extra = (f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+             f'<script type="application/ld+json">{json.dumps(faq, ensure_ascii=False)}</script>')
+    out = head(lang, None, h["title"], h["desc"], extra) + header(lang, None)
+    out += f"""<main>
+<section class="hero"><div class="wrap">
+<h1>{e(h['h1'])}</h1>
+<p class="lead">{h['lead']}</p>
+{cta(lang)}
+<img class="demo" src="{up}img/demo_{lang}.gif" alt="{e(h['h1'])}" width="1000">
+</div></section>
+<section id="privacy" class="band"><div class="wrap grid3">
+{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['trust'])}
+</div></section>
+<section id="features"><div class="wrap">
+<h2>{e(h['features_h'])}</h2>
+<div class="grid4">{''.join(f'<div class="feat"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['features'])}</div>
+<div class="pair">{img(lang, 'lado_a_lado', h['features'][5][0])}{img(lang, 'anonimizado', h['features'][4][0])}</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>{e(h['compare_h'])}</h2>
+<div class="tablewrap"><table><thead><tr>{''.join(f'<th>{e(c)}</th>' for c in h['compare_cols'])}</tr></thead><tbody>
+{''.join('<tr' + (' class="us"' if i == len(h['compare_rows']) - 1 else '') + '>' + ''.join(f'<td>{e(c)}</td>' for c in r) + '</tr>' for i, r in enumerate(h['compare_rows']))}
+</tbody></table></div>
+</div></section>
+<section><div class="wrap">
+<h2>{e(h['who_h'])}</h2>
+<ul class="chips">{''.join(f'<li>{e(w)}</li>' for w in h['who'])}</ul>
+<div class="grid4 topics">{''.join(f'<a class="topic" href="{rel(lang, lang, k)}"><b>{e(TOPIC_LABEL[k][lang])}</b><span>{e(UI[lang]["read_more"])} →</span></a>' for k in SLUGS)}</div>
+<h2>{e(h['quality_h'])}</h2>
+<p>{e(h['quality'])}</p>
+</div></section>
+<section id="faq" class="band"><div class="wrap">
+<h2>FAQ</h2>
+{''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in h['faq'])}
+{cta(lang)}
+</div></section>
+</main>
+"""
+    return out + footer(lang)
+
+
+def topic_page(lang: str, key: str) -> str:
+    t = TOPICS[key][lang]
+    out = head(lang, key, t["title"], t["desc"]) + header(lang, key)
+    others = "".join(f'<a class="topic" href="{rel(lang, lang, k)}"><b>{e(TOPIC_LABEL[k][lang])}</b>'
+                     f'<span>{e(UI[lang]["read_more"])} →</span></a>' for k in SLUGS if k != key)
+    note = f'<p class="note">{e(t["note"])}</p>' if t.get("note") else ""
+    out += f"""<main>
+<section class="hero small"><div class="wrap">
+<p class="crumb"><a href="{rel(lang, lang, None)}">{UI[lang]['home']}</a> › {e(TOPIC_LABEL[key][lang])}</p>
+<h1>{e(t['h1'])}</h1>
+<p class="lead">{e(t['lead'])}</p>
+{cta(lang)}
+</div></section>
+<section><div class="wrap two">
+<div><ol class="steps">{''.join(f'<li>{e(s)}</li>' for s in t['steps'])}</ol>
+<ul class="checks">{''.join(f'<li>{e(p)}</li>' for p in t['points'])}</ul>{note}</div>
+<div>{img(lang, TOPICS[key]['img'], t['h1'])}</div>
+</div></section>
+<section class="band"><div class="wrap"><div class="grid3 topics">{others}</div>{cta(lang)}</div></section>
+</main>
+"""
+    return out + footer(lang)
+
+
+CSS = """:root{--bg:#fff;--fg:#1d2433;--muted:#5b6475;--brand:#0d47a1;--brand2:#1565c0;--band:#f3f6fb;--card:#fff;
+--line:#dde3ee;--ok:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#10141c;--fg:#e6eaf2;--muted:#9aa4b5;--brand:#64a0ff;--brand2:#8ab8ff;
+--band:#161c27;--card:#1b2230;--line:#2a3446;--ok:#81c784}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--brand2)}.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);
+border-bottom:1px solid var(--line);z-index:5}
+.bar{display:flex;align-items:center;gap:20px;height:60px}.brand{display:flex;align-items:center;gap:10px;
+font-weight:700;font-size:20px;color:var(--fg);text-decoration:none}
+nav{display:flex;gap:18px;align-items:center;margin-left:auto}nav a{color:var(--fg);text-decoration:none}
+.langs a{font-size:13px;color:var(--muted);text-decoration:none;margin-left:6px}.langs a[aria-current]{color:var(--fg);font-weight:700}
+.btn{display:inline-block;background:var(--brand);color:#fff!important;text-decoration:none;font-weight:700;
+padding:14px 26px;border-radius:10px;border:2px solid var(--brand)}
+.btn.ghost{background:transparent;color:var(--brand)!important}.btn.small{padding:6px 14px;font-size:15px}
+.hero{padding:56px 0 30px;text-align:center}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 16px}
+.hero.small{padding:40px 0 10px}.lead{font-size:20px;max-width:780px;margin:0 auto 22px;color:var(--muted)}
+.lead b{color:var(--fg)}.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:14px}
+.demo,.shot{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.15)}
+.demo{margin-top:28px}
+section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0 20px}
+.grid3,.grid4{display:grid;gap:18px}.grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card,.feat,.topic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3,.feat h3{margin:0 0 6px;font-size:18px}.card h3:before{content:"✓ ";color:var(--ok)}.feat p,.card p{margin:0;color:var(--muted)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:26px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:center}td:first-child,th:first-child{text-align:left}
+tr.us td{font-weight:700;color:var(--ok)}
+.chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}.chips li{border:1px solid var(--line);
+border-radius:999px;padding:6px 14px;background:var(--card)}
+.topics{margin:26px 0}.topic{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg)}
+.topic span{color:var(--brand2);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:start}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding:10px 0 10px 48px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:34px;height:34px;border-radius:50%;
+background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.checks{padding-left:0;list-style:none}.checks li{padding:4px 0 4px 26px;position:relative}
+.checks li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+.note{border-left:4px solid #f9a825;padding:6px 12px;background:var(--band)}
+.crumb{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
+@media (max-width:760px){nav a:not(.btn){display:none}.two{grid-template-columns:1fr}.bar{gap:10px}
+.lead{font-size:18px}h2{font-size:25px}}
+"""
+
+
+def main() -> None:
+    (ROOT / "assets").mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets" / "site.css").write_text(CSS, encoding="utf-8")
+    (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    icon = Path(__file__).resolve().parents[1] / "icons" / "markinho.png"
+    from PIL import Image
+
+    Image.open(icon).convert("RGBA").resize((128, 128), Image.LANCZOS).save(ROOT / "img" / "icon.png", optimize=True)
+    pages = []
+    for lang in LANGS:
+        d = ROOT / PREFIX[lang]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(home_page(lang), encoding="utf-8")
+        pages.append(url(lang, None))
+        for key in SLUGS:
+            (d / f"{SLUGS[key][lang]}.html").write_text(topic_page(lang, key), encoding="utf-8")
+            pages.append(url(lang, key))
+    sm = "".join(f"<url><loc>{p}</loc></url>" for p in pages)
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/'
+                                      f'schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+    print(len(pages), "páginas")
+
+
+if __name__ == "__main__":
+    main()

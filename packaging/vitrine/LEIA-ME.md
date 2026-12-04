@@ -5,9 +5,9 @@ Gera as imagens de `docs/img/` (README e site) a partir da janela **de verdade**
 ```bash
 cd packaging/vitrine && mkdir -p saida && cd saida
 pip install reportlab                      # só para criar os PDFs de exemplo (não vai no programa)
-python ../amostra.py && python ../amostra_pt.py
-cd .. && for l in en pt; do for m in main anon; do QT_QPA_PLATFORM=offscreen python telas.py $l $m; done; done
-python gif.py                              # saida/demo_en.gif, saida/demo_pt.gif
+python ../amostra.py && python ../amostra_pt.py && python ../amostra_es.py
+cd .. && for l in en pt es; do for m in main anon; do QT_QPA_PLATFORM=offscreen python telas.py $l $m; done; done
+python gif.py                              # saida/demo_{en,pt,es}.gif
 ```
 
 - `amostra*.py`: contrato de exemplo (dados fictícios; CPFs com dígito verificador válido).

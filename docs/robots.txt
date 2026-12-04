@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dontstopbelieve.github.io/markinho/sitemap.xml
