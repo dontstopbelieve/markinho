@@ -307,8 +307,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [x] **Vitrine feita** (04/12/2026): README em inglês com aviso e versão em português abaixo; animações e telas
       reais en/pt/es (`packaging/vitrine/`: amostra*.py, telas.py, gif.py); `docs/img/social_preview.png`; site
       estático en/pt/es em `docs/` gerado por `packaging/vitrine/site.py` (rode de novo após mudar textos).
-      **Falta o dono** (o ambiente do Claude não pode mudar configurações): ligar o Pages (main, /docs),
-      descrição/site/tópicos, enviar a prévia social, Search Console — passo a passo e textos de divulgação em
+      **Feito pelo dono em 05/12/2026:** Pages ligado (main, /docs) e descrição nova (“works offline”).
+      **Falta o dono, no computador:** na página do repositório, engrenagem ao lado de “About” → marcar “Use your
+      GitHub Pages website” → Save changes (o link do site está só no perfil); tópicos; enviar a prévia social
+      (Settings > General > Social preview, `docs/img/social_preview.png`); Search Console — passo a passo e textos de divulgação em
       `packaging/vitrine/divulgacao.md`. Depois da 1ª Release: Microsoft Store (grátis p/ pessoa física),
       pedido à SignPath Foundation (assinatura grátis p/ código aberto) e winget.
       **Microsoft Store: só por pacote MSIX** (a loja assina de graça); .exe/.msi exigem certificado pago (regra 4).
