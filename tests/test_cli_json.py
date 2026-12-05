@@ -32,7 +32,7 @@ def _run(capsys, args):
 def test_pasta_com_um_erro(docs, capsys):
     code, data = _run(capsys, ["relatorio.docx", "clientes.csv", "falta.pdf", "-o", "saida/", "--json"])
     assert code == 1 and data["schema"] == SCHEMA and data["ok"] is False
-    assert data["summary"] == {"ok": 2, "error": 1, "skipped": 0}
+    assert data["summary"] == {"ok": 2, "error": 1, "skipped": 0, "needs_decision": 0}
     ok = [f for f in data["files"] if f["status"] == "ok"]
     assert all(Path(f["output"]).is_file() for f in ok)
     assert {"engine", "review_pages", "tokens_estimate", "warnings"} <= set(ok[0])
@@ -95,4 +95,4 @@ def test_motores_em_json(capsys):
 
 def test_relatorio_vazio():
     d = JsonReport().to_dict()
-    assert d["ok"] is True and d["files"] == [] and d["summary"] == {"ok": 0, "error": 0, "skipped": 0}
+    assert d["ok"] is True and d["files"] == [] and d["summary"] == {"ok": 0, "error": 0, "skipped": 0, "needs_decision": 0}

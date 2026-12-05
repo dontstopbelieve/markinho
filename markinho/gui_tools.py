@@ -12,7 +12,7 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
+    QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGroupBox,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton,
     QRadioButton, QSpinBox, QVBoxLayout,
 )
@@ -1067,9 +1067,10 @@ class DoneDialog(QDialog):
         lay = QVBoxLayout(self)
         head = QHBoxLayout()
         bad = [r for r in results if r.error]
+        waiting = [r for r in results if getattr(r, "waiting", False)]
         icon = QLabel()
         icon.setPixmap(self.style().standardIcon(
-            QStyle.SP_MessageBoxWarning if (bad or stopped) else QStyle.SP_DialogApplyButton).pixmap(40, 40))
+            QStyle.SP_MessageBoxWarning if (bad or stopped or waiting) else QStyle.SP_DialogApplyButton).pixmap(40, 40))
         head.addWidget(icon)
         msg = QLabel(f"<b>{title.replace('Markinho: ', '').capitalize()}</b><br>{text}")
         msg.setWordWrap(True)
@@ -1089,8 +1090,39 @@ class DoneDialog(QDialog):
             det.setMaximumHeight(140)
             lay.addWidget(det)
             lay.addWidget(_hint(tr("Dica: use “Abrir no Markinho” para ver os detalhes e testar outro motor.")))
-        ok = [r for r in results if r.output and not r.error]
+        ok = [r for r in results if r.output and not r.error and not getattr(r, "waiting", False)]
+        if ok and (waiting or bad) and len(results) > 1:
+            lay.addWidget(QLabel("<b>" + html.escape(tr("✓ Prontos ({0}):").format(num(len(ok)))) + "</b>"))
+            okl = QPlainTextEdit("\n".join(f"• {r.source.name} → {r.output.name}" for r in ok))
+            okl.setReadOnly(True)
+            okl.setMaximumHeight(110)
+            lay.addWidget(okl)
+        self.waiting = waiting
+        if waiting:
+            box = QFrame()
+            box.setObjectName("injectionPanel")
+            from .gui_tools import InjectionPanel as _P
+
+            box.setStyleSheet(_P.STYLE)
+            bl = QVBoxLayout(box)
+            head_w = QLabel("<b>" + html.escape(tr(
+                "⛔ Esperando sua decisão ({0}) — possível tentativa de manipular a IA. Estes arquivos não foram "
+                "gravados: a conversão só continua se você autorizar.").format(num(len(waiting)))) + "</b>")
+            head_w.setWordWrap(True)
+            bl.addWidget(head_w)
+            names = QLabel(html.escape("\n".join(f"• {r.source.name}" for r in waiting[:12])
+                                       + ("\n…" if len(waiting) > 12 else "")).replace("\n", "<br>"))
+            names.setWordWrap(True)
+            bl.addWidget(names)
+            note = QLabel("<i>" + html.escape(tr("O Markinho não garante pegar todas as tentativas e também pode dar "
+                                                 "alarme falso: confira o trecho e decida.")) + "</i>")
+            note.setWordWrap(True)
+            bl.addWidget(note)
+            lay.addWidget(box)
         bb = QDialogButtonBox(QDialogButtonBox.Ok)
+        if waiting:
+            b = bb.addButton(tr("Abrir no Markinho para decidir"), QDialogButtonBox.ActionRole)
+            b.clicked.connect(lambda: (self.open_waiting(), self.accept()))
         if len(ok) == 1 and ok[0].output.is_file():
             b = bb.addButton(tr("Abrir arquivo"), QDialogButtonBox.ActionRole)
             b.clicked.connect(lambda: (QDesktopServices.openUrl(QUrl.fromLocalFile(str(ok[0].output))), self.accept()))
@@ -1101,6 +1133,15 @@ class DoneDialog(QDialog):
         bb.accepted.connect(self.accept)
         lay.addWidget(bb)
         self.setMinimumWidth(420)
+
+    def open_waiting(self) -> bool:
+        """Abre a janela do Markinho com os arquivos que esperam a decisão (outro processo, como um clique)."""
+        from PySide6.QtCore import QProcess
+
+        from .quick import gui_command
+
+        cmd = gui_command([str(r.source) for r in self.waiting])
+        return bool(QProcess.startDetached(cmd[0], cmd[1:]))
 
 
 # --------------------------------------------------------------------------- #
@@ -1754,3 +1795,127 @@ class CoverageDialog(QDialog):
         page = item.data(Qt.UserRole)
         if page and self.go_to_page:
             self.go_to_page(page)
+
+
+# --------------------------------------------------------------------------- #
+# Alerta de manipulação da IA: faixa vermelha com a decisão do usuário
+# --------------------------------------------------------------------------- #
+def alert_kind_label(kind: str) -> str:
+    return {"hidden": tr("texto escondido"), "phrase": tr("frase que dá ordens à IA"),
+            "invisible": tr("caracteres invisíveis"),
+            "link": tr("link que pode levar seus dados para fora")}.get(kind, kind)
+
+
+class InjectionPanel(QFrame):
+    """Faixa vermelha: com alerta, a conversão do arquivo para até o usuário decidir (tirar ou manter os trechos).
+    Depois de decidir, fica uma linha lembrando a decisão, com a opção de trocar."""
+
+    STYLE = ("QFrame#injectionPanel{background:#c62828; border-radius:6px;}"
+             "QFrame#injectionPanel QLabel{color:#ffffff; background:transparent;}"
+             "QFrame#injectionPanel QPushButton{background:#ffffff; color:#b71c1c; border:none; border-radius:4px;"
+             " padding:5px 12px; font-weight:600;}"
+             "QFrame#injectionPanel QPushButton:hover{background:#ffe5e5;}")
+
+    def __init__(self, on_decide, on_page=None, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout
+
+        self.setObjectName("injectionPanel")
+        self.setStyleSheet(self.STYLE)
+        self.on_decide, self.on_page = on_decide, on_page
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 8, 12, 8)
+        self.title = QLabel()
+        self.title.setWordWrap(True)
+        self.title.setTextFormat(Qt.RichText)
+        self.body = QLabel()
+        self.body.setWordWrap(True)
+        self.body.setTextFormat(Qt.RichText)
+        self.body.linkActivated.connect(self._link)
+        lay.addWidget(self.title)
+        lay.addWidget(self.body)
+        row = QHBoxLayout()
+        self.strip_btn = QPushButton(tr("Tirar os trechos e continuar"))
+        self.strip_btn.setToolTip(tr("Tira do resultado o texto escondido, os caracteres invisíveis e os parágrafos "
+                                     "com frases ou links suspeitos"))
+        self.keep_btn = QPushButton(tr("Manter tudo e continuar"))
+        self.keep_btn.setToolTip(tr("Você conferiu e o trecho pode ficar (por exemplo, um alarme falso)"))
+        self.page_btn = QPushButton(tr("Ver no original"))
+        self.strip_btn.clicked.connect(lambda: self.on_decide("strip"))
+        self.keep_btn.clicked.connect(lambda: self.on_decide("keep"))
+        self.page_btn.clicked.connect(lambda: self.on_page and self._pages and self.on_page(self._pages[0]))
+        for b in (self.strip_btn, self.keep_btn, self.page_btn):
+            b.setCursor(Qt.PointingHandCursor)
+            row.addWidget(b)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self._pages: list[int] = []
+        self.setVisible(False)
+
+    def _link(self, link: str) -> None:
+        if link.startswith("page:") and self.on_page:
+            self.on_page(int(link.split(":", 1)[1]))
+
+    def show_for(self, result) -> None:
+        from .injection import KEEP, STRIP, needs_decision
+
+        inj = getattr(result, "injection", None)
+        if result is None or inj is None or not inj.alert:
+            self.setVisible(False)
+            return
+        self._pages = list(inj.pages)
+        pending = needs_decision(result)
+        if pending:
+            self.title.setText("<b>" + html.escape(tr("⛔ Possível tentativa de manipular a IA que ler este texto. "
+                                                      "A conversão deste arquivo está parada até você decidir."))
+                               + "</b>")
+            lines = []
+            from .injection import _squash
+
+            hidden = [_squash(f.detail) for f in inj.findings if f.kind == "hidden"]
+            shown = [f for f in inj.findings
+                     if not (f.kind == "phrase" and any(_squash(f.detail) in h for h in hidden))]
+            for f in shown[:4]:
+                where = (f"<a style='color:#ffffff' href='page:{f.page}'>" + tr("Página {0}").format(f.page) + "</a> — "
+                         if f.page and self.on_page else (tr("Página {0}").format(f.page) + " — " if f.page else ""))
+                snip = f.detail[:140] + ("…" if len(f.detail) > 140 else "")
+                lines.append(f"• {where}{html.escape(alert_kind_label(f.kind))}: “{html.escape(snip)}”")
+            if len(shown) > 4:
+                lines.append(html.escape(tr("… e mais {0}").format(num(len(shown) - 4))))
+            lines.append("<i>" + html.escape(tr("O Markinho não garante pegar todas as tentativas e também pode dar "
+                                                "alarme falso. Confira o trecho e decida: ele só vai para o resultado "
+                                                "com a sua autorização.")) + "</i>")
+            self.body.setText("<br>".join(lines))
+            self.body.setVisible(True)
+            self.strip_btn.setText(tr("Tirar os trechos e continuar"))
+            self.keep_btn.setText(tr("Manter tudo e continuar"))
+            self.strip_btn.setVisible(True)
+            self.keep_btn.setVisible(True)
+        else:
+            choice = getattr(result, "injection_decision", None)
+            msg = (tr("⚠ Alerta de manipulação da IA: você decidiu tirar os trechos suspeitos.") if choice == STRIP
+                   else tr("⚠ Alerta de manipulação da IA: você decidiu manter os trechos."))
+            self.title.setText("<b>" + html.escape(msg) + "</b>")
+            self.body.setVisible(False)
+            self.strip_btn.setText(tr("Tirar os trechos"))
+            self.keep_btn.setText(tr("Manter os trechos"))
+            self.strip_btn.setVisible(choice == KEEP)
+            self.keep_btn.setVisible(choice == STRIP)
+        self.page_btn.setVisible(bool(self._pages) and self.on_page is not None)
+        self.setVisible(True)
+
+
+def batch_alert_message(ok: list[str], waiting: list[str], errors: list[str] | None = None) -> str:
+    """Resumo do fim do lote: quem ficou pronto e quem depende de você."""
+    parts = [tr("Conversão terminada.")]
+    if ok:
+        parts.append(tr("✓ Prontos ({0}):").format(num(len(ok))) + "\n" + "\n".join(f"   • {n}" for n in ok[:15])
+                     + ("\n   …" if len(ok) > 15 else ""))
+    if waiting:
+        parts.append(tr("⛔ Esperando sua decisão ({0}) — possível tentativa de manipular a IA; a conversão "
+                        "destes só continua se você autorizar:").format(num(len(waiting))) + "\n"
+                     + "\n".join(f"   • {n}" for n in waiting[:15]) + ("\n   …" if len(waiting) > 15 else ""))
+    if errors:
+        parts.append(tr("✗ Com erro ({0}):").format(num(len(errors))) + "\n"
+                     + "\n".join(f"   • {n}" for n in errors[:15]) + ("\n   …" if len(errors) > 15 else ""))
+    return "\n\n".join(parts)

@@ -118,6 +118,7 @@ class ConversionResult:
     output: Any = None            # OutputOptions usadas
     coverage: Any = None          # coverage.Coverage (quanto do texto do original está no resultado) ou None
     injection: Any = None         # injection.InjectionReport (possível manipulação da IA) ou None
+    injection_decision: str | None = None   # "keep"/"strip" (o usuário autorizou) ou None (falta decidir)
 
     @property
     def title(self) -> str:
@@ -336,12 +337,14 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         if cov.alert and cov.unit == "page":
             review = sorted(set(review) | set(cov.missing_pages))
     inj = _injection(path, raw) if getattr(out, "injection", True) else None
+    decision = None
     if inj is not None and inj.alert:
         warnings.insert(0, inj.summary())
         review = sorted(set(review) | set(inj.pages))
+        decision = _prior_decision(path, out)
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata=extract_metadata(path), warnings=warnings, review_pages=review,
-                              page_starts=list(pages), coverage=cov, injection=inj)
+                              page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     return result
@@ -359,6 +362,18 @@ def _coverage(path: Path, raw: str, opts: dict | None = None) -> Any:
         import logging
 
         logging.getLogger(__name__).debug("cobertura não medida para %s", path.name, exc_info=True)
+        return None
+
+
+def _prior_decision(path: Path, out: Any) -> str | None:
+    """Decisão já tomada pelo usuário: “tirar sempre” nas configurações ou a decisão lembrada para este arquivo."""
+    from .injection import STRIP, remembered_decision
+
+    if getattr(out, "strip_hidden", False):
+        return STRIP
+    try:
+        return remembered_decision(path)
+    except Exception:  # noqa: BLE001 - sem decisão lembrada: o usuário decide agora
         return None
 
 
@@ -388,7 +403,7 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     else:
         text, result.fix_report = fix_text(text, fix)
     out, meta, hide = result.output, result.metadata, False
-    if getattr(out, "strip_hidden", False):
+    if getattr(out, "strip_hidden", False) or getattr(result, "injection_decision", None) == "strip":
         from .injection import strip
 
         text = strip(text, result.injection)

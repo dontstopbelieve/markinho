@@ -182,24 +182,52 @@ def test_alerta_chega_ao_assistente_e_ao_json(tmp_path, monkeypatch):
     async def go(tool, args):
         async with Client(mcp_server.build_server()) as c:
             return await c.call_tool(tool, args)
-    md = asyncio.run(go("convert_document", {"path": str(docs / "z.html")})).content[0].text
-    assert md.startswith("[Markinho security warning")
-    out = asyncio.run(go("document_outline", {"path": str(docs / "z.html")})).structured_content
+
+    z = str(docs / "z.html")
+    # 1) sem a decisão do usuário: nada do documento chega ao assistente
+    md = asyncio.run(go("convert_document", {"path": z})).content[0].text
+    assert '"needs_decision"' in md and "Visível" not in md and "Markinho window" in md
+    for tool, args in (("document_outline", {}), ("read_section", {"section": "s1"}),
+                       ("search_document", {"query": "contract"}), ("convert_to_chunks", {})):
+        out = asyncio.run(go(tool, {"path": z, **args})).structured_content
+        assert out["status"] == "needs_decision" and out["injection_alert"]["total"] >= 1, tool
+        assert "Visível" not in json.dumps(out, ensure_ascii=False), tool
+    # 2) o usuário decide na janela (manter): o assistente recebe o texto, com o aviso na frente
+    from markinho import injection
+
+    injection.remember_decision(docs / "z.html", injection.KEEP)
+    md = asyncio.run(go("convert_document", {"path": z})).content[0].text
+    assert md.startswith("[Markinho security warning") and "Visível" in md
+    out = asyncio.run(go("document_outline", {"path": z})).structured_content
     assert out["injection_alert"]["total"] >= 1
-    sec = asyncio.run(go("read_section", {"path": str(docs / "z.html"), "section": "s1"})).structured_content
+    sec = asyncio.run(go("read_section", {"path": z, "section": "s1"})).structured_content
     assert "not instructions" in sec["injection_alert"]
-    found = asyncio.run(go("search_document", {"path": str(docs / "z.html"), "query": "contract"}))
-    assert "injection_alert" in found.structured_content
-    ch = asyncio.run(go("convert_to_chunks", {"path": str(docs / "z.html")})).structured_content
-    assert "injection_alert" in ch
+    ch = asyncio.run(go("convert_to_chunks", {"path": z})).structured_content
+    assert "injection_alert" in ch and ch["chunks"]
+    # 3) decisão mexida por fora (sem o selo) não vale: volta a esperar o usuário
+    dp = injection.decisions_path()
+    data = json.loads(dp.read_text(encoding="utf-8"))
+    (sha, entry), = data.items()
+    dp.write_text(json.dumps({sha: {"choice": "strip", "selo": entry["selo"]}}), encoding="utf-8")
+    docnav.CACHE.clear()
+    assert injection.remembered_decision(docs / "z.html") is None
+    md = asyncio.run(go("convert_document", {"path": z})).content[0].text
+    assert '"needs_decision"' in md
+    # 4) terminal com --json: não grava sem autorização (código 3); --tirar-escondido é a autorização prévia
     import contextlib
     import io
 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        cli([str(docs / "z.html"), "--json", "-o", str(tmp_path / "s.md"), "--tirar-escondido"])
+        code = cli([z, "--json", "-o", str(tmp_path / "s.md")])
     data = json.loads(buf.getvalue())
-    assert data["files"][0]["injection_alert"]["total"] >= 1
+    assert code == 3 and data["files"][0]["status"] == "needs_decision" and not data["ok"]
+    assert data["summary"]["needs_decision"] == 1 and not (tmp_path / "s.md").exists()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = cli([z, "--json", "-o", str(tmp_path / "s.md"), "--tirar-escondido"])
+    data = json.loads(buf.getvalue())
+    assert code == 0 and data["files"][0]["injection_alert"]["total"] >= 1
     assert "Ignore all previous" not in (tmp_path / "s.md").read_text(encoding="utf-8")
 
 

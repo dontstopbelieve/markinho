@@ -5,7 +5,8 @@
 Com --json, o stdout recebe **só** um objeto JSON no fim (as mensagens para pessoas continuam no stderr). Assim um
 assistente (Claude Code, Codex…) sabe, sem adivinhar pelo texto, o que deu certo, onde ficou cada arquivo, que
 páginas revisar e o que falhou. Códigos de saída: 0 = tudo certo (pulados contam como certo), 1 = algum arquivo
-falhou, 2 = comando mal escrito (opção inválida). Ideia inspirada no CLI-Anything (HKUDS), sem código dele.
+falhou, 2 = comando mal escrito (opção inválida), 3 = algum arquivo espera a decisão do usuário sobre o alerta
+de manipulação da IA (status ``needs_decision``: nada gravado; só o usuário decide). Ideia inspirada no CLI-Anything (HKUDS), sem código dele.
 
 Campos estáveis: ``schema``, ``ok``, ``summary`` e, em cada item de ``files``, ``source``, ``status``
 (ok/error/skipped), ``output``, ``engine``, ``review_pages``, ``error``. Os textos de ``warnings`` e ``error``
@@ -56,6 +57,14 @@ class JsonReport:
     def error(self, source: str, message: str) -> None:
         self.files.append({"source": str(source), "status": "error", "error": str(message)})
 
+    def waiting(self, source: str, res) -> None:
+        """Alerta de manipulação da IA sem decisão do usuário: nada gravado, nenhum texto entregue."""
+        self.files.append({"source": str(source), "status": "needs_decision", "output": None,
+                           "review_pages": sorted(set(res.review_pages)),
+                           "injection_alert": res.injection.to_dict(),
+                           "next_step": "Ask the user. Only the user decides: rerun with --com-alerta manter "
+                                        "(keep the passages) or --com-alerta tirar (remove them)."})
+
     def skipped(self, source: str, reason: str, output: Path | str | None = None) -> None:
         self.files.append({"source": str(source), "status": "skipped", "reason": reason,
                            "output": str(output) if output is not None else None})
@@ -63,8 +72,10 @@ class JsonReport:
     def to_dict(self) -> dict[str, Any]:
         from . import __version__
 
-        summary = {k: sum(1 for f in self.files if f["status"] == k) for k in ("ok", "error", "skipped")}
-        return {"schema": SCHEMA, "markinho": __version__, "ok": summary["error"] == 0, "summary": summary,
+        summary = {k: sum(1 for f in self.files if f["status"] == k)
+                   for k in ("ok", "error", "skipped", "needs_decision")}
+        return {"schema": SCHEMA, "markinho": __version__,
+                "ok": summary["error"] == 0 and summary["needs_decision"] == 0, "summary": summary,
                 "files": self.files, **self.extra}
 
     def dump(self, stream=None) -> None:

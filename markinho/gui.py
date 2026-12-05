@@ -49,6 +49,19 @@ class Entry:
     partial: list | None = None               # prévia: [(página, texto provisório)] enquanto converte
 
 
+def waiting_decision(e) -> bool:
+    """O arquivo tem alerta de manipulação da IA e o usuário ainda não decidiu."""
+    from .injection import needs_decision
+
+    return (e is not None and getattr(e, "result", None) is not None and not getattr(e, "busy", False)
+            and not getattr(e, "error", "") and needs_decision(e.result))
+
+
+def is_injection_warning(result, warning: str) -> bool:
+    inj = getattr(result, "injection", None)
+    return inj is not None and inj.alert and warning == inj.summary()
+
+
 # --------------------------------------------------------------------------- #
 # Conversão em segundo plano
 # --------------------------------------------------------------------------- #
@@ -2450,6 +2463,10 @@ class MainWindow(QMainWindow):
         self.review.setStyleSheet("background: rgba(241,196,15,0.18); border-radius: 4px; padding: 4px 8px;")
         self.review.linkActivated.connect(self._go_review_page)
         self.review.setVisible(False)
+        from .gui_tools import InjectionPanel
+
+        self.alert_panel = InjectionPanel(self.decide_injection, lambda p: self._go_review_page(f"page:{p}"))
+        cv.addWidget(self.alert_panel)
         cv.addWidget(self.review)
         # faixa “configurações mudaram: converter de novo?”
         from PySide6.QtWidgets import QFrame
@@ -2888,6 +2905,10 @@ class MainWindow(QMainWindow):
         elif e.error:
             item.setIcon(_ic.icon("circle-x", _ic.semantic("error")))
             item.setToolTip(f"{e.path}\n\n{e.error}")
+        elif waiting_decision(e):
+            item.setIcon(_ic.icon("triangle-alert", _ic.semantic("error")))
+            item.setToolTip(tr("{0}\n\n⛔ Esperando sua decisão: possível tentativa de manipular a IA. "
+                               "A conversão só continua se você autorizar.").format(e.path))
         else:
             rep = e.result.fix_report
             from .core import is_alert
@@ -2923,6 +2944,8 @@ class MainWindow(QMainWindow):
             item.setToolTip(item.toolTip() + tr('\n\nNome de saída: {0}').format(e.custom))
         if e.busy and e.progress and e.progress[1] > 1:
             name += f"   ({e.progress[0]}/{e.progress[1]})"
+        elif waiting_decision(e):
+            name += "   ⛔ " + tr("decida aqui")
         elif e.result is not None and not e.busy and e.result.review_pages:
             name += "   ⚠"
         item.setText(("✎ " if e.edited and e.result and e.result.engine != "editor" else "") + name)
@@ -3044,6 +3067,11 @@ class MainWindow(QMainWindow):
             due, self._support_due = self._support_due, None
             QTimer.singleShot(1200, self, lambda: self.support(due))
         if pending:
+            self._batch_running = True
+        elif getattr(self, "_batch_running", False):
+            self._batch_running = False
+            QTimer.singleShot(300, self, self._batch_finished)
+        if pending:
             self.progress.setVisible(True)
             self.progress.setRange(0, max(total, 1))
             self.progress.setValue(total - pending)
@@ -3053,7 +3081,10 @@ class MainWindow(QMainWindow):
             errors = sum(1 for e in self.entries.values() if e.error)
             fixes = sum(e.result.fix_report.total for e in self.entries.values()
                         if e.result and e.result.fix_report)
-            msg = tr('{0} documento(s) prontos').format(total - errors)
+            waiting = sum(1 for e in self.entries.values() if waiting_decision(e))
+            msg = tr('{0} documento(s) prontos').format(total - errors - waiting)
+            if waiting:
+                msg += tr(', {0} esperando sua decisão (alerta de manipulação da IA)').format(waiting)
             if errors:
                 msg += tr(', {0} com erro').format(errors)
             if fixes:
@@ -3063,6 +3094,35 @@ class MainWindow(QMainWindow):
             if any(e.result and e.result.anon_report is not None for e in self.entries.values()):
                 msg += (tr(' • anonimizado: {0} dado(s) trocado(s) — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)').format(anon))
             self.statusBar().showMessage(msg if total else tr("Pronto"))
+
+    def _batch_finished(self) -> None:
+        """Lote terminou: se algum arquivo espera a decisão do alerta de IA, mostra quem ficou pronto e quem
+        depende do usuário (com um arquivo só, a faixa vermelha basta)."""
+        if any(x.busy for x in self.entries.values()):
+            return
+        waiting = [k for k, x in self.entries.items() if waiting_decision(x)]
+        if not waiting or len(self.entries) < 2:
+            return
+        from .gui_tools import batch_alert_message
+
+        def name(k):
+            return Path(k).name if not k.startswith("<") else tr("Documento novo (não salvo)")
+
+        ok = [name(k) for k, x in self.entries.items() if x.result is not None and not x.error and k not in waiting]
+        errors = [name(k) for k, x in self.entries.items() if x.error]
+        box = QMessageBox(QMessageBox.Warning, tr("Markinho"), batch_alert_message(ok, [name(k) for k in waiting],
+                                                                                    errors), parent=self)
+        go = box.addButton(tr("Decidir agora"), QMessageBox.AcceptRole)
+        box.addButton(tr("Depois"), QMessageBox.RejectRole)
+        box.setDefaultButton(go)
+
+        def done(_r=None):
+            if box.clickedButton() is go and (item := self._find(waiting[0])) is not None:
+                self.list.setCurrentItem(item)
+                self._show_item(item)
+        box.finished.connect(done)
+        self._batch_box = box
+        box.open()
 
     # ---------------- correção de caracteres ----------------
     def _refix_all(self) -> None:
@@ -3365,7 +3425,7 @@ class MainWindow(QMainWindow):
 
     def _update_buttons(self) -> None:
         e = self._current()
-        has_cur = e is not None and e.result is not None and not e.busy and not e.error
+        has_cur = e is not None and e.result is not None and not e.busy and not e.error and not waiting_decision(e)
         any_done = bool(self._done_entries())
         self.act_copy.setEnabled(has_cur)
         self.act_ai.setEnabled(has_cur)
@@ -3460,7 +3520,7 @@ class MainWindow(QMainWindow):
         out = []
         for i in range(self.list.count()):
             e = self.entries[self.list.item(i).data(ROLE_PATH)]
-            if e.result is not None and not e.busy and not e.error:
+            if e.result is not None and not e.busy and not e.error and not waiting_decision(e):
                 out.append(e)
         return out
 
@@ -3491,7 +3551,39 @@ class MainWindow(QMainWindow):
                 continue
         return ""
 
+    def _blocked(self, e=None) -> bool:
+        """Documento esperando a decisão do alerta de IA: nada sai da janela até o usuário decidir."""
+        e = e if e is not None else self._current()
+        if e is not None and waiting_decision(e):
+            self.statusBar().showMessage(tr("Decida antes sobre o alerta de manipulação da IA (faixa vermelha): "
+                                            "a conversão deste arquivo só continua com a sua autorização."), 6000)
+            return True
+        return False
+
+    def decide_injection(self, choice: str) -> None:
+        """Tirar ou manter os trechos suspeitos do documento aberto (a decisão fica lembrada para este arquivo)."""
+        from .injection import decide, remember_decision, strip
+
+        e = self._current()
+        if e is None or e.result is None or e.busy or e.error or e.result.injection is None:
+            return
+        if e.edited:                           # o usuário já mexeu no texto: aplica sobre o que está na tela
+            e.result.injection_decision = choice
+            if choice == "strip":
+                e.text = strip(e.text, e.result.injection)
+            src = e.result.source
+            if src and Path(src).is_file():
+                remember_decision(Path(src), choice)
+        else:
+            decide(e.result, choice, remember=not e.path.startswith("<"))
+            e.text = e.result.markdown
+        self._after_update(e.path)
+        self.statusBar().showMessage(tr("Trechos suspeitos tirados. A conversão continua.") if choice == "strip"
+                                     else tr("Trechos mantidos com a sua autorização. A conversão continua."), 5000)
+
     def copy_current(self) -> None:
+        if self._blocked():
+            return
         part = self._selected_text()
         QGuiApplication.clipboard().setText(part or self.editor.toPlainText())
         self.statusBar().showMessage(tr("Trecho selecionado copiado.") if part
@@ -3518,7 +3610,7 @@ class MainWindow(QMainWindow):
         from .naming import render
 
         e = self._current()
-        if e is None or e.result is None:
+        if e is None or e.result is None or self._blocked(e):
             return
         opts = saved_naming(self.settings)
         row = max(0, self.list.row(self.list.currentItem()))     # {n} = posição na lista
@@ -3589,7 +3681,8 @@ class MainWindow(QMainWindow):
 
     def export_dialog(self) -> None:
         cur = self._current()
-        n_cur = 1 if cur is not None and cur.result is not None and not cur.busy and not cur.error else 0
+        n_cur = 1 if cur is not None and cur.result is not None and not cur.busy and not cur.error \
+            and not waiting_decision(cur) else 0
         entries = self._done_entries()
         dlg = ExportDialog(self, self.settings, n_cur, len(entries), self._contexts(entries))
         if dlg.exec() != QDialog.Accepted:
@@ -3768,7 +3861,7 @@ class MainWindow(QMainWindow):
         from .gui_tools import AiCopyDialog
 
         e = self._current()
-        if e is None or e.result is None:
+        if e is None or e.result is None or self._blocked(e):
             return
         part = self._selected_text()          # com um trecho selecionado, só ele
         AiCopyDialog(self, part or e.text, self.settings, selection=bool(part)).exec()
@@ -3896,6 +3989,12 @@ class MainWindow(QMainWindow):
         self.watch_label.setToolTip(tr('Pasta monitorada: {0}\nArquivos novos são convertidos sozinhos.').format(folder))
 
     def _on_watch_result(self, r) -> None:
+        if getattr(r, "waiting", False):          # alerta de IA: não grava; traz o arquivo para o usuário decidir
+            if self._find(str(r.source)) is None:
+                self.add_paths([str(r.source)])
+            self.statusBar().showMessage(tr("Pasta monitorada: {0} não foi gravado — possível tentativa de manipular "
+                                            "a IA. Decida na faixa vermelha.").format(r.source.name), 10000)
+            return
         if r.error:
             from .diagnostics import record_error
 
@@ -4007,7 +4106,9 @@ class MainWindow(QMainWindow):
 
     # ---------------- páginas a revisar ----------------
     def _update_review(self, e) -> None:
-        if e is None or e.result is None or e.busy or e.error or not (e.result.review_pages or e.result.warnings):
+        ready = e is not None and e.result is not None and not e.busy and not e.error
+        self.alert_panel.show_for(e.result if ready else None)
+        if not ready or not (e.result.review_pages or e.result.warnings):
             self.review.setVisible(False)
             return
         parts = []
@@ -4015,7 +4116,7 @@ class MainWindow(QMainWindow):
             links = ", ".join(f"<a href='page:{p}'>{p}</a>" for p in e.result.review_pages[:30])
             more = "…" if len(e.result.review_pages) > 30 else ""
             parts.append(tr('⚠ <b>Revise a(s) página(s)</b> {0}{1} — clique para ver no original.').format(links, more))
-        for w in e.result.warnings[:4]:
+        for w in [w for w in e.result.warnings if not is_injection_warning(e.result, w)][:4]:
             parts.append("• " + html.escape(w))
         self.review.setText("<br>".join(parts))
         self.review.setVisible(True)
@@ -4098,7 +4199,7 @@ class MainWindow(QMainWindow):
         from PySide6.QtGui import QDesktopServices
 
         e = self._current()
-        if e is None or e.result is None or e.busy or e.error:
+        if e is None or e.result is None or e.busy or e.error or self._blocked(e):
             return
         fmt = FORMATS_BY_ID[fid]
         start = Path(recall_dir(self.settings, "export")) / (self._stem(e) + fmt.ext)

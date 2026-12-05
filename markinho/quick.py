@@ -26,6 +26,8 @@ class QuickResult:
     error: str = ""
     skipped: bool = False
     unchanged: bool = False      # retomar: já convertido antes e sem mudanças (não foi refeito)
+    waiting: bool = False        # alerta de manipulação da IA: nada gravado até o usuário decidir
+    alert: str = ""              # resumo do alerta (para mostrar ao usuário)
 
 
 def settings() -> QSettings:
@@ -168,6 +170,10 @@ def convert_here(path: str | Path, s: QSettings | None = None, index: int = 0,
                "correção de caracteres": "ligada" if fix is not None else "desligada",
                "imagens": output.images, "perfil": output.profile}
         res = convert(src, eid, opts, fix, output, fallback=fallback, progress=progress, cancel=cancel)
+        from .injection import needs_decision
+
+        if needs_decision(res):                          # só continua com a autorização do usuário (na janela)
+            return QuickResult(src, waiting=True, alert=res.injection.summary())
         if target:
             dest = Path(target)
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -258,6 +264,11 @@ def summary(results: list[QuickResult]) -> tuple[str, str]:
     unchanged = [r for r in results if r.unchanged]
     skipped = [r for r in results if r.skipped and not r.unchanged]
     bad = [r for r in results if r.error]
+    waiting = [r for r in results if r.waiting]
+    if len(results) == 1 and waiting:
+        return tr("Markinho: precisa da sua decisão"), tr(
+            "{0} não foi gravado: possível tentativa de manipular a IA. A conversão só continua se você "
+            "autorizar — abra no Markinho para conferir o trecho e decidir.").format(waiting[0].source.name)
     if len(results) == 1 and unchanged:
         return tr("Markinho: concluído"), tr("{0} já tinha sido convertido e não mudou: {1}").format(
             unchanged[0].source.name, unchanged[0].output)
@@ -268,9 +279,22 @@ def summary(results: list[QuickResult]) -> tuple[str, str]:
         parts.append(tr("{0} já convertido(s) antes e sem mudanças").format(len(unchanged)))
     if skipped:
         parts.append(tr('{0} pulado(s) (já existiam)').format(len(skipped)))
+    if waiting:
+        parts.append(tr("{0} esperando sua decisão (possível tentativa de manipular a IA; nada gravado até você "
+                        "autorizar)").format(len(waiting)))
     if bad:
         parts.append(tr('{0} com erro').format(len(bad)))
-    return (tr("Markinho: concluído") if not bad else tr("Markinho: terminou com erros")), ", ".join(parts) + "."
+    title = (tr("Markinho: terminou com erros") if bad else tr("Markinho: precisa da sua decisão") if waiting
+             else tr("Markinho: concluído"))
+    return title, ", ".join(parts) + "."
+
+
+def gui_command(paths: list[str]) -> list[str]:
+    """Comando que abre a janela do Markinho com estes arquivos (para decidir sobre o alerta de IA)."""
+    import sys
+
+    base = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "markinho"]
+    return [*base, "--gui", *[str(p) for p in paths]]
 
 
 # --------------------------------------------------------------------------- #

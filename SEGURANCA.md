@@ -344,6 +344,23 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
   0 alarmes em 143. Texto comum: 11 MB (documentação e licenças dos pacotes instalados), nenhum alarme das frases.
 - Custo: o desenho soma até 8 s por documento (PDF pesado em vetores: 0,4 s por página); o comum é < 0,1 s por página.
 
+### 05/12/2026 — Alerta de prompt injection: a conversão só segue com a autorização do usuário (`tests/test_alerta_decisao.py`)
+
+- Com alerta, `injection.needs_decision` segura o arquivo: a janela não deixa copiar, salvar, exportar nem mandar
+  para IA (faixa vermelha com “Tirar os trechos e continuar” / “Manter tudo e continuar”); botão direito e pasta
+  monitorada não gravam nada; o terminal pergunta e, sem terminal ou com `--json`, não grava e sai com código 3;
+  o MCP (convert_document, chunks, sumário, seção, busca) devolve só `status: needs_decision` e o alerta, sem
+  texto do documento.
+- A decisão fica lembrada por arquivo (SHA-256 do conteúdo) em `alertas.json`, ao lado do `mcp.json`, com selo
+  HMAC da chave `mcp.key`; só a janela grava (o usuário decide). Mexido por fora (escolha trocada, selo errado,
+  lixo) → nenhuma decisão, volta a perguntar. O arquivo está nas pastas protegidas do MCP. Máximo de 5.000
+  decisões (as mais antigas saem).
+- O terminal com `--com-alerta manter/tirar` aplica a decisão só àquela execução (não grava no registro); os
+  textos para IA mandam nunca escolher sem perguntar ao usuário.
+- “Tirar” também apaga os parágrafos com frases ou links suspeitos (as marcas de página ficam).
+- Textos (README, guia, manual da IA, skill) dizem que o Markinho não garante pegar todas as tentativas e pode dar
+  alarme falso: o usuário confere e decide.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

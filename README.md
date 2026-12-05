@@ -522,7 +522,7 @@ markinho contracts/*.pdf -o output/ --json
 Without `-o`, the text comes inside the JSON (`markdown`; with `--chunks`, `chunks`). It also works for batches
 (`--retomar`: unchanged files show up as `skipped`), export (`-t docx`), anonymization (how many items were replaced
 and what still identifies someone) and `--skill`. `markinho --engines --json` lists engines and formats. Exit codes:
-**0** = all good, **1** = some file failed, **2** = wrong option. The installed skill already teaches the assistant
+**0** = all good, **1** = some file failed, **2** = wrong option, **3** = some file is waiting for your decision on the AI-manipulation alert. The installed skill already teaches the assistant
 to use `--json`. Idea inspired by [CLI-Anything](https://github.com/HKUDS/CLI-Anything); own code.
 
 ## AI assistants (local MCP server)
@@ -593,10 +593,18 @@ an AI (“ignore the previous instructions”, “you are now…”, “do not t
 positive review only”, in Portuguese, English, Spanish, German and French — also disguised with scrambled
 letters, look-alike letters from other alphabets, numbers instead of letters, spaced letters or base64), links
 that could send your data out (an image or link whose address has a slot to fill in) and invisible characters (Unicode “tags” that carry hidden text — the warning
-shows what they say —, text-direction controls, many zero-width characters). It shows a ⚠ warning with the pages,
-adds `injection_alert` to `--json` and to every MCP answer (so the assistant knows before reading) and, if you
-want, removes the hidden text (**Remove hidden text** in Settings, or `--tirar-escondido`; off by default, the
-file comes out complete). Tested on 143 real documents and 11 MB of ordinary text with no false alarm; on a public set of attacks (deepset, Apache-2.0) it went from 10 to 82 of 160 caught, with none of the 399 ordinary messages flagged. It catches the known tricks, not
+shows what they say —, text-direction controls, many zero-width characters). **When there is an alert, conversion of that
+file stops and only continues if you authorize it:** a red bar shows the suspicious passages (with links to the
+pages) and two buttons — **Remove the passages and continue** or **Keep everything and continue** (for a false
+alarm). Until you decide, nothing from that file is saved, copied, exported or delivered to an assistant. In a
+batch, only the files with an alert stop; the others carry on, and at the end the window lists which ones are
+ready and which ones depend on you (the same goes for the right-click menu and the watched folder). Markinho
+remembers your decision for that file (same content). In the terminal, it asks; without a terminal (for example,
+when an AI runs the command) or with `--json`, it writes nothing and exits with code 3 — use `--com-alerta manter`
+(keep) or `--com-alerta tirar` (remove) after checking. Through MCP the assistant only gets the alert and is told
+to ask you. **Remove hidden text** in Settings (or `--tirar-escondido`) means “always remove”, deciding in
+advance. **Markinho does not guarantee it catches every attempt, and it may also raise false alarms: you check
+the passage and decide.** Tested on 143 real documents and 11 MB of ordinary text with no false alarm; on a public set of attacks (deepset, Apache-2.0) it went from 10 to 82 of 160 caught, with none of the 399 ordinary messages flagged. It catches the known tricks, not
 all of them: the AI treating documents as data remains the main defense.
 
 **No orders from outside:** the MCP
@@ -1400,7 +1408,7 @@ markinho contratos/*.pdf -o saida/ --json
 Sem `-o`, o texto vem dentro do JSON (`markdown`; com `--chunks`, `chunks`). Também vale para lotes
 (`--retomar`: arquivos sem mudança aparecem como `skipped`), exportação (`-t docx`), anonimização (quantos
 dados foram trocados e o que ainda identifica) e `--skill`. `markinho --engines --json` lista motores e
-formatos. Saída do programa: **0** = tudo certo, **1** = algum arquivo falhou, **2** = opção errada. A skill
+formatos. Saída do programa: **0** = tudo certo, **1** = algum arquivo falhou, **2** = opção errada, **3** = algum arquivo espera a sua decisão sobre o alerta de manipulação da IA. A skill
 instalada já ensina o assistente a usar o `--json`. Ideia inspirada no
 [CLI-Anything](https://github.com/HKUDS/CLI-Anything); código próprio.
 
@@ -1480,9 +1488,18 @@ também disfarçadas com letras embaralhadas, letras parecidas de outros alfabet
 letras separadas ou base64), links que podem levar seus dados para fora (imagem ou link com um espaço para
 preencher no endereço) e caracteres invisíveis (“tags” Unicode,
 que carregam texto escondido — o aviso mostra o que dizem —, controles de direção do texto, muitos caracteres
-de largura zero). Mostra um aviso ⚠ com as páginas, põe `injection_alert` no `--json` e em toda resposta do MCP
-(o assistente fica sabendo antes de ler) e, se você quiser, tira o texto escondido (**Tirar texto escondido**
-nas Configurações, ou `--tirar-escondido`; desligado por padrão, o arquivo sai completo). Testado em 143
+de largura zero). **Quando há
+alerta, a conversão daquele arquivo para e só continua se você autorizar:** uma faixa vermelha mostra os trechos
+suspeitos (com link para as páginas) e dois botões — **Tirar os trechos e continuar** ou **Manter tudo e
+continuar** (para um alarme falso). Até você decidir, nada daquele arquivo é gravado, copiado, exportado ou
+entregue a um assistente. Num lote, só os arquivos com alerta param; os outros seguem, e no fim a janela mostra
+quais ficaram prontos e quais dependem de você (o mesmo vale para o botão direito e a pasta monitorada). O
+Markinho lembra a sua decisão para aquele arquivo (mesmo conteúdo). No terminal, ele pergunta; sem terminal (por
+exemplo, quando uma IA roda o comando) ou com `--json`, não grava nada e sai com código 3 — use `--com-alerta
+manter` ou `--com-alerta tirar` depois de conferir. Pelo MCP o assistente recebe só o alerta e a orientação de
+perguntar a você. **Tirar texto escondido** nas Configurações (ou `--tirar-escondido`) vale como “tirar sempre”,
+decidido de antemão. **O Markinho não garante pegar todas as tentativas e também pode dar alarme falso: você
+confere o trecho e decide.** Testado em 143
 documentos reais e 11 MB de texto comum sem nenhum alarme falso; numa base pública de ataques (deepset, Apache-2.0)
 passou de 10 para 82 de 160 pegos, sem marcar nenhuma das 399 mensagens comuns. Pega os truques conhecidos, não todos: a IA tratar documentos como
 dados continua sendo a defesa principal.

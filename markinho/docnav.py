@@ -54,6 +54,7 @@ class NavDoc:
     anonymized: bool = False
     warnings: list[str] = field(default_factory=list)
     alert: dict[str, Any] | None = None            # injection.InjectionReport.to_dict() (possível manipulação)
+    waiting: dict[str, Any] | None = None          # alerta sem decisão do usuário: só isto é entregue
 
     @property
     def tokens(self) -> int:
@@ -135,6 +136,8 @@ def _parts(lines: list[str], line_pages: list[int | None]) -> list[Section]:
 # O que o assistente recebe
 # --------------------------------------------------------------------------- #
 def outline(doc: NavDoc, max_sections: int = MAX_SECTIONS) -> dict[str, Any]:
+    if doc.waiting is not None:
+        return dict(doc.waiting)
     secs = doc.sections
     shown = secs if len(secs) <= max_sections else [s for s in secs if s.level <= 2][:max_sections]
     out: dict[str, Any] = {"source": doc.source, "tokens_total": doc.tokens, "sections_total": len(secs),
@@ -157,6 +160,8 @@ def outline(doc: NavDoc, max_sections: int = MAX_SECTIONS) -> dict[str, Any]:
 
 def read(doc: NavDoc, sid: str, subsections: bool = True, max_tokens: int = 8000, part: int = 1) -> dict[str, Any]:
     """Texto de uma seção, em pedaços de até max_tokens (part = 1, 2…)."""
+    if doc.waiting is not None:
+        return dict(doc.waiting)
     sec = doc.section(sid)
     start, end = doc.span(sec, subsections)
     text = doc.text(start, end)
@@ -201,6 +206,8 @@ def fold(text: str) -> str:
 
 def search(doc: NavDoc, query: str, max_results: int = 10, context_chars: int = 300) -> dict[str, Any]:
     """Parágrafos que têm as palavras procuradas (todas; se nenhum tiver todas, os que têm mais)."""
+    if doc.waiting is not None:
+        return dict(doc.waiting)
     terms = [t for t in fold(query).split() if len(t) > 1][:12]
     if not terms:
         raise ValueError("Empty query.")
@@ -263,6 +270,8 @@ class Cache:
                 self._data.move_to_end(full)
                 return self._data[full]
         doc = make()
+        if doc.waiting is not None:              # esperando a decisão: na próxima vez, confere de novo
+            return doc
         with self._lock:
             self._data[full] = doc
             while len(self._data) > self.size:
@@ -279,6 +288,12 @@ CACHE = Cache()
 
 def from_result(result, source: str) -> NavDoc:
     """NavDoc a partir de um ConversionResult (convertido com pdf_page_markers e images="none")."""
+    from .injection import needs_decision, waiting_answer
+
+    if needs_decision(result):                   # nada do texto sai até o usuário decidir
+        doc = build("", source, None, None, False, [])
+        doc.waiting = waiting_answer(result.injection)
+        return doc
     cov = getattr(result, "coverage", None)
     pages = (result.metadata or {}).get("pages") if getattr(result, "metadata", None) else None
     warn = []

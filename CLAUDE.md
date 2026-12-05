@@ -110,7 +110,12 @@ markinho/
                    MCP; strip_hidden/--tirar-escondido. PDF: _PageRender (PDFium) desenha e confere se cada palavra
                    aparece (≤ 8 s por documento; desalinhado/girado → regras). Disfarces: unmask (embaralhadas,
                    outros alfabetos, números), letras separadas, base64; links com espaço para dados (_EXFIL, kind
-                   "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos
+                   "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos.
+                   **Com alerta, só segue se o usuário autorizar** (decidido em 05/12/2026): needs_decision → nada
+                   gravado/copiado/entregue; decide(KEEP/STRIP); decisão lembrada só pela janela em alertas.json
+                   (selo HMAC com mcp.key, por SHA-256); faixa vermelha InjectionPanel (gui_tools); lote segue com os
+                   outros e o fim mostra prontos × esperando; CLI --com-alerta (sem terminal: para, código 3); MCP e
+                   docnav devolvem status needs_decision. Testes em tests/test_alerta_decisao.py
   outline.py       títulos do Markdown (painel Sumário)
   coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
                    propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%
@@ -130,7 +135,7 @@ markinho/
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
   sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
   __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
-  cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2
+  cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2/3 (3 = esperando decisão do alerta)
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
                    windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
 packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do GitHub Pages em docs/); divulgacao.md

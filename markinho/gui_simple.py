@@ -83,6 +83,8 @@ QToolButton#bigAction::menu-indicator {{ subcontrol-position: right center; righ
 QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white;
     font-weight: 600; }}
 QPushButton#bigAction[primary="true"]:hover {{ background: {c['blue2']}; }}
+QPushButton#bigAction:disabled, QToolButton#bigAction:disabled {{ background: {c['bg']}; border-color: {c['line']};
+    color: {c['muted']}; }}
 #warnBar {{ background: {c['warn_bg']}; border: 1px solid {c['warn_line']}; color: {c['warn_text']}; border-radius: 9px;
     padding: 8px 12px; }}
 """
@@ -302,6 +304,11 @@ class SimpleView(QWidget):
         self.warn.setTextFormat(Qt.RichText)
         self.warn.linkActivated.connect(lambda _l: self.mw.open_in_complete(review=True))
         self.warn.setVisible(False)
+        from .gui_tools import InjectionPanel
+
+        self.alert_panel = InjectionPanel(self.mw.decide_injection,
+                                          lambda _p: self.mw.open_in_complete(review=True))
+        right.addWidget(self.alert_panel)
         right.addWidget(self.warn)
         from .gui import PreviewBrowser
 
@@ -360,8 +367,11 @@ class SimpleView(QWidget):
         self.count.setText(tr("Seus documentos ({0})").format(n))
         e = mw._current()
         ready = e is not None and e.result is not None and not e.busy and not e.error
+        from .gui import is_injection_warning, waiting_decision
+
         for b in (self.save_btn, self.copy_btn, self.ai_btn, self.export_btn):
-            b.setEnabled(ready)
+            b.setEnabled(ready and not waiting_decision(e))
+        self.alert_panel.show_for(e.result if ready else None)
         self.preview.setVisible(ready)
         self.status.setVisible(not ready)
         self.warn.setVisible(False)
@@ -382,7 +392,7 @@ class SimpleView(QWidget):
         mw._render_preview(self.preview)
         from .core import is_alert
 
-        notes = [w for w in e.result.warnings if w and is_alert(w)]
+        notes = [w for w in e.result.warnings if w and is_alert(w) and not is_injection_warning(e.result, w)]
         if e.result.review_pages:
             pages = ", ".join(str(p) for p in e.result.review_pages[:12]) + ("…" if len(e.result.review_pages) > 12 else "")
             notes.insert(0, tr("Revise a(s) página(s) {0}: podem ter erros de leitura.").format(pages))

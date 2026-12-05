@@ -214,9 +214,13 @@ automatically.
   assistant, even one not on the list or that changed version — and it is what to do if, after connecting, the
   assistant does not see Markinho.
 - **AI manipulation alert (prompt injection):** if the document has text you cannot see (white, hidden, tiny
-  or behind a picture), phrases giving orders to an AI (even disguised), links that could send your data out or invisible characters, Markinho shows a ⚠ warning with the pages —
-  and the assistant connected through MCP gets the same warning. To remove that text from the result, check
-  **Remove hidden text** in Settings.
+  or behind a picture), phrases giving orders to an AI (even disguised), links that could send your data out or invisible characters, a **red bar** appears and conversion of
+  that file **stops until you decide**: **Remove the passages and continue** or **Keep everything and continue**
+  (if it is a false alarm). Until then nothing from that file is saved, copied or given to an AI. In a batch, only
+  the files with an alert stop; the others carry on, and at the end the window shows which are ready and which are
+  waiting for you. Markinho remembers the decision for that file. To always remove without asking, check **Remove
+  hidden text** in Settings. **Markinho does not guarantee it catches every attempt, and it may also raise false
+  alarms** — check the passage (**View in the original** button) before deciding.
 - **Nothing goes into Markinho, it only gives out:** the AI uses Markinho but cannot change it. If the folders
   file is changed outside the program (for example, by an AI), Markinho ignores it and the window warns you: check
   the folders and click **Save**.
