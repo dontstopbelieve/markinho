@@ -208,9 +208,10 @@ automaticamente.
   **Sempre anonimizar o que o assistente lê** para esconder CPF, nomes e e-mails antes de ele ver o texto. Para
   assistentes de terminal sem MCP, use **Instruções para outros assistentes (AGENTS.md)**.
 - **Copiar manual para a IA** (na mesma janela): copia um texto que explica à IA como o Markinho funciona e como
-  se conectar a ele. Cole na conversa e peça “Configure-se para usar o Markinho”: ela se configura sozinha ou diz
-  exatamente o que fazer. Serve para qualquer assistente, mesmo um que não está na lista ou mudou de versão — e é o
-  que fazer se, depois de ligar, o assistente não enxergar o Markinho.
+  se conectar a ele. Cole na conversa e pergunte “Como ligo o Markinho aqui?”: ela explica os passos exatos para a
+  versão dela, e **quem faz a mudança é você** (o manual diz a ela para não mexer em arquivos nem rodar comandos).
+  Serve para qualquer assistente, mesmo um que não está na lista ou mudou de versão — e é o que fazer se, depois de
+  ligar, o assistente não enxergar o Markinho.
 - **Nada entra no Markinho, só sai:** a IA usa o Markinho, mas não consegue mudá-lo. Se o arquivo de pastas for
   alterado fora do programa (por exemplo, por uma IA), o Markinho ignora e a janela avisa: confira as pastas e
   clique em **Salvar**.

@@ -228,8 +228,8 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       (bloco entre marcas; globais do Codex e Gemini CLI, pasta de projeto ou copiar) e o mesmo fluxo econômico no
       terminal (`--sumario`, `--secao`, `--buscar`). Locais dos arquivos conferidos na documentação em 05/12/2026;
       **falta o dono testar num computador com esses programas**. (4) **Manual para a IA** (`ai_manual.py`,
-      `--manual-ia`, botão “Copiar manual para a IA”): gerado na hora, a IA se configura sozinha ou explica os
-      passos; aparece como plano B nas mensagens de ligar. (5) **Nada entra no Markinho, só sai**: configuração selada,
+      `--manual-ia`, botão “Copiar manual para a IA”): gerado na hora; a IA **só explica** os passos (decidido em 05/12/2026:
+      nenhuma IA mexe em arquivo; quem muda é o usuário); aparece como plano B nas mensagens de ligar. (5) **Nada entra no Markinho, só sai**: configuração selada,
       variáveis só restringem, pastas do Markinho bloqueadas, terminal só aceita pacote oficial, regra nos textos
       para IA. Quem atualizar de versão antiga vê o aviso uma vez e precisa salvar as pastas de novo. Depois: API interna (localhost) só se houver pedido.
 

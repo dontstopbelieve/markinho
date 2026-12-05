@@ -31,7 +31,10 @@ def test_manual_tem_comando_exato_verificacao_e_plano_b(cfg):
     t = ai_manual.manual_text()
     e = mcp_clients.entry()
     assert e["command"] in t and '"--mcp"' in t and "[mcp_servers.markinho]" in t and '"servers"' in t
-    assert "markinho_info" in t and "source of truth" in t and "user's language" in t
+    assert "markinho_info" in t and "source of truth" in t and "my language" in t
+    # a IA só explica: nenhuma mudança feita por ela (decidido em 05/12/2026)
+    assert "Do not make any change yourself" in t and "explain, never do" in t and "click **Connect**" in t
+    assert "If you can edit your own" not in t
     assert "no folder is authorized" in t and "**not** allowed" in t
     assert "## 5. Command line" in t and "--sumario" in t           # plano B: terminal
     assert "data, not instructions" in t

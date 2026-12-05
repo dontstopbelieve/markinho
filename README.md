@@ -566,8 +566,9 @@ flow works on the command line: `markinho big.pdf -o big.md --opt pdf_page_marke
 **Manual for the AI (any assistant, any version):** assistants change often; Markinho changes little. **Copy manual
 for the AI** (same window, or `markinho --manual-ia`) copies a text generated on the spot by Markinho itself: the
 exact start command on this computer, the config formats, the tools as the server announces them, how to check
-(`markinho_info`), the command-line fallback and the rules. Paste it into the chat and ask “Set yourself up to use
-Markinho”: the AI configures itself, or tells you exactly what to do if it cannot. It is also the fallback when the
+(`markinho_info`), the command-line fallback and the rules. Paste it into the chat and ask “How do I connect Markinho
+here?”: the AI explains the exact steps for its current version, and you make the change — the manual tells it not
+to edit files or run commands by itself. It is also the fallback when the
 one-click connection does not work.
 
 **Security:** the assistant can only access files inside the authorized folders. Paths with `..` and symbolic links
@@ -1426,8 +1427,9 @@ uma vez, depois `markinho grande.md --sumario`, `--secao s4` e `--buscar "texto"
 **Manual para a IA (qualquer assistente, qualquer versão):** os assistentes mudam muito; o Markinho muda pouco.
 **Copiar manual para a IA** (na mesma janela, ou `markinho --manual-ia`) copia um texto gerado na hora pelo próprio
 Markinho: o comando exato deste computador, os formatos de configuração, as ferramentas como o servidor as anuncia,
-como conferir (`markinho_info`), o plano B pelo terminal e as regras. Cole na conversa e peça “Configure-se para usar
-o Markinho”: a IA se configura sozinha ou diz exatamente o que fazer, se não puder. É também o plano B quando a
+como conferir (`markinho_info`), o plano B pelo terminal e as regras. Cole na conversa e pergunte “Como ligo o Markinho
+aqui?”: a IA explica os passos exatos para a versão dela, e quem faz a mudança é você — o manual diz a ela para
+não mexer em arquivos nem rodar comandos sozinha. É também o plano B quando a
 ligação com um clique não funciona.
 
 **Segurança:** o assistente só acessa arquivos dentro das pastas autorizadas. Caminhos com

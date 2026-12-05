@@ -209,9 +209,10 @@ automatically.
   what the assistant reads** to hide CPF, names and e-mails before it sees the text. For terminal assistants without
   MCP, use **Instructions for other assistants (AGENTS.md)**.
 - **Copy manual for the AI** (same window): copies a text that explains to the AI how Markinho works and how to
-  connect to it. Paste it into the chat and ask “Set yourself up to use Markinho”: it sets itself up or tells you
-  exactly what to do. Works with any assistant, even one not on the list or that changed version — and it is what to
-  do if, after connecting, the assistant does not see Markinho.
+  connect to it. Paste it into the chat and ask “How do I connect Markinho here?”: it explains the exact steps for
+  its version, and **you make the change** (the manual tells it not to edit files or run commands). Works with any
+  assistant, even one not on the list or that changed version — and it is what to do if, after connecting, the
+  assistant does not see Markinho.
 - **Nothing goes into Markinho, it only gives out:** the AI uses Markinho but cannot change it. If the folders
   file is changed outside the program (for example, by an AI), Markinho ignores it and the window warns you: check
   the folders and click **Save**.

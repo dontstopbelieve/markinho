@@ -115,8 +115,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--mostrar-skill", action="store_true",
                     help=tr("mostra o texto dessa skill (para colar em outro assistente)"))
     ap.add_argument("--manual-ia", action="store_true",
-                    help=tr("mostra o manual do Markinho para colar numa IA: ela se configura sozinha (ou explica os "
-                            "passos) e aprende as ferramentas"))
+                    help=tr("mostra o manual do Markinho para colar numa IA: ela explica como ligá-lo (quem muda é você) "
+                            "e aprende as ferramentas"))
     ap.add_argument("--mostrar-instrucoes", action="store_true",
                     help=tr("mostra as instruções do Markinho para AGENTS.md / GEMINI.md (qualquer assistente)"))
     ap.add_argument("--instalar-instrucoes", nargs="?", const="", default=None, metavar="ARQUIVO",

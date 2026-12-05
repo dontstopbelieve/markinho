@@ -1827,10 +1827,11 @@ class McpDialog(QDialog):
         menu.addAction(tr("Copiar o texto"), self._agents_copy)
         b_agents.setMenu(menu)
         cl.addWidget(b_agents)
-        b_manual = QPushButton(tr("Copiar manual para a IA (ela se configura sozinha)"))
+        b_manual = QPushButton(tr("Copiar manual para a IA (ela explica como ligar)"))
         b_manual.setToolTip(tr("Texto que explica à IA como o Markinho funciona e como se conectar a ele. Cole na "
-                               "conversa: ela se configura sozinha ou diz exatamente o que fazer. Serve para qualquer "
-                               "assistente, mesmo os que não estão na lista ou mudaram de versão."))
+                               "conversa: ela diz exatamente o que fazer no seu assistente, e quem faz a mudança é "
+                               "sempre você. Serve para qualquer assistente, mesmo os que não estão na lista ou mudaram "
+                               "de versão."))
         b_manual.clicked.connect(self._copy_manual)
         cl.addWidget(b_manual)
         self._fill_clients()
@@ -1921,8 +1922,8 @@ class McpDialog(QDialog):
             path = self.mc.install(cid) if on else self.mc.uninstall(cid)
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, name, str(exc) + "\n\n" + tr(
-                "Outro jeito: clique em “Copiar manual para a IA” e cole na conversa com o assistente (ele se "
-                "configura sozinho ou diz o que fazer), ou use “Copiar configuração” e cole no arquivo dele."))
+                "Outro jeito: clique em “Copiar manual para a IA” e cole na conversa com o assistente (ele explica os "
+                "passos para a versão dele), ou use “Copiar configuração” e cole no arquivo dele."))
             return
         self._fill_clients()
         if on:
@@ -1930,7 +1931,7 @@ class McpDialog(QDialog):
                                 "por exemplo: “Liste os documentos que o Markinho pode ler”.").format(
                 html.escape(name), html.escape(str(path))) + "<br>" + tr(
                 "Se depois de reaberto ele não enxergar o Markinho, clique em “Copiar manual para a IA” e cole na "
-                "conversa: ele se ajusta à versão dele."))
+                "conversa: ele explica os passos para a versão dele."))
         else:
             self.msg.setText(tr("Markinho desligado do {0}. Os outros servidores dele ficaram como estavam.").format(
                 html.escape(name)))
@@ -1987,8 +1988,8 @@ class McpDialog(QDialog):
 
         self._save()
         QGuiApplication.clipboard().setText(manual_text())
-        self.msg.setText(tr("✔ Manual copiado. Cole na conversa com a IA e peça: “Configure-se para usar o "
-                            "Markinho”. Se ela não puder mexer na própria configuração, vai explicar os passos."))
+        self.msg.setText(tr("✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. "
+                            "Ela explica os passos; quem faz a mudança é você."))
 
     def _copy_claude_code(self) -> None:
         self._save()

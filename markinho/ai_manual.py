@@ -69,10 +69,11 @@ def manual_text() -> str:
     cli = body().split("\n", 1)[1].lstrip("\n").replace("\n## ", "\n### ")
     return f"""# Markinho {__version__} — manual for AI assistants
 
-**Request from the user:** set yourself up to use Markinho on this computer, following this manual. This manual
-is the source of truth: if your own way of configuring tools differs from what is written here, adapt to your
-current method — the facts below (command, tools, rules) do not change. Reply in the user's language and use
-simple words.
+**Request from the user:** explain to me, step by step, how to connect Markinho to you on this computer, using
+this manual. **Do not make any change yourself**: do not edit files, do not run commands, do not change settings —
+not yours and not Markinho's. I make every change myself. This manual is the source of truth: if the way your app
+adds MCP servers today differs from what is written here, explain your current way — the facts below (command,
+tools, rules) do not change. Reply in my language and use simple words.
 
 ## 1. What Markinho is
 
@@ -113,14 +114,14 @@ Configuration files Markinho knows about (they may have moved in your current ve
 |---|---|
 {known}
 
-**What to do:**
-1. If you can edit your own MCP configuration (or run a command such as `claude mcp add` / `codex mcp add`),
-   add the entry above, **keeping every other server**, and tell the user to restart you if needed.
-2. If you cannot, give the user the exact steps for your app. A simpler alternative for them: open Markinho >
-   Tools > **AI assistants**, pick you in the list and click **Connect**.
-3. Add only the entry above, exactly as it is: no extra arguments or environment variables. Never add folders
-   or permissions yourself, and never touch Markinho's own files: the user chooses everything in Markinho.
-   (Editing your **own** assistant configuration to add the entry is fine; changing Markinho is not.)
+**What to do — explain, never do:**
+1. **Simplest way, tell the user first:** open Markinho > Tools > **AI assistants**, pick this assistant in the
+   list and click **Connect**, then close and reopen the assistant.
+2. If this assistant is not on that list (or it did not work), give the user the exact steps for your app
+   **today**: where to click or which file to open, and what to paste (the entry above, exactly as it is, keeping
+   every other server). The user does it; you do not edit files or run commands for this.
+3. The entry goes exactly as shown: no extra arguments or environment variables. Folders and permissions are
+   chosen only by the user in the Markinho window.
 
 ## 3. Check that it worked
 
@@ -131,8 +132,9 @@ AI assistants, add the folders you may read and click Save.
 """) + f"""Writing files is {"allowed" if cfg.get("allow_write") else "**not** allowed"}; \
 anonymization is {"**always on** (you cannot turn it off)" if cfg.get("anonymize") else "available on request (`anonymize=true`)"}.
 
-If the tools do not appear after a restart, or `markinho_info` fails: tell the user what you saw, then use the
-**command line (section 5)** — it does the same work without any configuration.
+If the tools do not appear after a restart, or `markinho_info` fails: tell the user what you saw and which step
+to check. If you already have a terminal tool the user lets you use, the **command line (section 5)** does the same
+work without any configuration.
 
 ## 4. MCP tools (as the server announces them)
 
