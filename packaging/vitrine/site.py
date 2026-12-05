@@ -65,11 +65,27 @@ HOME = {
         "lead": "Markinho turns contracts, reports, court filings and scanned pages into clean, editable text you can "
                 "save, paste into ChatGPT or Claude, or export to Word, PDF and Excel. "
                 "<b>Your documents never leave your computer.</b>",
-        "trust": [("Nothing leaves your computer", "Works with the internet off. No account, no telemetry. "
-                   "Tested offline on every change."),
-                  ("No graphics card needed", "Runs on an ordinary laptop. The STANDARD edition converts a digital "
-                   "PDF page in about half a second."),
-                  ("Free and open source", "AGPL-3.0 license. Anyone can check what the program does.")],
+        "trust": [("Totally free", "No price, no trial, no ads, no “Pro” version, no account. Every feature, in "
+                   "both editions. Open source (AGPL-3.0)."),
+                  ("Private: depends on nothing outside", "Works with the internet off. No server, no cloud AI, no "
+                   "telemetry, no sign-in. Tested offline on every change."),
+                  ("Install only what you need", "STANDARD (~300 MB) runs on any laptop, no graphics card. COMPLETE "
+                   "adds a layout AI. Extra packs are optional — even from a .zip, offline."),
+                  ("As many computers as you want", "No license key, no seat limit, no activation. At home, at the "
+                   "office or on every machine in the company.")],
+        "unique_h": "Features that are hard to find elsewhere",
+        "unique": [("Anonymization that checks the math", "CPF, CNPJ (also the new alphanumeric one), PIS and voter "
+                    "IDs are hidden only when the check digit is valid — then a warning lists what still identifies "
+                    "the person."),
+                   ("Formulas without AI", "Equations in digital PDFs become LaTeX by reading the math fonts, on any "
+                    "laptop."),
+                   ("Page follows the text", "The original PDF scrolls along with the converted text, side by side."),
+                   ("Right-click to convert", "“Convert to Markdown here” in the Windows menu, without opening the "
+                    "window."),
+                   ("A guarded MCP server", "AI assistants convert files through Markinho, but only see the folders "
+                    "you allow. Export any document as a skill for Claude Code."),
+                   ("Court and government PDFs", "Removes the PJe/SEI electronic-signature strip and verification "
+                    "codes; exports to Word in the Brazilian ABNT standard.")],
         "features_h": "Everything you need to turn documents into text",
         "features": [
             ("90 file types", "PDF, Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice, RTF, HTML, EPUB, "
@@ -102,6 +118,8 @@ HOME = {
                    "and keeps 99.5% of the text. The COMPLETE edition, with a layout AI that runs on your own "
                    "computer, goes further on tables, columns and formulas. Details in the README.",
         "faq": [
+            ("Can I install it on several computers?", "Yes, on as many as you want, at home or at work. There is "
+             "no license key, activation or seat limit."),
             ("Is Markinho really free?", "Yes. It is free and open source (AGPL-3.0), with no ads and no paid plan. "
              "Donations are optional."),
             ("Does it need the internet?", "No. Everything runs on your computer and the conversion tests run on a "
@@ -124,12 +142,27 @@ HOME = {
         "lead": "O Markinho transforma contratos, processos, relatórios e páginas escaneadas em texto editável que você "
                 "salva, cola no ChatGPT ou no Claude, ou exporta para Word, PDF e Excel. "
                 "<b>Os seus documentos não saem do computador.</b>",
-        "trust": [("Nada sai do seu computador", "Funciona com a internet desligada. Sem conta, sem coleta de dados. "
-                   "Testado sem internet a cada mudança."),
-                  ("Não precisa de placa de vídeo", "Roda num notebook comum. A edição PADRÃO converte uma página de PDF "
-                   "digital em cerca de meio segundo."),
-                  ("Gratuito e de código aberto", "Licença AGPL-3.0. Qualquer pessoa pode conferir o que o programa "
-                   "faz.")],
+        "trust": [("Totalmente grátis", "Sem preço, sem período de teste, sem anúncios, sem versão “Pro”, sem "
+                   "cadastro. Todos os recursos, nas duas edições. Código aberto (AGPL-3.0)."),
+                  ("Privacidade: não depende de nada de fora", "Funciona com a internet desligada. Sem servidor, sem "
+                   "IA na nuvem, sem coleta de dados, sem login. Testado sem internet a cada mudança."),
+                  ("Instale só o que precisar", "A PADRÃO (~300 MB) roda em qualquer notebook, sem placa de vídeo. A "
+                   "COMPLETA traz IA de layout. Pacotes extras são opcionais — até por .zip, sem internet."),
+                  ("Em quantos computadores quiser", "Sem chave de licença, sem limite de máquinas, sem ativação. Em "
+                   "casa, no escritório ou em todos os computadores da empresa.")],
+        "unique_h": "Recursos difíceis de achar em outros conversores",
+        "unique": [("Anonimização que confere a conta", "CPF, CNPJ (inclusive o novo, com letras), PIS e título de "
+                    "eleitor só são escondidos quando o dígito verificador bate — e um aviso mostra o que ainda "
+                    "identifica a pessoa."),
+                   ("Fórmulas sem IA", "Equações de PDF digital viram LaTeX pela leitura das fontes de matemática, em "
+                    "qualquer notebook."),
+                   ("A página acompanha o texto", "O PDF original rola junto com o texto convertido, lado a lado."),
+                   ("Converter pelo botão direito", "“Converter para Markdown aqui” no menu do Windows, sem abrir a "
+                    "janela."),
+                   ("Servidor MCP com tranca", "Assistentes de IA convertem arquivos pelo Markinho, mas só enxergam "
+                    "as pastas que você autorizar. Exporte qualquer documento como skill para o Claude Code."),
+                   ("PDFs do PJe e do SEI", "Tira a faixa de assinatura eletrônica e os códigos de verificação; "
+                    "exporta para Word no padrão ABNT.")],
         "features_h": "Tudo para transformar documentos em texto",
         "features": [
             ("90 tipos de arquivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antigos, LibreOffice, RTF, HTML, "
@@ -162,6 +195,8 @@ HOME = {
                    "53% e preserva 99,5% do texto. A COMPLETA, com IA de layout rodando no seu próprio computador, "
                    "vai além em tabelas, colunas e fórmulas. Detalhes no README.",
         "faq": [
+            ("Posso instalar em vários computadores?", "Sim, em quantos quiser, em casa ou no trabalho. Não há chave "
+             "de licença, ativação nem limite de máquinas."),
             ("O Markinho é gratuito mesmo?", "Sim. É gratuito e de código aberto (AGPL-3.0), sem propaganda e sem "
              "plano pago. Doação por Pix é opcional."),
             ("Precisa de internet?", "Não. Tudo roda no seu computador, e os testes de conversão rodam numa máquina sem "
@@ -186,12 +221,29 @@ HOME = {
         "lead": "Markinho convierte contratos, informes, expedientes y páginas escaneadas en texto editable que puede "
                 "guardar, pegar en ChatGPT o Claude, o exportar a Word, PDF y Excel. "
                 "<b>Sus documentos nunca salen de su equipo.</b>",
-        "trust": [("Nada sale de su equipo", "Funciona sin internet. Sin cuenta ni telemetría. Probado sin conexión "
-                   "en cada cambio."),
-                  ("Sin tarjeta gráfica", "Funciona en un portátil normal. La edición ESTÁNDAR convierte una página de "
-                   "PDF digital en medio segundo aproximadamente."),
-                  ("Gratuito y de código abierto", "Licencia AGPL-3.0. Cualquiera puede comprobar qué hace el "
-                   "programa.")],
+        "trust": [("Totalmente gratis", "Sin precio, sin período de prueba, sin anuncios, sin versión “Pro”, sin "
+                   "registro. Todas las funciones, en las dos ediciones. Código abierto (AGPL-3.0)."),
+                  ("Privacidad: no depende de nada externo", "Funciona sin internet. Sin servidor, sin IA en la nube, "
+                   "sin telemetría, sin inicio de sesión. Probado sin conexión en cada cambio."),
+                  ("Instale solo lo que necesite", "ESTÁNDAR (~300 MB) funciona en cualquier portátil, sin tarjeta "
+                   "gráfica. COMPLETA añade una IA de diseño. Los paquetes extra son opcionales — incluso desde un "
+                   ".zip, sin conexión."),
+                  ("En cuantos equipos quiera", "Sin clave de licencia, sin límite de equipos, sin activación. En "
+                   "casa, en la oficina o en todos los equipos de la empresa.")],
+        "unique_h": "Funciones difíciles de encontrar en otros conversores",
+        "unique": [("Anonimización que verifica", "CPF, CNPJ (también el nuevo alfanumérico), PIS y título "
+                    "electoral de Brasil solo se ocultan si el dígito verificador es válido — y un aviso muestra lo "
+                    "que aún identifica a la persona."),
+                   ("Fórmulas sin IA", "Las ecuaciones de PDF digitales pasan a LaTeX leyendo las fuentes "
+                    "matemáticas, en cualquier portátil."),
+                   ("La página sigue al texto", "El PDF original se desplaza junto con el texto convertido, lado a "
+                    "lado."),
+                   ("Convertir con clic derecho", "“Convertir a Markdown aquí” en el menú de Windows, sin abrir la "
+                    "ventana."),
+                   ("Servidor MCP con candado", "Los asistentes de IA convierten archivos con Markinho, pero solo ven "
+                    "las carpetas que usted autorice. Exporte cualquier documento como skill para Claude Code."),
+                   ("PDF judiciales de Brasil", "Quita la franja de firma electrónica y los códigos de verificación "
+                    "del PJe/SEI; exporta a Word con la norma ABNT.")],
         "features_h": "Todo para convertir documentos en texto",
         "features": [
             ("90 tipos de archivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antiguos, LibreOffice, RTF, HTML, "
@@ -224,6 +276,8 @@ HOME = {
                    "del 53% y conserva el 99,5% del texto. La COMPLETA, con una IA de diseño que funciona en su propio "
                    "equipo, llega más lejos en tablas, columnas y fórmulas. Detalles en el README.",
         "faq": [
+            ("¿Puedo instalarlo en varios equipos?", "Sí, en cuantos quiera, en casa o en el trabajo. No hay clave "
+             "de licencia, activación ni límite de equipos."),
             ("¿Markinho es realmente gratis?", "Sí. Es gratuito y de código abierto (AGPL-3.0), sin publicidad ni "
              "planes de pago."),
             ("¿Necesita internet?", "No. Todo funciona en su equipo y las pruebas de conversión se ejecutan en una "
@@ -560,8 +614,12 @@ def home_page(lang: str) -> str:
 {cta(lang)}
 <img class="demo" src="{up}img/demo_{lang}.gif" alt="{e(h['h1'])}" width="1000">
 </div></section>
-<section id="privacy" class="band"><div class="wrap grid3">
+<section id="privacy" class="band"><div class="wrap grid4">
 {''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['trust'])}
+</div></section>
+<section id="unique"><div class="wrap">
+<h2>{e(h['unique_h'])}</h2>
+<div class="grid3">{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['unique'])}</div>
 </div></section>
 <section id="features"><div class="wrap">
 <h2>{e(h['features_h'])}</h2>

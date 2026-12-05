@@ -48,12 +48,26 @@
 
 **Why Markinho?**
 
-- 🔒 **Private by design** — Runs on your computer with the internet off. Tested offline on every change.
-- 💻 **Runs on any PC** — No graphics card, no Python, no account. Windows, macOS and Linux installers.
-- 🖱️ **Easy** — Drag, drop, done. Simple mode with 4 big buttons, or Full mode with every option. Right-click "Convert to Markdown here" on Windows.
-- 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice, RTF, HTML, EPUB, images…
-- 🕵️ **Anonymization** — Replaces names, IDs, e-mails, phones and addresses with `[NAME 1]`, `[CPF 1]`… and warns about what still identifies someone.
-- 🤖 **AI-ready** — Token-friendly text, chunks for RAG (JSON/JSONL), skills for Claude Code, a local MCP server and `--json` output for agents.
+- 💸 **Totally free** — No price, no trial, no ads, no "Pro" version, no account. Both editions, every feature.
+- 🔒 **Private: nothing depends on the outside** — Works with the internet off. No server, no cloud AI, no
+  telemetry, no sign-in: your documents never leave your computer. Tested offline on every change.
+- 🧩 **Install only what you need** — Choose the STANDARD edition (~300 MB, runs on any PC) or the COMPLETE one
+  (layout AI, ~1.2 GB). Extra packs (more OCR languages, formulas) are optional, and can be installed from a .zip
+  file on computers without internet.
+- 🖥️ **Install on as many computers as you want** — No license key, no seat limit, no activation. At home, at the
+  office, on the whole company's machines — for personal or professional use.
+- ⭐ **Features that are hard to find elsewhere**, for example:
+  - **Anonymization that checks the math**: CPF/CNPJ (including the new alphanumeric CNPJ), PIS and voter IDs are
+    only hidden when the check digit is valid, and a warning lists what can still identify the person.
+  - **Formulas from digital PDFs to LaTeX without AI**, by reading the math fonts — on any laptop.
+  - **Check against the original**: the PDF page follows the text as you read, side by side.
+  - **Right-click "Convert to Markdown here"** on Windows, without opening the window.
+  - **Tables only → Excel** with real numbers (ready to sum) and merged cells.
+  - **Local MCP server that only sees the folders you allow**, and **export as a skill** for Claude Code.
+  - **Cleans court and government PDFs** (the PJe/SEI electronic-signature strip and verification codes) and exports
+    to a Word file in the Brazilian ABNT standard.
+- 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice,
+  RTF, HTML, EPUB, images… Simple mode with 4 big buttons, or Full mode with every option.
 
 ---
 
@@ -818,6 +832,31 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 
 <p align="center"><b>Solte o arquivo → texto limpo → confira com o original → esconda dados pessoais → salve, copie ou exporte.</b><br>
 <a href="https://dontstopbelieve.github.io/markinho/pt/">Site</a> · <a href="#instalação">Instalar</a> · <a href="#recursos-para-o-dia-a-dia">Recursos</a> · <a href="#anonimizar-dados-pessoais">Anonimizar</a> · <a href="#english">English</a></p>
+
+**Por que o Markinho?**
+
+- 💸 **Totalmente grátis** — Sem preço, sem período de teste, sem anúncios, sem versão “Pro” e sem cadastro. As duas
+  edições, com todos os recursos.
+- 🔒 **Privacidade: não depende de nada de fora do seu computador** — Funciona com a internet desligada. Sem
+  servidor, sem IA na nuvem, sem coleta de dados de uso, sem login: os documentos nunca saem do computador.
+  Testado sem internet a cada mudança.
+- 🧩 **Instale só o que precisar** — Escolha a edição PADRÃO (~300 MB, roda em qualquer computador) ou a COMPLETA
+  (IA de layout, ~1,2 GB). Os pacotes extras (mais idiomas do OCR, fórmulas) são opcionais e podem ser instalados
+  a partir de um arquivo .zip em computadores sem internet.
+- 🖥️ **Instale em quantos computadores quiser** — Sem chave de licença, sem limite de máquinas, sem ativação. Em
+  casa, no escritório, em todos os computadores da empresa — para uso pessoal ou profissional.
+- ⭐ **Recursos difíceis de achar em outros conversores**, por exemplo:
+  - **Anonimização que confere a conta**: CPF, CNPJ (inclusive o novo, com letras), PIS e título de eleitor só são
+    escondidos quando o dígito verificador bate, e um aviso mostra o que ainda pode identificar a pessoa.
+  - **Fórmulas de PDF digital viram LaTeX sem IA**, pela leitura das fontes de matemática — em qualquer notebook.
+  - **Confira com o original**: a página do PDF acompanha o texto enquanto você lê, lado a lado.
+  - **Botão direito “Converter para Markdown aqui”** no Windows, sem abrir a janela.
+  - **Só as tabelas → Excel**, com números de verdade (dá para somar) e células mescladas.
+  - **Servidor MCP local que só enxerga as pastas que você autorizar** e **exportação como skill** para o Claude Code.
+  - **Limpa PDFs do PJe e do SEI** (faixa de assinatura eletrônica e códigos de verificação) e exporta para Word no
+    **padrão ABNT**.
+- 📄 **90 tipos de arquivo** — PDF (digital e escaneado), Word, Excel, PowerPoint, .doc/.xls/.ppt antigos,
+  LibreOffice, RTF, HTML, EPUB, imagens… Modo Simples com 4 botões grandes, ou Completo com todas as opções.
 
 ## O conversor para documentos sigilosos
 

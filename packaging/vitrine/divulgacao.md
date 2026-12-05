@@ -123,7 +123,8 @@ descriptions use Ollama only. https://github.com/dontstopbelieve/markinho
 Projeto pessoal, gratuito e de código aberto: o Markinho converte PDF, Word, Excel, PowerPoint e
 páginas escaneadas em texto limpo (Markdown), tudo no seu computador. Tem OCR, tabelas para Excel,
 fórmulas em LaTeX e anonimização (CPF, CNPJ com dígito verificador, nomes, e-mails…) pensando na LGPD.
-Lê bem documentos do PJe e do SEI. Interface em português.
+Lê bem documentos do PJe e do SEI. Interface em português. Sem versão paga, sem
+limite de computadores e sem chave de licença.
 https://dontstopbelieve.github.io/markinho/pt/
 Críticas são muito bem-vindas.
 ```
@@ -140,7 +141,13 @@ em texto limpo — sem enviar nada para a internet.
 Para quem trabalha com contratos, processos e prontuários, isso faz diferença: dá para levar o
 conteúdo para o ChatGPT ou o Claude depois de esconder CPF, nomes e endereços, tudo no próprio computador.
 
-✔ Windows, macOS e Linux  ✔ Não precisa de placa de vídeo  ✔ Português, inglês e espanhol
+✔ Totalmente grátis — sem versão paga, sem cadastro
+✔ Privacidade: não depende de nada de fora do seu computador
+✔ Instale só o que precisar (edição leve ou completa, pacotes opcionais)
+✔ Instale em quantos computadores quiser — sem chave, sem limite
+✔ Recursos difíceis de achar: anonimização que confere o dígito do CPF/CNPJ, fórmulas sem IA,
+  PDF original rolando junto com o texto, limpeza de PDFs do PJe/SEI e Word no padrão ABNT
+✔ Windows, macOS e Linux, em português, inglês e espanhol
 Baixe em: https://dontstopbelieve.github.io/markinho/pt/
 #LGPD #privacidade #InteligenciaArtificial #produtividade #codigoaberto
 ```
