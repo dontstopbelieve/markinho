@@ -38,7 +38,7 @@ def config_path() -> Path:
 
 
 def load_config() -> dict[str, Any]:
-    cfg: dict[str, Any] = {"folders": [], "allow_write": False}
+    cfg: dict[str, Any] = {"folders": [], "allow_write": False, "anonymize": False}
     try:
         cfg.update(json.loads(config_path().read_text(encoding="utf-8")))
     except (OSError, ValueError):
@@ -48,15 +48,27 @@ def load_config() -> dict[str, Any]:
         cfg["folders"] = [p for p in env.split(os.pathsep) if p.strip()]
     if os.environ.get("MARKINHO_MCP_ALLOW_WRITE") in ("1", "true", "yes"):
         cfg["allow_write"] = True
+    if os.environ.get("MARKINHO_MCP_ANONYMIZE") in ("1", "true", "yes"):
+        cfg["anonymize"] = True
     return cfg
 
 
-def save_config(folders: list[str], allow_write: bool) -> Path:
+def save_config(folders: list[str], allow_write: bool, anonymize: bool = False) -> Path:
     p = config_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"folders": folders, "allow_write": bool(allow_write)}, ensure_ascii=False, indent=2),
-                 encoding="utf-8")
+    p.write_text(json.dumps({"folders": folders, "allow_write": bool(allow_write), "anonymize": bool(anonymize)},
+                            ensure_ascii=False, indent=2), encoding="utf-8")
     return p
+
+
+def anon_options(requested: bool = False):
+    """Anonimização do que o assistente recebe: se o usuário mandou “sempre anonimizar”, o assistente não
+    consegue desligar (o pedido dele só pode ligar). Nunca grava a tabela de correspondência."""
+    if not (requested or load_config().get("anonymize")):
+        return None
+    from .anonymize import AnonOptions
+
+    return AnonOptions(save_mapping=False)
 
 
 def allowed_folders() -> list[Path]:
@@ -122,6 +134,25 @@ def check_path(path: str, write: bool = False, must_exist: bool = True) -> Path:
     return p
 
 
+def nav_document(path: str, engine: str = "auto", anonymize: bool = False):
+    """Documento convertido para navegar (sumário, seção, busca), guardado na memória enquanto não mudar."""
+    from . import docnav
+    from .core import convert
+    from .postprocess import OutputOptions
+    from .textfix import FixOptions
+
+    p = check_path(path)
+    anon = anon_options(anonymize)
+
+    def make():
+        opts = {"pdf_page_markers": True} if engine in ("auto", "native") else {}
+        with _quiet():
+            r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", anon=anon))
+        return docnav.from_result(r, p.name)
+
+    return docnav.CACHE.get(p, (engine, anon is not None), make)
+
+
 @contextlib.contextmanager
 def _quiet():
     """No modo stdio, a saída padrão é o canal do protocolo: nada pode ser impresso nela."""
@@ -135,9 +166,13 @@ def _quiet():
 INSTRUCTIONS = (
     "Markinho converts local documents (PDF, Word, Excel, PowerPoint, OpenDocument, RTF, HTML, EPUB, images "
     "with OCR, legacy .doc/.xls/.ppt) to clean Markdown, entirely on this computer. Only files inside the "
-    "folders the user authorized can be read. Use list_documents to discover files, convert_document to read "
-    "one as Markdown, convert_to_chunks for RAG-ready chunks, and export_markdown to write Markdown to DOCX/PDF/"
-    "HTML/etc. (only if the user allowed writing)."
+    "folders the user authorized can be read. Use list_documents to discover files. SAVE TOKENS: for anything "
+    "longer than a few pages, call document_outline first (headings, pages and token size of each section), "
+    "then read_section or search_document to read only what you need; use convert_document only for short "
+    "documents or when the whole text is really required. convert_to_chunks gives RAG-ready chunks and "
+    "export_markdown writes Markdown to DOCX/PDF/HTML/etc. (only if the user allowed writing). Set "
+    "anonymize=true to hide personal data (CPF, names, e-mails…) before you read it; if the user enabled "
+    "“always anonymize”, results are anonymized anyway."
 )
 
 
@@ -206,8 +241,9 @@ def build_server():
     @server.tool(annotations=read_only)
     @_tool_errors
     def convert_document(path: str, engine: str = "auto", profile: str = "gfm", frontmatter: bool = False,
-                         pages: str = "", max_chars: int = 200_000) -> str:
-        """Convert a local document to Markdown and return the text.
+                         pages: str = "", max_chars: int = 200_000, anonymize: bool = False) -> str:
+        """Convert a local document to Markdown and return the WHOLE text. For long documents prefer
+        document_outline + read_section / search_document (much fewer tokens).
 
         path: absolute path, or relative to the first authorized folder.
         engine: "auto" (recommended), "native", "anydoc", "pandoc", "docling", "markitdown"…
@@ -215,6 +251,7 @@ def build_server():
         frontmatter: add YAML metadata (title, author, dates, pages) at the top.
         pages: PDF page range for the native engine, e.g. "1-3,5" (empty = all).
         max_chars: truncate very long results (the response says so).
+        anonymize: replace personal data (CPF, CNPJ, names, e-mails, phones…) with [PESSOA 1], [CPF 1]…
         """
         from .core import convert
         from .postprocess import OutputOptions
@@ -224,7 +261,8 @@ def build_server():
         opts = {"pages": pages} if pages else {}
         with _quiet():
             r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", profile=profile,
-                                                                      frontmatter=frontmatter))
+                                                                      frontmatter=frontmatter,
+                                                                      anon=anon_options(anonymize)))
         md = r.markdown
         if len(md) > max_chars:
             md = md[:max_chars] + tr('\n\n[… truncado: {0} caracteres no total; use max_chars maior ou pages]').format(num(len(r.markdown)))
@@ -233,7 +271,7 @@ def build_server():
     @server.tool(annotations=read_only)
     @_tool_errors
     def convert_to_chunks(path: str, chunk_size: int = 1500, overlap: int = 150, strategy: str = "title",
-                          engine: str = "auto", max_chunks: int = 500) -> dict[str, Any]:
+                          engine: str = "auto", max_chunks: int = 500, anonymize: bool = False) -> dict[str, Any]:
         """Convert a local document and split it into RAG-ready chunks (with heading path, page and source).
 
         strategy: "title" (sections, default), "page" or "basic" (size only).
@@ -246,10 +284,48 @@ def build_server():
         p = check_path(path)
         with _quiet():
             r = convert(p, engine, {"pdf_page_markers": strategy == "page"} if engine in ("auto", "native") else {},
-                        FixOptions(), OutputOptions(images="none"))
+                        FixOptions(), OutputOptions(images="none", anon=anon_options(anonymize)))
         chunks = chunk_markdown(r.markdown, chunk_size, overlap, strategy, source=p.name)
         return {"document": {**r.metadata, "source": p.name, "converter": r.converter},
                 "total": len(chunks), "chunks": [c.to_dict() for c in chunks[:max(1, max_chunks)]]}
+
+    @server.tool(annotations=read_only)
+    @_tool_errors
+    def document_outline(path: str, engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+        """START HERE for long documents: table of contents with section ids, pages and the size of each
+        section in tokens, plus the total. Then read only what you need with read_section or search_document.
+        The document is converted once and kept in memory while the file does not change.
+
+        path: absolute path, or relative to the first authorized folder.
+        anonymize: hide personal data before you read it (same pseudonyms in every later call).
+        """
+        from . import docnav
+
+        return docnav.outline(nav_document(path, engine, anonymize))
+
+    @server.tool(annotations=read_only)
+    @_tool_errors
+    def read_section(path: str, section: str, include_subsections: bool = True, max_tokens: int = 8000,
+                     part: int = 1, engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+        """Read one section of a document (ids come from document_outline, e.g. "s3").
+
+        include_subsections: also return the sub-headings below it (default true).
+        max_tokens: long sections come in parts; the response says how many and how to get the next one.
+        """
+        from . import docnav
+
+        return docnav.read(nav_document(path, engine, anonymize), section, include_subsections, max_tokens, part)
+
+    @server.tool(annotations=read_only)
+    @_tool_errors
+    def search_document(path: str, query: str, max_results: int = 10, context_chars: int = 300,
+                        engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+        """Find passages in a document without reading it all. Ignores case and accents; paragraphs with every
+        word come first. Each result has the section id (open it with read_section) and the page."""
+        from . import docnav
+
+        return docnav.search(nav_document(path, engine, anonymize), query, max(1, min(max_results, 50)),
+                             max(80, min(context_chars, 2000)))
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
                                              open_world_hint=False))
@@ -300,7 +376,8 @@ def build_server():
         folder = check_path(output_folder, write=True, must_exist=False) if output_folder else \
             check_path(str(src.parent), write=True, must_exist=False)
         with _quiet():
-            r = convert(src, engine, None, FixOptions(), OutputOptions(images="folder", frontmatter=frontmatter))
+            r = convert(src, engine, None, FixOptions(), OutputOptions(images="folder", frontmatter=frontmatter,
+                                                                       anon=anon_options()))
         ctx = NameContext.from_result(src, title=r.metadata.get("title") or r.title, engine=r.engine)
         target = check_path(str(folder / (render(ctx, 0, NamingOptions(name_template, safe=safe_names)) + ".md")),
                             write=True, must_exist=False)

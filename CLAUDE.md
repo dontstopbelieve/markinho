@@ -66,7 +66,9 @@ markinho/
   naming.py        padrões de nome de saída ({nome} {n} {titulo} {data}…)
   presets.py       modos Rápido / Equilibrado / Máxima qualidade
   exporter.py      Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
-  mcp_server.py    servidor MCP local (pastas autorizadas)
+  mcp_server.py    servidor MCP local (pastas autorizadas); "sempre anonimizar" (mcp.json anonymize: o assistente não desliga)
+  docnav.py        economia de tokens no MCP: document_outline / read_section / search_document; converte uma vez
+                   (Cache por caminho+data+tamanho+motor+anon); páginas pelas marcas <!-- Página N -->
   describe.py      texto alternativo via Ollama local
   models.py        modelos de IA offline (pasta do usuário / embutidos na COMPLETA)
   packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e

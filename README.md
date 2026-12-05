@@ -541,6 +541,18 @@ Tools offered to the assistant: `markinho_info`, `list_documents`, `convert_docu
 (read-only) and `export_markdown`/`save_markdown` (only with write permission; they never overwrite files unless
 asked).
 
+**Saves tokens:** instead of receiving the whole document, the assistant first calls `document_outline` (headings,
+pages and the size of each section in tokens), then reads only what it needs with `read_section` or
+`search_document` (ignores case and accents; results bring the section and page). The document is converted once
+and kept in memory while the file does not change. Measured on public PDFs: a 19-page paper costs ~29,000 tokens
+read whole and ~3,300 with outline + search + one section; a 16-page one, ~15,800 vs ~3,400.
+
+**Anonymize before the assistant reads:** every reading tool accepts `anonymize=true` (CPF, CNPJ, names, e-mails,
+phones… become [PESSOA 1], [CPF 1]…, with the same pseudonyms in every call). With **Always anonymize what the
+assistant reads** checked in the AI assistants window, the assistant cannot turn it off. Useful with online
+assistants, which send what they read to their company; check the result, since no automatic anonymization is
+perfect.
+
 **Security:** the assistant can only access files inside the authorized folders. Paths with `..` and symbolic links
 are resolved before the check. With no authorized folders, nothing can be read. In the terminal: `markinho --mcp`
 starts the server; `markinho --mcp-config claude` shows the configuration; `markinho --mcp-config install-claude`
@@ -1360,6 +1372,18 @@ assistente local):
 Ferramentas oferecidas ao assistente: `markinho_info`, `list_documents`, `convert_document`,
 `convert_to_chunks` (somente leitura) e `export_markdown`/`save_markdown` (só com permissão
 de gravação; nunca substituem arquivos sem pedido).
+
+**Economiza tokens:** em vez de receber o documento inteiro, o assistente pede primeiro o `document_outline`
+(títulos, páginas e o tamanho de cada seção em tokens) e lê só o que precisa com `read_section` ou
+`search_document` (ignora maiúsculas e acentos; cada resultado traz a seção e a página). O documento é convertido
+uma vez e fica na memória enquanto o arquivo não muda. Medido em PDFs públicos: um artigo de 19 páginas custa
+~29 mil tokens lido inteiro e ~3,3 mil com sumário + busca + uma seção; um de 16 páginas, ~15,8 mil contra ~3,4 mil.
+
+**Anonimizar antes de o assistente ler:** toda ferramenta de leitura aceita `anonymize=true` (CPF, CNPJ, nomes,
+e-mails, telefones… viram [PESSOA 1], [CPF 1]…, com os mesmos pseudônimos em todas as chamadas). Com **Sempre
+anonimizar o que o assistente lê** marcado na janela Assistentes de IA, o assistente não consegue desligar. Útil com
+assistentes online, que enviam o que leem para a empresa deles; confira o resultado, porque nenhuma anonimização
+automática é perfeita.
 
 **Segurança:** o assistente só acessa arquivos dentro das pastas autorizadas. Caminhos com
 `..` e links simbólicos são resolvidos antes da verificação. Sem pastas autorizadas, nada pode

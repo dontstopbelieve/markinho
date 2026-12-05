@@ -1734,7 +1734,8 @@ class McpDialog(QDialog):
         intro = QLabel(
             tr("Deixe assistentes de IA como <b>Claude Desktop</b>, <b>Cursor</b> e <b>VS Code</b> converterem "
             "documentos usando o Markinho instalado. <b>Tudo roda no seu computador</b>: o assistente pede a "
-            "conversão e o Markinho devolve o Markdown.<br><br>"
+            "conversão e o Markinho devolve o Markdown. Em documentos longos, o assistente vê primeiro o sumário e "
+            "lê só as partes que precisa — gasta bem menos tokens.<br><br>"
             "Por segurança, o assistente <b>só lê arquivos dentro das pastas abaixo</b>."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
@@ -1760,6 +1761,13 @@ class McpDialog(QDialog):
                                     "substituídos sem um pedido explícito."))
         self.allow_write.setChecked(bool(cfg.get("allow_write")))
         bl.addWidget(self.allow_write)
+        self.anonymize = QCheckBox(tr("Sempre anonimizar o que o assistente lê (CPF, nomes, e-mails, telefones…)"))
+        self.anonymize.setToolTip(tr("O Markinho troca os dados pessoais por [PESSOA 1], [CPF 1]… antes de entregar o "
+                                     "texto. O assistente não consegue desligar isso. Bom para assistentes online, "
+                                     "que enviam o que leem para a empresa deles. Confira o resultado: nenhuma "
+                                     "anonimização automática é perfeita."))
+        self.anonymize.setChecked(bool(cfg.get("anonymize")))
+        bl.addWidget(self.anonymize)
         lay.addWidget(box)
 
         cbox = QGroupBox(tr("Conectar a um assistente"))
@@ -1825,7 +1833,7 @@ class McpDialog(QDialog):
 
     def _save(self) -> list[str]:
         folders = [self.folders.item(i).text() for i in range(self.folders.count())]
-        self.ms.save_config(folders, self.allow_write.isChecked())
+        self.ms.save_config(folders, self.allow_write.isChecked(), self.anonymize.isChecked())
         return folders
 
     def _save_and_close(self):

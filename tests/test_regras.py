@@ -242,7 +242,8 @@ def test_mcp_config_from_environment(tmp_path, monkeypatch):
     (tmp_path / "mcp.json").write_text("{quebrado", encoding="utf-8")
     monkeypatch.delenv("MARKINHO_MCP_FOLDERS", raising=False)
     monkeypatch.delenv("MARKINHO_MCP_ALLOW_WRITE", raising=False)
-    assert mcp_server.load_config() == {"folders": [], "allow_write": False}      # JSON quebrado: padrão seguro
+    monkeypatch.delenv("MARKINHO_MCP_ANONYMIZE", raising=False)
+    assert mcp_server.load_config() == {"folders": [], "allow_write": False, "anonymize": False}      # JSON quebrado: padrão seguro
     monkeypatch.setenv("MARKINHO_MCP_FOLDERS", str(tmp_path) + __import__("os").pathsep + str(tmp_path / "nao"))
     monkeypatch.setenv("MARKINHO_MCP_ALLOW_WRITE", "1")
     assert mcp_server.allowed_folders() == [tmp_path.resolve()] and mcp_server.load_config()["allow_write"]

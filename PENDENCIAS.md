@@ -220,6 +220,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       (uma vez). O que fica no resultado conta normal na nota (`coverage.kept`). Medições no olmOCR-bench
       (categoria cabeçalhos/rodapés) devem rodar com `--limpar`.
 
+- [x] **MCP econômico** (`docnav.py`): `document_outline`, `read_section`, `search_document`; documento convertido
+      uma vez e guardado; `anonymize=true` em todas as leituras e “Sempre anonimizar” na janela (o assistente não
+      desliga). Medido: artigo de 19 p. 29 mil → 3,3 mil tokens. **Próximos:** (2) ligar com um clique a Cursor,
+      VS Code, Windsurf, Gemini CLI, Codex, LM Studio…; (3) instrução universal AGENTS.md.
+
 ## Decidido / feito em 13/11/2026
 
 - [x] **Assinatura digital** dos instaladores: **não** (sem custo). Avisos do Windows (SmartScreen:

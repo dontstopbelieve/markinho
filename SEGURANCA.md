@@ -228,6 +228,16 @@ inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atua
 - **Opcional:** os alertas do Dependabot (avisos de biblioteca vulnerável, sem abrir pedidos de código) estão
   desligados; ligar em Settings › Code security não custa nada.
 
+### 05/12/2026 — MCP econômico (sumário, seção, busca) e “sempre anonimizar”
+
+- `document_outline`, `read_section` e `search_document` passam pelo mesmo `check_path` (pastas autorizadas,
+  `..` e links resolvidos antes); caminho fora é negado (`test_ferramentas_economicas_pelo_mcp`).
+- A memória (`docnav.CACHE`) fica só no processo do servidor, sem gravar nada em disco; a chave inclui data e
+  tamanho do arquivo e se está anonimizado, então texto anonimizado e original nunca se misturam.
+- “Sempre anonimizar” fica na configuração do usuário (`mcp.json`); o parâmetro do assistente só consegue ligar,
+  nunca desligar (`test_anonimizar_a_pedido_e_sempre`). A tabela de correspondência nunca é gravada pelo MCP.
+- A busca usa `str.find` em texto normalizado (sem regex sobre o documento): texto preparado não trava.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).
