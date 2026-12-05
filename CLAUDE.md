@@ -102,6 +102,10 @@ markinho/
   anonymize.py     anonimizar: CPF/CNPJ/PIS… (dígito verificador), e-mail, telefone, endereço, nascimento (só o ano),
                    nomes com pista, lista, metadados, EXIF; residual_risks (o que ainda identifica → aviso);
                    write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
+  injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
+                   fora de formas coloridas/minúsculo/fora da página; Word vanish/branco/minúsculo; HTML display:none…;
+                   curto só conta se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert
+                   no --json e no MCP; strip_hidden/--tirar-escondido. Medido: 0 alarmes falsos em 110 documentos reais
   outline.py       títulos do Markdown (painel Sumário)
   coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
                    propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%

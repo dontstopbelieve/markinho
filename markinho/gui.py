@@ -737,6 +737,13 @@ class SettingsPanel(QWidget):
                                  "PowerPoint e planilhas. Deixa a conversão de PDFs um pouco mais lenta."))
         self.coverage.setChecked(self.settings.value("out/coverage", True, type=bool))
         of.addRow(self.coverage)
+        self.strip_hidden = QCheckBox(tr("Tirar texto escondido (possíveis ordens para IA)"))
+        self.strip_hidden.setToolTip(tr("O Markinho sempre avisa quando o documento tem texto que quem lê não vê "
+                                        "(letra branca, oculta ou minúscula), frases que dão ordens à IA ou "
+                                        "caracteres invisíveis. Marque para tirar o texto escondido e os caracteres "
+                                        "invisíveis do resultado. Desligado: o arquivo sai completo."))
+        self.strip_hidden.setChecked(self.settings.value("out/strip_hidden", False, type=bool))
+        of.addRow(self.strip_hidden)
         self.describe = QCheckBox(tr("Descrever imagens com IA local (Ollama)"))
         self.describe.setToolTip(tr("Gera o texto alternativo das imagens com um modelo de visão rodando no "
                                  "seu computador (ex.: ollama pull qwen2.5vl:3b). Não precisa de internet."))
@@ -792,6 +799,7 @@ class SettingsPanel(QWidget):
         self.frontmatter.toggled.connect(self._output_toggled)
         self.describe.toggled.connect(self._output_toggled)
         self.coverage.toggled.connect(self._output_toggled)
+        self.strip_hidden.toggled.connect(self._output_toggled)
         self.ollama_model.currentTextChanged.connect(self._output_toggled)
         for w in (self.ollama_model, self.ollama_refresh_btn, self.ollama_label):
             w.setEnabled(self.describe.isChecked())
@@ -1048,7 +1056,7 @@ class SettingsPanel(QWidget):
                              frontmatter=self.frontmatter.isChecked(), describe_images=self.describe.isChecked(),
                              ollama_model=self.ollama_model.currentText().strip(),
                              anon=anon_options(self.settings) if self.anon.isChecked() else None,
-                             coverage=self.coverage.isChecked())
+                             coverage=self.coverage.isChecked(), strip_hidden=self.strip_hidden.isChecked())
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -1087,6 +1095,7 @@ class SettingsPanel(QWidget):
         self.settings.setValue("anon/enabled", self.anon.isChecked())
         self.settings.setValue("out/describe", self.describe.isChecked())
         self.settings.setValue("out/coverage", self.coverage.isChecked())
+        self.settings.setValue("out/strip_hidden", self.strip_hidden.isChecked())
         self.settings.setValue("out/ollama_model", self.ollama_model.currentText().strip())
         self._update_out_hint()
         self.output_changed.emit()

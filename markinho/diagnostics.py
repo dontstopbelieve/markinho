@@ -179,7 +179,7 @@ def _render_errors(hide_names: bool) -> list[str]:
 
 
 _SAFE_PREFIXES = ("mode", "engine", "opt/", "fix/", "out/images", "out/profile", "out/frontmatter",
-                  "out/describe", "out/coverage", "naming/template", "naming/ext", "naming/safe", "naming/conflict",
+                  "out/describe", "out/coverage", "out/strip_hidden", "naming/template", "naming/ext", "naming/safe", "naming/conflict",
                   "queue/", "theme", "ui/", "export/fmt", "export/template", "watch/enabled")
 
 

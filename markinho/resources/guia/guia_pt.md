@@ -212,6 +212,10 @@ automaticamente.
   versão dela, e **quem faz a mudança é você** (o manual diz a ela para não mexer em arquivos nem rodar comandos).
   Serve para qualquer assistente, mesmo um que não está na lista ou mudou de versão — e é o que fazer se, depois de
   ligar, o assistente não enxergar o Markinho.
+- **Alerta de manipulação da IA (prompt injection):** se o documento tiver texto que você não vê (letra branca,
+  oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis, o Markinho mostra um aviso ⚠ com as
+  páginas — e o assistente ligado pelo MCP recebe o mesmo aviso. Para tirar esse texto do resultado, marque
+  **Tirar texto escondido** nas Configurações.
 - **Nada entra no Markinho, só sai:** a IA usa o Markinho, mas não consegue mudá-lo. Se o arquivo de pastas for
   alterado fora do programa (por exemplo, por uma IA), o Markinho ignora e a janela avisa: confira as pastas e
   clique em **Salvar**.

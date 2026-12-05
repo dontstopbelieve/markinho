@@ -1275,5 +1275,18 @@
 "Outro jeito: clique em “Copiar manual para a IA” e cole na conversa com o assistente (ele explica os passos para a versão dele), ou use “Copiar configuração” e cole no arquivo dele.": "Another way: click “Copy manual for the AI” and paste it into the chat with the assistant (it explains the steps for its version), or use “Copy configuration” and paste it into its file.",
 "Se depois de reaberto ele não enxergar o Markinho, clique em “Copiar manual para a IA” e cole na conversa: ele explica os passos para a versão dele.": "If after reopening it does not see Markinho, click “Copy manual for the AI” and paste it into the chat: it explains the steps for its version.",
 "✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. Ela explica os passos; quem faz a mudança é você.": "✔ Manual copied. Paste it into the chat with the AI and ask: “How do I connect Markinho here?”. It explains the steps; you make the change.",
-"Não há nome livre para {0}.": "No free name for {0}."
+"Não há nome livre para {0}.": "No free name for {0}.",
+"Exemplo: “{0}”.": "Example: “{0}”.",
+"Revise antes de entregar o texto a um assistente.": "Review it before giving the text to an assistant.",
+"Tirar texto escondido (possíveis ordens para IA)": "Remove hidden text (possible orders to an AI)",
+"O Markinho sempre avisa quando o documento tem texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis. Marque para tirar o texto escondido e os caracteres invisíveis do resultado. Desligado: o arquivo sai completo.": "Markinho always warns when a document has text readers cannot see (white, hidden or tiny letters), phrases giving orders to an AI or invisible characters. Check to remove the hidden text and the invisible characters from the result. Off: the file comes out complete.",
+"caracteres invisíveis ({0})": "invisible characters ({0})",
+"controles de direção do texto (podem disfarçar o que está escrito)": "text direction controls (they can disguise what is written)",
+"frases que dão ordens à IA ({0})": "phrases giving orders to the AI ({0})",
+"texto escondido de quem lê ({0})": "text hidden from readers ({0})",
+"tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os caracteres invisíveis — possíveis ordens para IA (o alerta aparece sempre)": "removes from the result the text hidden from readers (white, hidden, tiny letters) and invisible characters — possible orders to an AI (the warning always appears)",
+"⚠ Possível tentativa de manipular a IA que ler este texto: {0}.": "⚠ Possible attempt to manipulate the AI that reads this text: {0}.",
+"Páginas: {0}.": "Pages: {0}.",
+"texto em caracteres invisíveis: “{0}”": "text in invisible characters: “{0}”",
+"{0} caracteres de largura zero": "{0} zero-width characters"
 }

@@ -117,6 +117,7 @@ class ConversionResult:
     fix: Any = None               # FixOptions usadas
     output: Any = None            # OutputOptions usadas
     coverage: Any = None          # coverage.Coverage (quanto do texto do original está no resultado) ou None
+    injection: Any = None         # injection.InjectionReport (possível manipulação da IA) ou None
 
     @property
     def title(self) -> str:
@@ -334,9 +335,13 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         warnings.append(summary(cov) if cov.alert else INFO + summary(cov))
         if cov.alert and cov.unit == "page":
             review = sorted(set(review) | set(cov.missing_pages))
+    inj = _injection(path, raw) if getattr(out, "injection", True) else None
+    if inj is not None and inj.alert:
+        warnings.insert(0, inj.summary())
+        review = sorted(set(review) | set(inj.pages))
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata=extract_metadata(path), warnings=warnings, review_pages=review,
-                              page_starts=list(pages), coverage=cov)
+                              page_starts=list(pages), coverage=cov, injection=inj)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     return result
@@ -357,6 +362,19 @@ def _coverage(path: Path, raw: str, opts: dict | None = None) -> Any:
         return None
 
 
+def _injection(path: Path, raw: str) -> Any:
+    """Alerta de prompt injection; nunca derruba a conversão."""
+    from .injection import check
+
+    try:
+        return check(path, raw)
+    except Exception:  # noqa: BLE001
+        import logging
+
+        logging.getLogger(__name__).debug("alerta de IA não verificado para %s", path.name, exc_info=True)
+        return None
+
+
 def finalize_result(result: ConversionResult, fix: Any = None, output: Any = None) -> ConversionResult:
     """(Re)gera o texto final a partir do bruto — rápido, sem reconverter o arquivo."""
     from .postprocess import OutputOptions, finalize
@@ -370,6 +388,10 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     else:
         text, result.fix_report = fix_text(text, fix)
     out, meta, hide = result.output, result.metadata, False
+    if getattr(out, "strip_hidden", False):
+        from .injection import strip
+
+        text = strip(text, result.injection)
     result.anon_report = None
     anon = getattr(out, "anon", None)
     if anon is not None:

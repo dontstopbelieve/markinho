@@ -286,6 +286,22 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 - **Limite:** o mesmo da entrada anterior — um programa com a conta do usuário pode ler a senha do canal; o que
   muda é que deixou de ser uma porta aberta para qualquer processo.
 
+### 05/12/2026 — Alerta de prompt injection (`injection.py`, `tests/test_injection.py`)
+
+- Detecta, sem IA: texto escondido do original **que chegou ao resultado** (PDF: branco fora de formas
+  coloridas/imagens, < 1,5 pt, fora da página; Word: `vanish`, branco sem sombreado, < 2 pt; HTML: `hidden`,
+  `display:none`, `visibility:hidden`, `font-size:0`, `opacity:0`, branco, fora da tela — `script`/`style` não
+  contam); frases que falam com a IA (pt/en/es); “tags” Unicode (decodificadas no aviso), controles de direção,
+  ≥ 3 caracteres de largura zero (o ZWJ dos emojis não conta).
+- Alarmes falsos: primeira versão deu 7 em 110 documentos reais (texto branco em figuras, legendas ocultas de
+  sites, “use the function”). Ajustes: branco sobre qualquer forma colorida é visível; trecho escondido curto só
+  conta se tiver palavras de quem fala com IA; frases mais específicas. Resultado: 0 em 110.
+- Expressões regulares só com quantificadores limitados; texto preparado (50 mil repetições) < 0,3 s (teste).
+- O alerta nunca derruba a conversão; `strip_hidden` é opcional (o arquivo sai completo por padrão).
+- O MCP põe o aviso em inglês no começo do `convert_document` e como `injection_alert` em sumário, seção, busca
+  e pedaços; as instruções do servidor, o manual e a skill mandam a IA não seguir o documento e avisar o usuário.
+- Limite: pega truques conhecidos; ordem escrita como texto normal e visível não é detectável por regras.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

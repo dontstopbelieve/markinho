@@ -53,6 +53,7 @@ class NavDoc:
     coverage: float | None = None
     anonymized: bool = False
     warnings: list[str] = field(default_factory=list)
+    alert: dict[str, Any] | None = None            # injection.InjectionReport.to_dict() (possível manipulação)
 
     @property
     def tokens(self) -> int:
@@ -144,6 +145,8 @@ def outline(doc: NavDoc, max_sections: int = MAX_SECTIONS) -> dict[str, Any]:
         out["text_coverage_percent"] = doc.coverage
     if len(shown) < len(secs):
         out["note"] = f"Only {len(shown)} of {len(secs)} sections listed (levels 1-2)."
+    if doc.alert:
+        out = {"injection_alert": doc.alert, **out}
     out["anonymized"] = doc.anonymized
     if doc.warnings:
         out["warnings"] = doc.warnings
@@ -166,6 +169,8 @@ def read(doc: NavDoc, sid: str, subsections: bool = True, max_tokens: int = 8000
         out["pages"] = f"{pages[0]}-{pages[-1]}" if len(pages) > 1 else str(pages[0])
     if part < len(pieces):
         out["next"] = f"read_section(id={sec.id!r}, part={part + 1})"
+    if doc.alert:                                   # vale em toda leitura: a IA pode pular o sumário
+        out["injection_alert"] = doc.alert["warning"]
     return out
 
 
@@ -234,8 +239,11 @@ def search(doc: NavDoc, query: str, max_results: int = 10, context_chars: int = 
         if doc.line_pages[line]:
             r["page"] = doc.line_pages[line]
         results.append(r)
-    return {"query": query, "total": len(hits), "results": results,
-            "tip": "Open a result with read_section(section)." if results else "No passage found; try other words."}
+    out = {"query": query, "total": len(hits), "results": results,
+           "tip": "Open a result with read_section(section)." if results else "No passage found; try other words."}
+    if doc.alert:
+        out["injection_alert"] = doc.alert["warning"]
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -277,5 +285,8 @@ def from_result(result, source: str) -> NavDoc:
     rep = getattr(result, "anon_report", None)
     if rep is not None and rep.residual:
         warn.append(rep.residual_summary())
-    return build(result.markdown, source, pages if isinstance(pages, int) else None,
-                 cov.percent if cov is not None else None, rep is not None, warn)
+    doc = build(result.markdown, source, pages if isinstance(pages, int) else None,
+                cov.percent if cov is not None else None, rep is not None, warn)
+    inj = getattr(result, "injection", None)
+    doc.alert = inj.to_dict() if inj is not None and inj.alert else None
+    return doc

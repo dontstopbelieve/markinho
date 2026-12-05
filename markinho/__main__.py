@@ -61,6 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--describe", nargs="?", const="", default=None, metavar="MODELO",
                     help=tr("descreve as imagens com IA local (Ollama); MODELO opcional, ex.: qwen2.5vl:3b"))
     ap.add_argument("--no-fix", action="store_true", help=tr("não corrigir caracteres"))
+    ap.add_argument("--tirar-escondido", action="store_true",
+                    help=tr("tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os "
+                            "caracteres invisíveis — possíveis ordens para IA (o alerta aparece sempre)"))
     ap.add_argument("--limpar", action="store_true",
                     help=tr("PDF: tirar cabeçalhos, rodapés, números de página e carimbos que se repetem (o padrão é "
                          "manter o arquivo completo)"))
@@ -346,7 +349,7 @@ def cli(argv: list[str]) -> int:
         preset_engine, preset_opts, preset_images = resolve(args.modo)
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
-                           coverage=not args.no_coverage)
+                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido)
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 

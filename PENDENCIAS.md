@@ -233,7 +233,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       variáveis só restringem, pastas do Markinho bloqueadas, terminal só aceita pacote oficial, regra nos textos
       para IA. Quem atualizar de versão antiga vê o aviso uma vez e precisa salvar as pastas de novo.
       (6) **Nenhuma ordem de fora**: MCP sem `overwrite` (grava `nome (2)`), servidor ignora variáveis de modelos,
-      canal da instância única com senha e confirmação, teste de documento hostil. Depois: API interna (localhost) só se houver pedido.
+      canal da instância única com senha e confirmação, teste de documento hostil.
+      (7) **Alerta de prompt injection** (`injection.py`): texto escondido (PDF/Word/HTML), frases pt/en/es,
+      caracteres invisíveis; aviso na janela, `--json` e MCP; opção de tirar (desligada). 0 alarmes falsos em 110
+      documentos reais. Depois, se valer: PPTX/XLSX/ODT, texto atrás de imagens no PDF. Depois: API interna (localhost) só se houver pedido.
 
 ## Decidido / feito em 13/11/2026
 

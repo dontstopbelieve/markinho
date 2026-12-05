@@ -43,6 +43,9 @@ class JsonReport:
             entry["coverage"] = {"percent": cov.percent, "words": cov.words, "found": cov.found, "unit": cov.unit,
                                  "missing": [{"page": p, "text": t} for p, t in cov.missing],
                                  "set_aside": dict(cov.set_aside), "pages_without_text": list(cov.pages_without_text)}
+        inj = getattr(res, "injection", None)
+        if inj is not None and inj.alert:
+            entry["injection_alert"] = inj.to_dict()
         if res.anon_report is not None:
             entry["anonymized"] = {"replaced": dict(res.anon_report.counts),
                                    "still_identifying": dict(res.anon_report.residual)}

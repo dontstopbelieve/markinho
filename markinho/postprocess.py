@@ -33,6 +33,8 @@ class OutputOptions:
     ollama_url: str = "http://localhost:11434"
     anon: Any = None                  # anonymize.AnonOptions (None = não anonimizar)
     coverage: bool = True             # medir quanto do texto do original está no resultado (coverage.py)
+    injection: bool = True            # alerta de texto que tenta dar ordens à IA (injection.py)
+    strip_hidden: bool = False        # tirar do resultado o texto escondido e os caracteres invisíveis
     extra: dict[str, Any] = field(default_factory=dict)
 
     LABELS = {"images": IMAGE_MODES, "profile": PROFILES}
