@@ -28,10 +28,6 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/demo_en.gif" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
-</p>
-
-<p align="center">
   <b>Drop a file → get clean text → check it against the original → hide personal data → save, copy or export.</b><br>
   <a href="https://dontstopbelieve.github.io/markinho/">Website</a> ·
   <a href="#installation">Install</a> ·
@@ -77,6 +73,10 @@
     to a Word file in the Brazilian ABNT standard.
 - 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice,
   RTF, HTML, EPUB, images… Simple mode with 4 big buttons, or Full mode with every option.
+
+<p align="center">
+  <img src="docs/img/demo_en.gif" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
+</p>
 
 ---
 
@@ -836,10 +836,6 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 
 # Versão em português
 
-<p align="center">
-  <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
-</p>
-
 <p align="center"><b>Solte o arquivo → texto limpo → confira com o original → esconda dados pessoais → salve, copie ou exporte.</b><br>
 <a href="https://dontstopbelieve.github.io/markinho/pt/">Site</a> · <a href="#instalação">Instalar</a> · <a href="#recursos-para-o-dia-a-dia">Recursos</a> · <a href="#anonimizar-dados-pessoais">Anonimizar</a> · <a href="#english">English</a></p>
 
@@ -876,6 +872,10 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
     **padrão ABNT**.
 - 📄 **90 tipos de arquivo** — PDF (digital e escaneado), Word, Excel, PowerPoint, .doc/.xls/.ppt antigos,
   LibreOffice, RTF, HTML, EPUB, imagens… Modo Simples com 4 botões grandes, ou Completo com todas as opções.
+
+<p align="center">
+  <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
+</p>
 
 ## O conversor para documentos sigilosos
 

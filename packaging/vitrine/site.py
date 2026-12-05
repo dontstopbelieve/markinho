@@ -632,13 +632,15 @@ def home_page(lang: str) -> str:
 <h1>{e(h['h1'])}</h1>
 <p class="lead">{h['lead']}</p>
 {cta(lang)}
-<img class="demo" src="{up}img/demo_{lang}.gif" alt="{e(h['h1'])}" width="1000">
 </div></section>
 <section id="privacy" class="band"><div class="wrap grid4">
 {''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['trust'])}
 </div></section>
 <section id="control"><div class="wrap grid3">
 {''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['more'])}
+</div></section>
+<section class="demo-sec"><div class="wrap">
+<img class="demo" src="{up}img/demo_{lang}.gif" alt="{e(h['h1'])}" width="1000">
 </div></section>
 <section id="unique"><div class="wrap">
 <h2>{e(h['unique_h'])}</h2>
@@ -717,7 +719,7 @@ padding:14px 26px;border-radius:10px;border:2px solid var(--brand)}
 .lead b{color:var(--fg)}.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .muted{color:var(--muted)}.small{font-size:14px}
 .demo,.shot{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.15)}
-.demo{margin-top:28px}
+.demo{margin-top:0}.demo-sec{text-align:center;padding-top:8px}
 section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0 20px}
 .grid3,.grid4{display:grid;gap:18px}.grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .grid4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
