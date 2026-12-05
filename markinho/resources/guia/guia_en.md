@@ -98,13 +98,14 @@ processor and finishes large batches and scans sooner. In **Custom** you choose 
   original follows to the right page. Great for checking a table or a number.
 - **Text coverage** (Tools › Text coverage…): when the original carries its text inside (digital PDF, Word,
   PowerPoint, spreadsheets), Markinho shows how many of its words appeared in the result — for example **98.7%** —
-  and lists the passages that were missing, with the page. **Note:** Markinho removes **on purpose** page numbers,
-  repeated headers and footers, PJe/SEI stamps and signatures and side strips; these are left out of the count and
-  shown separately, but formulas, character corrections and words glued together in the original can still lower
-  the score without a real error. **Want everything, with nothing removed?** Click **Keep everything and convert
-  again** in the same window (or, in Settings › Engine, turn off “remove repeated headers/footers” and “remove
-  electronic signature stamps”): that text goes back into the result and counts in the score. And the score does not see reordered text or broken tables. **It is an aid:
-  always keep checking your document.** For scans, see the OCR confidence warning.
+  and lists the passages that were missing, with the page. **By default the file comes out complete:** headers,
+  footers, page numbers and stamps stay and count in the score. If you prefer to remove them (good for continuous
+  reading or for sending to an AI), click **Remove repeated parts and convert again** in the same window or, in
+  Settings › Engine, turn on “remove repeated headers/footers” and “remove electronic signature stamps”. What was
+  removed **on purpose** is then left out of the count and shown separately — this changes the score; **Keep
+  everything and convert again** brings it all back. Formulas, character corrections and words glued together in
+  the original can still lower the score without a real error, and the score does not see reordered text or broken
+  tables. **It is an aid: always keep checking your document.** For scans, see the OCR confidence warning.
 - **Preview**: shows the text already formatted (headings, bold, tables), as it will look.
 - **Outline**: lists the document headings; click one to jump to it.
 - **Fixes**: shows what Markinho fixed by itself (swapped accents, letters stuck together…).

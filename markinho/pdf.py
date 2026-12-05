@@ -976,7 +976,7 @@ def _layout_pdf(path: Path) -> str:
     m_top = float(option("pdf_margin_top", 0) or 0) / 100
     m_bot = float(option("pdf_margin_bottom", 0) or 0) / 100
     want_images = sink is not None and sink.enabled
-    strip_stamps = option("pdf_strip_stamps", True)
+    strip_stamps = option("pdf_strip_stamps", False)
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
     empty_pages: list[int] = []
@@ -1104,7 +1104,7 @@ def _layout_pdf(path: Path) -> str:
                     empty_pages.append(i + 1)
             for b in blocks:
                 b["margin"] = b["top"] < H * 0.08 or b["bottom"] > H * 0.92
-            if option("pdf_strip_headers", True):
+            if option("pdf_strip_headers", False):
                 blocks = strip_page_furniture(blocks, H)
             if strip_stamps:
                 kept = [b for b in blocks if not (b["kind"] == "line" and _is_stamp(b["text"])
@@ -1155,7 +1155,7 @@ def _layout_pdf(path: Path) -> str:
         warn(tr('Carimbos/assinaturas eletrônicas repetidos (PJe, SEI…) removidos em {0} página(s).').format(len(stamps)),
              info=True)
 
-    if option("pdf_strip_headers", True):
+    if option("pdf_strip_headers", False):
         rep = repeated_lines([[b["text"] for b in bl if b["kind"] == "line" and b["margin"]] for _, bl in pages],
                              edge=10)
         if rep:
@@ -1252,7 +1252,7 @@ def _basic_pdf(path: Path) -> str:
             raise ConversionError(tr("PDF protegido por senha.")) from exc
     idx = parse_pages(option("pages", ""), len(reader.pages))
     texts = [(i, (reader.pages[i].extract_text() or "").strip()) for i in idx]
-    rep = repeated_lines([t.splitlines() for _, t in texts]) if option("pdf_strip_headers", True) else set()
+    rep = repeated_lines([t.splitlines() for _, t in texts]) if option("pdf_strip_headers", False) else set()
     parts = [f"# {_title(reader.metadata.title if reader.metadata else None, path)}"]
     starts: list = []
     for i, text in texts:

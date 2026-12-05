@@ -43,7 +43,9 @@ def test_pdf_layout(tmp_path):
     pytest.importorskip("pdfplumber")
     from make_pdf import make_pdf
 
-    md = convert(make_pdf(tmp_path / "r.pdf"), "native").markdown
+    full = convert(make_pdf(tmp_path / "r.pdf"), "native").markdown
+    assert "Documento Interno" in full and "Página 2" in full              # padrão: o arquivo sai completo
+    md = convert(tmp_path / "r.pdf", "native", {"pdf_strip_headers": True}).markdown
     assert "# Relatório Anual de Vendas" in md
     assert "# Seção 2: Resultados" in md and "## Detalhes" in md
     assert "| Nordeste | 250 | 200 |" in md

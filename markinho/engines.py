@@ -113,8 +113,10 @@ class NativeEngine(Engine):
         Option("pdf_layout", tr("PDF: análise de layout (títulos, tabelas)"), "bool", True),
         Option("pdf_columns", tr("PDF: detectar várias colunas"), "bool", True,
                help=tr("Lê cada coluna inteira antes de passar para a próxima (artigos, jornais).")),
-        Option("pdf_strip_headers", tr("PDF: remover cabeçalhos/rodapés repetidos"), "bool", True),
-        Option("pdf_strip_stamps", tr("PDF: remover carimbos de assinatura eletrônica (PJe, SEI…)"), "bool", True,
+        Option("pdf_strip_headers", tr("PDF: remover cabeçalhos/rodapés repetidos"), "bool", False,
+               help=tr("Desligado (padrão), o arquivo sai completo. Ligado, tira cabeçalhos, rodapés e números de "
+                    "página que se repetem — bom para levar o texto para IA ou para leitura corrida.")),
+        Option("pdf_strip_stamps", tr("PDF: remover carimbos de assinatura eletrônica (PJe, SEI…)"), "bool", False,
                help=tr("Tira a faixa vertical “Assinado eletronicamente por…”, códigos verificadores e endereços de "
                     "conferência que se repetem nas margens de cada página.")),
         Option("pdf_margin_top", tr("PDF: ignorar topo da página (%)"), "int", 0,
@@ -289,6 +291,18 @@ class PandocEngine(Engine):
 # --------------------------------------------------------------------------- #
 # Docling
 # --------------------------------------------------------------------------- #
+def docling_layers(opts: dict) -> dict:
+    """Arquivo completo por padrão: o Docling guarda cabeçalho e rodapé à parte (“furniture”) e só os exporta
+    se pedirmos. Com a limpeza ligada, fica só o corpo (o jeito do próprio Docling)."""
+    if opts.get("pdf_strip_headers", False):
+        return {}
+    try:
+        from docling_core.types.doc import ContentLayer
+    except ImportError:
+        return {}
+    return {"included_content_layers": {ContentLayer.BODY, ContentLayer.FURNITURE}}
+
+
 class DoclingEngine(Engine):
     id = "docling"
     name = "Docling"
@@ -308,6 +322,9 @@ class DoclingEngine(Engine):
         Option("table_accurate", tr("Tabelas: modo preciso"), "bool", True),
         Option("formulas", tr("Reconhecer fórmulas (LaTeX)"), "bool", False),
         Option("code", tr("Reconhecer blocos de código"), "bool", False),
+        Option("pdf_strip_headers", tr("PDF: remover cabeçalhos/rodapés repetidos"), "bool", False,
+               help=tr("Desligado (padrão), o arquivo sai completo. Ligado, tira cabeçalhos, rodapés e números de "
+                    "página que se repetem — bom para levar o texto para IA ou para leitura corrida.")),
     ]
     _cache: dict[tuple, Any] = {}
     _lock = threading.Lock()
@@ -429,7 +446,7 @@ class DoclingEngine(Engine):
             from docling_core.types.doc import ImageRefMode
 
             mode = ImageRefMode.EMBEDDED if opts.get("_extract_images") else ImageRefMode.PLACEHOLDER
-            md = doc.export_to_markdown(image_mode=mode)
+            md = doc.export_to_markdown(image_mode=mode, **docling_layers(opts))
         except Exception:  # noqa: BLE001
             md = doc.export_to_markdown()
         if math:

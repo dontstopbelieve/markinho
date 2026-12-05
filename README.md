@@ -67,11 +67,11 @@
   - **Formulas from digital PDFs to LaTeX without AI**, by reading the math fonts — on any laptop.
   - **Check against the original**: the PDF page follows the text as you read, side by side.
   - **Text coverage score**: shows how much of the original's text made it into the result and lists what is
-    missing — things removed on purpose (page numbers, repeated headers, PJe/SEI stamps) are counted apart.
+    missing. The file comes out complete by default; if you choose to remove headers or stamps, they are counted apart.
   - **Right-click "Convert to Markdown here"** on Windows, without opening the window.
   - **Tables only → Excel** with real numbers (ready to sum) and merged cells.
   - **Local MCP server that only sees the folders you allow**, and **export as a skill** for Claude Code.
-  - **Cleans court and government PDFs** (the PJe/SEI electronic-signature strip and verification codes) and exports
+  - **Can clean court and government PDFs**, if you want (the PJe/SEI electronic-signature strip and verification codes) and exports
     to a Word file in the Brazilian ABNT standard.
 - 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice,
   RTF, HTML, EPUB, images… Simple mode with 4 big buttons, or Full mode with every option.
@@ -127,7 +127,7 @@ improvements). The COMPLETE edition, with a layout AI running on your own comput
 | Test category | STANDARD | COMPLETE |
 |---|:---:|:---:|
 | Not losing text (baseline) | 99.5% | — |
-| Headers and footers | 79.2% | 90.8% |
+| Headers and footers (cleaning turned on) | 79.2% | 90.8% |
 | Small print | 74.0% | 67.6% |
 | Multiple columns | 59.0% | 75.2% |
 | Tables | 46.3% | 68.4% |
@@ -279,7 +279,7 @@ python run.py
 | **Copy for AI** | **For AI** button (Ctrl+Alt+C): lean text (no images or comments), a *token* count and splitting into parts that fit ChatGPT, Claude or Gemini — each part tells the assistant to wait for the last one |
 | **Tables only → Excel** | **Export** > "Excel — tables only" (or CSV): pulls every table out of the document (PDF, Word, web page…) into a spreadsheet — one sheet per table plus an **Index** sheet with the title (the "Table 3 – …" caption or the section title) and the page. Numbers become real numbers ("1,234.56", "12.5%", "R$ 10.00"), codes with leading zeros stay as text, merged cells stay merged. In the terminal: `markinho report.pdf -t xlsx -o tables.xlsx` |
 | **Word in the ABNT standard** | **Export** > DOCX > Word template: **ABNT** (Brazilian academic standard) — Times New Roman 12, 3/2 cm margins, 1.5 spacing, paragraph indent, indented long quotes, numbered sections and page numbers |
-| **PDFs from courts and public agencies** | Removes the vertical "Electronically signed by…" strip, verification codes and checking addresses from Brazilian court systems (PJe, SEI, eproc, e-SAJ) — and the side strip of arXiv papers. Can be turned off in the Native engine options |
+| **PDFs from courts and public agencies** | Removes the vertical "Electronically signed by…" strip, verification codes and checking addresses from Brazilian court systems (PJe, SEI, eproc, e-SAJ) — and the side strip of arXiv papers. **Off by default** (the file comes out complete): turn it on in the Native engine options, with the button in Tools › Text coverage or with `--limpar` |
 | **Pages to review** | When OCR has low confidence or a page ends up without text, a yellow bar lists the pages; click one to see the original side by side |
 | **Resume interrupted batches** | Closed or crashed halfway? On opening, Markinho offers to continue where it stopped; right-click, watched folder and terminal skip what is already done. See [Resume interrupted batches](#resume-interrupted-batches) |
 | **Progress and Stop** | Large PDFs show "page 12 of 80" in the list; **Stop** (Esc) stops at the next page |
@@ -315,7 +315,7 @@ This works for updating (3.0 → 3.1) and for moving up or down an edition (STAN
 | **Scans and screenshots** | Automatic **local OCR** on pages without text and on images (Tesseract, which keeps accents; or RapidOCR). Docling and Marker have their own OCR |
 | **Phone photos and poor copies** | Before OCR the image is cleaned: grayscale, automatic contrast, skewed pages straightened and sideways or upside-down pages rotated. In **Best quality** mode, Windows (STANDARD/COMPLETE) uses Tesseract's more accurate *best* models |
 | **Multiple columns** | The PDF reader finds the gap between columns and reads one whole column before the next |
-| **Headers and footers** | Removes lines repeated at the top/bottom of pages and/or crops a fixed margin (%) |
+| **Headers and footers** | **Kept by default** (the file comes out complete). If you want, removes lines repeated at the top/bottom of pages and page numbers (Native engine options or `--limpar`) and/or crops a fixed margin (%) |
 | **Code and formulas** | Text in a monospaced font becomes a code block with indentation preserved. Equations from Word, PowerPoint and LibreOffice become LaTeX (`$…$` and `$$…$$`) in every edition; before, they vanished. In digital PDFs, formulas are recognized from the math fonts, in every edition; large formulas and scanned ones: COMPLETE with the Formulas pack |
 | **Words stuck together** | PDFs generated by LaTeX (scientific papers) and newspapers use very narrow spaces; Markinho measures the gap against the letter size and splits words correctly |
 | **Garbled characters** | Fixes mojibake (`Ã§` → `ç`), stray accents, ligatures, hyphenation and more, with a before-and-after report |
@@ -572,12 +572,13 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   carries its text inside (digital PDF, Word, PowerPoint, spreadsheet text), Markinho compares its words with the
   result and shows a score — e.g. **98.7%** — plus the passages that did not appear, with the page (double-click to
   open it in the original). Below 97% it becomes a ⚠ warning and the pages go to the review list; the score also
-  goes to the batch report and to the `--json` output. **Things removed on purpose can change the score:** page
-  numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are left
-  out of the count when they are missing (and shown separately); formulas turned into LaTeX, character corrections
-  and words glued together in the original can still lower it without a real error. **Want everything?** The
-  **Keep everything and convert again** button in that window (or `--manter-tudo` in the terminal) keeps headers,
-  footers, page numbers and stamps in the result, and then they count like any other text. The score does not see
+  goes to the batch report and to the `--json` output. **By default nothing is removed:** headers, footers, page
+  numbers and stamps stay in the result and count like any other text. **If you choose to remove them** (the
+  **Remove repeated parts and convert again** button in that window, the Native engine options or `--limpar`),
+  page numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are
+  left out of the count when missing (and shown separately) — this changes the score; **Keep everything and convert
+  again** brings them back. Formulas turned into LaTeX, character corrections and words glued together in the
+  original can still lower it without a real error. The score does not see
   reordered paragraphs, broken tables or text inside images, and scans have no text to compare (use the OCR
   confidence warning). **It is an aid: always keep checking your document**, especially the parts that matter.
 - **Mode** (Settings panel): **Fast** (no OCR, layout or images — large batches), **Balanced** (default) or **Best
@@ -880,11 +881,11 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
   - **Fórmulas de PDF digital viram LaTeX sem IA**, pela leitura das fontes de matemática — em qualquer notebook.
   - **Confira com o original**: a página do PDF acompanha o texto enquanto você lê, lado a lado.
   - **Nota de cobertura do texto**: mostra quanto do texto do original chegou ao resultado e lista o que faltou —
-    o que é tirado de propósito (número de página, cabeçalho repetido, carimbo do PJe/SEI) é contado à parte.
+    o arquivo sai completo por padrão; se você escolher tirar cabeçalhos ou carimbos, eles são contados à parte.
   - **Botão direito “Converter para Markdown aqui”** no Windows, sem abrir a janela.
   - **Só as tabelas → Excel**, com números de verdade (dá para somar) e células mescladas.
   - **Servidor MCP local que só enxerga as pastas que você autorizar** e **exportação como skill** para o Claude Code.
-  - **Limpa PDFs do PJe e do SEI** (faixa de assinatura eletrônica e códigos de verificação) e exporta para Word no
+  - **Limpa PDFs do PJe e do SEI**, se você quiser (faixa de assinatura eletrônica e códigos de verificação) e exporta para Word no
     **padrão ABNT**.
 - 📄 **90 tipos de arquivo** — PDF (digital e escaneado), Word, Excel, PowerPoint, .doc/.xls/.ppt antigos,
   LibreOffice, RTF, HTML, EPUB, imagens… Modo Simples com 4 botões grandes, ou Completo com todas as opções.
@@ -934,7 +935,7 @@ COMPLETA, com IA de layout rodando no próprio computador, tirou **53,5%**.
 | Categoria do teste | PADRÃO | COMPLETA |
 |---|:---:|:---:|
 | Não perder texto (base) | 99,5% | — |
-| Cabeçalhos e rodapés | 79,2% | 90,8% |
+| Cabeçalhos e rodapés (com a limpeza ligada) | 79,2% | 90,8% |
 | Letra miúda | 74,0% | 67,6% |
 | Várias colunas | 59,0% | 75,2% |
 | Tabelas | 46,3% | 68,4% |
@@ -1088,7 +1089,7 @@ python run.py
 | **Copiar para IA** | Botão **Para IA** (Ctrl+Alt+C): texto enxuto (sem imagens e comentários), contagem de *tokens* e divisão em partes que cabem no ChatGPT, Claude ou Gemini — cada parte avisa o assistente para esperar a última |
 | **Só as tabelas → Excel** | **Exportar** > “Excel — só as tabelas” (ou CSV): tira todas as tabelas do documento (PDF, Word, página da web…) para uma planilha — uma aba por tabela e uma aba **Índice** com o título (a legenda “Tabela 3 – …” ou o título da seção) e a página. Números viram números de verdade (“1.234,56”, “12,5%”, “R$ 10,00”), códigos com zero à esquerda ficam como texto, células mescladas continuam mescladas. No terminal: `markinho relatorio.pdf -t xlsx -o tabelas.xlsx` |
 | **Word no padrão ABNT** | **Exportar** > DOCX > Modelo do Word: **ABNT** — Times New Roman 12, margens 3/2 cm, espaçamento 1,5, recuo de parágrafo, citações longas recuadas, seções numeradas e número de página |
-| **PDFs de tribunais e órgãos públicos** | Remove a faixa vertical “Assinado eletronicamente por…”, códigos verificadores e endereços de conferência do PJe, SEI, eproc, e-SAJ (também a faixa lateral dos artigos do arXiv). Pode ser desligado nas opções do motor Nativo |
+| **PDFs de tribunais e órgãos públicos** | Remove a faixa vertical “Assinado eletronicamente por…”, códigos verificadores e endereços de conferência do PJe, SEI, eproc, e-SAJ (também a faixa lateral dos artigos do arXiv). **Desligado por padrão** (o arquivo sai completo): ligue nas opções do motor Nativo, pelo botão em Ferramentas › Cobertura do texto ou com `--limpar` |
 | **Páginas a revisar** | Quando o OCR tem baixa confiança ou uma página fica sem texto, aparece uma faixa amarela com as páginas; clique numa delas para ver o original ao lado |
 | **Retomar lotes interrompidos** | Fechou ou travou no meio? Ao abrir, o Markinho oferece continuar de onde parou; botão direito, pasta monitorada e terminal pulam o que já está pronto. Veja [Retomar lotes interrompidos](#retomar-lotes-interrompidos) |
 | **Progresso e Parar** | PDFs grandes mostram “página 12 de 80” na lista; **Parar** (Esc) interrompe na próxima página |
@@ -1124,7 +1125,7 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **Escaneados e prints** | **OCR local** automático nas páginas sem texto e em imagens (Tesseract, que mantém os acentos; ou RapidOCR). Docling e Marker têm OCR próprio |
 | **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Windows (PADRÃO/COMPLETA) usa os modelos *best* do Tesseract, mais precisos |
 | **Várias colunas** | O leitor de PDF acha o espaço entre as colunas e lê uma coluna inteira antes da outra |
-| **Cabeçalhos e rodapés** | Remove linhas repetidas no topo/rodapé das páginas e/ou corta uma margem fixa (%) |
+| **Cabeçalhos e rodapés** | **Ficam por padrão** (o arquivo sai completo). Se você quiser, tira as linhas repetidas no topo/rodapé das páginas e os números de página (opções do motor Nativo ou `--limpar`) e/ou corta uma margem fixa (%) |
 | **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) em qualquer edição; antes, elas sumiam. Em PDF digital, fórmulas reconhecidas pelas fontes de matemática, em qualquer edição; fórmulas grandes e de escaneados: COMPLETA com o pacote Fórmulas |
 | **Palavras grudadas** | PDFs gerados pelo LaTeX (artigos científicos) e jornais usam espaços muito estreitos; o Markinho mede o espaço pelo tamanho da letra e separa as palavras certo |
 | **Caracteres trocados** | Correção de mojibake (`Ã§` → `ç`), acentos soltos, ligaduras, hifenização e mais, com relatório do antes e depois |
@@ -1397,12 +1398,13 @@ precisar de LaTeX), HTML e TXT.
   o original traz o texto dentro (PDF digital, Word, PowerPoint, textos das planilhas), o Markinho compara as
   palavras dele com as do resultado e mostra uma nota — ex.: **98,7%** — e os trechos que não apareceram, com a
   página (duplo clique abre no original). Abaixo de 97% vira aviso ⚠ e as páginas entram em “revise”; a nota vai
-  também para o relatório do lote e para a saída `--json`. **O que é tirado de propósito pode alterar a nota:**
-  números de página, cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e
-  faixas laterais ficam fora da conta quando não aparecem (e são mostrados à parte); fórmulas viradas em LaTeX,
-  correções de caracteres e palavras coladas no original ainda podem baixar a nota sem erro real. **Quer tudo?** O
-  botão **Manter tudo e converter de novo** dessa janela (ou `--manter-tudo` no terminal) deixa cabeçalhos,
-  rodapés, números de página e carimbos no resultado, e aí eles contam como qualquer texto. A nota não vê
+  também para o relatório do lote e para a saída `--json`. **Por padrão nada é tirado:** cabeçalhos, rodapés,
+  números de página e carimbos ficam no resultado e contam como qualquer texto. **Se você escolher tirá-los** (botão
+  **Tirar repetidos e converter de novo** dessa janela, opções do motor Nativo ou `--limpar`), números de página,
+  cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e faixas laterais
+  ficam fora da conta quando não aparecem (e são mostrados à parte) — isso altera a nota; **Manter tudo e
+  converter de novo** traz tudo de volta. Fórmulas viradas em LaTeX, correções de caracteres e palavras coladas no
+  original ainda podem baixar a nota sem erro real. A nota não vê
   parágrafos fora de ordem, tabelas desmontadas nem texto dentro de imagens, e escaneados não têm texto para
   comparar (use o aviso de confiança do OCR). **É uma ajuda: mantenha sempre a conferência do seu documento**,
   principalmente nos trechos importantes.

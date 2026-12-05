@@ -32,13 +32,13 @@ PRESETS: dict[str, Preset] = {p.id: p for p in (
     Preset("rapido", tr("Rápido"), tr("O mais rápido, para muitos arquivos digitais. Não lê escaneados e não traz "
            "imagens; em PDFs sai texto corrido, sem títulos."),
            "auto",
-           {"native": {"ocr": "off", "pdf_layout": False, "pdf_columns": False, "pdf_strip_headers": True,
+           {"native": {"ocr": "off", "pdf_layout": False, "pdf_columns": False,
                        "tables_html": True}},
            images="none"),
     Preset("equilibrado", tr("Equilibrado (padrão)"), tr("Bom para a maioria dos documentos: títulos, colunas, tabelas, "
            "imagens e leitura de páginas escaneadas."),
            "auto",
-           {"native": {"ocr": "auto", "pdf_layout": True, "pdf_columns": True, "pdf_strip_headers": True,
+           {"native": {"ocr": "auto", "pdf_layout": True, "pdf_columns": True,
                        "tables_html": True}},
            images="folder"),
     Preset("qualidade", tr("Máxima qualidade"), tr("Mais lento, para PDFs difíceis: tabelas complicadas, fórmulas e "
@@ -47,7 +47,7 @@ PRESETS: dict[str, Preset] = {p.id: p for p in (
            {"docling": {"ocr": True, "tables": True, "table_accurate": True, "formulas": True, "code": True},
             # sem o Docling: OCR só nas páginas sem texto, com os modelos mais precisos. Forçar OCR em PDF
             # digital piora o resultado (perde tamanhos de fonte, títulos e negrito).
-            "native": {"ocr": "auto", "ocr_model": "best", "pdf_layout": True, "pdf_columns": True, "pdf_strip_headers": True,
+            "native": {"ocr": "auto", "ocr_model": "best", "pdf_layout": True, "pdf_columns": True,
                        "tables_html": True}},
            images="folder"),
 )}

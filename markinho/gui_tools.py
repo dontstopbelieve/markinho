@@ -1666,14 +1666,14 @@ class CompareDialog(QDialog):
 class CoverageDialog(QDialog):
     """Quanto do texto do original está no resultado, o que faltou e como ler a nota."""
 
-    def __init__(self, parent, cov, name: str, go_to_page=None, keep_all=None):
+    def __init__(self, parent, cov, name: str, go_to_page=None, set_cleaning=None):
         from .coverage import percent_text, reason_label
 
         super().__init__(parent)
         self.setWindowTitle(tr("Cobertura do texto"))
         self.resize(640, 600)
         self.go_to_page = go_to_page
-        self.keep_btn = None
+        self.keep_btn = self.clean_btn = None
         lay = QVBoxLayout(self)
         color = "#b26a00" if cov.alert else "#2e7d32"
         lay.addWidget(QLabel(tr('<span style="font-size:20px;font-weight:600;color:{0}">{1}%</span> das palavras '
@@ -1685,7 +1685,7 @@ class CoverageDialog(QDialog):
                             sorted(cov.set_aside.items(), key=lambda kv: -kv[1]))
             lay.addWidget(_hint(tr("<b>Tirado de propósito e deixado fora da conta</b> (palavras):") +
                                 f"<ul style='margin:2px 0'>{items}</ul>"))
-            if keep_all is not None and cov.unit == "page":
+            if set_cleaning is not None and cov.unit == "page":
                 row = QHBoxLayout()
                 row.addWidget(_hint(tr("Precisa desse texto também? Ele volta para o resultado e passa a contar na "
                                        "nota.")), 1)
@@ -1693,9 +1693,20 @@ class CoverageDialog(QDialog):
                 self.keep_btn.setToolTip(tr("Desliga “remover cabeçalhos/rodapés repetidos” e “remover carimbos de "
                                             "assinatura eletrônica” (Configurações › Motor) e converte este "
                                             "documento outra vez. Vale para os próximos também."))
-                self.keep_btn.clicked.connect(lambda: (self.accept(), keep_all()))
+                self.keep_btn.clicked.connect(lambda: (self.accept(), set_cleaning(False)))
                 row.addWidget(self.keep_btn)
                 lay.addLayout(row)
+        elif set_cleaning is not None and cov.unit == "page":
+            row = QHBoxLayout()
+            row.addWidget(_hint(tr("O resultado está completo: cabeçalhos, rodapés e números de página ficaram. "
+                                   "Para leitura corrida ou IA, dá para tirá-los.")), 1)
+            self.clean_btn = QPushButton(tr("Tirar repetidos e converter de novo"))
+            self.clean_btn.setToolTip(tr("Liga “remover cabeçalhos/rodapés repetidos” e “remover carimbos de "
+                                         "assinatura eletrônica” (Configurações › Motor) e converte este documento "
+                                         "outra vez. Vale para os próximos também."))
+            self.clean_btn.clicked.connect(lambda: (self.accept(), set_cleaning(True)))
+            row.addWidget(self.clean_btn)
+            lay.addLayout(row)
         if cov.pages_without_text:
             pages = ", ".join(map(str, cov.pages_without_text[:30])) + ("…" if len(cov.pages_without_text) > 30 else "")
             lay.addWidget(_hint(tr("Página(s) sem texto dentro do arquivo (escaneadas ou só imagem): {0}. Para elas "

@@ -213,9 +213,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       texto girado ficam fora da conta. Alerta abaixo de 97%. Ferramentas › Cobertura do texto; relatório do lote;
       `--json`; desligável (`--no-coverage`, ~0,2 s por página de PDF). Textos avisam que a nota não substitui a
       conferência do documento.
-- [x] **Manter tudo**: quem precisa do texto tirado de propósito clica em “Manter tudo e converter de novo” na
-      janela da cobertura (desliga `pdf_strip_headers` e `pdf_strip_stamps`) ou usa `--manter-tudo`; aí esse texto
-      fica no resultado e conta normal na nota (`coverage.kept`).
+- [x] **Arquivo completo por padrão** (pedido do dono): `pdf_strip_headers` e `pdf_strip_stamps` agora começam
+      **desligados**; os modos não mexem mais neles. Quem quiser tirar cabeçalhos/rodapés/números de página/carimbos
+      liga nas opções do motor, no botão “Tirar repetidos e converter de novo” da janela da cobertura ou com
+      `--limpar`; “Manter tudo e converter de novo” desfaz. Configurações antigas: `gui.migrate_clean_default`
+      (uma vez). O que fica no resultado conta normal na nota (`coverage.kept`). Medições no olmOCR-bench
+      (categoria cabeçalhos/rodapés) devem rodar com `--limpar`.
 
 ## Decidido / feito em 13/11/2026
 

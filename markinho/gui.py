@@ -480,8 +480,17 @@ class _OllamaSignals(QObject):
     found = Signal(list, str)          # modelos, erro
 
 
-# opções do PDF que tiram texto de propósito; “Manter tudo” desliga as duas
-KEEP_ALL_OPTIONS = ("pdf_strip_headers", "pdf_strip_stamps")
+# opções do PDF que tiram texto de propósito (desligadas por padrão: o arquivo sai completo)
+CLEAN_OPTIONS = ("pdf_strip_headers", "pdf_strip_stamps")
+
+
+def migrate_clean_default(settings: QSettings) -> None:
+    """Até 05/12/2026 os modos gravavam a limpeza ligada; agora o padrão é o arquivo completo (uma vez só)."""
+    if settings.value("migr/arquivo_completo", False, type=bool):
+        return
+    for key in CLEAN_OPTIONS:
+        settings.remove(f"opt/native/{key}")
+    settings.setValue("migr/arquivo_completo", True)
 
 
 class SettingsPanel(QWidget):
@@ -496,6 +505,7 @@ class SettingsPanel(QWidget):
     def __init__(self, settings: QSettings):
         super().__init__()
         self.settings = settings
+        migrate_clean_default(settings)
         self._opt_widgets: dict[str, QWidget] = {}
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
@@ -877,10 +887,11 @@ class SettingsPanel(QWidget):
         self.engine_changed.emit()
 
     # --- modos ---
-    def keep_everything(self) -> None:
-        """Manter no resultado cabeçalhos, rodapés, números de página e carimbos do PDF (motor nativo)."""
-        for key in KEEP_ALL_OPTIONS:
-            self.settings.setValue(f"opt/native/{key}", False)
+    def set_cleaning(self, on: bool) -> None:
+        """Tirar (on) ou manter (off, o padrão) cabeçalhos, rodapés, números de página e carimbos do PDF."""
+        for key in CLEAN_OPTIONS:
+            self.settings.setValue(f"opt/native/{key}", on)
+        self.settings.setValue("opt/docling/pdf_strip_headers", on)        # Máxima qualidade (COMPLETA)
         self._set_custom()
         self._build_options()
 
@@ -3633,17 +3644,20 @@ class MainWindow(QMainWindow):
                 "ligada. Em escaneados e fotos, confira o aviso de confiança do OCR e use Ver original ao lado."))
             return
         CoverageDialog(self, cov, Path(e.path).name, lambda p: self._go_review_page(f"page:{p}"),
-                       keep_all=lambda: self._keep_everything(e.path)).exec()
+                       set_cleaning=lambda on: self._set_cleaning(e.path, on)).exec()
 
-    def _keep_everything(self, path: str) -> None:
-        """Botão “Manter tudo” da cobertura: desliga as limpezas de propósito e converte este documento de novo."""
-        self.panel.keep_everything()
+    def _set_cleaning(self, path: str, on: bool) -> None:
+        """Botões da cobertura: tirar ou manter cabeçalhos/rodapés/carimbos e converter este documento de novo."""
+        self.panel.set_cleaning(on)
         item = self._find(path)
         if item is not None:
             self.list.setCurrentItem(item)
             self.reconvert(False)
-        self.statusBar().showMessage(tr("Cabeçalhos, rodapés, números de página e carimbos agora ficam no "
-                                        "resultado (Configurações › Motor)."), 6000)
+        self.statusBar().showMessage(
+            tr("Cabeçalhos, rodapés, números de página e carimbos repetidos agora saem do resultado "
+               "(Configurações › Motor).") if on else
+            tr("Cabeçalhos, rodapés, números de página e carimbos agora ficam no resultado (Configurações › Motor)."),
+            6000)
 
     def guide(self) -> None:
         from .gui_tools import GuideDialog

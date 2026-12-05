@@ -173,7 +173,7 @@ def test_rodape_de_revista_e_numero_de_pagina_saem(tmp_path):
     c.setFont("Helvetica", 9)
     c.drawString(W / 2, 25, "45")
     c.save()
-    md = convert(target, "native").markdown
+    md = convert(target, "native", {"pdf_strip_headers": True}).markdown
     assert "Título do Artigo Científico" in md and "Linha 29 do corpo" in md
     assert "Revista Brasileira" not in md and "Please cite" not in md
     assert "\n45\n" not in f"\n{md}\n"

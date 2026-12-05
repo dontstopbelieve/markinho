@@ -244,12 +244,12 @@ def measure(pages: list[str], result_text: str, unit: str = "page", keep: frozen
 
 
 def kept(opts: dict | None) -> frozenset:
-    """O que o usuário mandou manter (opções do PDF desligadas): isso volta a contar como texto normal."""
+    """O que fica no resultado (limpezas do PDF desligadas, o padrão): isso conta como texto normal na nota."""
     opts = opts or {}
     out = set()
-    if not opts.get("pdf_strip_headers", True):
+    if not opts.get("pdf_strip_headers", False):
         out |= {PAGE_NUMBER, REPEATED}
-    if not opts.get("pdf_strip_stamps", True):
+    if not opts.get("pdf_strip_stamps", False):
         out |= {STAMP, ROTATED}
     return frozenset(out)
 
@@ -297,14 +297,14 @@ def caveats() -> str:
     return tr(
         "<b>Como ler esta nota.</b> Ela compara as palavras que estão dentro do arquivo original com as do "
         "resultado. É uma ajuda, não uma garantia.<br><br>"
-        "<b>O que o Markinho tira de propósito</b> e por isso pode mexer na nota: números de página, cabeçalhos e "
-        "rodapés que se repetem, carimbos e assinaturas eletrônicas do PJe/SEI, códigos de verificação e a faixa "
-        "lateral de artigos do arXiv. Quando eles não aparecem no resultado, ficam fora da conta e são mostrados à "
-        "parte. Também baixam a nota sem erro real: fórmulas convertidas em LaTeX, a correção de caracteres e "
+        "<b>Por padrão o arquivo sai completo.</b> Se você ligar a limpeza (botão <b>Tirar repetidos e converter "
+        "de novo</b> ou, em Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos de "
+        "assinatura eletrônica”), o Markinho tira de propósito números de página, cabeçalhos e rodapés que se "
+        "repetem, carimbos e assinaturas eletrônicas do PJe/SEI, códigos de verificação e a faixa lateral de "
+        "artigos do arXiv. Aí eles ficam fora da conta e são mostrados à parte; para tê-los de volta, use "
+        "<b>Manter tudo e converter de novo</b>.<br><br>"
+        "<b>O que baixa a nota sem erro real:</b> fórmulas convertidas em LaTeX, a correção de caracteres e "
         "palavras que o original guarda quebradas ou coladas.<br><br>"
-        "<b>Quer tudo, sem nada tirado?</b> Use o botão <b>Manter tudo e converter de novo</b> ou desligue, em "
-        "Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos de assinatura "
-        "eletrônica”. Aí esse texto fica no resultado e conta na nota como qualquer outro.<br><br>"
         "<b>O que a nota não vê:</b> parágrafos ou colunas fora de ordem, tabelas desmontadas, texto que estava "
         "dentro de imagens, gráficos e páginas escaneadas (para essas, veja o aviso de confiança do OCR).<br><br>"
         "<b>Mantenha sempre a conferência do seu documento</b>, principalmente nos trechos importantes: use "

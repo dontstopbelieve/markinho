@@ -91,7 +91,7 @@ markinho/
                    write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
   outline.py       títulos do Markdown (painel Sumário)
   coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
-                   propósito (nº de página, repetidos, carimbos, texto girado); alerta < 97% → review_pages
+                   propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%
   compare.py       comparar duas versões (parágrafos e palavras; relatório HTML)
   updates.py       lembrete de atualização sem internet (a cada 60 dias; data do build em resources/build-date.txt)
   feedback.py      Críticas e sugestões: links do GitHub (formulário + versão) e e-mail markinhoconverter@gmail.com
@@ -174,4 +174,6 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
   vai direto ao PP-OCR. Mudou a decisão? Confira no olmOCR-bench (letra miúda + escaneados) antes de juntar.
 - Fórmulas em PDF: use a linha de base das letras (`w["base"]`, de `return_chars`), não a caixa: a do CMSY vem
   deslocada e ≥/∀ caíam em outra linha. Índices pequenos se juntam à linha certa em `pdf._math_rows`.
+- PDF sai **completo por padrão** (decidido em 05/12/2026): `pdf_strip_headers`/`pdf_strip_stamps` desligados; limpeza
+  só se o usuário pedir (`--limpar`). No olmOCR-bench, meça com `--limpar` (a categoria de cabeçalhos cobra a retirada).
 - Console do Windows é cp1252: não imprima “→”/acentos sem `reconfigure` (já feito em build.py e __main__).

@@ -15,12 +15,12 @@ from make_pdf import make_pdf, make_pje_pdf, make_scanned_pdf  # noqa: E402
 
 def test_pje_stamps_removed(tmp_path):
     pdf = make_pje_pdf(tmp_path / "processo.pdf")
-    md = convert(pdf, "native").markdown
+    md = convert(pdf, "native", {"pdf_strip_headers": True, "pdf_strip_stamps": True}).markdown
     assert "parágrafo 12" in md and "SENTENÇA" in md
     assert "Assinado eletronicamente" not in md and "Num. 98765" not in md and "pje.tjxx" not in md
-    r = convert(pdf, "native")
+    r = convert(pdf, "native", {"pdf_strip_headers": True, "pdf_strip_stamps": True})
     assert any("Carimbos" in w for w in r.warnings)
-    kept = convert(pdf, "native", {"pdf_strip_stamps": False, "pdf_strip_headers": False}).markdown
+    kept = convert(pdf, "native").markdown                                  # padrão: nada tirado
     assert "Num. 98765" in kept
 
 

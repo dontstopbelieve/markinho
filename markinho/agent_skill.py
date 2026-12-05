@@ -90,9 +90,10 @@ Exit code: 0 = all files ok, 1 = at least one failed, 2 = wrong options.
 Decide by the fields (`status`, `review_pages`, `error`), not by the wording of `warnings` (it follows the
 program language). If `review_pages` is not empty, tell the user which pages to check (weak OCR, no text…).
 `coverage.percent` = how much of the original's text reached the Markdown (below 97 → show `coverage.missing`).
-Headers, footers, page numbers and stamps removed on purpose are not counted (`set_aside`); the score does not
+By default nothing is removed (headers, footers, page numbers and stamps stay). With `--limpar` they are removed
+and, when missing, not counted (`set_aside`). The score does not
 see images, table order or wrong-but-present text, so the user should still review the document.
-If the user wants that removed text too (headers, footers, page numbers, stamps), add `--manter-tudo`.
+Use `--limpar` only if the user wants clean continuous text (e.g. for an AI) without headers, footers and stamps.
 
 Quality modes: `--modo rapido` (fast, no OCR), `--modo equilibrado` (default), `--modo qualidade`
 (AI layout engine, if the COMPLETA edition is installed — slower, better for complex tables).

@@ -87,12 +87,12 @@ HOME = {
                     "laptop."),
                    ("Page follows the text", "The original PDF scrolls along with the converted text, side by side."),
                    ("Text coverage score", "Shows how much of the original's text reached the result and what is missing. "
-                    "Things removed on purpose — page numbers, repeated headers, PJe/SEI stamps — are counted apart. "
+                    "The file comes out complete; if you choose to remove headers and stamps, they are counted apart. "
                     "An aid: always check your document."),
                    ("A guarded MCP server", "AI assistants convert files through Markinho, but only see the folders "
                     "you allow. Export any document as a skill for Claude Code."),
-                   ("Court and government PDFs", "Removes the PJe/SEI electronic-signature strip and verification "
-                    "codes; exports to Word in the Brazilian ABNT standard.")],
+                   ("Court and government PDFs", "Removes, if you want, the PJe/SEI electronic-signature strip and "
+                    "verification codes; exports to Word in the Brazilian ABNT standard.")],
         "features_h": "Everything you need to turn documents into text",
         "features": [
             ("90 file types", "PDF, Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice, RTF, HTML, EPUB, "
@@ -171,13 +171,13 @@ HOME = {
                    ("Fórmulas sem IA", "Equações de PDF digital viram LaTeX pela leitura das fontes de matemática, em "
                     "qualquer notebook."),
                    ("A página acompanha o texto", "O PDF original rola junto com o texto convertido, lado a lado."),
-                   ("Nota de cobertura do texto", "Mostra quanto do texto do original chegou ao resultado e o que faltou. O que "
-                    "é tirado de propósito — número de página, cabeçalho repetido, carimbo do PJe/SEI — é contado à "
-                    "parte. Uma ajuda: confira sempre o seu documento."),
+                   ("Nota de cobertura do texto", "Mostra quanto do texto do original chegou ao resultado e o que faltou. O "
+                    "arquivo sai completo; se você escolher tirar cabeçalhos e carimbos, eles são contados à parte. "
+                    "Uma ajuda: confira sempre o seu documento."),
                    ("Servidor MCP com tranca", "Assistentes de IA convertem arquivos pelo Markinho, mas só enxergam "
                     "as pastas que você autorizar. Exporte qualquer documento como skill para o Claude Code."),
-                   ("PDFs do PJe e do SEI", "Tira a faixa de assinatura eletrônica e os códigos de verificação; "
-                    "exporta para Word no padrão ABNT.")],
+                   ("PDFs do PJe e do SEI", "Tira, se você quiser, a faixa de assinatura eletrônica e os códigos "
+                    "de verificação; exporta para Word no padrão ABNT.")],
         "features_h": "Tudo para transformar documentos em texto",
         "features": [
             ("90 tipos de arquivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antigos, LibreOffice, RTF, HTML, "
@@ -216,8 +216,8 @@ HOME = {
              "plano pago. Doação por Pix é opcional."),
             ("Precisa de internet?", "Não. Tudo é processado no seu computador, e os testes de conversão rodam numa máquina sem "
              "rede nenhuma. O Markinho não tem função de envio de documentos."),
-            ("Serve para processos do PJe e do SEI?", "Sim. Ele tira a faixa “Assinado eletronicamente por…”, os "
-             "códigos verificadores e os endereços de conferência, e esconde CPF, nomes e endereços se você pedir."),
+            ("Serve para processos do PJe e do SEI?", "Sim. Se você ligar a limpeza, ele tira a faixa “Assinado "
+             "eletronicamente por…”, os códigos verificadores e os endereços de conferência, e esconde CPF, nomes e endereços se você pedir."),
             ("O Windows avisou “O Windows protegeu o computador”. É seguro?", "Os instaladores ainda não têm "
              "assinatura digital (que é paga). Clique em “Mais informações” › “Executar assim mesmo”. O código é "
              "público."),
@@ -260,13 +260,13 @@ HOME = {
                     "matemáticas, en cualquier portátil."),
                    ("La página sigue al texto", "El PDF original se desplaza junto con el texto convertido, lado a "
                     "lado."),
-                   ("Nota de cobertura del texto", "Muestra cuánto del texto del original llegó al resultado y qué faltó. Lo "
-                    "que se quita a propósito — número de página, encabezado repetido, sello del PJe/SEI — se cuenta "
-                    "aparte. Una ayuda: revise siempre su documento."),
+                   ("Nota de cobertura del texto", "Muestra cuánto del texto del original llegó al resultado y qué faltó. El "
+                    "archivo sale completo; si elige quitar encabezados y sellos, se cuentan aparte. "
+                    "Una ayuda: revise siempre su documento."),
                    ("Servidor MCP con candado", "Los asistentes de IA convierten archivos con Markinho, pero solo ven "
                     "las carpetas que usted autorice. Exporte cualquier documento como skill para Claude Code."),
-                   ("PDF judiciales de Brasil", "Quita la franja de firma electrónica y los códigos de verificación "
-                    "del PJe/SEI; exporta a Word con la norma ABNT.")],
+                   ("PDF judiciales de Brasil", "Quita, si usted quiere, la franja de firma electrónica y los "
+                    "códigos de verificación del PJe/SEI; exporta a Word con la norma ABNT.")],
         "features_h": "Todo para convertir documentos en texto",
         "features": [
             ("90 tipos de archivo", "PDF, Word, Excel, PowerPoint, .doc/.xls/.ppt antiguos, LibreOffice, RTF, HTML, "
