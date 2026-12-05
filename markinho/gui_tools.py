@@ -1807,100 +1807,154 @@ def alert_kind_label(kind: str) -> str:
 
 
 class InjectionPanel(QFrame):
-    """Faixa vermelha: com alerta, a conversão do arquivo para até o usuário decidir (tirar ou manter os trechos).
-    Depois de decidir, fica uma linha lembrando a decisão, com a opção de trocar."""
+    """Faixa vermelha: com alerta, a conversão do arquivo para até o usuário decidir. Cada alerta tem o seu
+    “Ignorar este alerta”; embaixo, “Tirar os trechos e continuar” (tira os que não foram ignorados) e “Ignorar
+    todos os alertas e continuar”. Depois de decidir, fica uma linha lembrando a decisão, com a opção de trocar."""
 
     STYLE = ("QFrame#injectionPanel{background:#c62828; border-radius:6px;}"
              "QFrame#injectionPanel QLabel{color:#ffffff; background:transparent;}"
+             "QFrame#injectionPanel QWidget#alertRows{background:transparent;}"
              "QFrame#injectionPanel QPushButton{background:#ffffff; color:#b71c1c; border:none; border-radius:4px;"
              " padding:5px 12px; font-weight:600;}"
-             "QFrame#injectionPanel QPushButton:hover{background:#ffe5e5;}")
+             "QFrame#injectionPanel QPushButton:hover{background:#ffe5e5;}"
+             "QFrame#injectionPanel QPushButton#ignoreOne{background:transparent; color:#ffffff;"
+             " border:1px solid #ffffff; padding:2px 8px; font-weight:500;}"
+             "QFrame#injectionPanel QPushButton#ignoreOne:hover{background:#d84343;}")
+    MAX_ROWS = 8          # alertas à vista; ignorando um, aparece o próximo
 
-    def __init__(self, on_decide, on_page=None, parent=None):
+    def __init__(self, on_decide, on_page=None, parent=None, on_ignore=None):
         super().__init__(parent)
-        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
         self.setObjectName("injectionPanel")
         self.setStyleSheet(self.STYLE)
-        self.on_decide, self.on_page = on_decide, on_page
+        self.on_decide, self.on_page, self.on_ignore = on_decide, on_page, on_ignore
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 8, 12, 8)
         self.title = QLabel()
         self.title.setWordWrap(True)
         self.title.setTextFormat(Qt.RichText)
+        lay.addWidget(self.title)
+        self.rows = QWidget()
+        self.rows.setObjectName("alertRows")
+        self.rows_lay = QVBoxLayout(self.rows)
+        self.rows_lay.setContentsMargins(0, 0, 0, 0)
+        self.rows_lay.setSpacing(3)
+        lay.addWidget(self.rows)
         self.body = QLabel()
         self.body.setWordWrap(True)
         self.body.setTextFormat(Qt.RichText)
-        self.body.linkActivated.connect(self._link)
-        lay.addWidget(self.title)
         lay.addWidget(self.body)
         row = QHBoxLayout()
         self.strip_btn = QPushButton(tr("Tirar os trechos e continuar"))
         self.strip_btn.setToolTip(tr("Tira do resultado o texto escondido, os caracteres invisíveis e os parágrafos "
                                      "com frases ou links suspeitos"))
-        self.keep_btn = QPushButton(tr("Manter tudo e continuar"))
+        self.keep_btn = QPushButton(tr("Ignorar todos os alertas e continuar"))
         self.keep_btn.setToolTip(tr("Você conferiu e o trecho pode ficar (por exemplo, um alarme falso)"))
+        self.review_btn = QPushButton(tr("Rever os alertas"))
+        self.review_btn.setToolTip(tr("Volta a mostrar cada alerta para decidir de novo"))
         self.page_btn = QPushButton(tr("Ver no original"))
         self.strip_btn.clicked.connect(lambda: self.on_decide("strip"))
         self.keep_btn.clicked.connect(lambda: self.on_decide("keep"))
+        self.review_btn.clicked.connect(lambda: self.on_decide("review"))
         self.page_btn.clicked.connect(lambda: self.on_page and self._pages and self.on_page(self._pages[0]))
-        for b in (self.strip_btn, self.keep_btn, self.page_btn):
+        for b in (self.strip_btn, self.keep_btn, self.review_btn, self.page_btn):
             b.setCursor(Qt.PointingHandCursor)
             row.addWidget(b)
         row.addStretch(1)
         lay.addLayout(row)
         self._pages: list[int] = []
+        self.ignore_btns: list = []
         self.setVisible(False)
 
     def _link(self, link: str) -> None:
         if link.startswith("page:") and self.on_page:
             self.on_page(int(link.split(":", 1)[1]))
 
+    def _clear_rows(self) -> None:
+        while self.rows_lay.count():
+            w = self.rows_lay.takeAt(0).widget()
+            if w is not None:
+                w.setParent(None)
+                w.deleteLater()
+        self.ignore_btns = []
+
+    def _add_row(self, f, key: str) -> None:
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
+
+        w = QWidget()
+        h = QHBoxLayout(w)
+        h.setContentsMargins(0, 0, 0, 0)
+        where = (f"<a style='color:#ffffff' href='page:{f.page}'>" + tr("Página {0}").format(f.page) + "</a> — "
+                 if f.page and self.on_page else (tr("Página {0}").format(f.page) + " — " if f.page else ""))
+        snip = f.detail[:140] + ("…" if len(f.detail) > 140 else "")
+        lab = QLabel(f"• {where}{html.escape(alert_kind_label(f.kind))}: “{html.escape(snip)}”")
+        lab.setWordWrap(True)
+        lab.setTextFormat(Qt.RichText)
+        lab.linkActivated.connect(self._link)
+        lab.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        h.addWidget(lab, 1, Qt.AlignVCenter)
+        b = QPushButton(tr("Ignorar este alerta"))
+        b.setObjectName("ignoreOne")
+        b.setCursor(Qt.PointingHandCursor)
+        b.setToolTip(tr("Alarme falso: este trecho fica no resultado"))
+        b.clicked.connect(lambda _=False, k=key: self.on_ignore and self.on_ignore(k))
+        b.setVisible(self.on_ignore is not None)
+        h.addWidget(b, 0, Qt.AlignVCenter)
+        self.ignore_btns.append(b)
+        self.rows_lay.addWidget(w)
+
     def show_for(self, result) -> None:
-        from .injection import KEEP, STRIP, needs_decision
+        from .injection import KEEP, STRIP, alert_groups, finding_key, needs_decision, pending_groups
 
         inj = getattr(result, "injection", None)
+        self._clear_rows()
         if result is None or inj is None or not inj.alert:
             self.setVisible(False)
             return
         self._pages = list(inj.pages)
-        pending = needs_decision(result)
-        if pending:
+        n_ignored = len(alert_groups(inj)) - len(pending_groups(result))
+        if needs_decision(result):
+            groups = pending_groups(result)
             self.title.setText("<b>" + html.escape(tr("⛔ Possível tentativa de manipular a IA que ler este texto. "
                                                       "A conversão deste arquivo está parada até você decidir."))
                                + "</b>")
+            for g in groups[:self.MAX_ROWS]:
+                self._add_row(g[0], finding_key(g[0]))
             lines = []
-            from .injection import _squash
-
-            hidden = [_squash(f.detail) for f in inj.findings if f.kind == "hidden"]
-            shown = [f for f in inj.findings
-                     if not (f.kind == "phrase" and any(_squash(f.detail) in h for h in hidden))]
-            for f in shown[:4]:
-                where = (f"<a style='color:#ffffff' href='page:{f.page}'>" + tr("Página {0}").format(f.page) + "</a> — "
-                         if f.page and self.on_page else (tr("Página {0}").format(f.page) + " — " if f.page else ""))
-                snip = f.detail[:140] + ("…" if len(f.detail) > 140 else "")
-                lines.append(f"• {where}{html.escape(alert_kind_label(f.kind))}: “{html.escape(snip)}”")
-            if len(shown) > 4:
-                lines.append(html.escape(tr("… e mais {0}").format(num(len(shown) - 4))))
+            if len(groups) > self.MAX_ROWS:
+                lines.append(html.escape(tr("… e mais {0} (aparecem conforme você decide os de cima)").format(
+                    num(len(groups) - self.MAX_ROWS))))
+            if n_ignored:
+                lines.append(html.escape(tr("{0} alerta(s) ignorado(s) por você.").format(num(n_ignored))))
             lines.append("<i>" + html.escape(tr("O Markinho não garante pegar todas as tentativas e também pode dar "
                                                 "alarme falso. Confira o trecho e decida: ele só vai para o resultado "
                                                 "com a sua autorização.")) + "</i>")
             self.body.setText("<br>".join(lines))
+            self.rows.setVisible(True)
             self.body.setVisible(True)
             self.strip_btn.setText(tr("Tirar os trechos e continuar"))
-            self.keep_btn.setText(tr("Manter tudo e continuar"))
+            self.keep_btn.setText(tr("Ignorar todos os alertas e continuar"))
             self.strip_btn.setVisible(True)
             self.keep_btn.setVisible(True)
+            self.review_btn.setVisible(n_ignored > 0)
         else:
             choice = getattr(result, "injection_decision", None)
-            msg = (tr("⚠ Alerta de manipulação da IA: você decidiu tirar os trechos suspeitos.") if choice == STRIP
-                   else tr("⚠ Alerta de manipulação da IA: você decidiu manter os trechos."))
+            if choice == STRIP and n_ignored:
+                msg = tr("⚠ Alerta de manipulação da IA: você tirou os trechos suspeitos e ignorou {0} alerta(s)."
+                         ).format(num(n_ignored))
+            elif choice == STRIP:
+                msg = tr("⚠ Alerta de manipulação da IA: você decidiu tirar os trechos suspeitos.")
+            else:
+                msg = tr("⚠ Alerta de manipulação da IA: você decidiu ignorar os alertas (os trechos ficam).")
             self.title.setText("<b>" + html.escape(msg) + "</b>")
+            self.rows.setVisible(False)
             self.body.setVisible(False)
             self.strip_btn.setText(tr("Tirar os trechos"))
-            self.keep_btn.setText(tr("Manter os trechos"))
+            self.keep_btn.setText(tr("Ignorar todos os alertas"))
             self.strip_btn.setVisible(choice == KEEP)
             self.keep_btn.setVisible(choice == STRIP)
+            self.review_btn.setVisible(True)
         self.page_btn.setVisible(bool(self._pages) and self.on_page is not None)
         self.setVisible(True)
 

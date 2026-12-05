@@ -214,8 +214,9 @@ automaticamente.
   ligar, o assistente não enxergar o Markinho.
 - **Alerta de manipulação da IA (prompt injection):** se o documento tiver texto que você não vê (letra branca,
   oculta, minúscula ou atrás de uma imagem), frases que dão ordens à IA (mesmo disfarçadas), links que podem levar seus dados para fora ou caracteres invisíveis, aparece uma **faixa vermelha** e a
-  conversão daquele arquivo **para até você decidir**: **Tirar os trechos e continuar** ou **Manter tudo e
-  continuar** (se for alarme falso). Antes disso nada daquele arquivo é salvo, copiado ou entregue a uma IA. Num
+  conversão daquele arquivo **para até você decidir**. Cada alerta tem o seu botão **Ignorar este alerta**
+  (se for alarme falso, aquele trecho fica); embaixo, **Tirar os trechos e continuar** (tira os que você não
+  ignorou) ou **Ignorar todos os alertas e continuar**. **Rever os alertas** traz todos de volta. Antes disso nada daquele arquivo é salvo, copiado ou entregue a uma IA. Num
   lote, só os arquivos com alerta param; os outros seguem, e no fim a janela mostra os prontos e os que esperam
   você. O Markinho lembra a decisão para aquele arquivo. Para tirar sempre, sem perguntar, marque **Tirar texto
   escondido** nas Configurações. **O Markinho não garante pegar todas as tentativas e também pode dar alarme

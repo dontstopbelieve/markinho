@@ -222,8 +222,9 @@ texto automáticamente.
   debe hacer si, después de conectar, el asistente no ve Markinho.
 - **Alerta de manipulación de la IA (prompt injection):** si el documento tiene texto que usted no ve (letra
   blanca, oculta, diminuta o detrás de una imagen), frases que dan órdenes a la IA (incluso disfrazadas), enlaces que pueden sacar sus datos o caracteres invisibles, aparece una **franja roja** y la
-  conversión de ese archivo **se detiene hasta que usted decida**: **Quitar los fragmentos y continuar** o
-  **Mantener todo y continuar** (si es una falsa alarma). Antes de eso, nada de ese archivo se guarda, se copia ni
+  conversión de ese archivo **se detiene hasta que usted decida**. Cada alerta tiene su botón **Ignorar esta
+  alerta** (si es una falsa alarma, ese fragmento se queda); abajo, **Quitar los fragmentos y continuar** (quita
+  los que no ignoró) o **Ignorar todas las alertas y continuar**. **Revisar las alertas** las trae de vuelta. Antes de eso, nada de ese archivo se guarda, se copia ni
   se entrega a una IA. En un lote, solo se detienen los archivos con alerta; los demás siguen, y al final la
   ventana muestra los listos y los que esperan su decisión. Markinho recuerda la decisión para ese archivo. Para
   quitar siempre, sin preguntar, marque **Quitar texto oculto** en la Configuración. **Markinho no garantiza

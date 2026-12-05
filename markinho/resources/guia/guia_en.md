@@ -215,8 +215,9 @@ automatically.
   assistant does not see Markinho.
 - **AI manipulation alert (prompt injection):** if the document has text you cannot see (white, hidden, tiny
   or behind a picture), phrases giving orders to an AI (even disguised), links that could send your data out or invisible characters, a **red bar** appears and conversion of
-  that file **stops until you decide**: **Remove the passages and continue** or **Keep everything and continue**
-  (if it is a false alarm). Until then nothing from that file is saved, copied or given to an AI. In a batch, only
+  that file **stops until you decide**. Each alert has its own **Ignore this alert** button
+  (if it is a false alarm, that passage stays); below, **Remove the passages and continue** (removes the ones you
+  did not ignore) or **Ignore all alerts and continue**. **Review the alerts** brings them all back. Until then nothing from that file is saved, copied or given to an AI. In a batch, only
   the files with an alert stop; the others carry on, and at the end the window shows which are ready and which are
   waiting for you. Markinho remembers the decision for that file. To always remove without asking, check **Remove
   hidden text** in Settings. **Markinho does not guarantee it catches every attempt, and it may also raise false

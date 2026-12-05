@@ -240,7 +240,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       (OWASP, PhantomLint, prompts escondidos em artigos, EchoLeak, base deepset): página desenhada, frases
       de ataques reais em 5 idiomas, disfarces, base64, links que levam dados. (9) **Com alerta, a conversão só
       segue com a autorização do usuário** (decidido em 05/12/2026): faixa vermelha com “Tirar os trechos” /
-      “Manter tudo”; num lote só param os arquivos com alerta e o fim mostra prontos × esperando; botão direito e
+      “Ignorar todos os alertas” e “Ignorar este alerta” em cada um; num lote só param os arquivos com alerta e o fim mostra prontos × esperando; botão direito e
       pasta monitorada não gravam; terminal pergunta (sem terminal: código 3; `--com-alerta`); MCP só recebe o
       alerta. Textos dizem que não há garantia de pegar tudo e que pode haver alarme falso. Depois: API interna (localhost) só se houver pedido.
 

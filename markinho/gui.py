@@ -2465,7 +2465,8 @@ class MainWindow(QMainWindow):
         self.review.setVisible(False)
         from .gui_tools import InjectionPanel
 
-        self.alert_panel = InjectionPanel(self.decide_injection, lambda p: self._go_review_page(f"page:{p}"))
+        self.alert_panel = InjectionPanel(self.decide_injection, lambda p: self._go_review_page(f"page:{p}"),
+                                          on_ignore=self.ignore_alert)
         cv.addWidget(self.alert_panel)
         cv.addWidget(self.review)
         # faixa “configurações mudaram: converter de novo?”
@@ -3560,26 +3561,72 @@ class MainWindow(QMainWindow):
             return True
         return False
 
-    def decide_injection(self, choice: str) -> None:
-        """Tirar ou manter os trechos suspeitos do documento aberto (a decisão fica lembrada para este arquivo)."""
-        from .injection import decide, remember_decision, strip
-
+    def _alert_entry(self):
         e = self._current()
         if e is None or e.result is None or e.busy or e.error or e.result.injection is None:
+            return None
+        return e
+
+    def decide_injection(self, choice: str) -> None:
+        """Tirar os trechos suspeitos (os não ignorados), ignorar todos os alertas ou rever os alertas do
+        documento aberto (a decisão fica lembrada para este arquivo)."""
+        from .injection import decide, remaining, remember_decision, review, strip
+
+        e = self._alert_entry()
+        if e is None:
+            return
+        remember = not e.path.startswith("<")
+        if choice == "review":
+            if e.edited:                       # texto mexido: só volta a perguntar, sem refazer o texto
+                e.result.injection_decision = None
+                e.result.injection_ignored = set()
+                from .injection import forget_decision
+
+                if remember and Path(e.result.source).is_file():
+                    forget_decision(Path(e.result.source))
+            else:
+                review(e.result, forget=remember)
+                e.text = e.result.markdown
+            self._after_update(e.path)
+            self.statusBar().showMessage(tr("Alertas de volta: decida de novo."), 5000)
             return
         if e.edited:                           # o usuário já mexeu no texto: aplica sobre o que está na tela
             e.result.injection_decision = choice
             if choice == "strip":
-                e.text = strip(e.text, e.result.injection)
+                e.text = strip(e.text, remaining(e.result.injection, e.result.injection_ignored))
             src = e.result.source
-            if src and Path(src).is_file():
-                remember_decision(Path(src), choice)
+            if remember and src and Path(src).is_file():
+                remember_decision(Path(src), choice, e.result.injection_ignored)
         else:
-            decide(e.result, choice, remember=not e.path.startswith("<"))
+            decide(e.result, choice, remember=remember)
             e.text = e.result.markdown
         self._after_update(e.path)
         self.statusBar().showMessage(tr("Trechos suspeitos tirados. A conversão continua.") if choice == "strip"
-                                     else tr("Trechos mantidos com a sua autorização. A conversão continua."), 5000)
+                                     else tr("Alertas ignorados com a sua autorização. A conversão continua."), 5000)
+
+    def ignore_alert(self, key: str) -> None:
+        """“Ignorar este alerta”: o trecho fica; ignorados todos, a conversão continua."""
+        from .injection import ignore_alert, needs_decision
+
+        e = self._alert_entry()
+        if e is None:
+            return
+        if e.edited:
+            ign = e.result.injection_ignored
+            from .injection import alert_groups, finding_key, pending_groups
+
+            for g in alert_groups(e.result.injection):
+                if finding_key(g[0]) == key:
+                    ign.update(finding_key(f) for f in g)
+            if not pending_groups(e.result) and e.result.injection_decision is None:
+                self.decide_injection("keep")
+                return
+        else:
+            ignore_alert(e.result, key, remember=not e.path.startswith("<"))
+            e.text = e.result.markdown
+        self._after_update(e.path)
+        self.statusBar().showMessage(tr("Alerta ignorado: o trecho fica.") if needs_decision(e.result)
+                                     else tr("Todos os alertas ignorados. A conversão continua."), 5000)
 
     def copy_current(self) -> None:
         if self._blocked():
@@ -4119,7 +4166,7 @@ class MainWindow(QMainWindow):
         for w in [w for w in e.result.warnings if not is_injection_warning(e.result, w)][:4]:
             parts.append("• " + html.escape(w))
         self.review.setText("<br>".join(parts))
-        self.review.setVisible(True)
+        self.review.setVisible(bool(parts))           # só o alerta de IA: ele já está na faixa vermelha
 
     def _go_review_page(self, link: str) -> None:
         if not link.startswith("page:"):

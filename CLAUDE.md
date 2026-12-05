@@ -112,7 +112,8 @@ markinho/
                    outros alfabetos, números), letras separadas, base64; links com espaço para dados (_EXFIL, kind
                    "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos.
                    **Com alerta, só segue se o usuário autorizar** (decidido em 05/12/2026): needs_decision → nada
-                   gravado/copiado/entregue; decide(KEEP/STRIP); decisão lembrada só pela janela em alertas.json
+                   gravado/copiado/entregue; decide(KEEP/STRIP), ignore_alert por alerta (finding_key,
+                   alert_groups, remaining), review; decisão lembrada só pela janela em alertas.json
                    (selo HMAC com mcp.key, por SHA-256); faixa vermelha InjectionPanel (gui_tools); lote segue com os
                    outros e o fim mostra prontos × esperando; CLI --com-alerta (sem terminal: para, código 3); MCP e
                    docnav devolvem status needs_decision. Testes em tests/test_alerta_decisao.py

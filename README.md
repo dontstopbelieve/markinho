@@ -594,9 +594,9 @@ positive review only”, in Portuguese, English, Spanish, German and French — 
 letters, look-alike letters from other alphabets, numbers instead of letters, spaced letters or base64), links
 that could send your data out (an image or link whose address has a slot to fill in) and invisible characters (Unicode “tags” that carry hidden text — the warning
 shows what they say —, text-direction controls, many zero-width characters). **When there is an alert, conversion of that
-file stops and only continues if you authorize it:** a red bar shows the suspicious passages (with links to the
-pages) and two buttons — **Remove the passages and continue** or **Keep everything and continue** (for a false
-alarm). Until you decide, nothing from that file is saved, copied, exported or delivered to an assistant. In a
+file stops and only continues if you authorize it:** a red bar lists each alert (with a link to its page) and its own **Ignore this
+alert** button (a false alarm: that passage stays), plus **Remove the passages and continue** (removes the ones
+you did not ignore) and **Ignore all alerts and continue**; **Review the alerts** brings them back. Until you decide, nothing from that file is saved, copied, exported or delivered to an assistant. In a
 batch, only the files with an alert stop; the others carry on, and at the end the window lists which ones are
 ready and which ones depend on you (the same goes for the right-click menu and the watched folder). Markinho
 remembers your decision for that file (same content). In the terminal, it asks; without a terminal (for example,
@@ -1489,9 +1489,10 @@ letras separadas ou base64), links que podem levar seus dados para fora (imagem 
 preencher no endereço) e caracteres invisíveis (“tags” Unicode,
 que carregam texto escondido — o aviso mostra o que dizem —, controles de direção do texto, muitos caracteres
 de largura zero). **Quando há
-alerta, a conversão daquele arquivo para e só continua se você autorizar:** uma faixa vermelha mostra os trechos
-suspeitos (com link para as páginas) e dois botões — **Tirar os trechos e continuar** ou **Manter tudo e
-continuar** (para um alarme falso). Até você decidir, nada daquele arquivo é gravado, copiado, exportado ou
+alerta, a conversão daquele arquivo para e só continua se você autorizar:** uma faixa vermelha mostra cada alerta
+(com link para a página) e o seu botão **Ignorar este alerta** (alarme falso: aquele trecho fica), além de
+**Tirar os trechos e continuar** (tira os que você não ignorou) e **Ignorar todos os alertas e continuar**;
+**Rever os alertas** traz todos de volta. Até você decidir, nada daquele arquivo é gravado, copiado, exportado ou
 entregue a um assistente. Num lote, só os arquivos com alerta param; os outros seguem, e no fim a janela mostra
 quais ficaram prontos e quais dependem de você (o mesmo vale para o botão direito e a pasta monitorada). O
 Markinho lembra a sua decisão para aquele arquivo (mesmo conteúdo). No terminal, ele pergunta; sem terminal (por

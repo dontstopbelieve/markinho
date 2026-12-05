@@ -347,7 +347,8 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 ### 05/12/2026 — Alerta de prompt injection: a conversão só segue com a autorização do usuário (`tests/test_alerta_decisao.py`)
 
 - Com alerta, `injection.needs_decision` segura o arquivo: a janela não deixa copiar, salvar, exportar nem mandar
-  para IA (faixa vermelha com “Tirar os trechos e continuar” / “Manter tudo e continuar”); botão direito e pasta
+  para IA (faixa vermelha com “Ignorar este alerta” em cada alerta, “Tirar os trechos e continuar” — tira os não
+  ignorados — e “Ignorar todos os alertas e continuar”); botão direito e pasta
   monitorada não gravam nada; o terminal pergunta e, sem terminal ou com `--json`, não grava e sai com código 3;
   o MCP (convert_document, chunks, sumário, seção, busca) devolve só `status: needs_decision` e o alerta, sem
   texto do documento.
@@ -357,7 +358,8 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
   decisões (as mais antigas saem).
 - O terminal com `--com-alerta manter/tirar` aplica a decisão só àquela execução (não grava no registro); os
   textos para IA mandam nunca escolher sem perguntar ao usuário.
-- “Tirar” também apaga os parágrafos com frases ou links suspeitos (as marcas de página ficam).
+- “Tirar” também apaga os parágrafos com frases ou links suspeitos (as marcas de página ficam) — só os dos
+  alertas que o usuário não ignorou (cada alerta tem identidade: tipo, página e trecho; os ignorados entram no selo).
 - Textos (README, guia, manual da IA, skill) dizem que o Markinho não garante pegar todas as tentativas e pode dar
   alarme falso: o usuário confere e decide.
 

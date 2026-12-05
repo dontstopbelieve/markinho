@@ -119,6 +119,7 @@ class ConversionResult:
     coverage: Any = None          # coverage.Coverage (quanto do texto do original está no resultado) ou None
     injection: Any = None         # injection.InjectionReport (possível manipulação da IA) ou None
     injection_decision: str | None = None   # "keep"/"strip" (o usuário autorizou) ou None (falta decidir)
+    injection_ignored: set = field(default_factory=set)   # alertas que o usuário ignorou (injection.finding_key)
 
     @property
     def title(self) -> str:
@@ -341,10 +342,13 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
     if inj is not None and inj.alert:
         warnings.insert(0, inj.summary())
         review = sorted(set(review) | set(inj.pages))
-        decision = _prior_decision(path, out)
+        decision, ignored = _prior_decision(path, out)
+    else:
+        ignored = set()
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata=extract_metadata(path), warnings=warnings, review_pages=review,
-                              page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision)
+                              page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision,
+                              injection_ignored=ignored)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     return result
@@ -365,16 +369,18 @@ def _coverage(path: Path, raw: str, opts: dict | None = None) -> Any:
         return None
 
 
-def _prior_decision(path: Path, out: Any) -> str | None:
-    """Decisão já tomada pelo usuário: “tirar sempre” nas configurações ou a decisão lembrada para este arquivo."""
-    from .injection import STRIP, remembered_decision
+def _prior_decision(path: Path, out: Any) -> tuple[str | None, set]:
+    """Decisão já tomada pelo usuário (e os alertas que ele ignorou): “tirar sempre” nas configurações ou a
+    decisão lembrada para este arquivo."""
+    from .injection import STRIP, remembered
 
     if getattr(out, "strip_hidden", False):
-        return STRIP
+        return STRIP, set()
     try:
-        return remembered_decision(path)
+        got = remembered(path)
     except Exception:  # noqa: BLE001 - sem decisão lembrada: o usuário decide agora
-        return None
+        got = None
+    return (got[0], set(got[1])) if got else (None, set())
 
 
 def _injection(path: Path, raw: str) -> Any:
@@ -406,7 +412,9 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     if getattr(out, "strip_hidden", False) or getattr(result, "injection_decision", None) == "strip":
         from .injection import strip
 
-        text = strip(text, result.injection)
+        from .injection import remaining
+
+        text = strip(text, remaining(result.injection, getattr(result, "injection_ignored", None)))
     result.anon_report = None
     anon = getattr(out, "anon", None)
     if anon is not None:
