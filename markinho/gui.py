@@ -1772,25 +1772,41 @@ class McpDialog(QDialog):
 
         cbox = QGroupBox(tr("Conectar a um assistente"))
         cl = QVBoxLayout(cbox)
-        b_claude = QPushButton(tr("Configurar no Claude Desktop"))
-        b_claude.clicked.connect(self._install_claude)
-        b_copy = QPushButton(tr("Copiar configuração (Claude Desktop / Cursor)"))
-        b_copy.clicked.connect(lambda: self._copy("claude"))
-        b_vscode = QPushButton(tr("Copiar configuração (VS Code)"))
-        b_vscode.clicked.connect(lambda: self._copy("vscode"))
+        from . import mcp_clients
+
+        self.mc = mcp_clients
+        row = QHBoxLayout()
+        self.client = QComboBox()
+        self.client.currentIndexChanged.connect(self._client_changed)
+        row.addWidget(self.client, 1)
+        self.b_connect = QPushButton(tr("Ligar"))
+        self.b_connect.clicked.connect(lambda: self._connect(True))
+        self.b_disconnect = QPushButton(tr("Desligar"))
+        self.b_disconnect.clicked.connect(lambda: self._connect(False))
+        b_copy = QPushButton(tr("Copiar configuração"))
+        b_copy.setToolTip(tr("Para colar à mão, se preferir (ou num assistente que não está na lista)."))
+        b_copy.clicked.connect(self._copy_client)
+        for b in (self.b_connect, self.b_disconnect, b_copy):
+            row.addWidget(b)
+        cl.addLayout(row)
+        self.client_info = QLabel()
+        self.client_info.setWordWrap(True)
+        self.client_info.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.client_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        cl.addWidget(self.client_info)
+        row2 = QHBoxLayout()
+        b_cc = QPushButton(tr("Copiar comando do Claude Code"))
+        b_cc.setToolTip(tr("Cole o comando no terminal: o próprio Claude Code grava a configuração."))
+        b_cc.clicked.connect(self._copy_claude_code)
         b_skill = QPushButton(tr("Instalar skill no Claude Code (usar o Markinho pelo terminal)"))
         b_skill.setToolTip(tr("Ensina o Claude Code (e outros assistentes que leem skills) a chamar o Markinho "
                               "sozinho: converter, extrair tabelas, gerar pedaços para IA, anonimizar. Não precisa "
                               "configurar servidor."))
         b_skill.clicked.connect(self._install_skill)
-        for b in (b_claude, b_copy, b_vscode, b_skill):
-            cl.addWidget(b)
-        cmd, args = ms.server_command()
-        how = QLabel(tr('Comando do servidor: <code>{0} {1}</code><br>No Cursor, cole a configuração em <code>.cursor/mcp.json</code>; no VS Code, em <code>.vscode/mcp.json</code>. Depois de configurar, reinicie o assistente.').format(html.escape(cmd), html.escape(' '.join(args))))
-        how.setWordWrap(True)
-        how.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        how.setStyleSheet("color: palette(window-text); font-size: 12px;")
-        cl.addWidget(how)
+        row2.addWidget(b_cc)
+        row2.addWidget(b_skill)
+        cl.addLayout(row2)
+        self._fill_clients()
         lay.addWidget(cbox)
 
         self.msg = QLabel()
@@ -1840,23 +1856,67 @@ class McpDialog(QDialog):
         self._save()
         self.accept()
 
-    def _install_claude(self):
-        if not self._save():
+    def _fill_clients(self) -> None:
+        """Assistentes encontrados neste computador primeiro."""
+        current = self.client.currentData()
+        self.client.blockSignals(True)
+        self.client.clear()
+        for c in sorted(self.mc.CLIENTS.values(), key=lambda c: not c.found()):
+            if self.mc.is_installed(c.id):
+                label = tr("{0} — ligado").format(c.name)
+            elif c.found():
+                label = tr("{0} — encontrado neste computador").format(c.name)
+            else:
+                label = tr("{0} — não encontrado").format(c.name)
+            self.client.addItem(label, c.id)
+        self.client.setCurrentIndex(max(0, self.client.findData(current)))
+        self.client.blockSignals(False)
+        self._client_changed()
+
+    def _client_changed(self, *_) -> None:
+        cid = self.client.currentData()
+        if not cid:
+            return
+        c = self.mc.CLIENTS[cid]
+        on = self.mc.is_installed(cid)
+        self.b_disconnect.setEnabled(on)
+        self.b_connect.setText(tr("Atualizar") if on else tr("Ligar"))
+        self.client_info.setText(tr("Arquivo de configuração: <code>{0}</code>").format(html.escape(str(c.path()))))
+
+    def _connect(self, on: bool) -> None:
+        cid = self.client.currentData()
+        name = self.mc.CLIENTS[cid].name
+        if on and not self._save():
             QMessageBox.warning(self, tr("Assistentes de IA"), tr("Adicione ao menos uma pasta autorizada antes."))
             return
         try:
-            path = self.ms.install_claude_desktop()
+            path = self.mc.install(cid) if on else self.mc.uninstall(cid)
         except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Claude Desktop"), str(exc))
+            QMessageBox.critical(self, name, str(exc))
             return
-        self.msg.setText(tr('✔ Configurado em {0}. <b>Feche e abra o Claude Desktop</b> para ativar. Pergunte, por exemplo: “Liste os documentos que o Markinho pode ler”.').format(html.escape(str(path))))
+        self._fill_clients()
+        if on:
+            self.msg.setText(tr("✔ Markinho ligado no <b>{0}</b> ({1}). <b>Feche e abra o {0}</b> para ativar. Peça, "
+                                "por exemplo: “Liste os documentos que o Markinho pode ler”.").format(
+                html.escape(name), html.escape(str(path))))
+        else:
+            self.msg.setText(tr("Markinho desligado do {0}. Os outros servidores dele ficaram como estavam.").format(
+                html.escape(name)))
 
-    def _copy(self, kind: str):
-        import json as _json
+    def _install_claude(self):
+        """Compatibilidade: liga no Claude Desktop."""
+        self.client.setCurrentIndex(max(0, self.client.findData("claude")))
+        self._connect(True)
 
+    def _copy_client(self) -> None:
         self._save()
-        QGuiApplication.clipboard().setText(_json.dumps(self.ms.client_config(kind), indent=2, ensure_ascii=False))
+        QGuiApplication.clipboard().setText(self.mc.snippet(self.client.currentData()))
         self.msg.setText(tr("✔ Configuração copiada para a área de transferência."))
+
+    def _copy_claude_code(self) -> None:
+        self._save()
+        QGuiApplication.clipboard().setText(self.mc.claude_code_command())
+        self.msg.setText(tr("✔ Comando copiado. Cole no terminal e abra o Claude Code de novo."))
 
 
 # --------------------------------------------------------------------------- #

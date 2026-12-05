@@ -222,8 +222,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 - [x] **MCP econômico** (`docnav.py`): `document_outline`, `read_section`, `search_document`; documento convertido
       uma vez e guardado; `anonymize=true` em todas as leituras e “Sempre anonimizar” na janela (o assistente não
-      desliga). Medido: artigo de 19 p. 29 mil → 3,3 mil tokens. **Próximos:** (2) ligar com um clique a Cursor,
-      VS Code, Windsurf, Gemini CLI, Codex, LM Studio…; (3) instrução universal AGENTS.md.
+      desliga). Medido: artigo de 19 p. 29 mil → 3,3 mil tokens. Feito também: (2) ligar com um clique
+      (`mcp_clients.py`: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex, LM Studio; comando do
+      Claude Code). **Próximo:** (3) instrução universal AGENTS.md. Locais dos arquivos conferidos na documentação
+      em 05/12/2026; falta o dono testar num computador com esses programas.
 
 ## Decidido / feito em 13/11/2026
 

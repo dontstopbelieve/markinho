@@ -168,7 +168,7 @@ The [Common problems](#common-problems-and-how-markinho-solves-them) table shows
 | **Tables only → Excel/CSV**, compare two versions, split and merge documents | ✔ | ✔ |
 | **User guide (F1)** with search, in English, Portuguese and Spanish | ✔ | ✔ |
 | **Chunks for RAG/AI** (JSON/JSONL), by heading, page or size | ✔ | ✔ |
-| **Local MCP server**: Claude Desktop, Cursor and VS Code convert files through Markinho | ✔ | ✔ |
+| **Local MCP server**: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex and LM Studio convert files through Markinho (one click) | ✔ | ✔ |
 | **Export as an AI skill** (index + one file per chapter for Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
 | Interface in **English, Portuguese and Spanish** | ✔ | ✔ |
 | Image descriptions with local AI (if Ollama is installed) | ✔ | ✔ |
@@ -533,7 +533,10 @@ assistant sends it to its company — for confidential documents, anonymize firs
 
 1. In Markinho, open **AI assistants**, add the **authorized folders** and, if you want, allow the assistant to save
    files in them.
-2. Click **Set up in Claude Desktop** (or copy the configuration to Cursor/VS Code) and restart the assistant.
+2. Pick the assistant — **Claude Desktop, Cursor, VS Code (Copilot), Windsurf, Gemini CLI, Codex or LM Studio**
+   (the ones found on your computer come first) — click **Connect** and restart it. Markinho adds only its own
+   entry, keeps the assistant's other servers and saves a copy of the file (.bak); **Disconnect** removes it. For
+   Claude Code there is **Copy Claude Code command**; for any other MCP assistant, **Copy configuration**.
 3. Ask, for example: "List the documents Markinho can read" or "Convert contract X.pdf and summarize the penalty
    clauses".
 
@@ -555,8 +558,9 @@ perfect.
 
 **Security:** the assistant can only access files inside the authorized folders. Paths with `..` and symbolic links
 are resolved before the check. With no authorized folders, nothing can be read. In the terminal: `markinho --mcp`
-starts the server; `markinho --mcp-config claude` shows the configuration; `markinho --mcp-config install-claude`
-installs it in Claude Desktop. The `MARKINHO_MCP_FOLDERS` variable replaces the configured folders.
+starts the server; `markinho --mcp-config list` shows the assistants found; `markinho --mcp-config cursor` shows the
+configuration; `markinho --mcp-config install-cursor` / `uninstall-cursor` connects or disconnects (claude, cursor,
+vscode, windsurf, gemini, codex, lmstudio); `markinho --mcp-config claude-code` prints the Claude Code command. The `MARKINHO_MCP_FOLDERS` variable replaces the configured folders.
 
 ## Export (Markdown →)
 
@@ -988,7 +992,7 @@ A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra 
 | **Só as tabelas → Excel/CSV**, comparar duas versões, dividir e juntar documentos | ✔ | ✔ |
 | **Guia de uso (F1)** com busca, em português, inglês e espanhol | ✔ | ✔ |
 | **Pedaços para RAG/IA** (JSON/JSONL), por título, página ou tamanho | ✔ | ✔ |
-| **Servidor MCP local**: Claude Desktop, Cursor e VS Code convertem arquivos pelo Markinho | ✔ | ✔ |
+| **Servidor MCP local**: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex e LM Studio convertem arquivos pelo Markinho (um clique) | ✔ | ✔ |
 | **Exportar como skill para IA** (índice + um arquivo por capítulo para Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
 | Interface em **português, inglês e espanhol** | ✔ | ✔ |
 | Descrição de imagens com IA local (se o Ollama estiver instalado) | ✔ | ✔ |
@@ -1364,8 +1368,11 @@ assistente local):
 
 1. No Markinho, abra **Assistentes IA**, adicione as **pastas autorizadas** e, se quiser,
    permita que o assistente salve arquivos nelas.
-2. Clique em **Configurar no Claude Desktop** (ou copie a configuração para o Cursor/VS Code)
-   e reinicie o assistente.
+2. Escolha o assistente — **Claude Desktop, Cursor, VS Code (Copilot), Windsurf, Gemini CLI, Codex ou LM
+   Studio** (os encontrados no seu computador aparecem primeiro) —, clique em **Ligar** e reinicie o assistente.
+   O Markinho acrescenta só a entrada dele, mantém os outros servidores do assistente e guarda uma cópia do
+   arquivo (.bak); **Desligar** tira. Para o Claude Code há **Copiar comando do Claude Code**; para qualquer
+   outro assistente com MCP, **Copiar configuração**.
 3. Peça, por exemplo: “Liste os documentos que o Markinho pode ler” ou “Converta o contrato
    X.pdf e resuma as cláusulas de multa”.
 
@@ -1387,8 +1394,10 @@ automática é perfeita.
 
 **Segurança:** o assistente só acessa arquivos dentro das pastas autorizadas. Caminhos com
 `..` e links simbólicos são resolvidos antes da verificação. Sem pastas autorizadas, nada pode
-ser lido. No terminal: `markinho --mcp` inicia o servidor; `markinho --mcp-config claude`
-mostra a configuração; `markinho --mcp-config install-claude` instala no Claude Desktop. A
+ser lido. No terminal: `markinho --mcp` inicia o servidor; `markinho --mcp-config list`
+mostra os assistentes encontrados; `markinho --mcp-config cursor` mostra a configuração;
+`markinho --mcp-config install-cursor` / `uninstall-cursor` liga ou desliga (claude, cursor, vscode, windsurf,
+gemini, codex, lmstudio); `markinho --mcp-config claude-code` mostra o comando do Claude Code. A
 variável `MARKINHO_MCP_FOLDERS` substitui as pastas configuradas.
 
 ## Exportação (Markdown →)

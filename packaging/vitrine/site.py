@@ -488,7 +488,7 @@ TOPICS = {
                "points": ["“Text for AI” profile: no images or comments, fewer tokens",
                           "Chunks for RAG (JSON/JSONL) by heading, page or size — tables never cut in half",
                           "Export as an AI skill: index + one file per chapter (Claude Code, Claude.ai, Codex…)",
-                          "Local MCP server for Claude Desktop, Cursor and VS Code, limited to authorized folders",
+                          "Local MCP server for Claude Desktop, Cursor, VS Code, Gemini CLI, Codex and more, limited to authorized folders",
                           "Command line with --json output for AI agents",
                           "Deterministic: nothing is summarized or rewritten"]},
         "pt": {"title": "Documentos prontos para ChatGPT, Claude e RAG — conversor sem internet | Markinho",
@@ -505,7 +505,7 @@ TOPICS = {
                "points": ["Perfil “Texto para IA”: sem imagens nem comentários, menos tokens",
                           "Pedaços para RAG (JSON/JSONL) por título, página ou tamanho — tabelas nunca cortadas ao "
                           "meio", "Exportar como skill: índice + um arquivo por capítulo (Claude Code, Claude.ai, "
-                          "Codex…)", "Servidor MCP local para Claude Desktop, Cursor e VS Code, só nas pastas "
+                          "Codex…)", "Servidor MCP local para Claude Desktop, Cursor, VS Code, Gemini CLI, Codex e outros, só nas pastas "
                           "autorizadas", "Terminal com resposta --json para agentes de IA",
                           "Determinístico: nada é resumido nem reescrito"]},
         "es": {"title": "Documentos listos para ChatGPT, Claude y RAG — convertidor sin internet | Markinho",
@@ -522,7 +522,7 @@ TOPICS = {
                "points": ["Perfil “Texto para IA”: sin imágenes ni comentarios, menos tokens",
                           "Fragmentos para RAG (JSON/JSONL) por título, página o tamaño; las tablas nunca se cortan",
                           "Exportar como skill: índice + un archivo por capítulo",
-                          "Servidor MCP local para Claude Desktop, Cursor y VS Code, limitado a carpetas autorizadas",
+                          "Servidor MCP local para Claude Desktop, Cursor, VS Code, Gemini CLI, Codex y otros, limitado a carpetas autorizadas",
                           "Línea de comandos con salida --json para agentes", "Determinista: nada se resume ni reescribe"]},
     },
 }

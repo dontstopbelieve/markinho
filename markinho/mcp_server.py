@@ -429,26 +429,13 @@ def client_config(kind: str = "claude") -> dict[str, Any]:
 
 
 def claude_desktop_config_path() -> Path:
-    if sys.platform == "win32":
-        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "Claude" / \
-            "claude_desktop_config.json"
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "Claude" / "claude_desktop_config.json"
+    from .mcp_clients import CLIENTS
+
+    return CLIENTS["claude"].path()
 
 
 def install_claude_desktop(path: Path | None = None) -> Path:
     """Acrescenta o Markinho à configuração do Claude Desktop (mantém os outros servidores e faz backup)."""
-    path = path or claude_desktop_config_path()
-    data: dict[str, Any] = {}
-    if path.exists():
-        raw = path.read_text(encoding="utf-8")
-        try:
-            data = json.loads(raw) if raw.strip() else {}
-        except ValueError as exc:
-            raise RuntimeError(tr('O arquivo {0} não é um JSON válido; corrija-o antes.').format(path)) from exc
-        path.with_suffix(".json.bak").write_text(raw, encoding="utf-8")
-    data.setdefault("mcpServers", {})["markinho"] = client_config("claude")["mcpServers"]["markinho"]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    return path
+    from .mcp_clients import install
+
+    return install("claude", path)

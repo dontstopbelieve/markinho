@@ -105,8 +105,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--gui", action="store_true", help=tr("abre a interface gráfica"))
     ap.add_argument("--mcp", action="store_true",
                     help=tr("inicia o servidor MCP local (para Claude Desktop, Cursor, VS Code…)"))
-    ap.add_argument("--mcp-config", choices=["claude", "cursor", "vscode", "install-claude"],
-                    help=tr("mostra a configuração MCP para o assistente (ou instala no Claude Desktop)"))
+    ap.add_argument("--mcp-config", metavar="ASSISTENTE",
+                    help=tr("mostra a configuração MCP de um assistente (claude, cursor, vscode, windsurf, gemini, "
+                         "codex, lmstudio, claude-code) ou liga/desliga: install-<assistente>, uninstall-<assistente>, "
+                         "list"))
     ap.add_argument("--instalar-skill", nargs="?", const="", default=None, metavar="PASTA",
                     help=tr("ensina assistentes de IA (Claude Code…) a usar o Markinho: grava a skill em "
                             "PASTA/markinho/SKILL.md (padrão: ~/.claude/skills)"))
@@ -195,12 +197,29 @@ def cli(argv: list[str]) -> int:
     if args.mcp_config:
         import json as _json
 
-        from .mcp_server import client_config, install_claude_desktop
+        from . import mcp_clients as mc
 
-        if args.mcp_config == "install-claude":
-            print(tr('Configuração gravada em {0} — reinicie o Claude Desktop.').format(install_claude_desktop()), file=sys.stderr)
+        what = args.mcp_config.strip().lower()
+        action, _, cid = what.partition("-") if what.startswith(("install-", "uninstall-")) else ("show", "", what)
+        if what == "list":
+            for c in mc.CLIENTS.values():
+                state = tr("Ligado") if mc.is_installed(c.id) else (tr("Encontrado") if c.found() else tr("Não encontrado"))
+                print(f"{c.id:10} {c.name:20} {state:16} {c.path()}")
+            return 0
+        if what == "claude-code":
+            print(mc.claude_code_command())
+            return 0
+        if cid not in mc.CLIENTS:
+            ap.error(tr("assistente desconhecido: {0} (opções: {1}, claude-code, list)").format(
+                cid, ", ".join(mc.CLIENTS)))
+        if action == "show":
+            print(mc.snippet(cid))
+        elif action == "install":
+            print(tr("Markinho ligado em {0} ({1}). Feche e abra o assistente.").format(
+                mc.CLIENTS[cid].name, mc.install(cid)), file=sys.stderr)
         else:
-            print(_json.dumps(client_config("vscode" if args.mcp_config == "vscode" else "claude"), indent=2))
+            print(tr("Markinho desligado de {0} ({1}).").format(mc.CLIENTS[cid].name, mc.uninstall(cid)),
+                  file=sys.stderr)
         return 0
     if args.download_models:
         from .models import download_models

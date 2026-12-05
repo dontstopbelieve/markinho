@@ -208,9 +208,12 @@ texto automáticamente.
 
 - **Exportar como skill para IA** (Herramientas): convierte un documento grande (un manual, una norma) en un
   paquete que asistentes como Claude pueden consultar por partes.
-- **Asistentes de IA (MCP)** (Herramientas): permite que programas como Claude Desktop, Cursor o VS Code
-  conviertan archivos a través de Markinho — solo en las carpetas que usted autorice, y solo guardando si lo
-  permite.
+- **Asistentes de IA (MCP)** (Herramientas): permite que programas como Claude Desktop, Cursor, VS Code,
+  Windsurf, Gemini CLI, Codex o LM Studio conviertan archivos a través de Markinho — solo en las carpetas que usted
+  autorice, y solo guardando si lo permite. Elija el asistente y haga clic en **Conectar** (después, cierre y abra
+  el asistente). En documentos largos, el asistente lee primero el índice y solo las partes que necesita, lo que
+  gasta menos tokens. Marque **Anonimizar siempre lo que lee el asistente** para ocultar CPF, nombres y correos
+  antes de que vea el texto.
 
 ## Ediciones: PADRÃO y COMPLETA
 
