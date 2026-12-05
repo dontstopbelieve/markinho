@@ -476,7 +476,7 @@ class MarkerEngine(Engine):
         Option("keep_headers_footers", tr("Manter cabeçalhos e rodapés"), "bool", False),
         Option("page_range", tr("Páginas (ex.: 0,5-10)"), "text", "", help=tr("Numeração começa em 0.")),
         Option("use_llm", tr("Melhorar com LLM"), "bool", False,
-               help=tr("Usa um LLM para tabelas e matemática. Para ficar 100% local, configure o "
+               help=tr("Usa um LLM para tabelas e matemática. Para não usar a internet, configure o "
                     "Ollama conforme a documentação do Marker.")),
     ]
     _models = None
@@ -628,7 +628,7 @@ class AnyDocEngine(Engine):
     name = "AnyDoc"
     description = (tr("Conversor em Rust (Firecrawl), muito rápido. Lê Word/Excel/PowerPoint antigos (.doc, .xls, "
                    ".ppt), OpenDocument (.odt/.ods/.odp), RTF, EPUB, além de DOCX/XLSX/PPTX e PDF com texto. "
-                   "Notas de rodapé, equações e notas do apresentador. 100% local (o OCR hospedado nunca é usado)."))
+                   "Notas de rodapé, equações e notas do apresentador. Roda no seu computador (o OCR hospedado nunca é usado)."))
     install_hint = "pip install firecrawl-anydoc"
     license = "MIT"
     options = [

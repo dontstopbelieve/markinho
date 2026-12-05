@@ -109,7 +109,7 @@ INSPIRED_BY: tuple[Credit, ...] = (
            tr("Divisão em pedaços (chunking) para RAG — implementação própria")),
     Credit(tr("AnyDoc"), tr("Firecrawl"), "MIT", "https://github.com/firecrawl/anydoc", tr("Modelo único de documento")),
     Credit("file2markdown", tr("file2markdown.ai"), "—", "https://www.file2markdown.ai",
-           tr("Uso por assistentes de IA via MCP — aqui, 100% local")),
+           tr("Uso por assistentes de IA via MCP — aqui, sem internet")),
     Credit("book-to-skill", "virgiliojr94", "MIT", "https://github.com/virgiliojr94/book-to-skill",
            tr("Exportar um documento como skill para IA (índice + um arquivo por capítulo) — implementação própria, sem IA")),
     Credit("PhantomLint", tr("Toby Murray (Univ. de Melbourne)"), "—", "https://arxiv.org/abs/2508.17884",

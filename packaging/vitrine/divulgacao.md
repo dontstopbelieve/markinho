@@ -20,7 +20,7 @@ configurações do repositório) e textos prontos para divulgar. Conferido em 04
 Na página inicial do repositório, clique na **engrenagem ⚙** ao lado de **About** (à direita):
 
 - **Description** (copie e cole):
-  `Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown — 100% offline. OCR, tables to Excel, formulas to LaTeX, anonymization (LGPD/GDPR), RAG chunks and a local MCP server. Free for Windows, macOS and Linux.`
+  `Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown — works offline. OCR, tables to Excel, formulas to LaTeX, anonymization (LGPD/GDPR), RAG chunks and a local MCP server. Free for Windows, macOS and Linux.`
 - **Website**: marque **Use your GitHub Pages website** (ou cole `https://dontstopbelieve.github.io/markinho/`).
 - **Topics** (digite um por um, Enter depois de cada):
   `pdf-to-markdown` `markdown` `markdown-converter` `ocr` `docx` `pdf` `offline` `privacy` `lgpd` `gdpr`
@@ -115,7 +115,7 @@ Markdown on CPU, can anonymize personal data before it reaches any model, output
 descriptions use Ollama only. https://github.com/dontstopbelieve/markinho
 ```
 
-**r/selfhosted** e **r/opensource** — título: `Markinho: open-source, fully offline document-to-Markdown converter (desktop app)`
+**r/selfhosted** e **r/opensource** — título: `Markinho: open-source document-to-Markdown converter that works offline (desktop app)`
 (use o texto do Show HN, mais curto.)
 
 **r/brdev** — título: `Fiz um conversor de PDF/Word/escaneado para Markdown que roda sem internet (e esconde CPF)`

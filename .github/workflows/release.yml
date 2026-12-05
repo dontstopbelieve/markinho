@@ -274,7 +274,7 @@ jobs:
             - **PADRÃO** (recomendada): para quase tudo — arquivos digitais, escaneados, fotos de documentos e prints, exportação para 21 formatos.
             - **COMPLETA**: PDFs difíceis (artigos, tabelas complicadas, fórmulas), com IA de layout que funciona sem internet. Instalador grande e conversão mais lenta.
 
-            As duas edições: interface em português, inglês e espanhol. Tudo roda no seu computador: nenhum documento é enviado para a internet.
+            As duas edições: interface em português, inglês e espanhol. Tudo roda no seu computador: não precisa acessar nada fora dele (funciona sem internet).
 
             Para mudar de edição, instale a outra por cima: as configurações são mantidas.
             **Pacotes extras (opcionais):** Idiomas do OCR (espanhol, francês, alemão, russo, chinês e árabe; as duas edições)

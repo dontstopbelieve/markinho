@@ -103,7 +103,7 @@ HOME = {
              "tables to Excel, with real numbers."),
             ("Formulas in LaTeX", "Equations from Word, PowerPoint and digital PDFs become $LaTeX$ — no AI needed."),
             ("Hide personal data", "Names, IDs, e-mails, phones and addresses become [NAME 1], [PHONE 1]… with a "
-             "warning about what still identifies someone."),
+             "warning about what still identifies someone. An aid, never 100%: always review."),
             ("Check against the original", "See the original PDF side by side with the text; the pages follow as "
              "you scroll."),
             ("Ready for AI", "Token-friendly text, chunks for RAG, skills for Claude Code, a local MCP server and "
@@ -116,8 +116,8 @@ HOME = {
         "compare_rows": [["Cloud services (Mistral OCR, GPT-4o, Gemini…)", "yes", "—", "—", "no"],
                          ["Local AI models (olmOCR, Qwen-VL…)", "only to download models", "yes", "no", "no"],
                          ["AI converters (Marker, MinerU)", "only to download models", "better with", "no", "no"],
-                         ["Markinho", "no (tested)", "no", "yes", "yes"]],
-        "who_h": "Made for people who handle confidential documents",
+                         ["Markinho", "no (tested)", "no", "yes", "yes (review it)"]],
+        "who_h": "Built with confidential documents in mind",
         "who": ["Lawyers and courts", "Public servants", "Accountants and HR", "Health professionals",
                 "Researchers and students", "Obsidian and note-taking", "Developers and AI agents"],
         "quality_h": "Measured, not promised",
@@ -130,7 +130,8 @@ HOME = {
             ("Is Markinho really free?", "Yes. It is free and open source (AGPL-3.0), with no ads and no paid plan. "
              "Donations are optional."),
             ("Does it need the internet?", "No. Everything is processed on your computer and the conversion tests run on a "
-             "machine with no network at all. Markinho has no feature that sends documents."),
+             "machine with no network at all. Markinho does not send documents anywhere on its own: they only reach an "
+             "AI service if you paste them there or connect an online assistant."),
             ("Which systems does it run on?", "Windows, macOS (Apple Silicon and Intel) and Linux (.deb, AppImage). "
              "There is also a command line and a Python library."),
             ("Windows says “Windows protected your PC”. Is it safe?", "The installers are not digitally signed yet "
@@ -188,7 +189,7 @@ HOME = {
              "mescladas. Exporte só as tabelas para o Excel, com números de verdade."),
             ("Fórmulas em LaTeX", "Equações do Word, do PowerPoint e de PDFs digitais viram $LaTeX$ — sem IA."),
             ("Esconda dados pessoais", "Nomes, CPF, CNPJ, e-mails, telefones e endereços viram [NOME 1], [CPF 1]… "
-             "com aviso do que ainda identifica a pessoa."),
+             "com aviso do que ainda identifica a pessoa. Uma ajuda, nunca 100%: revise sempre."),
             ("Confira com o original", "Veja o PDF original ao lado do texto; as páginas acompanham a leitura."),
             ("Pronto para IA", "Texto enxuto em tokens, pedaços para RAG, skills para o Claude Code, servidor MCP "
              "local e resposta em JSON para agentes."),
@@ -200,8 +201,8 @@ HOME = {
         "compare_rows": [["Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…)", "sim", "—", "—", "não"],
                          ["Modelos de IA locais (olmOCR, Qwen-VL…)", "só para baixar modelos", "sim", "não", "não"],
                          ["Conversores com IA (Marker, MinerU)", "só para baixar modelos", "melhor com", "não", "não"],
-                         ["Markinho", "não (testado)", "não", "sim", "sim"]],
-        "who_h": "Feito para quem lida com documentos sigilosos",
+                         ["Markinho", "não (testado)", "não", "sim", "sim (revise)"]],
+        "who_h": "Feito pensando em quem lida com documentos sigilosos",
         "who": ["Advocacia e tribunais (PJe, SEI, eproc)", "Servidores públicos", "Contabilidade e RH",
                 "Profissionais de saúde", "Pesquisa e estudantes (ABNT)", "Obsidian e anotações",
                 "Desenvolvedores e agentes de IA"],
@@ -215,7 +216,8 @@ HOME = {
             ("O Markinho é gratuito mesmo?", "Sim. É gratuito e de código aberto (AGPL-3.0), sem propaganda e sem "
              "plano pago. Doação por Pix é opcional."),
             ("Precisa de internet?", "Não. Tudo é processado no seu computador, e os testes de conversão rodam numa máquina sem "
-             "rede nenhuma. O Markinho não tem função de envio de documentos."),
+             "rede nenhuma. O Markinho não envia documentos para lugar nenhum por conta própria: eles só chegam a um "
+             "serviço de IA se você colar lá ou ligar um assistente on-line."),
             ("Serve para processos do PJe e do SEI?", "Sim. Se você ligar a limpeza, ele tira a faixa “Assinado "
              "eletronicamente por…”, os códigos verificadores e os endereços de conferência, e esconde CPF, nomes e endereços se você pedir."),
             ("O Windows avisou “O Windows protegeu o computador”. É seguro?", "Os instaladores ainda não têm "
@@ -278,7 +280,8 @@ HOME = {
             ("Fórmulas en LaTeX", "Las ecuaciones de Word, PowerPoint y PDF digitales se convierten en $LaTeX$ — sin "
              "IA."),
             ("Oculte datos personales", "Nombres, documentos de identidad, correos, teléfonos y direcciones se "
-             "convierten en [NOMBRE 1], [TELÉFONO 1]… con aviso de lo que aún identifica."),
+             "convierten en [NOMBRE 1], [TELÉFONO 1]… con aviso de lo que aún identifica. Una ayuda, nunca 100 %: "
+             "revise siempre."),
             ("Compare con el original", "Vea el PDF original junto al texto; las páginas siguen la lectura."),
             ("Listo para IA", "Texto ligero en tokens, fragmentos para RAG, skills para Claude Code, servidor MCP "
              "local y salida JSON para agentes."),
@@ -290,8 +293,8 @@ HOME = {
         "compare_rows": [["Servicios en la nube (Mistral OCR, GPT-4o, Gemini…)", "sí", "—", "—", "no"],
                          ["Modelos de IA locales (olmOCR, Qwen-VL…)", "solo para descargar modelos", "sí", "no", "no"],
                          ["Convertidores con IA (Marker, MinerU)", "solo para descargar modelos", "mejor con", "no", "no"],
-                         ["Markinho", "no (probado)", "no", "sí", "sí"]],
-        "who_h": "Hecho para quien maneja documentos confidenciales",
+                         ["Markinho", "no (probado)", "no", "sí", "sí (revise)"]],
+        "who_h": "Pensado para quien maneja documentos confidenciales",
         "who": ["Abogacía y tribunales", "Administración pública", "Contabilidad y RR. HH.", "Profesionales de la salud",
                 "Investigación y estudiantes", "Obsidian y notas", "Desarrolladores y agentes de IA"],
         "quality_h": "Calidad medida, no prometida",
@@ -304,7 +307,8 @@ HOME = {
             ("¿Markinho es realmente gratis?", "Sí. Es gratuito y de código abierto (AGPL-3.0), sin publicidad ni "
              "planes de pago."),
             ("¿Necesita internet?", "No. Todo funciona en su equipo y las pruebas de conversión se ejecutan en una "
-             "máquina sin red. Markinho no tiene ninguna función que envíe documentos."),
+             "máquina sin red. Markinho no envía documentos a ningún lugar por su cuenta: solo llegan a un servicio "
+             "de IA si usted los pega allí o conecta un asistente en línea."),
             ("¿En qué sistemas funciona?", "Windows, macOS (Apple Silicon e Intel) y Linux (.deb, AppImage). También "
              "tiene línea de comandos y biblioteca de Python."),
             ("Windows dice “Windows protegió su PC”. ¿Es seguro?", "Los instaladores aún no tienen firma digital (que "

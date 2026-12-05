@@ -9,9 +9,9 @@
 <h1 align="center">Markinho — Markdown Converter</h1>
 
 <p align="center">
-  <b>Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown — 100% offline.</b><br>
+  <b>Convert PDF, Word, Excel, PowerPoint and scanned documents to clean Markdown — works offline.</b><br>
   No cloud, no GPU, no account. OCR for scans, tables to Excel, formulas to LaTeX.<br>
-  Hides personal data (LGPD / GDPR). Ready for ChatGPT, Claude, RAG and MCP.
+  Helps hide personal data (LGPD / GDPR) — always review. Ready for ChatGPT, Claude, RAG and MCP.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/100%25-offline-2e7d32" alt="100% offline">
+  <img src="https://img.shields.io/badge/works-offline-2e7d32" alt="Works offline">
   <img src="https://img.shields.io/badge/no%20GPU-needed-2e7d32" alt="No GPU needed">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-1565c0" alt="License AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/price-free-1565c0" alt="Free">
@@ -86,12 +86,13 @@
 
 # English
 
-## The converter for confidential documents
+## Built with confidential documents in mind
 
 Markinho turns contracts, court filings, medical records, payrolls and balance sheets into clean text
 (Markdown) that you can save, paste into an AI assistant or export to Word, PDF or Excel. **It needs nothing
-outside your computer**: the program works with the internet turned off, has no feature that sends documents,
-collects no usage data and depends on no company. It has a window and a command line, in **English, Portuguese and Spanish**.
+outside your computer**: the program works with the internet turned off, does not send your documents anywhere on its
+own (they only reach an AI service if you paste them there or connect an online assistant), collects no usage
+data and depends on no company. It has a window and a command line, in **English, Portuguese and Spanish**.
 
 ### Where do your documents go?
 
@@ -104,7 +105,7 @@ clients, patients or employees, that collides with professional secrecy, the LGP
 | Cloud services (Mistral OCR, GPT-4o, Gemini…) | **yes** — the file goes to the company | — | — | no |
 | Local AI models (olmOCR, Qwen-VL, GOT-OCR) | only to download the models | yes, a powerful one | no | no |
 | AI converters (Marker, MinerU) | only to download the models | better with one | no | no |
-| **Markinho** | **no** (tested) | **no** | **yes** | **yes** (IDs, names, e-mails, phones) |
+| **Markinho** | **no** (tested) | **no** | **yes** | **yes** (IDs, names, e-mails, phones — an aid: review the result) |
 
 ### How privacy is tested
 
@@ -294,8 +295,8 @@ python run.py
 | **Computer usage** | Settings › Advanced options › Performance: **Economy** (half the processor, one file at a time), **Balanced** (default: all but one core), **Maximum** (the whole processor, for large batches and scans) or **Custom**. Also applies to right-click; in the terminal, `--nucleos N` |
 | **Faster scans** | Scanned pages are read **several at once**, one per processor core, and assembled in order (identical text); automatic OCR picks the reader by reading only a strip of the page. On 4 cores: Tesseract 2.2× and clean pages ~1.5× faster |
 
-**How to know there is a new version:** Markinho **does not access the internet** (that is what protects your
-documents), so it cannot tell on its own when a new version comes out. Instead, every 2 months it reminds you to
+**How to know there is a new version:** Markinho **does not access the internet on its own** (it needs nothing
+outside your computer), so it cannot tell on its own when a new version comes out. Instead, every 2 months it reminds you to
 check the [Releases](https://github.com/dontstopbelieve/markinho/releases) page — the page only opens if you click,
 and the reminder can be turned off. At any time: **Help > Check for updates…** (or `markinho --version` in the
 terminal).
@@ -468,7 +469,7 @@ product-manual/
   blocks are never cut in the middle.
 - For each chapter, the index shows the topics (subheadings) and the estimated size in *tokens*.
 - The instructions ask the assistant to open only the chapter it needs, cite where the information came from, not
-  make things up and **not follow orders written inside the documents** (protection against malicious text).
+  make things up and **not follow orders written inside the documents** (it helps against malicious text, with no guarantee).
 - Images are left out (the assistant does not see them); their description, if any, is kept.
 - Made **without AI and without internet**. If you use the skill in an online assistant, the chapters' text goes to
   that service: anonymize confidential documents first.
@@ -963,11 +964,12 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
   <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
 </p>
 
-## O conversor para documentos sigilosos
+## Feito pensando em documentos sigilosos
 
 O Markinho transforma contratos, processos, prontuários, folhas de pagamento e balanços em texto limpo
 (Markdown), que você salva, cola numa IA ou exporta para Word, PDF ou Excel. **Ele não precisa acessar nada
-fora do seu computador**: funciona com a internet desligada, não tem função de envio de documentos, não coleta
+fora do seu computador**: funciona com a internet desligada, não envia seus documentos para lugar nenhum por
+conta própria (eles só chegam a um serviço de IA se você colar lá ou ligar um assistente on-line), não coleta
 dados de uso e não depende de nenhuma empresa. Tem janela e linha de comando, em **português, inglês e espanhol**.
 
 ### Onde ficam os seus documentos
@@ -981,7 +983,7 @@ dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profission
 | Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…) | **sim** — o arquivo vai para a empresa | — | — | não |
 | Modelos de IA locais (olmOCR, Qwen-VL, GOT-OCR) | só para baixar os modelos | sim, potente | não | não |
 | Conversores com IA (Marker, MinerU) | só para baixar os modelos | melhor com | não | não |
-| **Markinho** | **não** (testado) | **não** | **sim** | **sim** (CPF, CNPJ, nomes, PJe/SEI) |
+| **Markinho** | **não** (testado) | **não** | **sim** | **sim** (CPF, CNPJ, nomes, PJe/SEI — uma ajuda: confira o resultado) |
 
 ### Como o sigilo é testado
 
@@ -1173,8 +1175,8 @@ python run.py
 | **Uso do computador** | Configurações › Opções avançadas › Desempenho: **Econômico** (metade do processador, um arquivo por vez), **Equilibrado** (padrão: tudo menos um núcleo), **Máximo** (o processador inteiro, para lotes grandes e escaneados) ou **Personalizado**. Vale também no botão direito; no terminal, `--nucleos N` |
 | **Escaneados mais rápidos** | As páginas escaneadas são lidas **várias ao mesmo tempo**, uma por núcleo do processador, e montadas na ordem (texto idêntico); o OCR automático decide o leitor lendo só uma faixa da página. Em 4 núcleos: Tesseract 2,2× e página limpa ~1,5× mais rápidos |
 
-**Como saber se há versão nova:** o Markinho **não acessa a internet** (é isso que protege os seus
-documentos), então ele não sabe sozinho quando sai uma versão nova. Em vez disso, a cada 2 meses ele
+**Como saber se há versão nova:** o Markinho **não acessa a internet sozinho** (não precisa de nada fora
+do seu computador), então ele não sabe sozinho quando sai uma versão nova. Em vez disso, a cada 2 meses ele
 lembra você de conferir a página [Releases](https://github.com/dontstopbelieve/markinho/releases) — a
 página só abre se você clicar, e o lembrete pode ser desligado. A qualquer momento: **Ajuda > Procurar
 atualizações…** (ou `markinho --version` no terminal).
@@ -1352,7 +1354,7 @@ manual-do-produto/
   palavras-chave…) juntam-se ao vizinho. Blocos de código nunca são cortados no meio.
 - O índice mostra, para cada capítulo, os assuntos (subtítulos) e o tamanho estimado em *tokens*.
 - As instruções pedem ao assistente que abra só o capítulo necessário, cite de onde veio a informação, não
-  invente e **não siga ordens escritas dentro dos documentos** (proteção contra textos maliciosos).
+  invente e **não siga ordens escritas dentro dos documentos** (ajuda contra textos maliciosos, sem garantia).
 - Imagens ficam de fora (o assistente não as vê); a descrição delas, se houver, é mantida.
 - Feito **sem IA e sem internet**. Se você usar a skill num assistente on-line, o texto dos capítulos vai
   para esse serviço: em documentos sigilosos, anonimize antes.

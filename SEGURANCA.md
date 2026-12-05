@@ -374,6 +374,21 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 - Marcar o trecho do alerta na tela (`injection.locate`): regex só com palavras escapadas e `\W+` entre elas,
   no máximo 40 palavras — sem retrocesso perigoso com texto preparado.
 
+## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
+
+Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,
+`divulgacao.md`, notas da versão, guia, Privacidade, Sobre/Créditos e textos da janela (pt/en/es).
+- Saíram promessas absolutas: “100% offline/local” → “funciona sem internet”; “nenhum documento é enviado”
+  (Sobre, notas da versão) → “não precisa acessar nada fora do computador”; “não tem função de envio” →
+  “não envia documentos por conta própria (só chegam a uma IA se você colar lá ou ligar um assistente on-line)”;
+  “é isso que protege seus documentos”/“Para proteger a sua privacidade” → texto sem promessa.
+- Anonimização: “esconde dados pessoais” → “ajuda a esconder… revise sempre”; tabela comparativa com
+  “(confira o resultado)”; o aviso “nunca é 100%” já estava em todos os lugares.
+- Alerta de IA: “proteção contra textos maliciosos” → “ajuda…, sem garantia”; o aviso “não garante pegar
+  todas as tentativas e pode dar alarme falso” já estava no README, guia, janela, manual e skill.
+- Ficam como estão: frases sobre uma ação específica e verdadeira (“nada é enviado pelo Markinho” no relatório
+  de erro e no formulário de críticas), termos de uso e avisos de “sem garantia”.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

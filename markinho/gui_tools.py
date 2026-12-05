@@ -61,7 +61,7 @@ class AiCopyDialog(QDialog):
                                           "tudo, feche, clique no texto sem selecionar nada e abra de novo.")))
         lay.addWidget(_hint(tr("O Markinho <b>não usa IA nem gasta tokens</b> aqui: ele só prepara o texto (tira "
                             "imagens, comentários e marcas de página) e copia para a área de transferência. "
-                            "Nada é enviado para a internet.")))
+                            "O Markinho não envia nada para a internet.")))
         size = QLabel(tr('Tamanho do texto: <b>{0} caracteres ≈ {1} tokens</b>').format(num(len(self.text)), num(tokens)))
         lay.addWidget(size)
         lay.addWidget(_hint(tr("“Tokens” são a medida de tamanho que os assistentes de IA usam. Cada assistente tem um "
@@ -333,7 +333,7 @@ class UpdateDialog(QDialog):
             version += tr(" · de {0}").format(when)
         head = tr("<h3>Hora de conferir se há uma versão nova</h3>") if reminder else tr("<h3>Procurar atualizações</h3>")
         lay.addWidget(QLabel(head + version))
-        lay.addWidget(_hint(tr("Para proteger a sua privacidade, o Markinho <b>não acessa a internet</b> — por isso ele "
+        lay.addWidget(_hint(tr("Por cuidado com a sua privacidade, o Markinho <b>não acessa a internet sozinho</b> — por isso ele "
                                "não sabe sozinho se saiu uma versão nova (com correções e melhorias). Confira de vez em "
                                "quando a página de versões do projeto no GitHub; para atualizar, baixe o instalador da "
                                "mesma edição e instale por cima: as suas configurações são mantidas.")))
