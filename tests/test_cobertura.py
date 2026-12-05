@@ -123,7 +123,7 @@ def test_aviso_quando_falta_texto_marca_paginas(monkeypatch, tmp_path):
     txt = tmp_path / "a.txt"
     txt.write_text(TEXTO, encoding="utf-8")
     falso = Coverage(80.0, 100, 80, "page", [(3, "trecho perdido aqui")])
-    monkeypatch.setattr(coverage, "check", lambda path, raw: falso)
+    monkeypatch.setattr(coverage, "check", lambda path, raw, opts=None: falso)
     res = core.convert(txt)
     assert 3 in res.review_pages
     assert any(w.startswith("Cobertura do texto: 80,0%") for w in res.warnings)
@@ -132,7 +132,7 @@ def test_aviso_quando_falta_texto_marca_paginas(monkeypatch, tmp_path):
 def test_erro_na_medicao_nao_derruba_a_conversao(monkeypatch, tmp_path):
     from markinho import core
 
-    def quebra(path, raw):
+    def quebra(path, raw, opts=None):
         raise ValueError("arquivo estranho")
 
     txt = tmp_path / "a.txt"
@@ -178,3 +178,75 @@ def test_janela_da_cobertura():
     assert visto == [2]
     vazio = CoverageDialog(None, Coverage(100.0, 50, 50, "doc"), "a.docx")
     assert vazio.missing.count() == 1
+
+
+def test_quem_quer_tudo_conta_tudo():
+    """Com as limpezas desligadas, cabeçalho, rodapé e carimbo que faltarem contam como falta de verdade."""
+    pages = [_pagina(TEXTO, n) for n in range(1, 5)]
+    pages[1] += "\nDocumento assinado eletronicamente por Fulano, código verificador 1234567"
+    out = "\n\n".join([TEXTO] * 4)
+    assert coverage.kept({}) == frozenset()
+    keep = coverage.kept({"pdf_strip_headers": False, "pdf_strip_stamps": False})
+    assert keep == {PAGE_NUMBER, REPEATED, STAMP, ROTATED}
+    cov = measure(pages, out, keep=keep)
+    assert not cov.set_aside and cov.percent < 100
+    assert any("Escritório Exemplo" in t for _, t in cov.missing)
+    assert coverage.kept({"pdf_strip_headers": False}) == {PAGE_NUMBER, REPEATED}
+
+
+def test_pdf_manter_tudo_deixa_cabecalho_e_nao_separa_nada(tmp_path):
+    pytest.importorskip("reportlab")
+    from make_pdf import make_pdf
+
+    from markinho.core import convert
+
+    pdf = make_pdf(tmp_path / "rel.pdf", pages=4)
+    res = convert(pdf, engine="native", engine_options={"pdf_strip_headers": False, "pdf_strip_stamps": False})
+    assert "Empresa Exemplo" in res.markdown
+    assert not res.coverage.set_aside.get(REPEATED) and res.coverage.percent >= 97
+
+
+def test_terminal_manter_tudo(tmp_path):
+    pytest.importorskip("reportlab")
+    from make_pdf import make_pdf
+
+    from markinho.__main__ import cli
+
+    pdf = make_pdf(tmp_path / "rel.pdf", pages=4)
+    out = tmp_path / "rel.md"
+    assert cli([str(pdf), "-o", str(out), "--manter-tudo"]) == 0
+    assert "Empresa Exemplo" in out.read_text(encoding="utf-8")
+    assert cli([str(pdf), "-o", str(out)]) == 0
+    assert "Empresa Exemplo" not in out.read_text(encoding="utf-8")
+
+
+def test_botao_manter_tudo_na_janela():
+    from markinho.gui_tools import CoverageDialog
+
+    pedidos = []
+    cov = Coverage(99.0, 100, 99, "page", [], {REPEATED: 12})
+    dlg = CoverageDialog(None, cov, "a.pdf", keep_all=lambda: pedidos.append(1))
+    dlg.keep_btn.click()
+    assert pedidos == [1]
+    assert CoverageDialog(None, cov, "a.pdf").keep_btn is None           # sem quem atenda, sem botão
+    assert CoverageDialog(None, Coverage(100.0, 50, 50, "page"), "a.pdf", keep_all=print).keep_btn is None
+
+
+def test_manter_tudo_na_janela_principal(tmp_path, monkeypatch):
+    from PySide6.QtCore import QSettings
+
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    from markinho.gui import KEEP_ALL_OPTIONS, MainWindow
+
+    w = MainWindow()
+    w.settings.clear()
+    feitos = []
+    monkeypatch.setattr(w, "reconvert", lambda all_items: feitos.append(all_items))
+    monkeypatch.setattr(w, "_find", lambda path: w.list.item(0) if w.list.count() else None)
+    w._keep_everything("x.pdf")
+    for key in KEEP_ALL_OPTIONS:
+        assert w.settings.value(f"opt/native/{key}", True, type=bool) is False
+    assert w.panel.engine_options("native")["pdf_strip_headers"] is False
+    assert w.panel.mode.currentData() == "custom"
+    w.close()

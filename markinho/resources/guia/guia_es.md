@@ -104,7 +104,10 @@ procesador entero y termina antes los lotes grandes y los escaneados. En **Perso
   resultado — por ejemplo **98,7%** — y enumera los fragmentos que faltaron, con la página. **Atención:** Markinho
   quita **a propósito** números de página, encabezados y pies repetidos, sellos y firmas del PJe/SEI y franjas
   laterales; eso queda fuera de la cuenta y aparece aparte, pero las fórmulas, las correcciones de caracteres y las
-  palabras pegadas en el original aún pueden bajar la nota sin un error real. Y la nota no ve texto desordenado ni
+  palabras pegadas en el original aún pueden bajar la nota sin un error real. **¿Quiere todo, sin quitar nada?**
+  Haga clic en **Mantener todo y convertir de nuevo** en la misma ventana (o desactive, en Configuración › Motor,
+  “quitar encabezados/pies de página repetidos” y “quitar sellos de firma electrónica”): ese texto vuelve al
+  resultado y cuenta en la nota. Y la nota no ve texto desordenado ni
   tablas desarmadas. **Es una ayuda: siga revisando siempre su documento.** En escaneados, vale el aviso de
   confianza del OCR.
 - **Vista previa**: muestra el texto ya formateado (títulos, negrita, tablas), como va a quedar.

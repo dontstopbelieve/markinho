@@ -213,6 +213,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       texto girado ficam fora da conta. Alerta abaixo de 97%. Ferramentas › Cobertura do texto; relatório do lote;
       `--json`; desligável (`--no-coverage`, ~0,2 s por página de PDF). Textos avisam que a nota não substitui a
       conferência do documento.
+- [x] **Manter tudo**: quem precisa do texto tirado de propósito clica em “Manter tudo e converter de novo” na
+      janela da cobertura (desliga `pdf_strip_headers` e `pdf_strip_stamps`) ou usa `--manter-tudo`; aí esse texto
+      fica no resultado e conta normal na nota (`coverage.kept`).
 
 ## Decidido / feito em 13/11/2026
 

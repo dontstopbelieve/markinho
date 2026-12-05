@@ -154,8 +154,9 @@ def _line_key(line: str) -> str:
     return re.sub(r"\d+", "#", " ".join(line.casefold().split()))
 
 
-def _purpose(lines_by_page: list[list[str]]) -> dict[tuple[int, int], str]:
-    """Linhas que o Markinho tira de propósito: (página, nº da linha) → motivo."""
+def _purpose(lines_by_page: list[list[str]], skip: frozenset = frozenset()) -> dict[tuple[int, int], str]:
+    """Linhas que o Markinho tira de propósito: (página, nº da linha) → motivo. Motivos em `skip` contam normal
+    (o usuário pediu para manter aquilo no resultado)."""
     from .pdf import _is_stamp
 
     with_text = sum(1 for ls in lines_by_page if ls)
@@ -176,14 +177,14 @@ def _purpose(lines_by_page: list[list[str]]) -> dict[tuple[int, int], str]:
                 out[(p, k)] = STAMP
             elif with_text >= 3 and len(line) < 200 and seen[_line_key(line)] >= need:
                 out[(p, k)] = REPEATED
-    return out
+    return {pos: why for pos, why in out.items() if why not in skip}
 
 
-def measure(pages: list[str], result_text: str, unit: str = "page") -> Coverage | None:
+def measure(pages: list[str], result_text: str, unit: str = "page", keep: frozenset = frozenset()) -> Coverage | None:
     """Compara o texto do original (por página) com o resultado. None se houver pouco texto para medir."""
     pages = [_norm(p) for p in pages]
     lines_by_page = [p.splitlines() for p in pages]
-    purpose = _purpose(lines_by_page) if unit == "page" else {}
+    purpose = _purpose(lines_by_page, keep) if unit == "page" else {}
     out_text = _norm(_DATA_URI.sub(" ", result_text))
     out_words = Counter(k for _, k in _words(out_text))
     compact = "".join(k for _, k in _words(out_text))       # sem espaços: acha palavras que o PDF guarda coladas
@@ -242,11 +243,22 @@ def measure(pages: list[str], result_text: str, unit: str = "page") -> Coverage 
                     dict(set_aside), no_text)
 
 
-def check(path: str | Path, result_text: str) -> Coverage | None:
+def kept(opts: dict | None) -> frozenset:
+    """O que o usuário mandou manter (opções do PDF desligadas): isso volta a contar como texto normal."""
+    opts = opts or {}
+    out = set()
+    if not opts.get("pdf_strip_headers", True):
+        out |= {PAGE_NUMBER, REPEATED}
+    if not opts.get("pdf_strip_stamps", True):
+        out |= {STAMP, ROTATED}
+    return frozenset(out)
+
+
+def check(path: str | Path, result_text: str, opts: dict | None = None) -> Coverage | None:
     src = source_pages(path)
     if not src or not any(p.strip() for p in src[0]):
         return None
-    return measure(src[0], result_text, src[1])
+    return measure(src[0], result_text, src[1], kept(opts))
 
 
 # --------------------------------------------------------------------------- #
@@ -290,6 +302,9 @@ def caveats() -> str:
         "lateral de artigos do arXiv. Quando eles não aparecem no resultado, ficam fora da conta e são mostrados à "
         "parte. Também baixam a nota sem erro real: fórmulas convertidas em LaTeX, a correção de caracteres e "
         "palavras que o original guarda quebradas ou coladas.<br><br>"
+        "<b>Quer tudo, sem nada tirado?</b> Use o botão <b>Manter tudo e converter de novo</b> ou desligue, em "
+        "Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos de assinatura "
+        "eletrônica”. Aí esse texto fica no resultado e conta na nota como qualquer outro.<br><br>"
         "<b>O que a nota não vê:</b> parágrafos ou colunas fora de ordem, tabelas desmontadas, texto que estava "
         "dentro de imagens, gráficos e páginas escaneadas (para essas, veja o aviso de confiança do OCR).<br><br>"
         "<b>Mantenha sempre a conferência do seu documento</b>, principalmente nos trechos importantes: use "

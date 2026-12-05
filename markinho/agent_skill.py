@@ -92,6 +92,7 @@ program language). If `review_pages` is not empty, tell the user which pages to 
 `coverage.percent` = how much of the original's text reached the Markdown (below 97 → show `coverage.missing`).
 Headers, footers, page numbers and stamps removed on purpose are not counted (`set_aside`); the score does not
 see images, table order or wrong-but-present text, so the user should still review the document.
+If the user wants that removed text too (headers, footers, page numbers, stamps), add `--manter-tudo`.
 
 Quality modes: `--modo rapido` (fast, no OCR), `--modo equilibrado` (default), `--modo qualidade`
 (AI layout engine, if the COMPLETA edition is installed — slower, better for complex tables).

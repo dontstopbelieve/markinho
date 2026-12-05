@@ -575,7 +575,9 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   goes to the batch report and to the `--json` output. **Things removed on purpose can change the score:** page
   numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are left
   out of the count when they are missing (and shown separately); formulas turned into LaTeX, character corrections
-  and words glued together in the original can still lower it without a real error. The score does not see
+  and words glued together in the original can still lower it without a real error. **Want everything?** The
+  **Keep everything and convert again** button in that window (or `--manter-tudo` in the terminal) keeps headers,
+  footers, page numbers and stamps in the result, and then they count like any other text. The score does not see
   reordered paragraphs, broken tables or text inside images, and scans have no text to compare (use the OCR
   confidence warning). **It is an aid: always keep checking your document**, especially the parts that matter.
 - **Mode** (Settings panel): **Fast** (no OCR, layout or images — large batches), **Balanced** (default) or **Best
@@ -1398,7 +1400,9 @@ precisar de LaTeX), HTML e TXT.
   também para o relatório do lote e para a saída `--json`. **O que é tirado de propósito pode alterar a nota:**
   números de página, cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e
   faixas laterais ficam fora da conta quando não aparecem (e são mostrados à parte); fórmulas viradas em LaTeX,
-  correções de caracteres e palavras coladas no original ainda podem baixar a nota sem erro real. A nota não vê
+  correções de caracteres e palavras coladas no original ainda podem baixar a nota sem erro real. **Quer tudo?** O
+  botão **Manter tudo e converter de novo** dessa janela (ou `--manter-tudo` no terminal) deixa cabeçalhos,
+  rodapés, números de página e carimbos no resultado, e aí eles contam como qualquer texto. A nota não vê
   parágrafos fora de ordem, tabelas desmontadas nem texto dentro de imagens, e escaneados não têm texto para
   comparar (use o aviso de confiança do OCR). **É uma ajuda: mantenha sempre a conferência do seu documento**,
   principalmente nos trechos importantes.

@@ -61,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--describe", nargs="?", const="", default=None, metavar="MODELO",
                     help=tr("descreve as imagens com IA local (Ollama); MODELO opcional, ex.: qwen2.5vl:3b"))
     ap.add_argument("--no-fix", action="store_true", help=tr("não corrigir caracteres"))
+    ap.add_argument("--manter-tudo", action="store_true",
+                    help=tr("PDF: manter cabeçalhos, rodapés, números de página e carimbos (não tirar nada de propósito)"))
     ap.add_argument("--no-coverage", action="store_true",
                     help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
@@ -238,6 +240,8 @@ def cli(argv: list[str]) -> int:
         k, _, v = item.partition("=")
         v = v.strip()
         opts[k.strip()] = {"true": True, "false": False}.get(v.lower(), int(v) if v.isdigit() else v)
+    if args.manter_tudo:
+        opts.update(pdf_strip_headers=False, pdf_strip_stamps=False)
     fix = None
     if not args.no_fix:
         fix = FixOptions()

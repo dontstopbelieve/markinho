@@ -103,7 +103,9 @@ usa o processador inteiro e termina antes lotes grandes e escaneados. Em **Perso
   **98,7%** — e lista os trechos que faltaram, com a página. **Atenção:** o Markinho tira **de propósito** números
   de página, cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI e faixas laterais; isso fica fora
   da conta e aparece à parte, mas fórmulas, correções de caracteres e palavras coladas no original ainda podem
-  baixar a nota sem erro real. E a nota não vê ordem trocada nem tabela desmontada. **É uma ajuda: mantenha sempre
+  baixar a nota sem erro real. **Quer tudo, sem nada tirado?** Clique em **Manter tudo e converter de novo** na
+  mesma janela (ou desligue, em Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos
+  de assinatura eletrônica”): esse texto volta ao resultado e passa a contar na nota. E a nota não vê ordem trocada nem tabela desmontada. **É uma ajuda: mantenha sempre
   a conferência do seu documento.** Em escaneados, vale o aviso de confiança do OCR.
 - **Visualização**: mostra o texto já formatado (títulos, negrito, tabelas), como vai ficar.
 - **Sumário**: lista os títulos do documento; clique num título para ir até ele.

@@ -101,7 +101,9 @@ processor and finishes large batches and scans sooner. In **Custom** you choose 
   and lists the passages that were missing, with the page. **Note:** Markinho removes **on purpose** page numbers,
   repeated headers and footers, PJe/SEI stamps and signatures and side strips; these are left out of the count and
   shown separately, but formulas, character corrections and words glued together in the original can still lower
-  the score without a real error. And the score does not see reordered text or broken tables. **It is an aid:
+  the score without a real error. **Want everything, with nothing removed?** Click **Keep everything and convert
+  again** in the same window (or, in Settings › Engine, turn off “remove repeated headers/footers” and “remove
+  electronic signature stamps”): that text goes back into the result and counts in the score. And the score does not see reordered text or broken tables. **It is an aid:
   always keep checking your document.** For scans, see the OCR confidence warning.
 - **Preview**: shows the text already formatted (headings, bold, tables), as it will look.
 - **Outline**: lists the document headings; click one to jump to it.

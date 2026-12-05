@@ -480,6 +480,10 @@ class _OllamaSignals(QObject):
     found = Signal(list, str)          # modelos, erro
 
 
+# opções do PDF que tiram texto de propósito; “Manter tudo” desliga as duas
+KEEP_ALL_OPTIONS = ("pdf_strip_headers", "pdf_strip_stamps")
+
+
 class SettingsPanel(QWidget):
     engine_changed = Signal()
     reconvert_needed = Signal()       # motor, modo, opções do motor ou descrição de imagens mudaram
@@ -873,6 +877,13 @@ class SettingsPanel(QWidget):
         self.engine_changed.emit()
 
     # --- modos ---
+    def keep_everything(self) -> None:
+        """Manter no resultado cabeçalhos, rodapés, números de página e carimbos do PDF (motor nativo)."""
+        for key in KEEP_ALL_OPTIONS:
+            self.settings.setValue(f"opt/native/{key}", False)
+        self._set_custom()
+        self._build_options()
+
     def _set_custom(self) -> None:
         if hasattr(self, "mode") and self.mode.currentData() != "custom":
             self.mode.blockSignals(True)
@@ -3621,7 +3632,18 @@ class MainWindow(QMainWindow):
                 "dentro (PDF digital, Word, PowerPoint, planilhas) e a opção “Medir a cobertura do texto” está "
                 "ligada. Em escaneados e fotos, confira o aviso de confiança do OCR e use Ver original ao lado."))
             return
-        CoverageDialog(self, cov, Path(e.path).name, lambda p: self._go_review_page(f"page:{p}")).exec()
+        CoverageDialog(self, cov, Path(e.path).name, lambda p: self._go_review_page(f"page:{p}"),
+                       keep_all=lambda: self._keep_everything(e.path)).exec()
+
+    def _keep_everything(self, path: str) -> None:
+        """Botão “Manter tudo” da cobertura: desliga as limpezas de propósito e converte este documento de novo."""
+        self.panel.keep_everything()
+        item = self._find(path)
+        if item is not None:
+            self.list.setCurrentItem(item)
+            self.reconvert(False)
+        self.statusBar().showMessage(tr("Cabeçalhos, rodapés, números de página e carimbos agora ficam no "
+                                        "resultado (Configurações › Motor)."), 6000)
 
     def guide(self) -> None:
         from .gui_tools import GuideDialog

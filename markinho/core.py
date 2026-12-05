@@ -327,7 +327,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         label = tr("Nativo") + f" › {native_name(path.suffix)}"
     review = sorted({p for _, pages in notes for p in pages})
     warnings = [m for m, _ in notes] + warnings
-    cov = _coverage(path, raw) if getattr(out, "coverage", True) else None
+    cov = _coverage(path, raw, opts) if getattr(out, "coverage", True) else None
     if cov is not None:
         from .coverage import summary
 
@@ -342,12 +342,12 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
     return result
 
 
-def _coverage(path: Path, raw: str) -> Any:
+def _coverage(path: Path, raw: str, opts: dict | None = None) -> Any:
     """Cobertura do texto; nunca derruba a conversão (só a parada pedida pelo usuário passa)."""
     from .coverage import check
 
     try:
-        return check(path, raw)
+        return check(path, raw, opts)
     except ConversionError:
         raise
     except Exception:  # noqa: BLE001
