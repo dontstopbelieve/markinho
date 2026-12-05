@@ -236,7 +236,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       canal da instância única com senha e confirmação, teste de documento hostil.
       (7) **Alerta de prompt injection** (`injection.py`): texto escondido (PDF — inclusive atrás de imagens —,
       Word, PowerPoint, Excel, ODT/ODS/ODP, HTML), frases pt/en/es, caracteres invisíveis; aviso na janela, `--json`
-      e MCP; opção de tirar (desligada). 0 alarmes falsos em 143 documentos reais. Depois: API interna (localhost) só se houver pedido.
+      e MCP; opção de tirar (desligada). 0 alarmes falsos em 143 documentos reais. (8) Reforço pela pesquisa
+      (OWASP, PhantomLint, prompts escondidos em artigos, EchoLeak, base deepset): página desenhada, frases
+      de ataques reais em 5 idiomas, disfarces, base64, links que levam dados. Depois: API interna (localhost) só se houver pedido.
 
 ## Decidido / feito em 13/11/2026
 

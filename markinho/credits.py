@@ -112,6 +112,11 @@ INSPIRED_BY: tuple[Credit, ...] = (
            tr("Uso por assistentes de IA via MCP — aqui, 100% local")),
     Credit("book-to-skill", "virgiliojr94", "MIT", "https://github.com/virgiliojr94/book-to-skill",
            tr("Exportar um documento como skill para IA (índice + um arquivo por capítulo) — implementação própria, sem IA")),
+    Credit("PhantomLint", tr("Toby Murray (Univ. de Melbourne)"), "—", "https://arxiv.org/abs/2508.17884",
+           tr("Alerta de prompt injection: desenhar a página e conferir se cada palavra aparece (artigo de pesquisa; nada do código)")),
+    Credit("OWASP LLM Prompt Injection Prevention Cheat Sheet", "OWASP", "CC BY-SA 4.0",
+           "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+           tr("Alerta de prompt injection: disfarces (letras embaralhadas, base64, letras de outros alfabetos) e links que levam dados para fora")),
 )
 
 DISCLAIMER = (

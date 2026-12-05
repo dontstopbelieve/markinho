@@ -107,7 +107,10 @@ markinho/
                    PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;
                    HTML display:none…; curto só conta se falar com a IA; WEAK_HOWS = slide/aba/linha/coluna ocultos só
                    se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert no --json e no
-                   MCP; strip_hidden/--tirar-escondido. Medido: 0 alarmes falsos em 143 documentos reais
+                   MCP; strip_hidden/--tirar-escondido. PDF: _PageRender (PDFium) desenha e confere se cada palavra
+                   aparece (≤ 8 s por documento; desalinhado/girado → regras). Disfarces: unmask (embaralhadas,
+                   outros alfabetos, números), letras separadas, base64; links com espaço para dados (_EXFIL, kind
+                   "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos
   outline.py       títulos do Markdown (painel Sumário)
   coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
                    propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%

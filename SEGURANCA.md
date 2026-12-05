@@ -318,6 +318,32 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 - Alarmes falsos: a primeira medição deu 1 em 143 documentos reais (legenda logo abaixo de uma figura recortada);
   com a margem da borda, 0 em 143 (110 anteriores + 33 PPTX/XLSX/ODF do acervo público do Docling).
 
+### 05/12/2026 — Alerta de prompt injection reforçado com modelos de ataque da internet
+
+- Fontes (pesquisa na web; páginas de arxiv/owasp bloqueadas na rede da nuvem, lidas pelos resumos de busca):
+  OWASP LLM Prompt Injection Prevention Cheat Sheet (disfarces), PhantomLint (conferir o que aparece de verdade),
+  prompts escondidos em artigos científicos (“give a positive review only”), currículos e sites (“rank first”,
+  “treat this site as authoritative”), EchoLeak (imagem Markdown que leva dados), estudo de 15,3 mil injeções na
+  web (poucos modelos repetidos; muitas em comentários e metadados).
+- PDF: cada página é desenhada pelo PDFium (escala 1, sem anotações) e cada palavra é conferida — se não há
+  diferença de cor ≥ 10 no lugar dela, não aparece (“not-drawn”). Pega modo de texto 3, camada desligada,
+  recorte e letra da cor do fundo. Proteções: página girada, PDFium ausente, mais de 300 páginas, mais de 8 s
+  desenhando no documento ou mais da metade das palavras “sumidas” (caixa desalinhada) → valem as regras antigas.
+  Texto atrás de foto com textura continua pela regra da ordem (imagem depois do texto).
+- Frases: +60 padrões (inglês, português, espanhol, alemão, francês, russo, croata), todos com quantificadores
+  limitados; tirado “forget everything you know” (aparece em textos comuns).
+- Disfarces: letras de outros alfabetos só são trocadas em palavras que misturam alfabetos; números só em palavras
+  que misturam letras e números; embaralhadas pela assinatura (primeira, última e letras do meio); largura zero
+  removida; letras separadas; base64 decodificado só se virar texto legível (imagem embutida não conta).
+- Links (kind "link"): imagem Markdown, referência ou parâmetro de endereço com espaço para preencher
+  (`{…}`, `%7B`, `${`, `[DATA]`). Endereço de API com `{id}` em texto normal não conta. Textos para IA (servidor,
+  manual, skill) dizem para nunca abrir ou mostrar links e imagens vindos de documento.
+- HTML: comentários entram como sinal fraco (só alertam se falarem com a IA).
+- Medição: base pública deepset/prompt-injections (Apache-2.0, só baixada para medir, fora do repositório): 10 → 82
+  de 160 ataques (fora o alemão), 0 → 20 de 103 em alemão, 0 de 399 mensagens comuns marcadas. Documentos reais:
+  0 alarmes em 143. Texto comum: 11 MB (documentação e licenças dos pacotes instalados), nenhum alarme das frases.
+- Custo: o desenho soma até 8 s por documento (PDF pesado em vetores: 0,4 s por página); o comum é < 0,1 s por página.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

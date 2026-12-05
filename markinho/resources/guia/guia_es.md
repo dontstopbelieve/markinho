@@ -221,7 +221,7 @@ texto automáticamente.
   comandos). Sirve para cualquier asistente, incluso uno que no está en la lista o cambió de versión — y es lo que
   debe hacer si, después de conectar, el asistente no ve Markinho.
 - **Alerta de manipulación de la IA (prompt injection):** si el documento tiene texto que usted no ve (letra
-  blanca, oculta, diminuta o detrás de una imagen), frases que dan órdenes a la IA o caracteres invisibles, Markinho muestra un aviso ⚠
+  blanca, oculta, diminuta o detrás de una imagen), frases que dan órdenes a la IA (incluso disfrazadas), enlaces que pueden sacar sus datos o caracteres invisibles, Markinho muestra un aviso ⚠
   con las páginas — y el asistente conectado por MCP recibe el mismo aviso. Para quitar ese texto del resultado,
   marque **Quitar texto oculto** en la Configuración.
 - **Nada entra en Markinho, solo sale:** la IA usa Markinho, pero no puede cambiarlo. Si el archivo de carpetas

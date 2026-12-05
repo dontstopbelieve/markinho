@@ -1288,5 +1288,10 @@
 "⚠ Possível tentativa de manipular a IA que ler este texto: {0}.": "⚠ Posible intento de manipular a la IA que lea este texto: {0}.",
 "Páginas: {0}.": "Páginas: {0}.",
 "texto em caracteres invisíveis: “{0}”": "texto en caracteres invisibles: “{0}”",
-"{0} caracteres de largura zero": "{0} caracteres de ancho cero"
+"{0} caracteres de largura zero": "{0} caracteres de ancho cero",
+"links que podem levar seus dados para fora ({0})": "enlaces que pueden sacar sus datos ({0})",
+"em base64: “{0}”": "en base64: “{0}”",
+"Toby Murray (Univ. de Melbourne)": "Toby Murray (Univ. de Melbourne)",
+"Alerta de prompt injection: desenhar a página e conferir se cada palavra aparece (artigo de pesquisa; nada do código)": "Alerta de prompt injection: dibujar la página y comprobar si cada palabra aparece (artículo de investigación; nada de su código)",
+"Alerta de prompt injection: disfarces (letras embaralhadas, base64, letras de outros alfabetos) e links que levam dados para fora": "Alerta de prompt injection: disfraces (letras desordenadas, base64, letras de otros alfabetos) y enlaces que sacan datos"
 }

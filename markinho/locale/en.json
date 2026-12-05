@@ -1288,5 +1288,10 @@
 "⚠ Possível tentativa de manipular a IA que ler este texto: {0}.": "⚠ Possible attempt to manipulate the AI that reads this text: {0}.",
 "Páginas: {0}.": "Pages: {0}.",
 "texto em caracteres invisíveis: “{0}”": "text in invisible characters: “{0}”",
-"{0} caracteres de largura zero": "{0} zero-width characters"
+"{0} caracteres de largura zero": "{0} zero-width characters",
+"links que podem levar seus dados para fora ({0})": "links that could send your data out ({0})",
+"em base64: “{0}”": "in base64: “{0}”",
+"Toby Murray (Univ. de Melbourne)": "Toby Murray (Univ. of Melbourne)",
+"Alerta de prompt injection: desenhar a página e conferir se cada palavra aparece (artigo de pesquisa; nada do código)": "Prompt injection alert: draw the page and check whether each word shows up (research paper; none of its code)",
+"Alerta de prompt injection: disfarces (letras embaralhadas, base64, letras de outros alfabetos) e links que levam dados para fora": "Prompt injection alert: disguises (scrambled letters, base64, letters from other alphabets) and links that send data out"
 }

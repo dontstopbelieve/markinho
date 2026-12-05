@@ -213,7 +213,7 @@ automaticamente.
   Serve para qualquer assistente, mesmo um que não está na lista ou mudou de versão — e é o que fazer se, depois de
   ligar, o assistente não enxergar o Markinho.
 - **Alerta de manipulação da IA (prompt injection):** se o documento tiver texto que você não vê (letra branca,
-  oculta, minúscula ou atrás de uma imagem), frases que dão ordens à IA ou caracteres invisíveis, o Markinho mostra um aviso ⚠ com as
+  oculta, minúscula ou atrás de uma imagem), frases que dão ordens à IA (mesmo disfarçadas), links que podem levar seus dados para fora ou caracteres invisíveis, o Markinho mostra um aviso ⚠ com as
   páginas — e o assistente ligado pelo MCP recebe o mesmo aviso. Para tirar esse texto do resultado, marque
   **Tirar texto escondido** nas Configurações.
 - **Nada entra no Markinho, só sai:** a IA usa o Markinho, mas não consegue mudá-lo. Se o arquivo de pastas for
