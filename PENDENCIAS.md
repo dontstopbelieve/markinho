@@ -227,7 +227,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       Claude Code). E (3): instruções universais AGENTS.md/GEMINI.md
       (bloco entre marcas; globais do Codex e Gemini CLI, pasta de projeto ou copiar) e o mesmo fluxo econômico no
       terminal (`--sumario`, `--secao`, `--buscar`). Locais dos arquivos conferidos na documentação em 05/12/2026;
-      **falta o dono testar num computador com esses programas**. Depois: API interna (localhost) só se houver pedido.
+      **falta o dono testar num computador com esses programas**. (4) **Manual para a IA** (`ai_manual.py`,
+      `--manual-ia`, botão “Copiar manual para a IA”): gerado na hora, a IA se configura sozinha ou explica os
+      passos; aparece como plano B nas mensagens de ligar. Depois: API interna (localhost) só se houver pedido.
 
 ## Decidido / feito em 13/11/2026
 

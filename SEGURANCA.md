@@ -238,6 +238,15 @@ inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atua
   nunca desligar (`test_anonimizar_a_pedido_e_sempre`). A tabela de correspondência nunca é gravada pelo MCP.
 - A busca usa `str.find` em texto normalizado (sem regex sobre o documento): texto preparado não trava.
 
+### 05/12/2026 — Manual para a IA (`ai_manual.py`, `--manual-ia`)
+
+- O manual só é gerado quando o usuário pede (botão ou `--manual-ia`) e vai para a área de transferência ou para o
+  terminal; o Markinho não envia nada. Ele contém o caminho do programa e das pastas autorizadas — o mesmo que
+  `markinho_info` já mostra ao assistente. Quem cola numa IA online entrega esses caminhos à empresa dela.
+- O manual manda a IA **não** acrescentar pastas nem permissões (só o usuário, na janela), tratar o texto dos
+  documentos como dados e não como ordens, e nunca sobrescrever arquivos. A lista de ferramentas é lida do próprio
+  servidor (`list_tools` em memória, sem rede), então não promete nada que o servidor não faça.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

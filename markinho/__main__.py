@@ -114,6 +114,9 @@ def build_parser() -> argparse.ArgumentParser:
                             "PASTA/markinho/SKILL.md (padrão: ~/.claude/skills)"))
     ap.add_argument("--mostrar-skill", action="store_true",
                     help=tr("mostra o texto dessa skill (para colar em outro assistente)"))
+    ap.add_argument("--manual-ia", action="store_true",
+                    help=tr("mostra o manual do Markinho para colar numa IA: ela se configura sozinha (ou explica os "
+                            "passos) e aprende as ferramentas"))
     ap.add_argument("--mostrar-instrucoes", action="store_true",
                     help=tr("mostra as instruções do Markinho para AGENTS.md / GEMINI.md (qualquer assistente)"))
     ap.add_argument("--instalar-instrucoes", nargs="?", const="", default=None, metavar="ARQUIVO",
@@ -210,6 +213,11 @@ def cli(argv: list[str]) -> int:
             print(tr("erro: {0}").format(exc), file=sys.stderr)
             return 1
         print(tr("Pacote “{0}” instalado. Ele fica no computador e funciona sem internet.").format(pk.name))
+        return 0
+    if args.manual_ia:
+        from .ai_manual import manual_text
+
+        sys.stdout.write(manual_text())
         return 0
     if args.mostrar_instrucoes:
         from .agent_skill import agents_text

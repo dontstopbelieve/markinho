@@ -208,6 +208,10 @@ automatically.
   assistant reads the outline first and only the parts it needs, which uses fewer tokens. Check **Always anonymize
   what the assistant reads** to hide CPF, names and e-mails before it sees the text. For terminal assistants without
   MCP, use **Instructions for other assistants (AGENTS.md)**.
+- **Copy manual for the AI** (same window): copies a text that explains to the AI how Markinho works and how to
+  connect to it. Paste it into the chat and ask “Set yourself up to use Markinho”: it sets itself up or tells you
+  exactly what to do. Works with any assistant, even one not on the list or that changed version — and it is what to
+  do if, after connecting, the assistant does not see Markinho.
 
 ## Editions: STANDARD (PADRÃO) and COMPLETE
 

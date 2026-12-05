@@ -215,6 +215,10 @@ texto automáticamente.
   gasta menos tokens. Marque **Anonimizar siempre lo que lee el asistente** para ocultar CPF, nombres y correos
   antes de que vea el texto. Para asistentes de terminal sin MCP, use **Instrucciones para otros asistentes
   (AGENTS.md)**.
+- **Copiar manual para la IA** (en la misma ventana): copia un texto que explica a la IA cómo funciona Markinho y
+  cómo conectarse a él. Péguelo en la conversación y pida “Configúrate para usar Markinho”: se configura sola o le
+  dice exactamente qué hacer. Sirve para cualquier asistente, incluso uno que no está en la lista o cambió de versión
+  — y es lo que debe hacer si, después de conectar, el asistente no ve Markinho.
 
 ## Ediciones: PADRÃO y COMPLETA
 

@@ -86,6 +86,8 @@ markinho/
   agent_skill.py   skill “markinho” para Claude Code & cia. usarem o CLI (--instalar-skill/--mostrar-skill; botão no MCP);
                    bloco AGENTS.md/GEMINI.md entre marcas (--mostrar-instrucoes/--instalar-instrucoes; Codex e Gemini
                    globais). CLI econômico: --sumario / --secao ID [--parte N] / --buscar TEXTO (docnav)
+  ai_manual.py     manual para a IA (--manual-ia; botão no MCP): comando exato, formatos de configuração, ferramentas
+                   lidas do próprio servidor (list_tools), conferir com markinho_info, plano B pelo terminal; em inglês
   skillpack.py     Exportar como skill para IA (SKILL.md + chapters/; pasta, .zip ou ~/.claude/skills; --skill)
   tables.py        só as tabelas → Excel/CSV (formatos "xlsx"/"csv" do exportador; números, mesclagens, sem fórmulas)
   abnt.py          modelo de Word ABNT (exportação DOCX, nativo e Pandoc)
