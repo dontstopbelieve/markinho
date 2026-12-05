@@ -65,7 +65,14 @@ ou manda para o suporte.
 - Sistema operacional, quantidade de processadores, memória, idioma do sistema, tamanho e escala
   da tela.
 - Motores de conversão disponíveis (instalados ou não).
-- Suas configurações do Markinho, **sem pastas e caminhos**.
+- Recursos ligados: quantas pastas o assistente de IA (MCP) pode usar — **sem os caminhos** —, se pode
+  gravar, pacotes extras instalados e quantas decisões de alerta de IA estão lembradas.
+- Suas configurações do Markinho, **sem pastas e caminhos** (da anonimização, só as opções; a lista de
+  nomes que você digitou nunca entra).
+- Um resumo de cada documento aberto na janela, **só com números e tipos**: motor, tempo, tamanho do
+  resultado, quantidade de avisos e de páginas a revisar, cobertura do texto, correções de caracteres,
+  anonimização e o alerta de manipulação da IA (quantos alertas, de que tipo e a sua decisão). **Os
+  trechos dos alertas e o texto dos avisos não entram.**
 - Para cada erro desde que o programa foi aberto: horário, nome do arquivo (pode ser trocado por
   “arquivo1.pdf”), tipo e tamanho, a mensagem de erro, detalhes técnicos (onde o programa falhou)
   e a configuração usada naquela conversão (motor, opções, imagens, perfil).

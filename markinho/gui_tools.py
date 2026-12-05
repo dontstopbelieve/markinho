@@ -780,10 +780,13 @@ class ErrorReportDialog(QDialog):
         self.resize(720, 560)
         lay = QVBoxLayout(self)
         lay.addWidget(_hint(tr("<b>O que este relatório contém:</b> versão e edição do Markinho; sistema, processador, "
-                            "memória, idioma e tela; motores disponíveis; suas configurações (sem pastas); e os erros "
-                            "desde que o programa foi aberto — nome, tipo e tamanho do arquivo, a mensagem, detalhes "
-                            "técnicos e a configuração usada naquela conversão. <b>Não contém o conteúdo dos "
-                            "documentos</b>, e o nome do seu usuário do computador é omitido.<br>"
+                            "memória, idioma e tela; motores disponíveis; recursos ligados (MCP, pacotes extras, decisões "
+                            "de alerta lembradas); suas configurações (sem pastas); um resumo de cada documento aberto "
+                            "(motor, tempo, quantidade de avisos, cobertura do texto, correções, anonimização e o alerta "
+                            "de manipulação da IA — tipos, quantidade e a sua decisão); e os erros desde que o programa "
+                            "foi aberto — nome, tipo e tamanho do arquivo, a mensagem, detalhes técnicos e a "
+                            "configuração usada naquela conversão. <b>Não contém o conteúdo dos documentos nem os "
+                            "trechos dos alertas</b>, e o nome do seu usuário do computador é omitido.<br>"
                             "<b>Nada é enviado:</b> você confere, salva e decide se manda ao suporte. "
                             "Veja Ajuda > Privacidade.")))
         self.settings = settings
@@ -1822,13 +1825,17 @@ class InjectionPanel(QFrame):
              "QFrame#injectionPanel QPushButton#ignoreOne:hover{background:#d84343;}")
     MAX_ROWS = 8          # alertas à vista; ignorando um, aparece o próximo
 
-    def __init__(self, on_decide, on_page=None, parent=None, on_ignore=None):
+    SNIPPET = 140         # letras do trecho na faixa; o resto em “ver tudo” e ao passar o mouse
+
+    def __init__(self, on_decide, on_page=None, parent=None, on_ignore=None, on_find=None):
         super().__init__(parent)
         from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
         self.setObjectName("injectionPanel")
         self.setStyleSheet(self.STYLE)
-        self.on_decide, self.on_page, self.on_ignore = on_decide, on_page, on_ignore
+        self.on_decide, self.on_page, self.on_ignore, self.on_find = on_decide, on_page, on_ignore, on_find
+        self._shown: list = []          # alertas à vista (na ordem das linhas)
+        self.current = None             # alerta escolhido (clicado): “Ver no original” abre a página dele
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 8, 12, 8)
         self.title = QLabel()
@@ -1857,7 +1864,7 @@ class InjectionPanel(QFrame):
         self.strip_btn.clicked.connect(lambda: self.on_decide("strip"))
         self.keep_btn.clicked.connect(lambda: self.on_decide("keep"))
         self.review_btn.clicked.connect(lambda: self.on_decide("review"))
-        self.page_btn.clicked.connect(lambda: self.on_page and self._pages and self.on_page(self._pages[0]))
+        self.page_btn.clicked.connect(self._open_page)
         for b in (self.strip_btn, self.keep_btn, self.review_btn, self.page_btn):
             b.setCursor(Qt.PointingHandCursor)
             row.addWidget(b)
@@ -1865,11 +1872,72 @@ class InjectionPanel(QFrame):
         lay.addLayout(row)
         self._pages: list[int] = []
         self.ignore_btns: list = []
+        self.labels: list = []
         self.setVisible(False)
 
+    def _target_page(self) -> int | None:
+        if self.current is not None and self.current.page:
+            return self.current.page
+        return self._pages[0] if self._pages else None
+
+    def _open_page(self) -> None:
+        page = self._target_page()
+        if page and self.on_page:
+            self.on_page(page)
+
+    def _update_page_btn(self) -> None:
+        page = self._target_page()
+        self.page_btn.setText(tr("Ver no original — página {0}").format(page) if page else tr("Ver no original"))
+        self.page_btn.setVisible(bool(page) and self.on_page is not None)
+
+    def select(self, k: int) -> None:
+        """Escolhe o alerta da linha k: marca o trecho no texto e “Ver no original” passa a abrir a página dele."""
+        if not 0 <= k < len(self._shown):
+            return
+        self.current = self._shown[k]
+        for j, lab in enumerate(self.labels):
+            lab.setStyleSheet("font-weight:700; text-decoration:underline;" if j == k else "")
+        self._update_page_btn()
+        if self.on_find:
+            self.on_find(self.current)
+
     def _link(self, link: str) -> None:
-        if link.startswith("page:") and self.on_page:
-            self.on_page(int(link.split(":", 1)[1]))
+        kind, _, arg = link.partition(":")
+        if kind == "page" and self.on_page:
+            page = int(arg)
+            self.current = next((f for f in self._shown if f.page == page), self.current)
+            self._update_page_btn()
+            self.on_page(page)
+        elif kind == "find":
+            self.select(int(arg))
+        elif kind == "full":
+            self.show_full(int(arg))
+
+    def show_full(self, k: int) -> None:
+        """O trecho inteiro do alerta, numa janela (dá para selecionar e copiar)."""
+        if not 0 <= k < len(self._shown):
+            return
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QPlainTextEdit, QVBoxLayout
+
+        f = self._shown[k]
+        d = QDialog(self.window())             # não herda as cores da faixa vermelha
+        d.setWindowTitle(tr("Trecho do alerta"))
+        d.resize(620, 360)
+        lay = QVBoxLayout(d)
+        where = (tr("Página {0}").format(f.page) + " — ") if f.page else ""
+        lay.addWidget(QLabel("<b>" + html.escape(where + alert_kind_label(f.kind)) + "</b>"))
+        box = QPlainTextEdit(f.detail)
+        box.setReadOnly(True)
+        lay.addWidget(box, 1)
+        bb = QDialogButtonBox()
+        bb.addButton(tr("Fechar"), QDialogButtonBox.RejectRole)
+        if self.on_find:
+            b = bb.addButton(tr("Mostrar no texto"), QDialogButtonBox.ActionRole)
+            b.clicked.connect(lambda: (d.accept(), self.select(k)))
+        bb.rejected.connect(d.reject)
+        lay.addWidget(bb)
+        self._full_dialog = d
+        d.open()
 
     def _clear_rows(self) -> None:
         while self.rows_lay.count():
@@ -1878,6 +1946,7 @@ class InjectionPanel(QFrame):
                 w.setParent(None)
                 w.deleteLater()
         self.ignore_btns = []
+        self.labels = []
 
     def _add_row(self, f, key: str) -> None:
         from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
@@ -1887,8 +1956,17 @@ class InjectionPanel(QFrame):
         h.setContentsMargins(0, 0, 0, 0)
         where = (f"<a style='color:#ffffff' href='page:{f.page}'>" + tr("Página {0}").format(f.page) + "</a> — "
                  if f.page and self.on_page else (tr("Página {0}").format(f.page) + " — " if f.page else ""))
-        snip = f.detail[:140] + ("…" if len(f.detail) > 140 else "")
-        lab = QLabel(f"• {where}{html.escape(alert_kind_label(f.kind))}: “{html.escape(snip)}”")
+        k = len(self._shown)
+        self._shown.append(f)
+        long = len(f.detail) > self.SNIPPET
+        snip = html.escape(f.detail[:self.SNIPPET] + ("…" if long else ""))
+        quote = (f"<a style='color:#ffffff' href='find:{k}'>“{snip}”</a>" if self.on_find else f"“{snip}”")
+        more = f" <a style='color:#ffffff' href='full:{k}'>" + html.escape(tr("ver tudo")) + "</a>" if long else ""
+        lab = QLabel(f"• {where}{html.escape(alert_kind_label(f.kind))}: {quote}{more}")
+        tip = tr("Clique no trecho para marcá-lo no texto.") if self.on_find else ""
+        lab.setToolTip("<p style='white-space:pre-wrap'>" + html.escape(f.detail[:3000]) + "</p>"
+                       + (f"<p><i>{html.escape(tip)}</i></p>" if tip else ""))
+        self.labels.append(lab)
         lab.setWordWrap(True)
         lab.setTextFormat(Qt.RichText)
         lab.linkActivated.connect(self._link)
@@ -1909,6 +1987,7 @@ class InjectionPanel(QFrame):
 
         inj = getattr(result, "injection", None)
         self._clear_rows()
+        self._shown, self.current = [], None
         if result is None or inj is None or not inj.alert:
             self.setVisible(False)
             return
@@ -1955,7 +2034,7 @@ class InjectionPanel(QFrame):
             self.strip_btn.setVisible(choice == KEEP)
             self.keep_btn.setVisible(choice == STRIP)
             self.review_btn.setVisible(True)
-        self.page_btn.setVisible(bool(self._pages) and self.on_page is not None)
+        self._update_page_btn()
         self.setVisible(True)
 
 

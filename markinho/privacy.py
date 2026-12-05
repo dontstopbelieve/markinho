@@ -72,7 +72,14 @@ ou manda para o suporte.
 - Sistema operacional, quantidade de processadores, memória, idioma do sistema, tamanho e escala
   da tela.
 - Motores de conversão disponíveis (instalados ou não).
-- Suas configurações do Markinho, **sem pastas e caminhos**.
+- Recursos ligados: quantas pastas o assistente de IA (MCP) pode usar — **sem os caminhos** —, se pode
+  gravar, pacotes extras instalados e quantas decisões de alerta de IA estão lembradas.
+- Suas configurações do Markinho, **sem pastas e caminhos** (da anonimização, só as opções; a lista de
+  nomes que você digitou nunca entra).
+- Um resumo de cada documento aberto na janela, **só com números e tipos**: motor, tempo, tamanho do
+  resultado, quantidade de avisos e de páginas a revisar, cobertura do texto, correções de caracteres,
+  anonimização e o alerta de manipulação da IA (quantos alertas, de que tipo e a sua decisão). **Os
+  trechos dos alertas e o texto dos avisos não entram.**
 - Para cada erro desde que o programa foi aberto: horário, nome do arquivo (pode ser trocado por
   “arquivo1.pdf”), tipo e tamanho, a mensagem de erro, detalhes técnicos (onde o programa falhou)
   e a configuração usada naquela conversão (motor, opções, imagens, perfil).
@@ -163,7 +170,14 @@ support.
 - Markinho version and edition; Python and Qt versions.
 - Operating system, number of processors, memory, system language, screen size and scale.
 - Available conversion engines (installed or not).
-- Your Markinho settings, **without folders and paths**.
+- What is turned on: how many folders the AI assistant (MCP) can use — **without the paths** —, whether it
+  can write, installed extra packs and how many AI-alert decisions are remembered.
+- Your Markinho settings, **without folders and paths** (for anonymization, only the options; the list of
+  names you typed never goes in).
+- A summary of each document open in the window, **numbers and types only**: engine, time, result size,
+  number of warnings and pages to review, text coverage, character fixes, anonymization and the AI
+  manipulation alert (how many alerts, of which kind, and your decision). **The alert passages and the
+  text of the warnings are not included.**
 - For each error since the program was opened: time, file name (it can be replaced with
   “arquivo1.pdf”), type and size, the error message, technical details (where the program failed)
   and the settings used in that conversion (engine, options, images, profile).
@@ -256,7 +270,14 @@ decide si lo guarda, lo copia o lo envía al soporte.
 - Sistema operativo, número de procesadores, memoria, idioma del sistema, tamaño y escala de la
   pantalla.
 - Motores de conversión disponibles (instalados o no).
-- Su configuración de Markinho, **sin carpetas ni rutas**.
+- Lo que está activado: cuántas carpetas puede usar el asistente de IA (MCP) — **sin las rutas** —, si
+  puede guardar, paquetes adicionales instalados y cuántas decisiones de alerta de IA se recuerdan.
+- Su configuración de Markinho, **sin carpetas ni rutas** (de la anonimización, solo las opciones; la lista
+  de nombres que usted escribió nunca entra).
+- Un resumen de cada documento abierto en la ventana, **solo con números y tipos**: motor, tiempo, tamaño
+  del resultado, cantidad de avisos y de páginas a revisar, cobertura del texto, correcciones de
+  caracteres, anonimización y la alerta de manipulación de la IA (cuántas alertas, de qué tipo y su
+  decisión). **Los fragmentos de las alertas y el texto de los avisos no entran.**
 - Para cada error desde que se abrió el programa: hora, nombre del archivo (puede cambiarse por
   “arquivo1.pdf”), tipo y tamaño, el mensaje de error, detalles técnicos (dónde falló el programa)
   y la configuración usada en esa conversión (motor, opciones, imágenes, perfil).

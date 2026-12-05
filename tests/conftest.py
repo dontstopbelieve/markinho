@@ -41,8 +41,10 @@ def _erros_da_sessao_limpos():
     from markinho import diagnostics
 
     diagnostics._ERRORS.clear()
+    diagnostics._documents = None
     yield
     diagnostics._ERRORS.clear()
+    diagnostics._documents = None
 
 
 def pytest_sessionfinish(session, exitstatus):

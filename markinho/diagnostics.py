@@ -2,8 +2,10 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """“Gerar relatório de erro”: um texto para o usuário enviar ao suporte, se quiser.
 
-Contém versão, edição, sistema, motores disponíveis, configurações (sem pastas) e os últimos
-erros e registros — **sem o conteúdo dos documentos**. Caminhos de arquivos aparecem só pelo nome,
+Contém versão, edição, sistema, motores disponíveis, recursos ligados (MCP, pacotes, decisões de alerta),
+configurações (sem pastas), um resumo de cada documento aberto (motor, tempo, avisos, cobertura, alerta de
+manipulação da IA com tipos e decisão — só contagens) e os últimos erros e registros — **sem o conteúdo dos
+documentos** (nem os trechos dos alertas). Caminhos de arquivos aparecem só pelo nome,
 e a pasta do usuário vira “~”. O usuário vê o texto inteiro antes de salvar; nada é enviado.
 """
 from __future__ import annotations
@@ -20,6 +22,13 @@ from pathlib import Path
 _LOG: collections.deque[str] = collections.deque(maxlen=400)
 _ERRORS: collections.deque[str] = collections.deque(maxlen=50)
 _installed = False
+_documents = None      # função da janela que devolve [(nome, ConversionResult | None, erro)]
+
+
+def set_documents(provider) -> None:
+    """A janela informa os documentos abertos (o relatório resume cada um, sem o conteúdo)."""
+    global _documents
+    _documents = provider
 
 
 class _Ring(logging.Handler):
@@ -153,14 +162,121 @@ def system_info() -> list[str]:
     return lines
 
 
-def _render_errors(hide_names: bool) -> list[str]:
+_KIND_PT = {"hidden": "texto escondido", "phrase": "frase que dá ordens à IA", "invisible": "caracteres invisíveis",
+            "link": "link que leva dados"}
+
+
+def _alias(name: str, aliases: dict, hide: bool) -> str:
+    if not hide or name.startswith("(") or name.startswith("<"):
+        return name
+    return aliases.setdefault(name, f"arquivo{len(aliases) + 1}{Path(name).suffix.lower()}")
+
+
+def document_summary(result) -> list[str]:
+    """Resumo de uma conversão para o suporte: só números, nomes de opções e tipos — nunca o texto do documento,
+    os avisos por extenso (podem citar trechos) nem os trechos dos alertas."""
+    pages = len(getattr(result, "page_starts", None) or [])
+    out = [f"- motor: {getattr(result, 'converter', '?')} ({getattr(result, 'engine', '?')}), "
+           f"{getattr(result, 'seconds', 0.0):.1f} s, {len(getattr(result, 'markdown', '') or '')} caracteres"
+           + (f", {pages} página(s)" if pages else "")]
+    warnings = getattr(result, "warnings", None) or []
+    review = getattr(result, "review_pages", None) or []
+    if warnings or review:
+        out.append(f"- avisos: {len(warnings)}; páginas a revisar: {len(review)}")
+    cov = getattr(result, "coverage", None)
+    if cov is not None:
+        aside = ", ".join(f"{k}: {v}" for k, v in sorted((cov.set_aside or {}).items()))
+        out.append(f"- cobertura do texto: {cov.percent:.1f}% ({cov.found}/{cov.words} palavras)"
+                   + (f"; tirado de propósito: {aside}" if aside else "")
+                   + (f"; páginas sem texto: {len(cov.pages_without_text)}" if cov.pages_without_text else ""))
+    fix = getattr(result, "fix_report", None)
+    if fix is not None and (fix.total or fix.lost_chars):
+        kinds = ", ".join(f"{k}: {v}" for k, v in sorted(fix.counts.items()))
+        out.append(f"- correção de caracteres: {fix.total} ({kinds})" + (
+            f"; irrecuperáveis: {fix.lost_chars}" if fix.lost_chars else ""))
+    anon = getattr(result, "anon_report", None)
+    if anon is not None:
+        out.append(f"- anonimização: {sum(anon.counts.values())} trocas; tipos: {', '.join(sorted(anon.counts))}"
+                   + (f"; ainda pode identificar: {', '.join(sorted(anon.residual))}" if anon.residual else ""))
+    inj = getattr(result, "injection", None)
+    if inj is not None and inj.alert:
+        from .injection import alert_groups, pending_groups
+
+        kinds = ", ".join(f"{_KIND_PT.get(k, k)}: {inj.count(k)}" for k in ("hidden", "phrase", "invisible", "link")
+                          if inj.count(k))
+        hows = ", ".join(sorted({f.how for f in inj.findings if f.how}))
+        decision = getattr(result, "injection_decision", None)
+        groups = alert_groups(inj)
+        ignored = len(groups) - len(pending_groups(result))
+        state = {"strip": "tirou os trechos", "keep": "ignorou todos os alertas"}.get(decision, "esperando a decisão")
+        out.append(f"- alerta de manipulação da IA: {len(groups)} alerta(s) ({len(inj.findings)} sinal(is) — {kinds})"
+                   + (f"; como: {hows}" if hows else "") + (f"; páginas: {len(inj.pages)}" if inj.pages else "")
+                   + f"; decisão: {state}"
+                   + (f"; ignorados um a um: {ignored}" if ignored and decision != "keep" else ""))
+    return out
+
+
+def _render_documents(hide_names: bool, aliases: dict) -> list[str]:
+    try:
+        docs = list(_documents()) if _documents is not None else []
+    except Exception as exc:  # noqa: BLE001
+        return [f"(não foi possível listar: {exc.__class__.__name__})", ""]
+    if not docs:
+        return ["(nenhum)", ""]
+    out = []
+    for name, result, error in docs[:60]:
+        out.append(f"### {_alias(Path(name).name if not name.startswith('<') else name, aliases, hide_names)}")
+        if error:
+            out.append("- erro na conversão (detalhes em “Erros recentes”)")
+        elif result is None:
+            out.append("- ainda não convertido")
+        else:
+            out += document_summary(result)
+        out.append("")
+    if len(docs) > 60:
+        out += [f"(… e mais {len(docs) - 60})", ""]
+    return out
+
+
+def resources_info() -> list[str]:
+    """O que está ligado: servidor MCP (quantas pastas, sem os caminhos), pacotes extras, decisões de alerta."""
+    lines = []
+    try:
+        from .mcp_server import load_config
+
+        cfg = load_config()
+        lines.append(f"- MCP: {len(cfg['folders'])} pasta(s) autorizada(s); gravar: "
+                     f"{'sim' if cfg['allow_write'] else 'não'}; sempre anonimizar: "
+                     f"{'sim' if cfg['anonymize'] else 'não'}"
+                     + ("; configuração mexida por fora (ignorada)" if cfg.get("tampered") else ""))
+    except Exception as exc:  # noqa: BLE001
+        lines.append(f"- MCP: (não foi possível ler: {exc.__class__.__name__})")
+    try:
+        from .packs import PACKS, installed
+
+        got = [p.id for p in PACKS if installed(p)]
+        lines.append(f"- pacotes extras instalados: {', '.join(got) if got else 'nenhum'}")
+    except Exception as exc:  # noqa: BLE001
+        lines.append(f"- pacotes extras: (não foi possível ler: {exc.__class__.__name__})")
+    try:
+        from .injection import _read_decisions
+
+        data = _read_decisions()
+        n_keep = sum(1 for v in data.values() if isinstance(v, dict) and v.get("choice") == "keep")
+        lines.append(f"- decisões de alerta de IA lembradas: {len(data)} (ignorar todos: {n_keep}; tirar: "
+                     f"{len(data) - n_keep})")
+    except Exception as exc:  # noqa: BLE001
+        lines.append(f"- decisões de alerta de IA: (não foi possível ler: {exc.__class__.__name__})")
+    return lines
+
+
+def _render_errors(hide_names: bool, aliases: dict | None = None) -> list[str]:
     if not _ERRORS:
         return ["(nenhum)"]
-    out, aliases = [], {}
+    out = []
+    aliases = {} if aliases is None else aliases
     for e in _ERRORS:
-        name = e["name"] or "?"
-        if hide_names and not name.startswith("("):
-            name = aliases.setdefault(name, f"arquivo{len(aliases) + 1}{e['ext']}")
+        name = _alias(e["name"] or "?", aliases, hide_names)
         size = f", {e['size_kb']} KB" if e.get("size_kb") is not None else ""
         out.append(f"### [{e['when']}] {name}{size}")
         msg = e["message"]
@@ -179,8 +295,13 @@ def _render_errors(hide_names: bool) -> list[str]:
 
 
 _SAFE_PREFIXES = ("mode", "engine", "opt/", "fix/", "out/images", "out/profile", "out/frontmatter",
-                  "out/describe", "out/coverage", "out/strip_hidden", "naming/template", "naming/ext", "naming/safe", "naming/conflict",
-                  "queue/", "theme", "ui/", "export/fmt", "export/template", "watch/enabled")
+                  "out/describe", "out/coverage", "out/strip_hidden", "out/ollama_model", "naming/template",
+                  "naming/ext", "naming/safe", "naming/conflict", "naming/digits", "naming/start",
+                  "queue/", "theme", "ui/", "export/fmt", "export/template", "export/chunk_", "watch/enabled",
+                  "watch/same", "perf/", "batch/resume", "quick/show_progress", "ai/limit",
+                  # anonimizar: só as opções (a lista de nomes, anon/words, nunca entra)
+                  "anon/enabled", "anon/kinds", "anon/mode", "anon/birth_year", "anon/metadata",
+                  "anon/image_metadata", "anon/remove_images", "anon/save_mapping")
 
 
 def report_text(settings=None, hide_names: bool = False) -> str:
@@ -205,20 +326,25 @@ def report_text(settings=None, hide_names: bool = False) -> str:
         lines += ["", f"OCR: {describe_status()}", ""]
     except Exception as exc:  # noqa: BLE001
         lines += [f"(não foi possível listar os motores: {exc})", ""]
+    lines.append("## Recursos")
+    lines += resources_info() + [""]
     if settings is not None:
         lines.append("## Configurações (sem pastas e arquivos)")
         for k in sorted(settings.allKeys()):
             if k.startswith(_SAFE_PREFIXES):
                 lines.append(f"- {k} = {settings.value(k)}")
         lines.append("")
+    aliases: dict[str, str] = {}
+    lines.append("## Documentos abertos na janela (resumo, sem o conteúdo)")
+    lines += _render_documents(hide_names, aliases)
     lines.append("## Erros recentes (desde que o Markinho foi aberto)")
-    lines += _render_errors(hide_names)
+    lines += _render_errors(hide_names, aliases)
     lines += ["## Registros recentes"]
     logs = [_redact(x) for x in list(_LOG)[-150:]]
     if hide_names:
-        for e in _ERRORS:
-            if e["name"] and not e["name"].startswith("("):
-                logs = [x.replace(e["name"], "<arquivo>") for x in logs]
+        names = {e["name"] for e in _ERRORS if e["name"] and not e["name"].startswith("(")} | set(aliases)
+        for n in names:
+            logs = [x.replace(n, "<arquivo>") for x in logs]
     lines += logs or ["(nenhum)"]
     lines += ["", "— O conteúdo dos seus documentos não está neste relatório. Nada foi enviado: confira o texto e "
                   "decida se quer mandá-lo ao suporte."]

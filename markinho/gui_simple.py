@@ -307,8 +307,9 @@ class SimpleView(QWidget):
         from .gui_tools import InjectionPanel
 
         self.alert_panel = InjectionPanel(self.mw.decide_injection,
-                                          lambda _p: self.mw.open_in_complete(review=True),
-                                          on_ignore=lambda k: self.mw.ignore_alert(k))
+                                          lambda p: self.mw.open_original_at(p),
+                                          on_ignore=lambda k: self.mw.ignore_alert(k),
+                                          on_find=lambda f: self.mw.show_alert(f))
         right.addWidget(self.alert_panel)
         right.addWidget(self.warn)
         from .gui import PreviewBrowser

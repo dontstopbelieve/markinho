@@ -363,6 +363,17 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 - Textos (README, guia, manual da IA, skill) dizem que o Markinho não garante pegar todas as tentativas e pode dar
   alarme falso: o usuário confere e decide.
 
+### 05/12/2026 — Relatório de erro com resumo dos documentos, sem conteúdo (`tests/test_alerta_decisao.py`)
+
+- Novo resumo por documento aberto: motor, tempo, tamanho, quantidade de avisos e páginas a revisar, cobertura,
+  correções, anonimização (tipos e quantidades) e alerta de IA (quantidade, tipos, “como”, decisão). **Não entram**
+  o texto, os avisos por extenso (podem citar trechos) nem os trechos dos alertas; o teste confere que nenhuma
+  palavra do documento aparece. Nomes de arquivo podem virar arquivo1.html (mesmo apelido nos erros e registros).
+- Recursos: MCP só com a quantidade de pastas (sem caminhos), gravar sim/não; pacotes; total de decisões lembradas.
+- Configurações: novas opções seguras na lista; `anon/words` (nomes digitados pelo usuário) nunca entra.
+- Marcar o trecho do alerta na tela (`injection.locate`): regex só com palavras escapadas e `\W+` entre elas,
+  no máximo 40 palavras — sem retrocesso perigoso com texto preparado.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

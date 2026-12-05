@@ -216,7 +216,10 @@ automaticamente.
   oculta, minúscula ou atrás de uma imagem), frases que dão ordens à IA (mesmo disfarçadas), links que podem levar seus dados para fora ou caracteres invisíveis, aparece uma **faixa vermelha** e a
   conversão daquele arquivo **para até você decidir**. Cada alerta tem o seu botão **Ignorar este alerta**
   (se for alarme falso, aquele trecho fica); embaixo, **Tirar os trechos e continuar** (tira os que você não
-  ignorou) ou **Ignorar todos os alertas e continuar**. **Rever os alertas** traz todos de volta. Antes disso nada daquele arquivo é salvo, copiado ou entregue a uma IA. Num
+  ignorou) ou **Ignorar todos os alertas e continuar**. **Rever os alertas** traz todos de volta.
+  Para ler o alerta: **clique no trecho** e ele fica marcado em amarelo no texto; passe o mouse para ver o
+  trecho inteiro (ou clique em **ver tudo**); clique em **Página N** (ou em **Ver no original — página N**)
+  para abrir o original naquela página. Antes disso nada daquele arquivo é salvo, copiado ou entregue a uma IA. Num
   lote, só os arquivos com alerta param; os outros seguem, e no fim a janela mostra os prontos e os que esperam
   você. O Markinho lembra a decisão para aquele arquivo. Para tirar sempre, sem perguntar, marque **Tirar texto
   escondido** nas Configurações. **O Markinho não garante pegar todas as tentativas e também pode dar alarme

@@ -1041,6 +1041,54 @@ def needs_decision(result: Any) -> bool:
     return bool(inj is not None and inj.alert and getattr(result, "injection_decision", None) not in (KEEP, STRIP))
 
 
+def _folded_map(text: str) -> tuple[str, list[int]]:
+    """Texto “dobrado” (minúsculas, sem acento) e, para cada letra dele, a posição no texto original."""
+    out: list[str] = []
+    idx: list[int] = []
+    for i, c in enumerate(text):
+        for d in fold(c):
+            out.append(d)
+            idx.append(i)
+    return "".join(out), idx
+
+
+def _paragraph_span(text: str, pos: int) -> tuple[int, int]:
+    a = text.rfind("\n\n", 0, pos)
+    b = text.find("\n\n", pos)
+    return (0 if a < 0 else a + 2), (len(text) if b < 0 else b)
+
+
+MAX_LOCATE_WORDS = 40
+
+
+def locate(markdown: str, f: Finding) -> tuple[int, int] | None:
+    """Onde está o trecho do alerta no texto (início, fim), para marcar na tela; None se não der para achar
+    (disfarçado, em base64 ou não chegou ao texto)."""
+    if f.kind == "invisible":
+        chars = {"unicode-tags": _TAGS, "bidi": _BIDI, "zero-width": _ZERO_WIDTH}.get(f.how)
+        if not chars:
+            return None
+        pos = next((i for i, c in enumerate(markdown) if ord(c) in chars and ord(c) != 0x200D), None)
+        return None if pos is None else _paragraph_span(markdown, pos)
+    if f.how in ("base64", "disguised"):
+        return None
+    if f.how == "spaced-letters":
+        letters = [c for c in fold(f.detail) if c.isalnum()][:MAX_LOCATE_WORDS]
+        pat = r"[ .\-_*]{0,3}".join(re.escape(c) for c in letters)
+    else:
+        words = re.findall(r"\w+", fold(f.detail))[:MAX_LOCATE_WORDS]
+        if not words:
+            return None
+        pat = r"\w*" + r"\W+".join(re.escape(w) for w in words) + r"\w*"
+    if not pat:
+        return None
+    folded, idx = _folded_map(markdown)
+    m = re.search(pat, folded)
+    if m is None or m.end() <= m.start():
+        return None
+    return idx[m.start()], idx[m.end() - 1] + 1
+
+
 def finding_key(f: Finding) -> str:
     """Identidade de um alerta (para “ignorar este alerta”): tipo, página e trecho."""
     import hashlib

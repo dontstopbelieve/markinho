@@ -2121,6 +2121,9 @@ class MainWindow(QMainWindow):
         self.pool = QThreadPool(self)          # conversões leves: limite definido pelo usuário
         self.pool.setMaxThreadCount(int(self.settings.value("queue/threads", min(4, _os.cpu_count() or 2))))
         self.entries: dict[str, Entry] = {}
+        from . import diagnostics      # o relatório de erro resume os documentos abertos (sem o conteúdo)
+
+        diagnostics.set_documents(lambda: [(k, x.result, x.error) for k, x in list(self.entries.items())])
         self._image_mode: dict[str, str] = {}   # “Ler esta imagem como…” escolhido por arquivo
         self.gen: dict[str, int] = {}
         self._tasks: dict[str, _ConvertTask] = {}
@@ -2466,7 +2469,7 @@ class MainWindow(QMainWindow):
         from .gui_tools import InjectionPanel
 
         self.alert_panel = InjectionPanel(self.decide_injection, lambda p: self._go_review_page(f"page:{p}"),
-                                          on_ignore=self.ignore_alert)
+                                          on_ignore=self.ignore_alert, on_find=self.show_alert)
         cv.addWidget(self.alert_panel)
         cv.addWidget(self.review)
         # faixa “configurações mudaram: converter de novo?”
@@ -3273,6 +3276,7 @@ class MainWindow(QMainWindow):
 
     def _show_item(self, item: QListWidgetItem | None, *_):
         self._load_original()
+        self.editor.setExtraSelections([])     # marca amarela de um alerta não passa para outro documento
         self._loading = True
         e = self.entries.get(item.data(ROLE_PATH)) if item else None
         if e is None:
@@ -3603,6 +3607,89 @@ class MainWindow(QMainWindow):
         self._after_update(e.path)
         self.statusBar().showMessage(tr("Trechos suspeitos tirados. A conversão continua.") if choice == "strip"
                                      else tr("Alertas ignorados com a sua autorização. A conversão continua."), 5000)
+
+    ALERT_MARK = "#ffe066"         # amarelo do trecho marcado (texto escuro por cima, nos dois temas)
+
+    def show_alert(self, f) -> bool:
+        """Marca no texto o trecho de um alerta e rola até ele (no Simples, na Visualização). Se o trecho não
+        aparece igual no texto (disfarçado, em base64), vai para a página dele e avisa."""
+        from .injection import locate
+
+        e = self._alert_entry()
+        if e is None:
+            return False
+        span = locate(e.text, f)
+        if self.mode == "simple":
+            ok = span is not None and self._mark_in_preview(self.simple.preview, e.text[span[0]:span[1]])
+        elif span is not None:
+            self.tabs.setCurrentWidget(self.editor)
+            ok = self._mark_in_editor(*span)
+        else:
+            ok = False
+        if ok:
+            self.statusBar().showMessage(tr("Trecho do alerta marcado em amarelo no texto."), 6000)
+            return True
+        if f.page:
+            self.open_original_at(f.page)
+        self.statusBar().showMessage(
+            tr("Este trecho não aparece igual no texto (está disfarçado ou codificado): veja na página {0} do "
+               "original.").format(f.page) if f.page else
+            tr("Este trecho não aparece igual no texto (está disfarçado ou codificado)."), 8000)
+        return False
+
+    def _mark_in_editor(self, start: int, end: int) -> bool:
+        from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
+        from PySide6.QtWidgets import QTextEdit
+
+        doc = self.editor.document()
+        if end > doc.characterCount():
+            return False
+        cur = QTextCursor(doc)
+        cur.setPosition(start)
+        cur.setPosition(end, QTextCursor.KeepAnchor)
+        sel = QTextEdit.ExtraSelection()
+        fmt = QTextCharFormat()
+        fmt.setBackground(QColor(self.ALERT_MARK))
+        fmt.setForeground(QColor("#1a1a1a"))
+        sel.format, sel.cursor = fmt, cur
+        self.editor.setExtraSelections([sel])
+        show = QTextCursor(doc)
+        show.setPosition(start)
+        self.editor.setTextCursor(show)
+        self.editor.centerCursor()
+        return True
+
+    def _mark_in_preview(self, browser, source: str) -> bool:
+        """Na Visualização o texto já está formatado: procura as mesmas palavras, sem os sinais do Markdown."""
+        import re as _re
+
+        from PySide6.QtCore import QRegularExpression
+        from PySide6.QtGui import QColor, QTextCharFormat
+        from PySide6.QtWidgets import QTextEdit
+
+        words = _re.findall(r"\w+", source)[:40]
+        if not words:
+            return False
+        rx = QRegularExpression(r"\W+".join(_re.escape(w) for w in words),
+                                QRegularExpression.CaseInsensitiveOption | QRegularExpression.UseUnicodePropertiesOption)
+        cur = browser.document().find(rx)
+        if cur.isNull():
+            return False
+        sel = QTextEdit.ExtraSelection()
+        fmt = QTextCharFormat()
+        fmt.setBackground(QColor(self.ALERT_MARK))
+        fmt.setForeground(QColor("#1a1a1a"))
+        sel.format, sel.cursor = fmt, cur
+        browser.setExtraSelections([sel])
+        browser.setTextCursor(cur)
+        browser.ensureCursorVisible()
+        return True
+
+    def open_original_at(self, page: int) -> None:
+        """Abre o original ao lado, na página pedida (no Simples, passa para o Completo)."""
+        if self.mode == "simple":
+            self.set_mode("complete")
+        self._go_review_page(f"page:{page}")
 
     def ignore_alert(self, key: str) -> None:
         """“Ignorar este alerta”: o trecho fica; ignorados todos, a conversão continua."""

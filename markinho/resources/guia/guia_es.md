@@ -224,7 +224,10 @@ texto automáticamente.
   blanca, oculta, diminuta o detrás de una imagen), frases que dan órdenes a la IA (incluso disfrazadas), enlaces que pueden sacar sus datos o caracteres invisibles, aparece una **franja roja** y la
   conversión de ese archivo **se detiene hasta que usted decida**. Cada alerta tiene su botón **Ignorar esta
   alerta** (si es una falsa alarma, ese fragmento se queda); abajo, **Quitar los fragmentos y continuar** (quita
-  los que no ignoró) o **Ignorar todas las alertas y continuar**. **Revisar las alertas** las trae de vuelta. Antes de eso, nada de ese archivo se guarda, se copia ni
+  los que no ignoró) o **Ignorar todas las alertas y continuar**. **Revisar las alertas** las trae de vuelta.
+  Para leer una alerta: **haga clic en el fragmento** y queda marcado en amarillo en el texto; pase el ratón
+  para ver el fragmento entero (o haga clic en **ver todo**); haga clic en **Página N** (o en **Ver en el
+  original — página N**) para abrir el original en esa página. Antes de eso, nada de ese archivo se guarda, se copia ni
   se entrega a una IA. En un lote, solo se detienen los archivos con alerta; los demás siguen, y al final la
   ventana muestra los listos y los que esperan su decisión. Markinho recuerda la decisión para ese archivo. Para
   quitar siempre, sin preguntar, marque **Quitar texto oculto** en la Configuración. **Markinho no garantiza
