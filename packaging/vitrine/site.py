@@ -86,8 +86,9 @@ HOME = {
                    ("Formulas without AI", "Equations in digital PDFs become LaTeX by reading the math fonts, on any "
                     "laptop."),
                    ("Page follows the text", "The original PDF scrolls along with the converted text, side by side."),
-                   ("Right-click to convert", "“Convert to Markdown here” in the Windows menu, without opening the "
-                    "window."),
+                   ("Text coverage score", "Shows how much of the original's text reached the result and what is missing. "
+                    "Things removed on purpose — page numbers, repeated headers, PJe/SEI stamps — are counted apart. "
+                    "An aid: always check your document."),
                    ("A guarded MCP server", "AI assistants convert files through Markinho, but only see the folders "
                     "you allow. Export any document as a skill for Claude Code."),
                    ("Court and government PDFs", "Removes the PJe/SEI electronic-signature strip and verification "
@@ -170,8 +171,9 @@ HOME = {
                    ("Fórmulas sem IA", "Equações de PDF digital viram LaTeX pela leitura das fontes de matemática, em "
                     "qualquer notebook."),
                    ("A página acompanha o texto", "O PDF original rola junto com o texto convertido, lado a lado."),
-                   ("Converter pelo botão direito", "“Converter para Markdown aqui” no menu do Windows, sem abrir a "
-                    "janela."),
+                   ("Nota de cobertura do texto", "Mostra quanto do texto do original chegou ao resultado e o que faltou. O que "
+                    "é tirado de propósito — número de página, cabeçalho repetido, carimbo do PJe/SEI — é contado à "
+                    "parte. Uma ajuda: confira sempre o seu documento."),
                    ("Servidor MCP com tranca", "Assistentes de IA convertem arquivos pelo Markinho, mas só enxergam "
                     "as pastas que você autorizar. Exporte qualquer documento como skill para o Claude Code."),
                    ("PDFs do PJe e do SEI", "Tira a faixa de assinatura eletrônica e os códigos de verificação; "
@@ -258,8 +260,9 @@ HOME = {
                     "matemáticas, en cualquier portátil."),
                    ("La página sigue al texto", "El PDF original se desplaza junto con el texto convertido, lado a "
                     "lado."),
-                   ("Convertir con clic derecho", "“Convertir a Markdown aquí” en el menú de Windows, sin abrir la "
-                    "ventana."),
+                   ("Nota de cobertura del texto", "Muestra cuánto del texto del original llegó al resultado y qué faltó. Lo "
+                    "que se quita a propósito — número de página, encabezado repetido, sello del PJe/SEI — se cuenta "
+                    "aparte. Una ayuda: revise siempre su documento."),
                    ("Servidor MCP con candado", "Los asistentes de IA convierten archivos con Markinho, pero solo ven "
                     "las carpetas que usted autorice. Exporte cualquier documento como skill para Claude Code."),
                    ("PDF judiciales de Brasil", "Quita la franja de firma electrónica y los códigos de verificación "

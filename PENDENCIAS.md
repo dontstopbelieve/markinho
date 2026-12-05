@@ -206,6 +206,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       EPUB, expressões regulares lentas), HTML exportado com `<script>`, cadeia de suprimentos do
       GitHub Actions. É a operação mais cara: muitos agentes.
 
+## Feito em 05/12/2026
+
+- [x] **Nota de cobertura do texto** (`coverage.py`): quanto das palavras do original chegou ao Markdown, com a lista
+      dos trechos que faltaram (página a página no PDF). Cabeçalhos/rodapés repetidos, números de página, carimbos e
+      texto girado ficam fora da conta. Alerta abaixo de 97%. Ferramentas › Cobertura do texto; relatório do lote;
+      `--json`; desligável (`--no-coverage`, ~0,2 s por página de PDF). Textos avisam que a nota não substitui a
+      conferência do documento.
+
 ## Decidido / feito em 13/11/2026
 
 - [x] **Assinatura digital** dos instaladores: **não** (sem custo). Avisos do Windows (SmartScreen:

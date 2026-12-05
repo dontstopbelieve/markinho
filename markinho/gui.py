@@ -717,6 +717,12 @@ class SettingsPanel(QWidget):
         mf.addRow(self.anon_warn)
         self.anon.toggled.connect(self._anon_toggled)
         self.anon.toggled.connect(self._output_toggled)
+        self.coverage = QCheckBox(tr("Medir a cobertura do texto (compara com o original)"))
+        self.coverage.setToolTip(tr("Mostra quanto das palavras do arquivo original apareceu no resultado e o que "
+                                 "faltou (Ferramentas › Cobertura do texto). Vale para PDF digital, Word, "
+                                 "PowerPoint e planilhas. Deixa a conversão de PDFs um pouco mais lenta."))
+        self.coverage.setChecked(self.settings.value("out/coverage", True, type=bool))
+        of.addRow(self.coverage)
         self.describe = QCheckBox(tr("Descrever imagens com IA local (Ollama)"))
         self.describe.setToolTip(tr("Gera o texto alternativo das imagens com um modelo de visão rodando no "
                                  "seu computador (ex.: ollama pull qwen2.5vl:3b). Não precisa de internet."))
@@ -771,6 +777,7 @@ class SettingsPanel(QWidget):
             w.currentIndexChanged.connect(self._output_toggled)
         self.frontmatter.toggled.connect(self._output_toggled)
         self.describe.toggled.connect(self._output_toggled)
+        self.coverage.toggled.connect(self._output_toggled)
         self.ollama_model.currentTextChanged.connect(self._output_toggled)
         for w in (self.ollama_model, self.ollama_refresh_btn, self.ollama_label):
             w.setEnabled(self.describe.isChecked())
@@ -1018,7 +1025,8 @@ class SettingsPanel(QWidget):
         return OutputOptions(images=self.images.currentData(), profile=self.profile.currentData(),
                              frontmatter=self.frontmatter.isChecked(), describe_images=self.describe.isChecked(),
                              ollama_model=self.ollama_model.currentText().strip(),
-                             anon=anon_options(self.settings) if self.anon.isChecked() else None)
+                             anon=anon_options(self.settings) if self.anon.isChecked() else None,
+                             coverage=self.coverage.isChecked())
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -1056,6 +1064,7 @@ class SettingsPanel(QWidget):
         self.settings.setValue("out/frontmatter", self.frontmatter.isChecked())
         self.settings.setValue("anon/enabled", self.anon.isChecked())
         self.settings.setValue("out/describe", self.describe.isChecked())
+        self.settings.setValue("out/coverage", self.coverage.isChecked())
         self.settings.setValue("out/ollama_model", self.ollama_model.currentText().strip())
         self._update_out_hint()
         self.output_changed.emit()
@@ -2058,7 +2067,8 @@ class MainWindow(QMainWindow):
         tools.addSeparator()
         extra = [(tr("Pasta monitorada…"), self.watch_dialog), (tr("Dividir por títulos…"), self.split_current),
                  (tr("Exportar como skill para IA…"), self.skill_export),
-                 (tr("Relatório do lote…"), self.batch_report)]
+                 (tr("Relatório do lote…"), self.batch_report),
+                 (tr("Cobertura do texto…"), self.coverage_current)]
         tools.addAction(self.act_merge)
         for text, slot in extra:
             tools.addAction(text, slot)
@@ -3596,6 +3606,22 @@ class MainWindow(QMainWindow):
             return
         start = str(Path(self._src_dir(e)) / tr('{0}_partes').format(self._stem(e)))
         SplitDialog(self, e.text, e.result.assets, self.settings, start).exec()
+
+    def coverage_current(self) -> None:
+        from .gui_tools import CoverageDialog
+
+        e = self._current()
+        if e is None or e.result is None:
+            QMessageBox.information(self, tr("Cobertura do texto"), tr("Selecione um documento já convertido."))
+            return
+        cov = e.result.coverage
+        if cov is None:
+            QMessageBox.information(self, tr("Cobertura do texto"), tr(
+                "Não há cobertura medida para este documento. Ela só existe quando o original traz o texto "
+                "dentro (PDF digital, Word, PowerPoint, planilhas) e a opção “Medir a cobertura do texto” está "
+                "ligada. Em escaneados e fotos, confira o aviso de confiança do OCR e use Ver original ao lado."))
+            return
+        CoverageDialog(self, cov, Path(e.path).name, lambda p: self._go_review_page(f"page:{p}")).exec()
 
     def guide(self) -> None:
         from .gui_tools import GuideDialog

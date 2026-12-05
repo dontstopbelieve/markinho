@@ -12,7 +12,7 @@ from pathlib import Path
 
 COLUMNS = [("arquivo", tr("Arquivo")), ("pasta", tr("Pasta")), ("situacao", tr("Situação")), ("motor", tr("Motor")),
            ("caracteres", tr("Caracteres")), ("imagens", tr("Imagens")), ("segundos", tr("Segundos")),
-           ("revisar", tr("Páginas a revisar")), ("avisos", tr("Avisos")), ("erro", tr("Erro"))]
+           ("cobertura", tr("Cobertura do texto (%)")), ("revisar", tr("Páginas a revisar")), ("avisos", tr("Avisos")), ("erro", tr("Erro"))]
 # situação de cada linha: o código fica em "estado" (não depende do idioma); "situacao" é o texto visível
 STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": tr("Erro"),
           "fila": tr("Na fila"), "convertendo": tr("Convertendo")}
@@ -21,7 +21,7 @@ STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": 
 def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
     p = Path(path)
     r = {"arquivo": p.name, "pasta": str(p.parent), "situacao": "", "motor": "", "caracteres": "",
-         "imagens": "", "segundos": "", "revisar": "", "avisos": "", "erro": error}
+         "imagens": "", "segundos": "", "cobertura": "", "revisar": "", "avisos": "", "erro": error}
     if error:
         r["estado"] = "erro"
     elif result is not None:
@@ -31,6 +31,11 @@ def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
         r.update(estado="aviso" if warn else "ok", motor=result.converter,
                  caracteres=len(result.markdown), imagens=len(result.assets), segundos=f"{result.seconds:.2f}",
                  revisar=", ".join(map(str, result.review_pages)), avisos=" | ".join(result.warnings))
+        cov = getattr(result, "coverage", None)
+        if cov is not None:
+            from .coverage import percent_text
+
+            r["cobertura"] = percent_text(cov.percent)
     else:
         r["estado"] = "fila" if queued else "convertendo"
     r["situacao"] = STATES[r["estado"]]

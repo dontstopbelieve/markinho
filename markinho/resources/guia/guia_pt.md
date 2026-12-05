@@ -98,6 +98,13 @@ usa o processador inteiro e termina antes lotes grandes e escaneados. Em **Perso
 
 - **Ver original ao lado**: mostra o PDF original ao lado do texto. Ao rolar o texto, o original acompanha
   a página certa. Ótimo para conferir uma tabela ou um número.
+- **Cobertura do texto** (Ferramentas › Cobertura do texto…): quando o original traz o texto dentro (PDF digital,
+  Word, PowerPoint, planilhas), o Markinho mostra quanto das palavras dele apareceu no resultado — por exemplo
+  **98,7%** — e lista os trechos que faltaram, com a página. **Atenção:** o Markinho tira **de propósito** números
+  de página, cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI e faixas laterais; isso fica fora
+  da conta e aparece à parte, mas fórmulas, correções de caracteres e palavras coladas no original ainda podem
+  baixar a nota sem erro real. E a nota não vê ordem trocada nem tabela desmontada. **É uma ajuda: mantenha sempre
+  a conferência do seu documento.** Em escaneados, vale o aviso de confiança do OCR.
 - **Visualização**: mostra o texto já formatado (títulos, negrito, tabelas), como vai ficar.
 - **Sumário**: lista os títulos do documento; clique num título para ir até ele.
 - **Correções**: mostra o que o Markinho consertou sozinho (acentos trocados, letras grudadas…).

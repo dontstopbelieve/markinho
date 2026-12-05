@@ -61,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--describe", nargs="?", const="", default=None, metavar="MODELO",
                     help=tr("descreve as imagens com IA local (Ollama); MODELO opcional, ex.: qwen2.5vl:3b"))
     ap.add_argument("--no-fix", action="store_true", help=tr("não corrigir caracteres"))
+    ap.add_argument("--no-coverage", action="store_true",
+                    help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
                     help=tr('correções a desligar, separadas por vírgula: {0}').format(','.join(FixOptions.keys())))
     ap.add_argument("--report", action="store_true", help=tr("mostra o relatório de correções no stderr"))
@@ -249,7 +251,8 @@ def cli(argv: list[str]) -> int:
 
         preset_engine, preset_opts, preset_images = resolve(args.modo)
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
-                           describe_images=args.describe is not None, ollama_model=args.describe or "")
+                           describe_images=args.describe is not None, ollama_model=args.describe or "",
+                           coverage=not args.no_coverage)
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 

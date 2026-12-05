@@ -32,6 +32,7 @@ class OutputOptions:
     ollama_model: str = ""
     ollama_url: str = "http://localhost:11434"
     anon: Any = None                  # anonymize.AnonOptions (None = não anonimizar)
+    coverage: bool = True             # medir quanto do texto do original está no resultado (coverage.py)
     extra: dict[str, Any] = field(default_factory=dict)
 
     LABELS = {"images": IMAGE_MODES, "profile": PROFILES}

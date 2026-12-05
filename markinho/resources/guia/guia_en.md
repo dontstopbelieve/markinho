@@ -96,6 +96,13 @@ processor and finishes large batches and scans sooner. In **Custom** you choose 
 
 - **View original side by side**: shows the original PDF next to the text. As you scroll the text, the
   original follows to the right page. Great for checking a table or a number.
+- **Text coverage** (Tools › Text coverage…): when the original carries its text inside (digital PDF, Word,
+  PowerPoint, spreadsheets), Markinho shows how many of its words appeared in the result — for example **98.7%** —
+  and lists the passages that were missing, with the page. **Note:** Markinho removes **on purpose** page numbers,
+  repeated headers and footers, PJe/SEI stamps and signatures and side strips; these are left out of the count and
+  shown separately, but formulas, character corrections and words glued together in the original can still lower
+  the score without a real error. And the score does not see reordered text or broken tables. **It is an aid:
+  always keep checking your document.** For scans, see the OCR confidence warning.
 - **Preview**: shows the text already formatted (headings, bold, tables), as it will look.
 - **Outline**: lists the document headings; click one to jump to it.
 - **Fixes**: shows what Markinho fixed by itself (swapped accents, letters stuck together…).

@@ -66,6 +66,8 @@
     only hidden when the check digit is valid, and a warning lists what can still identify the person.
   - **Formulas from digital PDFs to LaTeX without AI**, by reading the math fonts — on any laptop.
   - **Check against the original**: the PDF page follows the text as you read, side by side.
+  - **Text coverage score**: shows how much of the original's text made it into the result and lists what is
+    missing — things removed on purpose (page numbers, repeated headers, PJe/SEI stamps) are counted apart.
   - **Right-click "Convert to Markdown here"** on Windows, without opening the window.
   - **Tables only → Excel** with real numbers (ready to sum) and merged cells.
   - **Local MCP server that only sees the folders you allow**, and **export as a skill** for Claude Code.
@@ -566,6 +568,16 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   list and the panel while you check; the dividers between columns can be dragged. It also shows images and previews
   of Word/ODT/PowerPoint/Excel/EPUB. After **Export**, the generated file can be opened **inside the program**
   ("View here") or in the default application.
+- **Text coverage** (Tools › Text coverage…, on by default; `--no-coverage` in the terminal): when the original
+  carries its text inside (digital PDF, Word, PowerPoint, spreadsheet text), Markinho compares its words with the
+  result and shows a score — e.g. **98.7%** — plus the passages that did not appear, with the page (double-click to
+  open it in the original). Below 97% it becomes a ⚠ warning and the pages go to the review list; the score also
+  goes to the batch report and to the `--json` output. **Things removed on purpose can change the score:** page
+  numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are left
+  out of the count when they are missing (and shown separately); formulas turned into LaTeX, character corrections
+  and words glued together in the original can still lower it without a real error. The score does not see
+  reordered paragraphs, broken tables or text inside images, and scans have no text to compare (use the OCR
+  confidence warning). **It is an aid: always keep checking your document**, especially the parts that matter.
 - **Mode** (Settings panel): **Fast** (no OCR, layout or images — large batches), **Balanced** (default) or **Best
   quality** (Docling layout AI, in the COMPLETE edition), and how many **conversions at once** (**Computer usage**
   profile: Economy, Balanced, Maximum or Custom). In the terminal: `--modo rapido|equilibrado|qualidade` and
@@ -865,6 +877,8 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
     escondidos quando o dígito verificador bate, e um aviso mostra o que ainda pode identificar a pessoa.
   - **Fórmulas de PDF digital viram LaTeX sem IA**, pela leitura das fontes de matemática — em qualquer notebook.
   - **Confira com o original**: a página do PDF acompanha o texto enquanto você lê, lado a lado.
+  - **Nota de cobertura do texto**: mostra quanto do texto do original chegou ao resultado e lista o que faltou —
+    o que é tirado de propósito (número de página, cabeçalho repetido, carimbo do PJe/SEI) é contado à parte.
   - **Botão direito “Converter para Markdown aqui”** no Windows, sem abrir a janela.
   - **Só as tabelas → Excel**, com números de verdade (dá para somar) e células mescladas.
   - **Servidor MCP local que só enxerga as pastas que você autorizar** e **exportação como skill** para o Claude Code.
@@ -1377,6 +1391,17 @@ precisar de LaTeX), HTML e TXT.
   as divisórias entre as colunas podem ser arrastadas.
   Também mostra imagens e prévia de Word/ODT/PowerPoint/Excel/EPUB. Depois de **Exportar**, o arquivo
   gerado pode ser aberto **dentro do programa** (“Ver aqui”) ou no aplicativo padrão.
+- **Cobertura do texto** (Ferramentas › Cobertura do texto…, ligada por padrão; `--no-coverage` no terminal): quando
+  o original traz o texto dentro (PDF digital, Word, PowerPoint, textos das planilhas), o Markinho compara as
+  palavras dele com as do resultado e mostra uma nota — ex.: **98,7%** — e os trechos que não apareceram, com a
+  página (duplo clique abre no original). Abaixo de 97% vira aviso ⚠ e as páginas entram em “revise”; a nota vai
+  também para o relatório do lote e para a saída `--json`. **O que é tirado de propósito pode alterar a nota:**
+  números de página, cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e
+  faixas laterais ficam fora da conta quando não aparecem (e são mostrados à parte); fórmulas viradas em LaTeX,
+  correções de caracteres e palavras coladas no original ainda podem baixar a nota sem erro real. A nota não vê
+  parágrafos fora de ordem, tabelas desmontadas nem texto dentro de imagens, e escaneados não têm texto para
+  comparar (use o aviso de confiança do OCR). **É uma ajuda: mantenha sempre a conferência do seu documento**,
+  principalmente nos trechos importantes.
 - **Modo** (painel Configurações): **Rápido** (sem OCR, layout e imagens — lotes grandes),
   **Equilibrado** (padrão) ou **Máxima qualidade** (IA de layout Docling, na edição COMPLETA), e
   quantas **conversões ao mesmo tempo** (perfil **Uso do computador**: Econômico, Equilibrado, Máximo ou

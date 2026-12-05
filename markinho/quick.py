@@ -96,7 +96,8 @@ def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, 
                            frontmatter=s.value("out/frontmatter", False, type=bool),
                            describe_images=s.value("out/describe", False, type=bool),
                            ollama_model=str(s.value("out/ollama_model", "")),
-                           anon=anon_options(s) if s.value("anon/enabled", False, type=bool) else None)
+                           anon=anon_options(s) if s.value("anon/enabled", False, type=bool) else None,
+                           coverage=s.value("out/coverage", True, type=bool))
     return eid, opts, fix, output, chosen == AUTO
 
 

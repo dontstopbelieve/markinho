@@ -116,6 +116,7 @@ class ConversionResult:
     page_starts: list[tuple[int, str]] = field(default_factory=list)   # (página, trecho) para rolar junto
     fix: Any = None               # FixOptions usadas
     output: Any = None            # OutputOptions usadas
+    coverage: Any = None          # coverage.Coverage (quanto do texto do original está no resultado) ou None
 
     @property
     def title(self) -> str:
@@ -326,12 +327,34 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         label = tr("Nativo") + f" › {native_name(path.suffix)}"
     review = sorted({p for _, pages in notes for p in pages})
     warnings = [m for m, _ in notes] + warnings
+    cov = _coverage(path, raw) if getattr(out, "coverage", True) else None
+    if cov is not None:
+        from .coverage import summary
+
+        warnings.append(summary(cov) if cov.alert else INFO + summary(cov))
+        if cov.alert and cov.unit == "page":
+            review = sorted(set(review) | set(cov.missing_pages))
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata=extract_metadata(path), warnings=warnings, review_pages=review,
-                              page_starts=list(pages))
+                              page_starts=list(pages), coverage=cov)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     return result
+
+
+def _coverage(path: Path, raw: str) -> Any:
+    """Cobertura do texto; nunca derruba a conversão (só a parada pedida pelo usuário passa)."""
+    from .coverage import check
+
+    try:
+        return check(path, raw)
+    except ConversionError:
+        raise
+    except Exception:  # noqa: BLE001
+        import logging
+
+        logging.getLogger(__name__).debug("cobertura não medida para %s", path.name, exc_info=True)
+        return None
 
 
 def finalize_result(result: ConversionResult, fix: Any = None, output: Any = None) -> ConversionResult:

@@ -38,6 +38,11 @@ class JsonReport:
             "warnings": list(res.warnings), "review_pages": sorted(set(res.review_pages)),
             "fixes": res.fix_report.total if res.fix_report is not None else 0,
         }
+        cov = getattr(res, "coverage", None)
+        if cov is not None:
+            entry["coverage"] = {"percent": cov.percent, "words": cov.words, "found": cov.found, "unit": cov.unit,
+                                 "missing": [{"page": p, "text": t} for p, t in cov.missing],
+                                 "set_aside": dict(cov.set_aside), "pages_without_text": list(cov.pages_without_text)}
         if res.anon_report is not None:
             entry["anonymized"] = {"replaced": dict(res.anon_report.counts),
                                    "still_identifying": dict(res.anon_report.residual)}

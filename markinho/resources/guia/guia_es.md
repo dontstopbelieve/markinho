@@ -99,6 +99,14 @@ procesador entero y termina antes los lotes grandes y los escaneados. En **Perso
 
 - **Ver original al lado**: muestra el PDF original junto al texto. Al desplazar el texto, el original
   acompaña la página correcta. Ideal para revisar una tabla o un número.
+- **Cobertura del texto** (Herramientas › Cobertura del texto…): cuando el original trae el texto dentro (PDF
+  digital, Word, PowerPoint, hojas de cálculo), Markinho muestra cuántas de sus palabras aparecieron en el
+  resultado — por ejemplo **98,7%** — y enumera los fragmentos que faltaron, con la página. **Atención:** Markinho
+  quita **a propósito** números de página, encabezados y pies repetidos, sellos y firmas del PJe/SEI y franjas
+  laterales; eso queda fuera de la cuenta y aparece aparte, pero las fórmulas, las correcciones de caracteres y las
+  palabras pegadas en el original aún pueden bajar la nota sin un error real. Y la nota no ve texto desordenado ni
+  tablas desarmadas. **Es una ayuda: siga revisando siempre su documento.** En escaneados, vale el aviso de
+  confianza del OCR.
 - **Vista previa**: muestra el texto ya formateado (títulos, negrita, tablas), como va a quedar.
 - **Índice**: lista los títulos del documento; haga clic en uno para ir a él.
 - **Correcciones**: muestra lo que Markinho arregló solo (acentos cambiados, letras pegadas…).

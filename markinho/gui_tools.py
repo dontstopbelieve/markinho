@@ -1658,3 +1658,63 @@ class CompareDialog(QDialog):
         if path:
             remember_dir(self.settings, path, "compare")
             Path(path).write_text(self._html, encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# Cobertura do texto
+# --------------------------------------------------------------------------- #
+class CoverageDialog(QDialog):
+    """Quanto do texto do original está no resultado, o que faltou e como ler a nota."""
+
+    def __init__(self, parent, cov, name: str, go_to_page=None):
+        from .coverage import percent_text, reason_label
+
+        super().__init__(parent)
+        self.setWindowTitle(tr("Cobertura do texto"))
+        self.resize(640, 600)
+        self.go_to_page = go_to_page
+        lay = QVBoxLayout(self)
+        color = "#b26a00" if cov.alert else "#2e7d32"
+        lay.addWidget(QLabel(tr('<span style="font-size:20px;font-weight:600;color:{0}">{1}%</span> das palavras '
+                                'do original estão no resultado').format(color, percent_text(cov.percent))))
+        lay.addWidget(_hint(tr("{0} — {1} de {2} palavras encontradas.").format(
+            html.escape(name), num(cov.found), num(cov.words))))
+        if cov.set_aside:
+            items = "".join(f"<li>{html.escape(reason_label(k))}: {num(v)}</li>" for k, v in
+                            sorted(cov.set_aside.items(), key=lambda kv: -kv[1]))
+            lay.addWidget(_hint(tr("<b>Tirado de propósito e deixado fora da conta</b> (palavras):") +
+                                f"<ul style='margin:2px 0'>{items}</ul>"))
+        if cov.pages_without_text:
+            pages = ", ".join(map(str, cov.pages_without_text[:30])) + ("…" if len(cov.pages_without_text) > 30 else "")
+            lay.addWidget(_hint(tr("Página(s) sem texto dentro do arquivo (escaneadas ou só imagem): {0}. Para elas "
+                                   "vale o aviso de confiança do OCR.").format(pages)))
+        lay.addWidget(QLabel(tr("<b>Trechos do original que não apareceram no resultado</b>")))
+        self.missing = QListWidget()
+        page_word = {"page": tr("Página {0}"), "slide": tr("Slide {0}")}.get(cov.unit)
+        for p, text in cov.missing:
+            label = (page_word.format(p) + " — " if page_word else "") + text
+            it = QListWidgetItem(label)
+            it.setData(Qt.UserRole, p if cov.unit == "page" else 0)
+            it.setToolTip(text)
+            self.missing.addItem(it)
+        if not cov.missing:
+            self.missing.addItem(tr("Nenhum trecho faltando."))
+        elif go_to_page and cov.unit == "page":
+            self.missing.itemDoubleClicked.connect(self._open)
+            lay.addWidget(_hint(tr("Clique duas vezes num trecho para ver a página no original.")))
+        lay.addWidget(self.missing, 1)
+        from .coverage import caveats
+
+        note = QLabel(caveats())
+        note.setWordWrap(True)
+        note.setStyleSheet(WARN_STYLE)
+        lay.addWidget(note)
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.rejected.connect(self.reject)
+        bb.accepted.connect(self.accept)
+        lay.addWidget(bb)
+
+    def _open(self, item) -> None:
+        page = item.data(Qt.UserRole)
+        if page and self.go_to_page:
+            self.go_to_page(page)
