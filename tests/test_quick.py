@@ -91,20 +91,75 @@ def test_convert_here_errors_are_reported(tmp_path, monkeypatch):
     assert summary([r])[0] == "Markinho: terminou com erros"
 
 
-def test_single_instance_forwards_paths(tmp_path):
-    app = QCoreApplication.instance() or QCoreApplication([])
-    got: list[str] = []
-    name = channel_name(f"teste-{os.getpid()}")
-    lis = Listener(name, got.extend)
-    assert lis.listen()
-    assert forward(name, ["a.pdf", "b.docx"])
+def _espera(app, got):
     for _ in range(50):
         app.processEvents()
         if got:
             break
+
+
+def test_single_instance_forwards_paths(tmp_path, monkeypatch):
+    from markinho import models
+
+    monkeypatch.setattr(models, "user_data_dir", lambda: tmp_path / "dados")
+    app = QCoreApplication.instance() or QCoreApplication([])
+    a, b = tmp_path / "a.pdf", tmp_path / "b.docx"
+    a.write_text("x")
+    b.write_text("x")
+    got: list[str] = []
+    name = channel_name(f"teste-{os.getpid()}")
+    assert not forward(name, [str(a)], 300)           # ninguém escutando (e sem senha): esta instância segue
+    lis = Listener(name, got.extend)
+    assert lis.listen()
+    assert oct((tmp_path / "dados" / f"{name}.senha").stat().st_mode)[-3:] == "600"
+    import threading
+
+    res = {}
+    t = threading.Thread(target=lambda: res.update(ok=forward(name, [str(a), str(b), str(tmp_path / "nao.pdf")])))
+    t.start()                                          # quem envia espera o “ok”: o recebedor precisa rodar
+    while t.is_alive():
+        app.processEvents()
+    t.join()
+    assert res["ok"]
+    _espera(app, got)
     lis.server.close()
-    assert got == ["a.pdf", "b.docx"]
-    assert not forward(name, ["c.pdf"], 300)          # ninguém escutando: esta instância segue sozinha
+    assert got == [str(a), str(b)]                     # só arquivos que existem
+
+
+def test_single_instance_recusa_ordens_de_fora(tmp_path, monkeypatch):
+    """Outro programa conecta no canal sem a senha (ou com comandos): o Markinho ignora."""
+    import json
+
+    from PySide6.QtNetwork import QLocalSocket
+
+    from markinho import models
+    from markinho.single import accept_paths
+
+    monkeypatch.setattr(models, "user_data_dir", lambda: tmp_path / "dados")
+    app = QCoreApplication.instance() or QCoreApplication([])
+    a = tmp_path / "a.pdf"
+    a.write_text("x")
+    got: list[str] = []
+    name = channel_name(f"intruso-{os.getpid()}")
+    lis = Listener(name, got.extend)
+    assert lis.listen()
+    for msg in ({"paths": [str(a)]}, {"paths": [str(a)], "token": "0" * 64}):
+        sock = QLocalSocket()
+        sock.connectToServer(name)
+        assert sock.waitForConnected(1000)
+        sock.write((json.dumps(msg) + "\n").encode())
+        sock.waitForBytesWritten(1000)
+        sock.disconnectFromServer()
+        for _ in range(20):
+            app.processEvents()
+    lis.server.close()
+    assert got == []
+    tok = lis.token
+    assert accept_paths({"paths": [str(a)], "token": tok}, tok) == [str(a)]
+    assert accept_paths({"paths": [str(a)], "token": tok, "cmd": "convert"}, tok) is None   # nenhum outro comando
+    assert accept_paths({"paths": "x", "token": tok}, tok) is None
+    assert accept_paths({"paths": ["--limpar", 3, str(a)], "token": tok}, tok) == [str(a)]
+    assert accept_paths([], tok) is None and accept_paths({"paths": []}, "") is None
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="isolamento das configurações usa XDG")

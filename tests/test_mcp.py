@@ -103,8 +103,10 @@ def test_write_requires_permission(setup):
     mcp_server.save_config([str(allowed)], allow_write=True)
     res = call("export_markdown", args)
     assert not res.is_error and (allowed / "saida.docx").is_file()
-    res = call("export_markdown", args)                                    # não sobrescreve sem pedir
-    assert res.is_error and "já existe" in text_of(res)
+    antes = (allowed / "saida.docx").read_bytes()
+    res = call("export_markdown", args)                                    # nunca sobrescreve: nome livre
+    assert not res.is_error and (allowed / "saida (2).docx").is_file()
+    assert (allowed / "saida.docx").read_bytes() == antes
     res = call("save_markdown", {"path": str(allowed / "antigo.doc")})
     assert not res.is_error and (allowed / "antigo.md").is_file() and (allowed / "antigo_assets").is_dir()
 

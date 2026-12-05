@@ -31,7 +31,9 @@ para poder oferecer licença comercial no futuro).
    `anydoc._anydoc`, sem caminho de rede); a descrição de imagens só usa Ollama local.
 3. **Nada entra no Markinho, só sai** (decidido em 05/12/2026): a IA usa, nunca muda. mcp.json selado pela janela
    (HMAC com `mcp.key`; mexido por fora = nenhuma pasta); `MARKINHO_MCP_*` só restringem; pastas do próprio
-   Markinho bloqueadas (`protected_dirs`); terminal só instala pacote oficial (`packs.is_official`). Testes em
+   Markinho bloqueadas (`protected_dirs`); terminal só instala pacote oficial (`packs.is_official`). **Nenhuma ordem de fora**: o MCP nunca
+   substitui arquivo (sem `overwrite`; `free_name`), ignora variáveis de fora (`ignore_outside_env`); o canal da
+   instância única exige senha (`single.accept_paths`, resposta "ok"); documento é só texto. Testes em
    `tests/test_nada_entra.py`. **Servidor MCP**: só acessa as pastas autorizadas; gravar exige permissão; nunca sobrescreve
    sem pedido. Qualquer mudança aí precisa manter os testes de acesso negado.
 4. **Sem custos**: o dono não paga assinatura digital, serviços ou planos. O repositório é **público**

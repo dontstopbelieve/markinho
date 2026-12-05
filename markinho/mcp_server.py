@@ -239,6 +239,21 @@ def check_path(path: str, write: bool = False, must_exist: bool = True) -> Path:
     return p
 
 
+def free_name(target: Path, assets: bool = False) -> Path:
+    """Nome livre ao lado: o assistente nunca substitui um arquivo (nem uma pasta de imagens) que já existe.
+    Não há parâmetro para isso: substituir é decisão do usuário, não de uma ordem vinda da IA ou de um documento."""
+    def taken(p: Path) -> bool:
+        return p.exists() or (assets and p.with_name(p.stem + "_assets").exists())
+
+    if not taken(target):
+        return target
+    for n in range(2, 10000):
+        cand = target.with_name(f"{target.stem} ({n}){target.suffix}")
+        if not taken(cand):
+            return cand
+    raise AccessDenied(tr("Não há nome livre para {0}.").format(target))
+
+
 def nav_document(path: str, engine: str = "auto", anonymize: bool = False):
     """Documento convertido para navegar (sumário, seção, busca), guardado na memória enquanto não mudar."""
     from . import docnav
@@ -440,11 +455,10 @@ def build_server():
     @server.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
                                              open_world_hint=False))
     @_tool_errors
-    def export_markdown(markdown: str, output_path: str, format: str = "docx", title: str = "",
-                        overwrite: bool = False) -> str:
+    def export_markdown(markdown: str, output_path: str, format: str = "docx", title: str = "") -> str:
         """Write Markdown to a file in another format (docx, pdf, html, odt, epub, pptx, latex, rst, plain,
         chunks_jsonl…). Only allowed if the user enabled writing, and only inside the authorized folders.
-        Existing files are not replaced unless overwrite=true."""
+        Existing files are never replaced: if the name is taken, a free one is used ("name (2).docx")."""
         from .exporter import FORMATS_BY_ID, export
 
         if format not in FORMATS_BY_ID:
@@ -453,8 +467,7 @@ def build_server():
         if target.suffix.lower() != FORMATS_BY_ID[format].ext:
             target = target.with_suffix(FORMATS_BY_ID[format].ext)
             target = check_path(str(target), write=True, must_exist=False)
-        if target.exists() and not overwrite:
-            raise AccessDenied(tr('{0} já existe (use overwrite=true para substituir).').format(target))
+        target = check_path(str(free_name(target)), write=True, must_exist=False)
         target.parent.mkdir(parents=True, exist_ok=True)
         with _quiet():
             # imagens só das pastas autorizadas: o Markdown pode ter vindo de um documento malicioso
@@ -466,9 +479,10 @@ def build_server():
                                              open_world_hint=False))
     @_tool_errors
     def save_markdown(path: str, output_folder: str = "", engine: str = "auto", frontmatter: bool = True,
-                      overwrite: bool = False, name_template: str = "{nome}", safe_names: bool = False) -> str:
+                      name_template: str = "{nome}", safe_names: bool = False) -> str:
         """Convert a document and save the .md file (with an <name>_assets folder for its images) next to it,
-        or in output_folder. Requires write permission.
+        or in output_folder. Requires write permission. Existing files are never replaced: if the name is taken,
+        a free one is used ("name (2).md").
 
         name_template: output name pattern, e.g. "{nome}" (original name), "{data}_{nome}", "{titulo}".
           Tokens: {nome} {original} {titulo} {data} {pasta} {motor} {n}.
@@ -491,8 +505,7 @@ def build_server():
         ctx = NameContext.from_result(src, title=r.metadata.get("title") or r.title, engine=r.engine)
         target = check_path(str(folder / (render(ctx, 0, NamingOptions(name_template, safe=safe_names)) + ".md")),
                             write=True, must_exist=False)
-        if target.exists() and not overwrite:
-            raise AccessDenied(tr('{0} já existe (use overwrite=true para substituir).').format(target))
+        target = check_path(str(free_name(target, assets=True)), write=True, must_exist=False)
         folder.mkdir(parents=True, exist_ok=True)
         md, files = rename_assets(r.markdown, r.assets, target.stem)
         target.write_text(md, encoding="utf-8")
@@ -502,13 +515,37 @@ def build_server():
     return server
 
 
+# Variáveis que mudam de onde o Markinho carrega modelos e dados. Quem inicia o servidor MCP é o programa do
+# assistente (e a configuração dele): no servidor elas são ignoradas — o Markinho não recebe ordens de fora.
+OUTSIDE_ENV = ("HF_HOME", "HF_ENDPOINT", "HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE",
+               "MODEL_CACHE_DIR", "EASYOCR_MODULE_PATH", "TESSDATA_PREFIX", "DOCLING_ARTIFACTS_PATH")
+KEEP_ENV = ("MARKINHO_MCP_FOLDERS", "MARKINHO_MCP_ALLOW_WRITE", "MARKINHO_MCP_ANONYMIZE", "MARKINHO_LANG")
+
+
+def ignore_outside_env(env=None) -> list[str]:
+    """Tira do ambiente do servidor tudo o que mudaria o funcionamento do Markinho (só ficam as variáveis que
+    restringem e o idioma). Devolve os nomes retirados."""
+    env = os.environ if env is None else env
+    gone = [k for k in list(env) if (k.startswith("MARKINHO_") and k not in KEEP_ENV) or k in OUTSIDE_ENV]
+    for k in gone:
+        env.pop(k, None)
+    env["HF_HUB_OFFLINE"] = "1"                        # nunca baixar modelos pelo servidor
+    if "markinho.ocr" in sys.modules:
+        sys.modules["markinho.ocr"]._BASE_PREFIX = None
+    return gone
+
+
 def run() -> int:
     from .models import setup_environment
 
+    gone = ignore_outside_env()
     setup_environment()
     import logging
 
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
+    if gone:
+        print("Markinho MCP: ignoring " + ", ".join(sorted(gone)) + " (the server takes no orders from outside).",
+              file=sys.stderr)
     if not allowed_folders():
         print(tr("Markinho MCP: nenhuma pasta autorizada ainda — o assistente não conseguirá ler arquivos até "
               "você autorizar pastas em Markinho > Assistentes de IA."), file=sys.stderr)

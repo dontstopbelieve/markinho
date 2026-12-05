@@ -1142,7 +1142,6 @@
 "{0} glifo(s) “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.": "{0} unmapped “(cid:N)” glyph(s) were removed — the PDF does not give the real character; an engine with OCR can recover them.",
 "{0} imagem(ns) salva(s) em ./{1}/": "{0} image(s) saved in ./{1}/",
 "{0} já convertido(s) antes e sem mudanças": "{0} already converted before and unchanged",
-"{0} já existe (use overwrite=true para substituir).": "{0} already exists (use overwrite=true to replace it).",
 "{0} já existe. Substituir os arquivos da skill?": "{0} already exists. Replace the skill files?",
 "{0} já tinha sido convertido e não mudou: {1}": "{0} had already been converted and has not changed: {1}",
 "{0} não conseguiu ler o arquivo ({1}); convertido com {2}.": "{0} could not read the file ({1}); converted with {2}.",
@@ -1275,5 +1274,6 @@
 "Texto que explica à IA como o Markinho funciona e como se conectar a ele. Cole na conversa: ela diz exatamente o que fazer no seu assistente, e quem faz a mudança é sempre você. Serve para qualquer assistente, mesmo os que não estão na lista ou mudaram de versão.": "Text that explains to the AI how Markinho works and how to connect to it. Paste it into the chat: it tells you exactly what to do in your assistant, and you are always the one who makes the change. Works with any assistant, even ones not on the list or that changed version.",
 "Outro jeito: clique em “Copiar manual para a IA” e cole na conversa com o assistente (ele explica os passos para a versão dele), ou use “Copiar configuração” e cole no arquivo dele.": "Another way: click “Copy manual for the AI” and paste it into the chat with the assistant (it explains the steps for its version), or use “Copy configuration” and paste it into its file.",
 "Se depois de reaberto ele não enxergar o Markinho, clique em “Copiar manual para a IA” e cole na conversa: ele explica os passos para a versão dele.": "If after reopening it does not see Markinho, click “Copy manual for the AI” and paste it into the chat: it explains the steps for its version.",
-"✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. Ela explica os passos; quem faz a mudança é você.": "✔ Manual copied. Paste it into the chat with the AI and ask: “How do I connect Markinho here?”. It explains the steps; you make the change."
+"✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. Ela explica os passos; quem faz a mudança é você.": "✔ Manual copied. Paste it into the chat with the AI and ask: “How do I connect Markinho here?”. It explains the steps; you make the change.",
+"Não há nome livre para {0}.": "No free name for {0}."
 }

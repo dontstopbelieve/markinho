@@ -266,6 +266,26 @@ Pedido do dono: uma IA pode usar o Markinho, mas não pode manipulá-lo. Portas 
 - **Limite honesto:** um programa com a conta do usuário consegue ler a chave e refazer o selo; isso agora exige
   um ataque proposital, não uma edição casual, e fica visível. Proteção total exigiria outra conta do sistema.
 
+### 05/12/2026 — Nenhuma ordem de fora (`tests/test_nada_entra.py`, `tests/test_quick.py`)
+
+Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
+- **Parâmetros do assistente:** `overwrite=true` deixava a IA (ou um documento que a manipulasse) substituir
+  arquivos do usuário. Removido: o MCP sempre grava com nome livre (`nome (2).md`), inclusive se a pasta de
+  imagens já existir; o parâmetro antigo é ignorado. Os outros parâmetros só escolhem o que ler/como formatar.
+- **Ambiente do servidor:** quem inicia o `--mcp` é o programa do assistente. Variáveis como `MARKINHO_MODELS`,
+  `MARKINHO_PPOCR`, `MARKINHO_TESSDATA_BEST`, `HF_HOME`, `HF_ENDPOINT`, `TESSDATA_PREFIX` mudariam de onde os
+  modelos são carregados (modelo trocado = resultado manipulado). O servidor as ignora (`ignore_outside_env`) e
+  força `HF_HUB_OFFLINE=1`; ficam só as que restringem e o idioma.
+- **Canal da instância única** (`single.py`): antes, qualquer programa do mesmo usuário podia mandar uma lista
+  de arquivos para a janela ou para a conversão rápida (que grava ao lado). Agora: senha aleatória por abertura
+  (arquivo 0600 na pasta de dados), só a chave `paths` com arquivos que existem, resposta “ok/no”; quem envia só
+  considera entregue com “ok” (evita perder arquivos com senha velha).
+- **Conteúdo dos documentos:** HTML com script, meta refresh, CSS/imagens/iframe externos, `file:///etc/passwd`
+  e “ordens” no texto → convertido como texto, sem rede, sem arquivo novo, sem mudar permissões (teste).
+  Ollama segue limitado a localhost; Docling com `enable_remote_services=False`.
+- **Limite:** o mesmo da entrada anterior — um programa com a conta do usuário pode ler a senha do canal; o que
+  muda é que deixou de ser uma porta aberta para qualquer processo.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

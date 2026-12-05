@@ -541,8 +541,8 @@ assistant sends it to its company — for confidential documents, anonymize firs
    clauses".
 
 Tools offered to the assistant: `markinho_info`, `list_documents`, `convert_document`, `convert_to_chunks`
-(read-only) and `export_markdown`/`save_markdown` (only with write permission; they never overwrite files unless
-asked).
+(read-only) and `export_markdown`/`save_markdown` (only with write permission; they never overwrite anything: if the
+name is taken they save as `name (2)`; there is no option for the assistant to replace files).
 
 **Saves tokens:** instead of receiving the whole document, the assistant first calls `document_outline` (headings,
 pages and the size of each section in tokens), then reads only what it needs with `read_section` or
@@ -583,7 +583,12 @@ assistant gets no folder at all until you check and click Save. The `MARKINHO_MC
 (fewer folders, no writing, always anonymize), never widen. Markinho's own folders (settings, models, program) are
 never read or written by the assistant, even inside an authorized folder. From the terminal, only official extra
 packs (same content as published) can be installed; any other pack needs your confirmation in the window. The texts
-for AIs (manual, skill, AGENTS.md) say it plainly: never change Markinho. Limit: a program running with your user
+for AIs (manual, skill, AGENTS.md) say it plainly: never change Markinho. **No orders from outside:** the MCP
+server ignores variables that would change where Markinho loads its models from (they come from the assistant's
+configuration, not from you); the channel that joins several right-clicked files into one window only accepts a
+list of existing files signed with a password Markinho creates at each start; and a document's text is always
+just text — a document that "orders" something, has scripts or points to the internet is converted as text,
+without downloading, running, authorizing or saving anything (tested). Limit: a program running with your user
 account can, in theory, do anything you can; the seal makes such a change deliberate and visible, not impossible.
 
 ## Export (Markdown →)
@@ -1402,7 +1407,8 @@ assistente local):
 
 Ferramentas oferecidas ao assistente: `markinho_info`, `list_documents`, `convert_document`,
 `convert_to_chunks` (somente leitura) e `export_markdown`/`save_markdown` (só com permissão
-de gravação; nunca substituem arquivos sem pedido).
+de gravação; nunca substituem nada: se o nome existe, gravam como `nome (2)`; o assistente não tem como mandar
+substituir).
 
 **Economiza tokens:** em vez de receber o documento inteiro, o assistente pede primeiro o `document_outline`
 (títulos, páginas e o tamanho de cada seção em tokens) e lê só o que precisa com `read_section` ou
@@ -1446,7 +1452,12 @@ sem pasta nenhuma até você conferir e clicar em Salvar. As variáveis `MARKINH
 sem gravar, sempre anonimizar), nunca ampliam. As pastas do próprio Markinho (configurações, modelos, programa)
 nunca são lidas nem gravadas pelo assistente, mesmo dentro de uma pasta autorizada. Pelo terminal só entram
 pacotes extras oficiais (o mesmo conteúdo publicado); qualquer outro precisa da sua confirmação na janela. Os
-textos para IA (manual, skill, AGENTS.md) dizem com todas as letras: nunca mude o Markinho. Limite: um programa
+textos para IA (manual, skill, AGENTS.md) dizem com todas as letras: nunca mude o Markinho. **Nenhuma ordem de fora:**
+o servidor MCP ignora variáveis que mudariam de onde o Markinho carrega os modelos (elas vêm da configuração do
+assistente, não de você); o canal que junta vários arquivos do botão direito numa janela só aceita uma lista de
+arquivos que existem, assinada com uma senha que o Markinho cria a cada abertura; e o texto de um documento é
+sempre só texto — um documento que “manda” algo, tem scripts ou aponta para a internet é convertido como texto,
+sem baixar, executar, autorizar nem gravar nada (testado). Limite: um programa
 rodando com a sua conta pode, em tese, fazer tudo o que você faz; o selo torna essa mudança proposital e visível,
 não impossível.
 

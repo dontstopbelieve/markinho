@@ -1142,7 +1142,6 @@
 "{0} glifo(s) “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.": "Se quitaron {0} glifo(s) “(cid:N)” sin correspondencia — el PDF no indica el carácter real; un motor con OCR puede recuperarlos.",
 "{0} imagem(ns) salva(s) em ./{1}/": "{0} imagen(es) guardada(s) en ./{1}/",
 "{0} já convertido(s) antes e sem mudanças": "{0} ya convertido(s) antes y sin cambios",
-"{0} já existe (use overwrite=true para substituir).": "{0} ya existe (use overwrite=true para reemplazarlo).",
 "{0} já existe. Substituir os arquivos da skill?": "{0} ya existe. ¿Reemplazar los archivos de la skill?",
 "{0} já tinha sido convertido e não mudou: {1}": "{0} ya se había convertido y no cambió: {1}",
 "{0} não conseguiu ler o arquivo ({1}); convertido com {2}.": "{0} no pudo leer el archivo ({1}); convertido con {2}.",
@@ -1275,5 +1274,6 @@
 "Texto que explica à IA como o Markinho funciona e como se conectar a ele. Cole na conversa: ela diz exatamente o que fazer no seu assistente, e quem faz a mudança é sempre você. Serve para qualquer assistente, mesmo os que não estão na lista ou mudaram de versão.": "Texto que explica a la IA cómo funciona Markinho y cómo conectarse a él. Pégalo en la conversación: te dice exactamente qué hacer en tu asistente, y el cambio siempre lo haces tú. Sirve para cualquier asistente, incluso los que no están en la lista o cambiaron de versión.",
 "Outro jeito: clique em “Copiar manual para a IA” e cole na conversa com o assistente (ele explica os passos para a versão dele), ou use “Copiar configuração” e cole no arquivo dele.": "Otra forma: haz clic en “Copiar manual para la IA” y pégalo en la conversación con el asistente (explica los pasos para su versión), o usa “Copiar configuración” y pégalo en su archivo.",
 "Se depois de reaberto ele não enxergar o Markinho, clique em “Copiar manual para a IA” e cole na conversa: ele explica os passos para a versão dele.": "Si después de reabrirlo no ve Markinho, haz clic en “Copiar manual para la IA” y pégalo en la conversación: explica los pasos para su versión.",
-"✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. Ela explica os passos; quem faz a mudança é você.": "✔ Manual copiado. Pégalo en la conversación con la IA y pregunta: “¿Cómo conecto Markinho aquí?”. Te explica los pasos; el cambio lo haces tú."
+"✔ Manual copiado. Cole na conversa com a IA e pergunte: “Como ligo o Markinho aqui?”. Ela explica os passos; quem faz a mudança é você.": "✔ Manual copiado. Pégalo en la conversación con la IA y pregunta: “¿Cómo conecto Markinho aquí?”. Te explica los pasos; el cambio lo haces tú.",
+"Não há nome livre para {0}.": "No hay un nombre libre para {0}."
 }

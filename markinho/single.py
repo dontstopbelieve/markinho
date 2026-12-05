@@ -5,6 +5,10 @@ direito. Em vez de abrir 10 janelas, a primeira instância recebe os arquivos da
 
 Usa um canal local (QLocalServer: "named pipe" no Windows, socket no Linux/macOS), que só aceita
 conexões do próprio computador e do mesmo usuário — nada passa pela rede.
+
+O Markinho não recebe ordens de fora: a instância principal cria uma senha aleatória a cada abertura, num
+arquivo só do usuário (na pasta de dados do Markinho); mensagem sem essa senha é ignorada. E o canal só aceita
+uma lista de arquivos que existem — nenhum outro comando.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 
 MAX_MESSAGE = 4 * 1024 * 1024        # 4 MB: dá para milhares de caminhos de arquivo
+MAX_PATHS = 10000
 
 
 def channel_name(kind: str) -> str:
@@ -32,14 +37,77 @@ def channel_name(kind: str) -> str:
     return "markinho-" + kind + "-" + re.sub(r"[^A-Za-z0-9_.-]", "_", user)
 
 
+def token_path(name: str):
+    from .models import user_data_dir
+
+    return user_data_dir() / f"{name}.senha"
+
+
+def _new_token(name: str) -> str:
+    import secrets
+
+    tok = secrets.token_hex(32)
+    p = token_path(name)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write(tok)
+    os.replace(tmp, p)
+    return tok
+
+
+def _read_token(name: str) -> str:
+    try:
+        return token_path(name).read_text(encoding="ascii").strip()
+    except OSError:
+        return ""
+
+
+def accept_paths(msg, token: str) -> list[str] | None:
+    """Arquivos de uma mensagem do canal, ou None se ela não veio do Markinho (sem a senha certa) ou não é só
+    uma lista de arquivos existentes."""
+    import hmac
+    from pathlib import Path
+
+    if not isinstance(msg, dict) or set(msg) - {"paths", "token"} or not token:
+        return None
+    if not hmac.compare_digest(str(msg.get("token", "")), token):
+        return None
+    paths = msg.get("paths", [])
+    if not isinstance(paths, list) or len(paths) > MAX_PATHS:
+        return None
+    out = []
+    for p in paths:
+        if isinstance(p, str) and "\x00" not in p and not p.startswith("-"):
+            try:
+                if Path(p).exists():
+                    out.append(p)
+            except OSError:
+                pass
+    return out
+
+
 def forward(name: str, paths: list[str], timeout_ms: int = 1500) -> bool:
     """Envia `paths` para a instância que já está aberta. True = entregue (esta pode fechar)."""
+    token = _read_token(name)
+    if not token:
+        return False
     sock = QLocalSocket()
     sock.connectToServer(name)
     if not sock.waitForConnected(timeout_ms):
         return False
-    sock.write((json.dumps({"paths": paths}) + "\n").encode("utf-8"))
+    paths = [os.path.abspath(p) for p in paths]       # quem recebe pode estar noutra pasta
+    sock.write((json.dumps({"paths": paths, "token": token}) + "\n").encode("utf-8"))
     ok = sock.waitForBytesWritten(timeout_ms)
+    reply = b""                                       # só vale como entregue se o Markinho confirmar
+    deadline = time.monotonic() + timeout_ms / 1000
+    while ok and b"\n" not in reply and time.monotonic() < deadline:
+        if sock.bytesAvailable() or sock.waitForReadyRead(100):
+            reply += bytes(sock.readAll())
+        elif sock.state() != QLocalSocket.ConnectedState:
+            break
+    ok = ok and reply.startswith(b"ok")
     sock.disconnectFromServer()
     if sock.state() != QLocalSocket.UnconnectedState:
         sock.waitForDisconnected(timeout_ms)
@@ -56,12 +124,16 @@ class Listener(QObject):
         self.server.setSocketOptions(QLocalServer.UserAccessOption)
         self.server.newConnection.connect(self._accept)
 
+        self.token = ""
+
     def listen(self) -> bool:
-        if self.server.listen(self.name):
-            return True
-        # canal "esquecido" por uma instância que fechou sem limpar (Linux/macOS)
-        QLocalServer.removeServer(self.name)
-        return self.server.listen(self.name)
+        ok = self.server.listen(self.name)
+        if not ok:                          # canal "esquecido" por uma instância que fechou sem limpar
+            QLocalServer.removeServer(self.name)
+            ok = self.server.listen(self.name)
+        if ok:
+            self.token = _new_token(self.name)
+        return ok
 
     def _accept(self) -> None:
         """Lê cada conexão inteira na hora e a encerra (sem deixar conexões pendentes: uma conexão
@@ -76,17 +148,21 @@ class Listener(QObject):
                 elif sock.state() != QLocalSocket.ConnectedState:
                     buf.extend(bytes(sock.readAll()))
                     break
+            line = bytes(buf).split(b"\n", 1)[0]
+            paths = None
+            if line and len(buf) <= MAX_MESSAGE:
+                try:
+                    paths = accept_paths(json.loads(line.decode("utf-8")), self.token)
+                except ValueError:
+                    paths = None
+            sock.write(b"no\n" if paths is None else b"ok\n")
+            sock.waitForBytesWritten(200)
             sock.abort()
             sock.deleteLater()
-            line = bytes(buf).split(b"\n", 1)[0]
-            if not line or len(buf) > MAX_MESSAGE:
+            if paths is None:
+                logging.getLogger("markinho.single").warning("mensagem recusada: não veio do Markinho")
                 continue
-            try:
-                paths = json.loads(line.decode("utf-8")).get("paths", [])
-            except (ValueError, AttributeError):
-                continue
-            if isinstance(paths, list):
-                self.on_paths([str(p) for p in paths])
+            self.on_paths(paths)
 
 def claim(kind: str, paths: list[str], on_paths: Callable[[list[str]], None]) -> Listener | None:
     """Torna esta a instância principal (devolve o Listener) ou entrega `paths` à que já existe
@@ -104,6 +180,7 @@ def claim(kind: str, paths: list[str], on_paths: Callable[[list[str]], None]) ->
             return None
         listener = Listener(name, on_paths)
         if listener.server.listen(name):
+            listener.token = _new_token(name)
             log.debug("pid %s: instância principal (%s)", os.getpid(), name)
             return listener
         time.sleep(0.15)
