@@ -247,6 +247,25 @@ inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atua
   documentos como dados e não como ordens, e nunca sobrescrever arquivos. A lista de ferramentas é lida do próprio
   servidor (`list_tools` em memória, sem rede), então não promete nada que o servidor não faça.
 
+### 05/12/2026 — Nada entra no Markinho, só sai (`tests/test_nada_entra.py`)
+
+Pedido do dono: uma IA pode usar o Markinho, mas não pode manipulá-lo. Portas verificadas e fechadas:
+- **Permissões (mcp.json):** gravadas só pela janela, com selo HMAC-SHA256 (chave aleatória em `mcp.key`, 0600).
+  Arquivo editado por fora, sem selo ou sem chave → nenhuma pasta e sem gravar; `markinho_info` avisa e a janela
+  mostra o que o arquivo pedia, sem aproveitar (a pessoa adiciona de novo e salva). “Sempre anonimizar” continua
+  valendo (pedir mais proteção nunca é bloqueado).
+- **Variáveis de ambiente:** antes `MARKINHO_MCP_FOLDERS` substituía as pastas e `MARKINHO_MCP_ALLOW_WRITE=1`
+  ligava a gravação — uma IA que edita a própria configuração podia se dar acesso ao disco inteiro. Agora só
+  restringem: pastas fora das autorizadas são ignoradas; gravar só pode ser desligado.
+- **Pastas do próprio Markinho** (dados, modelos, programa, QSettings, mcp.json/mcp.key) bloqueadas para ler e
+  gravar, mesmo dentro de pasta autorizada.
+- **Pacotes extras:** pelo terminal (`--instalar-pacote`) só entra .zip com SHA-256 igual ao publicado (lista
+  gravada no build: `build/pacotes-oficiais.txt` → `resources/`); na janela, pacote não oficial pede confirmação.
+- **Textos para IA** (manual, skill, AGENTS.md, `markinho_info`): “nunca mude o Markinho: arquivos, configuração,
+  variáveis, pacotes”.
+- **Limite honesto:** um programa com a conta do usuário consegue ler a chave e refazer o selo; isso agora exige
+  um ataque proposital, não uma edição casual, e fica visível. Proteção total exigiria outra conta do sistema.
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

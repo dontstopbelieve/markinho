@@ -34,6 +34,8 @@ datas = [(str(ROOT / "markinho" / "resources"), "markinho/resources"),
          (str(ROOT / "LICENSE"), "."),                       # licença do próprio Markinho (AGPL-3.0)
          (str(ROOT / "LICENSE"), "licenses/Markinho"),
          (str(ROOT / "licenses"), "licenses")]
+if (ROOT / "build" / "pacotes-oficiais.txt").is_file():     # SHA-256 dos pacotes oficiais (build.py)
+    datas.append((str(ROOT / "build" / "pacotes-oficiais.txt"), "markinho/resources"))
 _collected = ROOT / "build" / f"licenses-{EDITION}" / "third_party"   # gerado por build.py (collect_licenses)
 if _collected.is_dir():
     datas.append((str(_collected), "licenses/third_party"))

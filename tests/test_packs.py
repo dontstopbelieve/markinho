@@ -165,12 +165,15 @@ def test_textos_explicam_para_quem_serve():
         assert pk.name and pk.what and "Vale a pena" in pk.who and "Dispensável" in pk.skip
 
 
-def test_terminal(env, capsys):
+def test_terminal(env, capsys, monkeypatch):
     from markinho.__main__ import cli
 
     z = _pack(env)
     assert cli(["--pacotes"]) == 0
     assert "Não instalado" in capsys.readouterr().out
+    assert cli(["--instalar-pacote", str(z)]) == 1                   # não oficial: pelo terminal não entra
+    assert "não é um pacote oficial" in capsys.readouterr().err
+    monkeypatch.setattr(packs, "official_sums", lambda: {packs.zip_sha256(z): z.name})
     assert cli(["--instalar-pacote", str(z)]) == 0
     assert cli(["--instalar-pacote", str(z.with_name("nao.zip"))]) == 1
     cli(["--pacotes"])
@@ -273,3 +276,31 @@ def test_pacote_ignora_rascunhos_do_download(env):
     import zipfile as _z
 
     assert not any(".cache" in n for n in _z.ZipFile(z).namelist())
+
+
+def test_lista_oficial(tmp_path, monkeypatch):
+    res = tmp_path / "resources"
+    res.mkdir()
+    monkeypatch.setattr(packs, "__file__", str(tmp_path / "packs.py"))
+    assert packs.official_sums() == {}
+    (res / packs.OFFICIAL_FILE).write_text("A" * 64 + "  *Markinho-Pacote-X.zip\nlixo\n", encoding="utf-8")
+    assert packs.official_sums() == {"a" * 64: "Markinho-Pacote-X.zip"}
+    with pytest.raises(PackError):
+        packs.zip_sha256(tmp_path / "nao.zip")
+
+
+def test_janela_pede_confirmacao_para_pacote_nao_oficial(env, monkeypatch):
+    pytest.importorskip("PySide6")
+    from markinho import gui_tools
+    from markinho.gui_tools import PacksDialog
+
+    z = _pack(env)
+    perguntas = []
+    monkeypatch.setattr(gui_tools.QMessageBox, "question",
+                        lambda *a, **k: perguntas.append(a[2]) or gui_tools.QMessageBox.No)
+    monkeypatch.setattr(gui_tools.QMessageBox, "information", lambda *a, **k: None)
+    d = PacksDialog(None)
+    pk = PACKS_BY_ID["formulas"]
+    assert not d.install(pk, str(z)) and "não é um dos pacotes publicados" in perguntas[0]
+    monkeypatch.setattr(gui_tools.QMessageBox, "question", lambda *a, **k: gui_tools.QMessageBox.Yes)
+    assert d.install(pk, str(z))

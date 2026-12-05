@@ -7,9 +7,13 @@ usando o Markinho instalado — tudo no computador, nada vai para a internet.
 
     markinho --mcp            (no Windows instalado: markinho-cli.exe --mcp)
 
-Segurança:
-* o assistente só lê arquivos dentro das **pastas autorizadas** pelo usuário
-  (janela “Assistentes de IA” do Markinho, ou a variável MARKINHO_MCP_FOLDERS);
+Segurança — **nada entra no Markinho, só sai**:
+* o assistente só lê arquivos dentro das **pastas autorizadas** pelo usuário na janela “Assistentes de IA”;
+* a configuração (mcp.json) é **selada** pela janela: se alguém (ou alguma IA) editar o arquivo por fora, o
+  selo não confere e o servidor trabalha sem pasta nenhuma até a pessoa conferir e salvar na janela;
+* as variáveis MARKINHO_MCP_* só **restringem** (menos pastas, sem gravar, sempre anonimizar), nunca ampliam;
+* as pastas do próprio Markinho (configuração, modelos, programa) nunca são lidas nem gravadas pelo assistente,
+  mesmo dentro de uma pasta autorizada;
 * gravar arquivos (.md, DOCX, PDF…) só é possível se o usuário permitir, e também
   só dentro dessas pastas; arquivos existentes não são sobrescritos sem pedido;
 * links simbólicos e caminhos com ".." são resolvidos antes da verificação.
@@ -37,28 +41,119 @@ def config_path() -> Path:
     return user_data_dir() / "mcp.json"
 
 
-def load_config() -> dict[str, Any]:
-    cfg: dict[str, Any] = {"folders": [], "allow_write": False, "anonymize": False}
+_SEAL = "selo"
+_PERMS = ("folders", "allow_write", "anonymize")
+
+
+def _key_path() -> Path:
+    return config_path().with_name("mcp.key")
+
+
+def _seal(cfg: dict[str, Any], key: bytes) -> str:
+    import hashlib
+    import hmac
+
+    body = json.dumps({k: cfg.get(k) for k in _PERMS}, ensure_ascii=False, sort_keys=True)
+    return hmac.new(key, body.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def read_config_file() -> tuple[dict[str, Any], bool]:
+    """(o que está no arquivo, selo confere). Arquivo ausente conta como selado (nada autorizado)."""
+    import hmac
+
     try:
-        cfg.update(json.loads(config_path().read_text(encoding="utf-8")))
+        raw = json.loads(config_path().read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}, True
     except (OSError, ValueError):
-        pass
+        return {}, False
+    if not isinstance(raw, dict):
+        return {}, False
+    try:
+        key = _key_path().read_bytes()
+    except OSError:
+        return raw, False
+    return raw, bool(key) and hmac.compare_digest(str(raw.get(_SEAL, "")), _seal(raw, key))
+
+
+def _env_on(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "sim")
+
+
+def load_config() -> dict[str, Any]:
+    """Permissões em vigor. Só valem as que a janela do Markinho gravou (selo); as variáveis de ambiente só
+    restringem. Arquivo mexido por fora → nenhuma pasta, sem gravar ("tampered": True)."""
+    cfg: dict[str, Any] = {"folders": [], "allow_write": False, "anonymize": False}
+    raw, ok = read_config_file()
+    if ok:
+        folders = raw.get("folders")
+        cfg["folders"] = [str(f) for f in folders] if isinstance(folders, list) else []
+        cfg["allow_write"] = raw.get("allow_write") is True
+        cfg["anonymize"] = raw.get("anonymize") is True
+    else:
+        cfg["anonymize"] = raw.get("anonymize") is True     # pedir mais proteção sempre vale
+        if config_path().exists():
+            cfg["tampered"] = True
     env = os.environ.get("MARKINHO_MCP_FOLDERS")
-    if env:
-        cfg["folders"] = [p for p in env.split(os.pathsep) if p.strip()]
-    if os.environ.get("MARKINHO_MCP_ALLOW_WRITE") in ("1", "true", "yes"):
-        cfg["allow_write"] = True
-    if os.environ.get("MARKINHO_MCP_ANONYMIZE") in ("1", "true", "yes"):
+    if env is not None:                                      # só as que já estão dentro das autorizadas
+        cfg["folders"] = [f for f in env.split(os.pathsep) if f.strip() and _inside_any(f, cfg["folders"])]
+    if os.environ.get("MARKINHO_MCP_ALLOW_WRITE", "").strip().lower() in ("0", "false", "no", "nao", "não"):
+        cfg["allow_write"] = False
+    if _env_on("MARKINHO_MCP_ANONYMIZE"):
         cfg["anonymize"] = True
     return cfg
 
 
+def _inside_any(path: str, folders: list[str]) -> bool:
+    try:
+        p = Path(path).expanduser().resolve()
+        return any(p == (f := Path(x).expanduser().resolve()) or p.is_relative_to(f) for x in folders)
+    except OSError:
+        return False
+
+
 def save_config(folders: list[str], allow_write: bool, anonymize: bool = False) -> Path:
+    """Grava as permissões com o selo. Só a janela do Markinho chama isto (é o usuário quem decide)."""
+    import secrets
+
     p = config_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"folders": folders, "allow_write": bool(allow_write), "anonymize": bool(anonymize)},
-                            ensure_ascii=False, indent=2), encoding="utf-8")
+    kp = _key_path()
+    try:
+        key = kp.read_bytes()
+    except OSError:
+        key = b""
+    if len(key) < 32:
+        key = secrets.token_hex(32).encode("ascii")
+        kp.write_bytes(key)
+        with contextlib.suppress(OSError):
+            os.chmod(kp, 0o600)
+    cfg = {"folders": list(folders), "allow_write": bool(allow_write), "anonymize": bool(anonymize)}
+    cfg[_SEAL] = _seal(cfg, key)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, p)
     return p
+
+
+def protected_dirs() -> list[Path]:
+    """Pastas (e os arquivos de permissão) do próprio Markinho: o assistente nunca lê nem grava nelas."""
+    from .models import models_dir, user_data_dir
+
+    out = [user_data_dir(), models_dir(), Path(__file__).resolve().parent, config_path(), _key_path()]
+    if getattr(sys, "frozen", False):
+        out.append(Path(sys.executable).resolve().parent)
+    with contextlib.suppress(Exception):
+        from PySide6.QtCore import QSettings
+
+        f = Path(QSettings("Markinho", "Markinho").fileName())
+        if f.is_absolute() and f.parent.name:
+            out.append(f.parent)
+    res = []
+    for d in out:
+        with contextlib.suppress(OSError):
+            res.append(d.expanduser().resolve())
+    return res
 
 
 def anon_options(requested: bool = False):
@@ -93,6 +188,11 @@ class AccessDenied(_ToolError):
     pass
 
 
+TAMPERED = ("The Markinho configuration was changed outside Markinho, so no folder is authorized. Only the user "
+            "can fix this: open Markinho > Tools > AI assistants, check the folders and click Save. Do not edit "
+            "Markinho's files or settings yourself.")
+
+
 def _tool_errors(func):
     """Repassa ao assistente a explicação dos erros esperados (arquivo, conversão, permissão)."""
     import functools
@@ -114,6 +214,8 @@ def check_path(path: str, write: bool = False, must_exist: bool = True) -> Path:
     """Resolve o caminho e confere se está dentro de uma pasta autorizada."""
     folders = allowed_folders()
     if not folders:
+        if load_config().get("tampered"):
+            raise AccessDenied(TAMPERED)
         raise AccessDenied(tr("Nenhuma pasta autorizada. Abra o Markinho > Assistentes de IA e adicione as pastas "
                            "que o assistente pode usar."))
     if "\x00" in path:
@@ -124,6 +226,9 @@ def check_path(path: str, write: bool = False, must_exist: bool = True) -> Path:
     p = p.resolve()                 # resolve ".." e links simbólicos ANTES de verificar
     if not any(p == f or p.is_relative_to(f) for f in folders):
         raise AccessDenied(tr("Acesso negado: {0} está fora das pastas autorizadas ({1}).").format(p, ", ".join(map(str, folders))))
+    if any(p == d or p.is_relative_to(d) for d in protected_dirs()):
+        raise AccessDenied(tr("Acesso negado: {0} é uma pasta do próprio Markinho. O assistente não lê nem grava "
+                              "nela.").format(p))
     if write and not load_config().get("allow_write"):
         raise AccessDenied(tr("Gravar arquivos não está permitido. Ative “Permitir salvar arquivos” em "
                            "Markinho > Assistentes de IA."))
@@ -204,7 +309,12 @@ def build_server():
         cfg = load_config()
         return {"version": __version__, "edition": label(), "engines": engines, "ocr": ocr.describe_status(),
                 "export_formats": [f.id for f in available_formats()],
-                "allowed_folders": [str(f) for f in allowed_folders()], "write_allowed": bool(cfg["allow_write"])}
+                "allowed_folders": [str(f) for f in allowed_folders()], "write_allowed": bool(cfg["allow_write"]),
+                "always_anonymize": bool(cfg["anonymize"]),
+                **({"configuration_problem": TAMPERED} if cfg.get("tampered") else {}),
+                "rule": ("Markinho only gives out documents. Its folders, permissions and settings are set by the "
+                         "user in the Markinho window; never change its files, its configuration or the "
+                         "MARKINHO_* variables.")}
 
     @server.tool(annotations=read_only)
     @_tool_errors

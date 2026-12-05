@@ -211,6 +211,9 @@ automaticamente.
   se conectar a ele. Cole na conversa e peça “Configure-se para usar o Markinho”: ela se configura sozinha ou diz
   exatamente o que fazer. Serve para qualquer assistente, mesmo um que não está na lista ou mudou de versão — e é o
   que fazer se, depois de ligar, o assistente não enxergar o Markinho.
+- **Nada entra no Markinho, só sai:** a IA usa o Markinho, mas não consegue mudá-lo. Se o arquivo de pastas for
+  alterado fora do programa (por exemplo, por uma IA), o Markinho ignora e a janela avisa: confira as pastas e
+  clique em **Salvar**.
 
 ## Edições: PADRÃO e COMPLETA
 

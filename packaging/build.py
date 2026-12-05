@@ -181,8 +181,19 @@ def collect_licenses() -> Path:
     return target
 
 
+def write_official_packs() -> Path:
+    """SHA-256 dos pacotes oficiais dentro do programa: pelo terminal, o Markinho só instala estes."""
+    out = BUILD / "pacotes-oficiais.txt"
+    BUILD.mkdir(exist_ok=True)
+    sums = _pack_sums()
+    out.write_text("".join(f"{sha}  {name}\n" for name, sha in sorted(sums.items())), encoding="utf-8")
+    print(f"→ {out} ({len(sums)} pacote(s) oficial(is))")
+    return out
+
+
 def build_app(onefile: bool = False) -> Path:
     collect_licenses()
+    write_official_packs()
     if not (PKG / "vendor" / "ppocr").is_dir():         # OCR PP-OCR latino (as duas edições)
         build_ppocr()
     env = dict(os.environ, MARKINHO_VERSION=VERSION, MARKINHO_EDITION=EDITION)

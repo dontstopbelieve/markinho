@@ -219,6 +219,9 @@ texto automáticamente.
   cómo conectarse a él. Péguelo en la conversación y pida “Configúrate para usar Markinho”: se configura sola o le
   dice exactamente qué hacer. Sirve para cualquier asistente, incluso uno que no está en la lista o cambió de versión
   — y es lo que debe hacer si, después de conectar, el asistente no ve Markinho.
+- **Nada entra en Markinho, solo sale:** la IA usa Markinho, pero no puede cambiarlo. Si el archivo de carpetas
+  se modifica fuera del programa (por ejemplo, por una IA), Markinho lo ignora y la ventana avisa: revise las
+  carpetas y haga clic en **Guardar**.
 
 ## Ediciones: PADRÃO y COMPLETA
 

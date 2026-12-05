@@ -124,8 +124,12 @@ def test_stdio_subprocess(setup, tmp_path):
     from mcp import StdioServerParameters
 
     _, allowed = setup
+    dados = tmp_path / "dados"                     # a configuração selada pela janela, onde o servidor procura
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(mcp_server, "config_path", lambda: dados / "markinho" / "mcp.json")
+        mcp_server.save_config([str(allowed)], allow_write=False)
     params = StdioServerParameters(command=sys.executable, args=["-m", "markinho", "--mcp"], cwd=str(ROOT),
-                                   env={"MARKINHO_MCP_FOLDERS": str(allowed), "PYTHONPATH": str(ROOT),
+                                   env={"XDG_DATA_HOME": str(dados), "PYTHONPATH": str(ROOT),
                                         "QT_QPA_PLATFORM": "offscreen", "HOME": str(tmp_path),
                                         "PATH": "/usr/bin:/bin"})
 

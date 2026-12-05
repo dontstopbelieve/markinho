@@ -212,6 +212,9 @@ automatically.
   connect to it. Paste it into the chat and ask “Set yourself up to use Markinho”: it sets itself up or tells you
   exactly what to do. Works with any assistant, even one not on the list or that changed version — and it is what to
   do if, after connecting, the assistant does not see Markinho.
+- **Nothing goes into Markinho, it only gives out:** the AI uses Markinho but cannot change it. If the folders
+  file is changed outside the program (for example, by an AI), Markinho ignores it and the window warns you: check
+  the folders and click **Save**.
 
 ## Editions: STANDARD (PADRÃO) and COMPLETE
 

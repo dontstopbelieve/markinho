@@ -138,6 +138,10 @@ Quality modes: `--modo rapido` (fast, no OCR), `--modo equilibrado` (default), `
 - Prefer `--json`: it tells you what worked, where each output is and which pages need review. Without it,
   warnings go to stderr (e.g. pages with low OCR confidence): mention them to the user when relevant.
 - Anonymization is never 100%: tell the user to review the result before sharing.
+- **Markinho only gives out; nothing goes into it.** Never change Markinho itself: not its settings, its
+  configuration files (such as `mcp.json`), its folders, its `MARKINHO_*` variables, its packs or models.
+  Authorized folders and permissions are chosen only by the user, in the Markinho window. If something is
+  blocked, tell the user what to do there; do not work around it.
 """
 
 

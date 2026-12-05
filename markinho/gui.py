@@ -1743,9 +1743,21 @@ class McpDialog(QDialog):
         box = QGroupBox(tr("Pastas autorizadas"))
         bl = QVBoxLayout(box)
         self.folders = QListWidget()
-        cfg = ms.load_config()
-        for f in cfg.get("folders", []):
-            self.folders.addItem(f)
+        raw, sealed = ms.read_config_file()                    # o que o usuário gravou (sem as variáveis)
+        cfg = raw if sealed else {"anonymize": raw.get("anonymize") is True}
+        for f in cfg.get("folders", []) if isinstance(cfg.get("folders"), list) else []:
+            self.folders.addItem(str(f))
+        self.tamper = QLabel()
+        self.tamper.setWordWrap(True)
+        self.tamper.setVisible(not sealed)
+        if not sealed:                                         # nada mexido por fora vale sem o usuário conferir
+            listed = raw.get("folders") if isinstance(raw.get("folders"), list) else []
+            self.tamper.setText(tr("<b>⚠ A configuração não tem o selo do Markinho</b> (versão antiga do programa "
+                                   "ou arquivo alterado fora dele, talvez por uma IA). Por segurança, o assistente "
+                                   "está sem nenhuma pasta. Adicione só as pastas que você mesmo escolheu e clique "
+                                   "em Salvar.") + ("<br>" + tr("O arquivo pedia: {0}").format(
+                html.escape(", ".join(map(str, listed)))) if listed else ""))
+        bl.addWidget(self.tamper)
         bl.addWidget(self.folders)
         row = QHBoxLayout()
         b_add = QPushButton(tr("Adicionar pasta…"))
@@ -1865,6 +1877,7 @@ class McpDialog(QDialog):
     def _save(self) -> list[str]:
         folders = [self.folders.item(i).text() for i in range(self.folders.count())]
         self.ms.save_config(folders, self.allow_write.isChecked(), self.anonymize.isChecked())
+        self.tamper.setVisible(False)
         return folders
 
     def _save_and_close(self):

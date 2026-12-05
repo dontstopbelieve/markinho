@@ -29,7 +29,10 @@ para poder oferecer licença comercial no futuro).
 2. **Nada sai do computador** (regra interna; nos textos públicos diga “não precisa acessar nada fora do computador” /
    “funciona sem internet”, nunca prometa “nada sai” — decidido em 05/12/2026 por cautela jurídica): o “OCR hospedado” do AnyDoc nunca é usado (chamamos direto
    `anydoc._anydoc`, sem caminho de rede); a descrição de imagens só usa Ollama local.
-3. **Servidor MCP**: só acessa as pastas autorizadas; gravar exige permissão; nunca sobrescreve
+3. **Nada entra no Markinho, só sai** (decidido em 05/12/2026): a IA usa, nunca muda. mcp.json selado pela janela
+   (HMAC com `mcp.key`; mexido por fora = nenhuma pasta); `MARKINHO_MCP_*` só restringem; pastas do próprio
+   Markinho bloqueadas (`protected_dirs`); terminal só instala pacote oficial (`packs.is_official`). Testes em
+   `tests/test_nada_entra.py`. **Servidor MCP**: só acessa as pastas autorizadas; gravar exige permissão; nunca sobrescreve
    sem pedido. Qualquer mudança aí precisa manter os testes de acesso negado.
 4. **Sem custos**: o dono não paga assinatura digital, serviços ou planos. O repositório é **público**
    desde 26/11/2026 (Actions e armazenamento gratuitos, inclusive macOS).

@@ -574,7 +574,16 @@ one-click connection does not work.
 are resolved before the check. With no authorized folders, nothing can be read. In the terminal: `markinho --mcp`
 starts the server; `markinho --mcp-config list` shows the assistants found; `markinho --mcp-config cursor` shows the
 configuration; `markinho --mcp-config install-cursor` / `uninstall-cursor` connects or disconnects (claude, cursor,
-vscode, windsurf, gemini, codex, lmstudio); `markinho --mcp-config claude-code` prints the Claude Code command. The `MARKINHO_MCP_FOLDERS` variable replaces the configured folders.
+vscode, windsurf, gemini, codex, lmstudio); `markinho --mcp-config claude-code` prints the Claude Code command. The `MARKINHO_MCP_FOLDERS` variable can only narrow the configured folders.
+
+**Nothing goes into Markinho, it only gives out.** An AI uses Markinho; it cannot change it. The permissions file is
+sealed by the Markinho window: if anyone (or any AI) edits it outside the program, the seal does not match and the
+assistant gets no folder at all until you check and click Save. The `MARKINHO_MCP_*` variables can only restrict
+(fewer folders, no writing, always anonymize), never widen. Markinho's own folders (settings, models, program) are
+never read or written by the assistant, even inside an authorized folder. From the terminal, only official extra
+packs (same content as published) can be installed; any other pack needs your confirmation in the window. The texts
+for AIs (manual, skill, AGENTS.md) say it plainly: never change Markinho. Limit: a program running with your user
+account can, in theory, do anything you can; the seal makes such a change deliberate and visible, not impossible.
 
 ## Export (Markdown →)
 
@@ -1427,7 +1436,17 @@ ser lido. No terminal: `markinho --mcp` inicia o servidor; `markinho --mcp-confi
 mostra os assistentes encontrados; `markinho --mcp-config cursor` mostra a configuração;
 `markinho --mcp-config install-cursor` / `uninstall-cursor` liga ou desliga (claude, cursor, vscode, windsurf,
 gemini, codex, lmstudio); `markinho --mcp-config claude-code` mostra o comando do Claude Code. A
-variável `MARKINHO_MCP_FOLDERS` substitui as pastas configuradas.
+variável `MARKINHO_MCP_FOLDERS` só consegue restringir as pastas configuradas.
+
+**Nada entra no Markinho, ele só entrega.** A IA usa o Markinho; não consegue mudá-lo. O arquivo de permissões é
+selado pela janela do Markinho: se alguém (ou alguma IA) editá-lo por fora, o selo não confere e o assistente fica
+sem pasta nenhuma até você conferir e clicar em Salvar. As variáveis `MARKINHO_MCP_*` só restringem (menos pastas,
+sem gravar, sempre anonimizar), nunca ampliam. As pastas do próprio Markinho (configurações, modelos, programa)
+nunca são lidas nem gravadas pelo assistente, mesmo dentro de uma pasta autorizada. Pelo terminal só entram
+pacotes extras oficiais (o mesmo conteúdo publicado); qualquer outro precisa da sua confirmação na janela. Os
+textos para IA (manual, skill, AGENTS.md) dizem com todas as letras: nunca mude o Markinho. Limite: um programa
+rodando com a sua conta pode, em tese, fazer tudo o que você faz; o selo torna essa mudança proposital e visível,
+não impossível.
 
 ## Exportação (Markdown →)
 

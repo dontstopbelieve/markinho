@@ -205,9 +205,14 @@ def cli(argv: list[str]) -> int:
             print("  " + tr("Baixar: {0}").format(pk.url()))
         return 0
     if args.instalar_pacote:
-        from .packs import PackError, install_from_zip
+        from .packs import PackError, install_from_zip, is_official
 
         try:
+            # pelo terminal (onde uma IA também digita) só entram os pacotes oficiais; outro, só pela janela
+            if not is_official(args.instalar_pacote):
+                raise PackError(tr("este .zip não é um pacote oficial do Markinho (o conteúdo não confere com o "
+                                   "publicado). Pelo terminal só entram pacotes oficiais; para instalar outro, use a "
+                                   "janela: Ferramentas › Pacotes extras › Instalar de um arquivo…"))
             pk = install_from_zip(args.instalar_pacote)
         except (PackError, OSError) as exc:
             print(tr("erro: {0}").format(exc), file=sys.stderr)

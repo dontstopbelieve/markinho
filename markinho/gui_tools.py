@@ -586,6 +586,20 @@ class PacksDialog(QDialog):
                                                    tr("Pacote do Markinho (*.zip)"))
             if not path:
                 return False
+        from .packs import is_official
+
+        try:
+            official = is_official(path)
+        except PackError as exc:
+            QMessageBox.warning(self, tr("Pacotes extras"), tr("Não foi possível instalar: {0}").format(exc))
+            return False
+        if not official and QMessageBox.question(
+                self, tr("Pacotes extras"),
+                tr("Este arquivo não é um dos pacotes publicados pelo Markinho: o conteúdo não confere com o oficial. "
+                   "Ele pode ter sido feito por outra pessoa ou por um programa. Instalar mesmo assim?\n\nSó "
+                   "continue se você mesmo baixou das Releases do Markinho."),
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return False
         prog = QProgressDialog(tr("Conferindo e instalando o pacote…"), "", 0, 1000, self)
         prog.setCancelButton(None)
         prog.setWindowModality(Qt.WindowModal)

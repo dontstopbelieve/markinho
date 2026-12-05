@@ -360,6 +360,35 @@ def read_manifest(zf: zipfile.ZipFile) -> tuple[Pack, dict]:
     return pack, data
 
 
+OFFICIAL_FILE = "pacotes-oficiais.txt"        # gravado pelo build (packaging/build.py), com o SHA-256 publicado
+
+
+def official_sums() -> dict[str, str]:
+    """SHA-256 → nome dos pacotes oficiais, gravados no programa na hora do build. Vazio rodando do código."""
+    out: dict[str, str] = {}
+    try:
+        text = (Path(__file__).resolve().parent / "resources" / OFFICIAL_FILE).read_text(encoding="utf-8")
+    except OSError:
+        return out
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and len(parts[0]) == 64:
+            out[parts[0].lower()] = parts[1].lstrip("*")
+    return out
+
+
+def zip_sha256(path: Path | str) -> str:
+    try:
+        return _sha256(Path(path))
+    except OSError as exc:
+        raise PackError(tr("não foi possível abrir o arquivo: {0}").format(exc)) from exc
+
+
+def is_official(path: Path | str) -> bool:
+    """O .zip é exatamente um dos pacotes publicados nas Releases (nada feito por outra pessoa ou por uma IA)."""
+    return zip_sha256(path) in official_sums()
+
+
 def install_from_zip(path: Path | str, progress: Callable[[int, int], None] | None = None,
                      check_version: str | None = None) -> Pack:
     """Confere e instala um pacote .zip na pasta de modelos do usuário. Devolve o pacote instalado."""
