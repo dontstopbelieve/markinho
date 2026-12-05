@@ -224,8 +224,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       uma vez e guardado; `anonymize=true` em todas as leituras e “Sempre anonimizar” na janela (o assistente não
       desliga). Medido: artigo de 19 p. 29 mil → 3,3 mil tokens. Feito também: (2) ligar com um clique
       (`mcp_clients.py`: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex, LM Studio; comando do
-      Claude Code). **Próximo:** (3) instrução universal AGENTS.md. Locais dos arquivos conferidos na documentação
-      em 05/12/2026; falta o dono testar num computador com esses programas.
+      Claude Code). E (3): instruções universais AGENTS.md/GEMINI.md
+      (bloco entre marcas; globais do Codex e Gemini CLI, pasta de projeto ou copiar) e o mesmo fluxo econômico no
+      terminal (`--sumario`, `--secao`, `--buscar`). Locais dos arquivos conferidos na documentação em 05/12/2026;
+      **falta o dono testar num computador com esses programas**. Depois: API interna (localhost) só se houver pedido.
 
 ## Decidido / feito em 13/11/2026
 

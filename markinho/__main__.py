@@ -114,11 +114,48 @@ def build_parser() -> argparse.ArgumentParser:
                             "PASTA/markinho/SKILL.md (padrão: ~/.claude/skills)"))
     ap.add_argument("--mostrar-skill", action="store_true",
                     help=tr("mostra o texto dessa skill (para colar em outro assistente)"))
+    ap.add_argument("--mostrar-instrucoes", action="store_true",
+                    help=tr("mostra as instruções do Markinho para AGENTS.md / GEMINI.md (qualquer assistente)"))
+    ap.add_argument("--instalar-instrucoes", nargs="?", const="", default=None, metavar="ARQUIVO",
+                    help=tr("grava essas instruções no ARQUIVO (ex.: AGENTS.md de um projeto) ou, sem ARQUIVO, nos "
+                            "arquivos globais do Codex e do Gemini CLI instalados"))
+    ap.add_argument("--sumario", action="store_true",
+                    help=tr("só o sumário do documento em JSON: seções, páginas e tokens de cada uma"))
+    ap.add_argument("--secao", metavar="ID", help=tr("só uma seção do documento (id do --sumario, ex.: s3), em JSON"))
+    ap.add_argument("--parte", type=int, default=1, help=tr("parte da seção longa (com --secao)"))
+    ap.add_argument("--buscar", metavar="TEXTO", help=tr("procura trechos no documento (sem acentos/maiúsculas), em JSON"))
     ap.add_argument("--instalar-pacote", metavar="ARQUIVO.zip",
                     help=tr("instala um pacote extra (ex.: Fórmulas) a partir do .zip baixado das Releases"))
     ap.add_argument("--pacotes", action="store_true", help=tr("lista os pacotes extras e se estão instalados"))
     ap.add_argument("--version", action="store_true", help=tr("mostra a versão"))
     return ap
+
+
+def _navigate(ap, args, opts: dict, output) -> int:
+    """--sumario / --secao / --buscar: o mesmo que as ferramentas econômicas do MCP, em JSON."""
+    import json as _json
+
+    from . import docnav
+    from .core import ConversionError, convert
+    from .textfix import FixOptions
+
+    if len(args.arquivos) != 1:
+        ap.error(tr("--sumario, --secao e --buscar funcionam com um arquivo por vez"))
+    output.images, output.coverage = "none", True
+    try:
+        res = convert(args.arquivos[0], args.engine, {"pdf_page_markers": True, **opts}, FixOptions(), output)
+        doc = docnav.from_result(res, Path(args.arquivos[0]).name)
+        if args.secao:
+            data = docnav.read(doc, args.secao, part=args.parte)
+        elif args.buscar:
+            data = docnav.search(doc, args.buscar)
+        else:
+            data = docnav.outline(doc)
+    except (ConversionError, ValueError, OSError) as exc:
+        print(tr("erro: {0}").format(exc), file=sys.stderr)
+        return 1
+    print(_json.dumps(data, ensure_ascii=False, indent=1))
+    return 0
 
 
 def cli(argv: list[str]) -> int:
@@ -173,6 +210,26 @@ def cli(argv: list[str]) -> int:
             print(tr("erro: {0}").format(exc), file=sys.stderr)
             return 1
         print(tr("Pacote “{0}” instalado. Ele fica no computador e funciona sem internet.").format(pk.name))
+        return 0
+    if args.mostrar_instrucoes:
+        from .agent_skill import agents_text
+
+        sys.stdout.write(agents_text())
+        return 0
+    if args.instalar_instrucoes is not None:
+        from .agent_skill import install_agents, install_agents_global
+
+        try:
+            done = [install_agents(args.instalar_instrucoes)] if args.instalar_instrucoes else install_agents_global()
+        except OSError as exc:
+            print(tr("erro: {0}").format(exc), file=sys.stderr)
+            return 1
+        if not done:
+            print(tr("Nenhum Codex ou Gemini CLI encontrado. Informe um arquivo, ex.: --instalar-instrucoes "
+                     "AGENTS.md"), file=sys.stderr)
+            return 1
+        for p in done:
+            print(tr("Instruções gravadas em {0}").format(p))
         return 0
     if args.mostrar_skill:
         from .agent_skill import skill_text
@@ -286,6 +343,8 @@ def cli(argv: list[str]) -> int:
 
         print(tr("Anonimização: ") + DISCLAIMER, file=sys.stderr)
 
+    if args.sumario or args.secao or args.buscar:
+        return _navigate(ap, args, opts, output)
     if args.skill is not None and (args.chunks or args.to):
         ap.error(tr("use --skill sozinho (sem --chunks ou --to)"))
     if args.chunks:

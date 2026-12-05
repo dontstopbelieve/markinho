@@ -206,7 +206,8 @@ automatically.
   Codex or LM Studio convert files through Markinho — only in the folders you authorize, and only saving if you
   allow it. Pick the assistant and click **Connect** (then close and reopen the assistant). In long documents, the
   assistant reads the outline first and only the parts it needs, which uses fewer tokens. Check **Always anonymize
-  what the assistant reads** to hide CPF, names and e-mails before it sees the text.
+  what the assistant reads** to hide CPF, names and e-mails before it sees the text. For terminal assistants without
+  MCP, use **Instructions for other assistants (AGENTS.md)**.
 
 ## Editions: STANDARD (PADRÃO) and COMPLETE
 

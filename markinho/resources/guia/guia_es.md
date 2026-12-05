@@ -213,7 +213,8 @@ texto automáticamente.
   autorice, y solo guardando si lo permite. Elija el asistente y haga clic en **Conectar** (después, cierre y abra
   el asistente). En documentos largos, el asistente lee primero el índice y solo las partes que necesita, lo que
   gasta menos tokens. Marque **Anonimizar siempre lo que lee el asistente** para ocultar CPF, nombres y correos
-  antes de que vea el texto.
+  antes de que vea el texto. Para asistentes de terminal sin MCP, use **Instrucciones para otros asistentes
+  (AGENTS.md)**.
 
 ## Ediciones: PADRÃO y COMPLETA
 

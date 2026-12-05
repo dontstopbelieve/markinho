@@ -205,7 +205,8 @@ automaticamente.
   Gemini CLI, Codex ou LM Studio converterem arquivos pelo Markinho — só nas pastas que você autorizar, e só
   gravando se você permitir. Escolha o assistente e clique em **Ligar** (depois, feche e abra o assistente). Em
   documentos longos, o assistente lê primeiro o sumário e só as partes que precisa, o que gasta menos tokens. Marque
-  **Sempre anonimizar o que o assistente lê** para esconder CPF, nomes e e-mails antes de ele ver o texto.
+  **Sempre anonimizar o que o assistente lê** para esconder CPF, nomes e e-mails antes de ele ver o texto. Para
+  assistentes de terminal sem MCP, use **Instruções para outros assistentes (AGENTS.md)**.
 
 ## Edições: PADRÃO e COMPLETA
 

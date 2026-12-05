@@ -19,7 +19,7 @@ from PySide6.QtGui import (QAction, QColor, QFont, QGuiApplication, QIcon, QImag
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QDockWidget, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+    QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
     QRadioButton, QScrollArea, QSpinBox, QSplitter, QStyle, QTableWidget, QTableWidgetItem, QTabWidget,
     QTextBrowser, QToolBar, QVBoxLayout, QWidget,
 )
@@ -1806,6 +1806,15 @@ class McpDialog(QDialog):
         row2.addWidget(b_cc)
         row2.addWidget(b_skill)
         cl.addLayout(row2)
+        b_agents = QPushButton(tr("Instruções para outros assistentes (AGENTS.md)"))
+        b_agents.setToolTip(tr("Texto que ensina qualquer assistente de terminal (Codex, Gemini CLI, Copilot, Aider…) "
+                               "a usar o Markinho e a ler documentos longos por partes, gastando menos tokens."))
+        menu = QMenu(b_agents)
+        menu.addAction(tr("Gravar no Codex e no Gemini CLI deste computador"), self._agents_global)
+        menu.addAction(tr("Salvar AGENTS.md numa pasta de projeto…"), self._agents_folder)
+        menu.addAction(tr("Copiar o texto"), self._agents_copy)
+        b_agents.setMenu(menu)
+        cl.addWidget(b_agents)
         self._fill_clients()
         lay.addWidget(cbox)
 
@@ -1912,6 +1921,43 @@ class McpDialog(QDialog):
         self._save()
         QGuiApplication.clipboard().setText(self.mc.snippet(self.client.currentData()))
         self.msg.setText(tr("✔ Configuração copiada para a área de transferência."))
+
+    def _agents_global(self) -> None:
+        from .agent_skill import install_agents_global
+
+        try:
+            done = install_agents_global()
+        except OSError as exc:
+            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(exc))
+            return
+        if not done:
+            self.msg.setText(tr("Nenhum Codex ou Gemini CLI encontrado neste computador. Use “Salvar AGENTS.md numa "
+                                "pasta de projeto…” ou “Copiar o texto”."))
+            return
+        self.msg.setText(tr("✔ Instruções gravadas em: {0}. Abra o assistente de novo.").format(
+            html.escape(", ".join(map(str, done)))))
+
+    def _agents_folder(self) -> None:
+        from .agent_skill import install_agents
+
+        f = QFileDialog.getExistingDirectory(self, tr("Pasta do projeto (onde o assistente trabalha)"),
+                                             recall_dir(QSettings("Markinho", "Markinho")))
+        if not f:
+            return
+        try:
+            path = install_agents(Path(f) / "AGENTS.md")
+        except OSError as exc:
+            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(exc))
+            return
+        self.msg.setText(tr("✔ Instruções gravadas em {0} (o resto do arquivo, se havia, ficou como estava).").format(
+            html.escape(str(path))))
+
+    def _agents_copy(self) -> None:
+        from .agent_skill import agents_text
+
+        QGuiApplication.clipboard().setText(agents_text())
+        self.msg.setText(tr("✔ Texto copiado. Cole no arquivo de instruções do assistente (AGENTS.md, GEMINI.md, "
+                            ".github/copilot-instructions.md…)."))
 
     def _copy_claude_code(self) -> None:
         self._save()

@@ -556,6 +556,13 @@ assistant reads** checked in the AI assistants window, the assistant cannot turn
 assistants, which send what they read to their company; check the result, since no automatic anonymization is
 perfect.
 
+**Any terminal assistant, even without MCP:** **Instructions for other assistants (AGENTS.md)** in the same window
+writes a short text that teaches Codex, Gemini CLI, Copilot, Aider and others to call Markinho — into the global
+files of Codex and Gemini CLI, into a project's `AGENTS.md` (only Markinho's own block, the rest stays), or to the
+clipboard. In the terminal: `markinho --mostrar-instrucoes` / `--instalar-instrucoes [FILE]`. The same economical
+flow works on the command line: `markinho big.pdf -o big.md --opt pdf_page_markers=true` once, then
+`markinho big.md --sumario`, `--secao s4` and `--buscar "text"` (JSON, instant on the .md; `--anonimizar` works).
+
 **Security:** the assistant can only access files inside the authorized folders. Paths with `..` and symbolic links
 are resolved before the check. With no authorized folders, nothing can be read. In the terminal: `markinho --mcp`
 starts the server; `markinho --mcp-config list` shows the assistants found; `markinho --mcp-config cursor` shows the
@@ -1391,6 +1398,14 @@ e-mails, telefones… viram [PESSOA 1], [CPF 1]…, com os mesmos pseudônimos e
 anonimizar o que o assistente lê** marcado na janela Assistentes de IA, o assistente não consegue desligar. Útil com
 assistentes online, que enviam o que leem para a empresa deles; confira o resultado, porque nenhuma anonimização
 automática é perfeita.
+
+**Qualquer assistente de terminal, mesmo sem MCP:** **Instruções para outros assistentes (AGENTS.md)**, na mesma
+janela, grava um texto curto que ensina Codex, Gemini CLI, Copilot, Aider e outros a chamar o Markinho — nos
+arquivos globais do Codex e do Gemini CLI, no `AGENTS.md` de um projeto (só o bloco do Markinho; o resto fica) ou
+na área de transferência. No terminal: `markinho --mostrar-instrucoes` / `--instalar-instrucoes [ARQUIVO]`. O
+mesmo fluxo econômico funciona na linha de comando: `markinho grande.pdf -o grande.md --opt pdf_page_markers=true`
+uma vez, depois `markinho grande.md --sumario`, `--secao s4` e `--buscar "texto"` (JSON, instantâneo no .md;
+`--anonimizar` funciona).
 
 **Segurança:** o assistente só acessa arquivos dentro das pastas autorizadas. Caminhos com
 `..` e links simbólicos são resolvidos antes da verificação. Sem pastas autorizadas, nada pode
