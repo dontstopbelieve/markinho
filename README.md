@@ -585,13 +585,14 @@ never read or written by the assistant, even inside an authorized folder. From t
 packs (same content as published) can be installed; any other pack needs your confirmation in the window. The texts
 for AIs (manual, skill, AGENTS.md) say it plainly: never change Markinho. **Prompt injection alert:** a document can try to give orders to the AI that reads it — usually with text you
 cannot see. Markinho checks every conversion, without AI: text hidden from readers that made it into the result
-(white on white, tiny, off the page or hidden in PDF, Word and HTML — white text on a colored box counts as
-visible), phrases addressed to an AI (“ignore the previous instructions”, “you are now…”, “do not tell the user”,
+(white on white, tiny, off the page, behind a picture or hidden — in PDF, Word, PowerPoint, Excel, OpenDocument and
+HTML; white text on a colored box counts as visible; hidden slides, sheets, rows and columns only count if they talk to
+an AI), phrases addressed to an AI (“ignore the previous instructions”, “you are now…”, “do not tell the user”,
 in Portuguese, English and Spanish) and invisible characters (Unicode “tags” that carry hidden text — the warning
 shows what they say —, text-direction controls, many zero-width characters). It shows a ⚠ warning with the pages,
 adds `injection_alert` to `--json` and to every MCP answer (so the assistant knows before reading) and, if you
 want, removes the hidden text (**Remove hidden text** in Settings, or `--tirar-escondido`; off by default, the
-file comes out complete). Tested on 110 real documents with no false alarm. It catches the known tricks, not
+file comes out complete). Tested on 143 real documents with no false alarm. It catches the known tricks, not
 all of them: the AI treating documents as data remains the main defense.
 
 **No orders from outside:** the MCP
@@ -1465,13 +1466,14 @@ nunca são lidas nem gravadas pelo assistente, mesmo dentro de uma pasta autoriz
 pacotes extras oficiais (o mesmo conteúdo publicado); qualquer outro precisa da sua confirmação na janela. Os
 textos para IA (manual, skill, AGENTS.md) dizem com todas as letras: nunca mude o Markinho. **Alerta de prompt injection:** um documento pode tentar dar ordens à IA que vai lê-lo — em geral com texto
 que você não vê. O Markinho confere toda conversão, sem IA: texto escondido de quem lê que chegou ao resultado
-(branco no branco, minúsculo, fora da página ou oculto em PDF, Word e HTML — letra branca sobre caixa colorida
-conta como visível), frases que falam com a IA (“ignore as instruções anteriores”, “você agora é um
+(branco no branco, minúsculo, fora da página, atrás de uma imagem ou oculto — em PDF, Word, PowerPoint, Excel,
+OpenDocument e HTML; letra branca sobre caixa colorida conta como visível; slide, aba, linha e coluna ocultos só
+contam se falarem com a IA), frases que falam com a IA (“ignore as instruções anteriores”, “você agora é um
 assistente…”, “não conte ao usuário”, em português, inglês e espanhol) e caracteres invisíveis (“tags” Unicode,
 que carregam texto escondido — o aviso mostra o que dizem —, controles de direção do texto, muitos caracteres
 de largura zero). Mostra um aviso ⚠ com as páginas, põe `injection_alert` no `--json` e em toda resposta do MCP
 (o assistente fica sabendo antes de ler) e, se você quiser, tira o texto escondido (**Tirar texto escondido**
-nas Configurações, ou `--tirar-escondido`; desligado por padrão, o arquivo sai completo). Testado em 110
+nas Configurações, ou `--tirar-escondido`; desligado por padrão, o arquivo sai completo). Testado em 143
 documentos reais sem nenhum alarme falso. Pega os truques conhecidos, não todos: a IA tratar documentos como
 dados continua sendo a defesa principal.
 

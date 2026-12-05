@@ -302,6 +302,22 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
   e pedaços; as instruções do servidor, o manual e a skill mandam a IA não seguir o documento e avisar o usuário.
 - Limite: pega truques conhecidos; ordem escrita como texto normal e visível não é detectável por regras.
 
+### 05/12/2026 — Alerta de prompt injection: PowerPoint, Excel, OpenDocument e texto atrás de imagens
+
+- PowerPoint (XML dos slides): forma com `hidden="1"`, forma fora do slide, letra < 2 pt, letra com opacidade
+  < 2%; slide oculto (`show="0"`) é sinal fraco.
+- Excel (openpyxl, arquivos até 40 MB, no máximo 200 achados): letra branca sem preenchimento (inclusive a cor de
+  tema “fundo 1”), < 2 pt, formato `;;;`, aba muito oculta; aba, linha e coluna ocultas são sinal fraco.
+- ODT/ODS/ODP (XML lido com `safety.read_zip_member`): estilos com letra branca sem fundo, < 2 pt, `text:display=
+  "none"` (seguindo estilos pais, até 10 níveis, contra laços), campos `hidden-text`/`hidden-paragraph`, linhas
+  recolhidas (fraco). Caminho iterativo, sem recursão: documento muito aninhado não derruba.
+- PDF: texto desenhado antes de uma imagem opaca (sem máscara) que o cobre. Imagem de ≥ 80% da página não conta
+  (escaneado com OCR); só conta texto longe da borda da imagem (a caixa informada pode ser maior que o desenhado).
+- Sinal fraco (`WEAK_HOWS`: slide, aba, linha, coluna ocultos) só alerta se o trecho falar com a IA — esconder
+  coluna de cálculo é comum.
+- Alarmes falsos: a primeira medição deu 1 em 143 documentos reais (legenda logo abaixo de uma figura recortada);
+  com a margem da borda, 0 em 143 (110 anteriores + 33 PPTX/XLSX/ODF do acervo público do Docling).
+
 ## Rotina antes de cada versão
 
 1. `pip install pip-audit` e `pip-audit -r requirements-padrao.txt` (e as outras edições).

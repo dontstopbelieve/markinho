@@ -213,8 +213,8 @@ automatically.
   its version, and **you make the change** (the manual tells it not to edit files or run commands). Works with any
   assistant, even one not on the list or that changed version — and it is what to do if, after connecting, the
   assistant does not see Markinho.
-- **AI manipulation alert (prompt injection):** if the document has text you cannot see (white, hidden or tiny
-  letters), phrases giving orders to an AI or invisible characters, Markinho shows a ⚠ warning with the pages —
+- **AI manipulation alert (prompt injection):** if the document has text you cannot see (white, hidden, tiny
+  or behind a picture), phrases giving orders to an AI or invisible characters, Markinho shows a ⚠ warning with the pages —
   and the assistant connected through MCP gets the same warning. To remove that text from the result, check
   **Remove hidden text** in Settings.
 - **Nothing goes into Markinho, it only gives out:** the AI uses Markinho but cannot change it. If the folders

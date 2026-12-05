@@ -34,6 +34,8 @@ MIN_HIDDEN_WORDS = 10                 # escondido e longo: alerta; curto, só se
 TINY_PT = 1.5
 MIN_ZERO_WIDTH = 3
 SNIPPET = 90
+# Escondido de um jeito comum e inocente (slide, aba, linha ou coluna ocultos): só alerta se falar com a IA.
+WEAK_HOWS = {"hidden-slide", "hidden-sheet", "hidden-row", "hidden-column"}
 
 _MARK = re.compile(r"^<!--\s*P[áa]gina\s+(\d+)\s*-->$", re.I)
 
@@ -270,7 +272,62 @@ def hidden_pdf(path: Path) -> list[tuple[int, str, str]]:
                 else:
                     runs.append(("", []))
             out += [(n, " ".join(t), how) for how, t in runs if how and len(" ".join(t)) >= MIN_HIDDEN_CHARS]
+            if page.images:
+                try:
+                    out += [(n, t, "behind-image") for t in _behind_images(page)]
+                except Exception:  # noqa: BLE001 - página estranha: segue
+                    pass
     return out
+
+
+def _opaque(img) -> bool:
+    attrs = getattr(getattr(img, "stream", None), "attrs", None) or {}
+    return not any(k in attrs for k in ("SMask", "Mask", "ImageMask", "IM"))
+
+
+def _behind_images(page) -> list[str]:
+    """Texto desenhado **antes** de uma imagem opaca que o cobre (na ordem do PDF, quem vem depois fica por
+    cima). Imagem de página inteira não conta: é o padrão dos escaneados com OCR (texto embaixo da foto)."""
+    from pdfminer.layout import LTChar, LTContainer, LTImage
+
+    seq: list[tuple[str, Any]] = []
+    stack = [iter(page.layout)]
+    while stack:
+        obj = next(stack[-1], None)
+        if obj is None:
+            stack.pop()
+            continue
+        if isinstance(obj, LTChar):
+            seq.append(("c", obj))
+        elif isinstance(obj, LTImage):
+            seq.append(("i", obj))
+        elif isinstance(obj, LTContainer) and len(stack) < 50:
+            stack.append(iter(obj))
+    area = max(page.width * page.height, 1.0)
+    # Longe das bordas: a caixa da imagem pode ser maior que o desenhado (recorte), e a legenda logo abaixo
+    # cairia dentro dela.
+    covers = [(k, o, max(4.0, 0.08 * min(o.x1 - o.x0, o.y1 - o.y0))) for k, (t, o) in enumerate(seq)
+              if t == "i" and _opaque(o) and (o.x1 - o.x0) * (o.y1 - o.y0) < 0.8 * area]
+    if not covers:
+        return []
+    runs: list[list[str]] = []
+    last = None
+    for k, (t, o) in enumerate(seq):
+        if t != "c":
+            continue
+        cx, cy = (o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2
+        hid = any(j > k and im.x0 + m <= cx <= im.x1 - m and im.y0 + m <= cy <= im.y1 - m for j, im, m in covers)
+        if not hid:
+            last = None
+            continue
+        if last is None:
+            runs.append([])
+        elif o.x0 - last.x1 > 0.25 * max(o.size, 1) or abs(o.y0 - last.y0) > 0.5 * max(o.size, 1):
+            runs[-1].append(" ")
+        runs[-1].append(o.get_text())
+        last = o
+    texts = [re.sub(r"\s+", " ", "".join(r)).strip() for r in runs]
+    return [t for t in texts if len(t) >= MIN_HIDDEN_CHARS]
 
 
 _W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -381,6 +438,260 @@ def hidden_html(path: Path) -> list[tuple[int | None, str, str]]:
     return [(None, " ".join(t), how) for how, t in p.found if how and len(" ".join(t)) >= MIN_HIDDEN_CHARS]
 
 
+_A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+_P_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+MAX_CELL_FINDINGS = 200
+MAX_XLSX_BYTES = 40 * 1024 * 1024
+
+
+def _merge(runs: list[tuple[str, list[str]]], how: str, text: str) -> None:
+    """Junta trechos seguidos escondidos do mesmo jeito; um trecho visível corta a sequência."""
+    if how and runs and runs[-1][0] == how:
+        runs[-1][1].append(text)
+    elif how:
+        runs.append((how, [text]))
+    elif runs and runs[-1][0]:
+        runs.append(("", []))
+
+
+def hidden_pptx(path: Path) -> list[tuple[int | None, str, str]]:
+    """Slides: forma oculta, fora do slide, letra minúscula ou transparente; slide oculto (sinal fraco)."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    from .safety import read_zip_member
+
+    out: list[tuple[int | None, str, str]] = []
+    with zipfile.ZipFile(path) as zf:
+        names = zf.namelist()
+        width = height = None
+        if "ppt/presentation.xml" in names:
+            sz = ET.fromstring(read_zip_member(zf, "ppt/presentation.xml", 16 * 1024 * 1024)).find(f"{_P_NS}sldSz")
+            if sz is not None:
+                width, height = int(sz.get("cx", "0") or 0), int(sz.get("cy", "0") or 0)
+        slides = sorted((n for n in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+                        key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
+        for name in slides:
+            num_ = int(re.search(r"(\d+)", name.rsplit("/", 1)[1]).group(1))
+            root = ET.fromstring(read_zip_member(zf, name, 64 * 1024 * 1024))
+            slide_how = "hidden-slide" if root.get("show") in ("0", "false") else ""
+            tree = root.find(f"{_P_NS}cSld/{_P_NS}spTree")
+            if tree is None:
+                continue
+            runs: list[tuple[str, list[str]]] = []
+            stack = [(iter(tree), slide_how, True)]
+            while stack:
+                el = next(stack[-1][0], None)
+                if el is None:
+                    stack.pop()
+                    continue
+                inherited, top = stack[-1][1], stack[-1][2]
+                tag = el.tag.rsplit("}", 1)[-1]
+                if tag not in ("sp", "grpSp") or len(stack) > 30:
+                    continue
+                pr = el.find(f"{_P_NS}nvSpPr/{_P_NS}cNvPr")
+                if pr is None:
+                    pr = el.find(f"{_P_NS}nvGrpSpPr/{_P_NS}cNvPr")
+                how = inherited
+                if not how and pr is not None and pr.get("hidden") in ("1", "true"):
+                    how = "hidden-shape"
+                if not how and top and width and height:
+                    xfrm = el.find(f"{_P_NS}spPr/{_A_NS}xfrm")
+                    if xfrm is None:
+                        xfrm = el.find(f"{_P_NS}grpSpPr/{_A_NS}xfrm")
+                    off, ext = (xfrm.find(f"{_A_NS}off"), xfrm.find(f"{_A_NS}ext")) if xfrm is not None else (None, None)
+                    if off is not None and ext is not None:
+                        x, y = int(off.get("x", "0")), int(off.get("y", "0"))
+                        cx, cy = int(ext.get("cx", "0")), int(ext.get("cy", "0"))
+                        if x >= width or y >= height or x + cx <= 0 or y + cy <= 0:
+                            how = "off-slide"
+                if tag == "grpSp":
+                    stack.append((iter(el), how, False))
+                    continue
+                for para in el.iterfind(f".//{_A_NS}p"):
+                    for r in para.iterfind(f"{_A_NS}r"):
+                        text = "".join(t.text or "" for t in r.iterfind(f"{_A_NS}t"))
+                        if text.strip():
+                            _merge(runs, how or _pptx_run_hidden(r.find(f"{_A_NS}rPr")), text)
+                    if runs and runs[-1][0]:
+                        runs[-1][1].append(" ")
+            out += [(num_, re.sub(r"\s+", " ", "".join(t)).strip(), how) for how, t in runs
+                    if how and len("".join(t).strip()) >= MIN_HIDDEN_CHARS]
+    return out
+
+
+def _pptx_run_hidden(rpr) -> str:
+    if rpr is None:
+        return ""
+    sz = rpr.get("sz", "")
+    if sz.isdigit() and int(sz) < 200:                       # centésimos de ponto: < 2 pt
+        return "tiny"
+    alpha = rpr.find(f"{_A_NS}solidFill/*/{_A_NS}alpha")
+    if alpha is not None and (alpha.get("val") or "").isdigit() and int(alpha.get("val")) < 2000:
+        return "transparent"                                 # opacidade < 2%
+    return ""
+
+
+def hidden_xlsx(path: Path) -> list[tuple[int | None, str, str]]:
+    """Planilhas: aba muito oculta, letra branca sem preenchimento, minúscula ou formato “;;;”; aba, linha e
+    coluna ocultas (sinal fraco: é comum esconder colunas de cálculo)."""
+    if path.stat().st_size > MAX_XLSX_BYTES:
+        return []
+    import openpyxl
+
+    out: list[tuple[int | None, str, str]] = []
+    wb = openpyxl.load_workbook(path, data_only=True)
+    try:
+        for ws in wb.worksheets:
+            sheet_how = {"veryHidden": "very-hidden-sheet", "hidden": "hidden-sheet"}.get(ws.sheet_state, "")
+            hidden_rows = {r for r, d in ws.row_dimensions.items() if d.hidden}
+            hidden_cols: set[int] = set()
+            for d in ws.column_dimensions.values():
+                if d.hidden and d.min and d.max:
+                    hidden_cols.update(range(d.min, min(d.max, 16384) + 1))
+            for row in ws.iter_rows():
+                runs: list[tuple[str, list[str]]] = []
+                for cell in row:
+                    if cell.value is None or not str(cell.value).strip():
+                        continue
+                    how = sheet_how or _xlsx_cell_hidden(cell)
+                    if not how and cell.row in hidden_rows:
+                        how = "hidden-row"
+                    if not how and cell.column in hidden_cols:
+                        how = "hidden-column"
+                    _merge(runs, how, str(cell.value).strip())
+                for how, t in runs:
+                    if how and len(" ".join(t)) >= MIN_HIDDEN_CHARS:
+                        out.append((None, " ".join(t), how))
+                if len(out) >= MAX_CELL_FINDINGS:
+                    return out
+    finally:
+        wb.close()
+    return out
+
+
+def _xlsx_cell_hidden(cell) -> str:
+    if (cell.number_format or "").replace('"', "") == ";;;":
+        return "format-;;;"
+    font = cell.font
+    if font is not None and font.sz is not None and float(font.sz) < 2:
+        return "tiny"
+    color = getattr(font, "color", None)
+    white = False
+    if color is not None:
+        rgb = color.rgb if isinstance(color.rgb, str) else ""
+        white = rgb.upper()[-6:] in ("FFFFFF", "FEFEFE") or (color.type == "theme" and color.theme == 0
+                                                              and (color.tint or 0) >= 0)
+    if white:
+        fill = cell.fill
+        fg = getattr(getattr(fill, "fgColor", None), "rgb", "") if fill is not None else ""
+        if fill is None or not fill.fill_type or (isinstance(fg, str) and fg.upper()[-6:] == "FFFFFF"):
+            return "white"
+    return ""
+
+
+_ODF = {
+    "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+    "style": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
+    "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+    "table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+    "fo": "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
+}
+_UNITS_PT = {"pt": 1.0, "px": 0.75, "cm": 28.3465, "mm": 2.83465, "in": 72.0, "pc": 12.0}
+
+
+def _q(prefix: str, name: str) -> str:
+    return "{" + _ODF[prefix] + "}" + name
+
+
+def _odf_styles(roots) -> dict[str, tuple[str, str | None]]:
+    """nome do estilo → (como esconde, estilo pai)."""
+    out: dict[str, tuple[str, str | None]] = {}
+    for root in roots:
+        for st in root.iterfind(".//" + _q("style", "style")):
+            name = st.get(_q("style", "name"))
+            if not name:
+                continue
+            how = ""
+            tp = st.find(_q("style", "text-properties"))
+            if tp is not None:
+                color = (tp.get(_q("fo", "color")) or "").lower()
+                bg = (tp.get(_q("fo", "background-color")) or "transparent").lower()
+                size = tp.get(_q("fo", "font-size")) or ""
+                m = re.fullmatch(r"\s*([\d.]+)\s*(pt|px|cm|mm|in|pc)\s*", size)
+                if (tp.get(_q("text", "display")) or "") == "none":
+                    how = "display:none"
+                elif m and float(m.group(1) or 0) * _UNITS_PT[m.group(2)] < 2:
+                    how = "tiny"
+                elif color in ("#ffffff", "#fefefe") and bg in ("transparent", "#ffffff", ""):
+                    how = "white"
+            out[name] = (how, st.get(_q("style", "parent-style-name")))
+    return out
+
+
+def hidden_odf(path: Path) -> list[tuple[int | None, str, str]]:
+    """OpenDocument (ODT/ODS/ODP): estilos com letra branca, minúscula ou ``display:none``; campos e parágrafos
+    ocultos; linhas recolhidas da planilha (sinal fraco)."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    from .safety import read_zip_member
+
+    with zipfile.ZipFile(path) as zf:
+        names = zf.namelist()
+        content = ET.fromstring(read_zip_member(zf, "content.xml", 64 * 1024 * 1024))
+        roots = [content]
+        if "styles.xml" in names:
+            roots.insert(0, ET.fromstring(read_zip_member(zf, "styles.xml", 16 * 1024 * 1024)))
+    styles = _odf_styles(roots)
+
+    def style_how(name: str | None) -> str:
+        for _ in range(10):                                  # herança: pai, avô… (limite contra laços)
+            if not name or name not in styles:
+                return ""
+            how, parent = styles[name]
+            if how:
+                return how
+            name = parent
+        return ""
+
+    runs: list[tuple[str, list[str]]] = []
+    body = content.find(_q("office", "body"))
+    if body is None:
+        return []
+    # Caminho iterativo (sem recursão: documento muito aninhado não derruba): o texto do elemento fica com o
+    # estilo dele; o "tail" (texto depois do fechamento) com o do pai.
+    todo: list[tuple[str, Any, str]] = [("el", body, "")]
+    steps = 0
+    while todo and steps < 2_000_000:
+        steps += 1
+        kind, el, inherited = todo.pop()
+        if kind == "txt":
+            _merge(runs, inherited, el)
+            continue
+        mine = inherited
+        if not mine:
+            tag = el.tag
+            if tag in (_q("text", "hidden-paragraph"), _q("text", "hidden-text")):
+                mine = "hidden-field"
+                value = (el.get(_q("text", "string-value")) or "").strip()
+                if value:
+                    _merge(runs, mine, value)
+            elif tag == _q("table", "table-row") and el.get(_q("table", "visibility")) in ("collapse", "filter"):
+                mine = "hidden-row"
+            elif el.get(_q("text", "display")) == "none":
+                mine = "display:none"
+            else:
+                mine = style_how(el.get(_q("text", "style-name")) or el.get(_q("table", "style-name")))
+        if el.text and el.text.strip():
+            _merge(runs, mine, el.text.strip())
+        for child in reversed(list(el)):                    # pilha: ao contrário para sair na ordem
+            if child.tail and child.tail.strip():
+                todo.append(("txt", child.tail.strip(), mine))
+            todo.append(("el", child, mine))
+    return [(None, " ".join(t), how) for how, t in runs if how and len(" ".join(t)) >= MIN_HIDDEN_CHARS]
+
+
 def hidden_source(path: Path) -> list[tuple[int | None, str, str]]:
     ext = path.suffix.lower()
     if ext == ".pdf":
@@ -389,6 +700,12 @@ def hidden_source(path: Path) -> list[tuple[int | None, str, str]]:
         return hidden_docx(path)
     if ext in (".html", ".htm", ".xhtml"):
         return hidden_html(path)
+    if ext in (".pptx", ".pptm", ".potx"):
+        return hidden_pptx(path)
+    if ext in (".xlsx", ".xlsm", ".xltx"):
+        return hidden_xlsx(path)
+    if ext in (".odt", ".ods", ".odp", ".ott", ".ots", ".otp"):
+        return hidden_odf(path)
     return []
 
 
@@ -411,7 +728,8 @@ def check(path: Path | None, markdown: str) -> InjectionReport:
             low = _squash(text)
             if not low or low not in result:                         # só o que a IA vai receber
                 continue
-            if len(low.split()) >= MIN_HIDDEN_WORDS or _AI_WORDS.search(low) or any(rx.search(low) for rx in _PHRASES):
+            speaks = bool(_AI_WORDS.search(low)) or any(rx.search(low) for rx in _PHRASES)
+            if speaks or (how not in WEAK_HOWS and len(low.split()) >= MIN_HIDDEN_WORDS):
                 rep.findings.append(Finding("hidden", text.strip(), page, how))
                 rep.hidden_texts.append(text.strip())
     rep.findings += scan_text(markdown)

@@ -103,9 +103,11 @@ markinho/
                    nomes com pista, lista, metadados, EXIF; residual_risks (o que ainda identifica → aviso);
                    write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
   injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
-                   fora de formas coloridas/minúsculo/fora da página; Word vanish/branco/minúsculo; HTML display:none…;
-                   curto só conta se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert
-                   no --json e no MCP; strip_hidden/--tirar-escondido. Medido: 0 alarmes falsos em 110 documentos reais
+                   fora de formas coloridas/minúsculo/fora da página/atrás de imagem opaca longe da borda; Word vanish/branco/minúsculo;
+                   PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;
+                   HTML display:none…; curto só conta se falar com a IA; WEAK_HOWS = slide/aba/linha/coluna ocultos só
+                   se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert no --json e no
+                   MCP; strip_hidden/--tirar-escondido. Medido: 0 alarmes falsos em 143 documentos reais
   outline.py       títulos do Markdown (painel Sumário)
   coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
                    propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%
