@@ -1687,8 +1687,7 @@ class CoverageDialog(QDialog):
                                 f"<ul style='margin:2px 0'>{items}</ul>"))
             if set_cleaning is not None and cov.unit == "page":
                 row = QHBoxLayout()
-                row.addWidget(_hint(tr("Precisa desse texto também? Ele volta para o resultado e passa a contar na "
-                                       "nota.")), 1)
+                row.addWidget(_hint(tr("Precisa desse texto também? Ele volta para o resultado.")), 1)
                 self.keep_btn = QPushButton(tr("Manter tudo e converter de novo"))
                 self.keep_btn.setToolTip(tr("Desliga “remover cabeçalhos/rodapés repetidos” e “remover carimbos de "
                                             "assinatura eletrônica” (Configurações › Motor) e converte este "

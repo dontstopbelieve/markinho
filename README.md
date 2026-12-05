@@ -576,7 +576,7 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   numbers and stamps stay in the result and count like any other text. **If you choose to remove them** (the
   **Remove repeated parts and convert again** button in that window, the Native engine options or `--limpar`),
   page numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are
-  left out of the count when missing (and shown separately) — this changes the score; **Keep everything and convert
+  left out of the count when missing (and shown separately) — your choice does not change the score; **Keep everything and convert
   again** brings them back. Formulas turned into LaTeX, character corrections and words glued together in the
   original can still lower it without a real error. The score does not see
   reordered paragraphs, broken tables or text inside images, and scans have no text to compare (use the OCR
@@ -1402,7 +1402,7 @@ precisar de LaTeX), HTML e TXT.
   números de página e carimbos ficam no resultado e contam como qualquer texto. **Se você escolher tirá-los** (botão
   **Tirar repetidos e converter de novo** dessa janela, opções do motor Nativo ou `--limpar`), números de página,
   cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e faixas laterais
-  ficam fora da conta quando não aparecem (e são mostrados à parte) — isso altera a nota; **Manter tudo e
+  ficam fora da conta quando não aparecem (e são mostrados à parte) — a escolha não mexe na nota; **Manter tudo e
   converter de novo** traz tudo de volta. Fórmulas viradas em LaTeX, correções de caracteres e palavras coladas no
   original ainda podem baixar a nota sem erro real. A nota não vê
   parágrafos fora de ordem, tabelas desmontadas nem texto dentro de imagens, e escaneados não têm texto para

@@ -102,7 +102,7 @@ processor and finishes large batches and scans sooner. In **Custom** you choose 
   footers, page numbers and stamps stay and count in the score. If you prefer to remove them (good for continuous
   reading or for sending to an AI), click **Remove repeated parts and convert again** in the same window or, in
   Settings › Engine, turn on “remove repeated headers/footers” and “remove electronic signature stamps”. What was
-  removed **on purpose** is then left out of the count and shown separately — this changes the score; **Keep
+  removed **on purpose** is then left out of the count and shown separately — the choice does not change the score; **Keep
   everything and convert again** brings it all back. Formulas, character corrections and words glued together in
   the original can still lower the score without a real error, and the score does not see reordered text or broken
   tables. **It is an aid: always keep checking your document.** For scans, see the OCR confidence warning.
