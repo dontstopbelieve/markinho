@@ -719,7 +719,7 @@ class SettingsPanel(QWidget):
         self.anon.toggled.connect(self._output_toggled)
         self.describe = QCheckBox(tr("Descrever imagens com IA local (Ollama)"))
         self.describe.setToolTip(tr("Gera o texto alternativo das imagens com um modelo de visão rodando no "
-                                 "seu computador (ex.: ollama pull qwen2.5vl:3b). Nada é enviado à internet."))
+                                 "seu computador (ex.: ollama pull qwen2.5vl:3b). Não precisa de internet."))
         self.describe.setChecked(self.settings.value("out/describe", False, type=bool))
         of.addRow(self.describe)
         mrow = QHBoxLayout()
@@ -2466,12 +2466,12 @@ class MainWindow(QMainWindow):
         self.watch_label = QLabel()
         self.watch_label.setStyleSheet("color: palette(window-text);")
         self.statusBar().addPermanentWidget(self.watch_label)
-        self.offline_label = QLabel(tr("Offline — seus documentos não saem do computador"))
+        self.offline_label = QLabel(tr("Offline — não precisa acessar nada fora do seu computador"))
         self.offline_label.setStyleSheet("padding: 0 8px;")
         self.offline_label.setVisible(False)          # o selo fica só no cabeçalho (um só, como um carimbo)
-        self.offline_label.setToolTip(tr("Toda a conversão, o OCR, a anonimização e a exportação acontecem aqui, no "
-                                      "seu computador. O Markinho não envia documentos, textos nem nomes de "
-                                      "arquivos para a internet. Detalhes em Ajuda > Privacidade."))
+        self.offline_label.setToolTip(tr("Toda a conversão, o OCR, a anonimização e a exportação são feitos aqui, no "
+                                      "seu computador, sem precisar acessar a internet. Detalhes em Ajuda > "
+                                      "Privacidade."))
         self.statusBar().addPermanentWidget(self.offline_label)
         self.statusBar().showMessage(tr("Pronto"))
         self.setAcceptDrops(True)               # soltar arquivos em qualquer lugar da janela

@@ -1107,7 +1107,7 @@ class AnonDialog(QDialog):
         o = anon_options(settings)
         lay = QVBoxLayout(self)
         lay.addWidget(_hint(tr("Troca dados pessoais do <b>Markdown convertido</b> (o arquivo original não muda). "
-                            "Tudo acontece no seu computador, só com regras — nada vai para a internet. "
+                            "Tudo é feito no seu computador, só com regras — sem internet e sem IA. "
                             "<b>Revise sempre o resultado:</b> a anonimização automática nunca é 100% "
                             "(nomes sem pista, como “Rosa”, só saem pela sua lista).")))
         lay.addWidget(anon_warning(DISCLAIMER))

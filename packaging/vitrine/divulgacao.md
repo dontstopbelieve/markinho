@@ -101,8 +101,8 @@ Feedback very welcome – especially documents where it fails.
 **r/ObsidianMD** — título: `I made a free offline app that turns PDFs, Word files and scans into clean Markdown for your vault`
 ```
 Drag a PDF/DOCX/scan in, get Markdown with images in a <name>_assets folder, an Obsidian output
-(Obsidian profile), tables preserved and YAML frontmatter. Nothing is uploaded – it runs with the
-internet off. Windows/macOS/Linux, free and open source (AGPL).
+(Obsidian profile), tables preserved and YAML frontmatter. No internet needed – it runs with the
+network off. Windows/macOS/Linux, free and open source (AGPL).
 Screenshots + download: https://github.com/dontstopbelieve/markinho
 Would love to hear which documents break it.
 ```
@@ -129,22 +129,25 @@ https://dontstopbelieve.github.io/markinho/pt/
 Críticas são muito bem-vindas.
 ```
 
-### 3.3 TabNews (pt) — título: `Markinho: conversor de documentos para Markdown que não manda nada para a internet`
+### 3.3 TabNews (pt) — título: `Markinho: conversor de documentos para Markdown que funciona sem internet`
 Use o texto do r/brdev e acrescente um parágrafo contando **por que** fez o programa e o que aprendeu
 (o TabNews valoriza a história). Inclua a animação `docs/img/demo_pt.gif`.
 
 ### 3.4 LinkedIn (pt)
 ```
 Lancei o Markinho, um programa gratuito que transforma PDFs, documentos do Word e páginas escaneadas
-em texto limpo — sem enviar nada para a internet.
+em texto limpo — sem precisar de internet: tudo é feito no seu computador.
 
 Para quem trabalha com contratos, processos e prontuários, isso faz diferença: dá para levar o
 conteúdo para o ChatGPT ou o Claude depois de esconder CPF, nomes e endereços, tudo no próprio computador.
 
 ✔ Totalmente grátis — sem versão paga, sem cadastro
-✔ Privacidade: não depende de nada de fora do seu computador
+✔ Privacidade: não precisa acessar nada fora do seu computador
 ✔ Instale só o que precisar (edição leve ou completa, pacotes opcionais)
 ✔ Instale em quantos computadores quiser — sem chave, sem limite
+✔ Você no controle: do modo simples (arrastar e soltar) às configurações avançadas
+✔ No seu idioma: português, inglês e espanhol (e o OCR lê mais 6 idiomas com o pacote extra)
+✔ Lotes: dezenas de arquivos ou uma pasta inteira, todos de uma vez
 ✔ Recursos difíceis de achar: anonimização que confere o dígito do CPF/CNPJ, fórmulas sem IA,
   PDF original rolando junto com o texto, limpeza de PDFs do PJe/SEI e Word no padrão ABNT
 ✔ Windows, macOS e Linux, em português, inglês e espanhol

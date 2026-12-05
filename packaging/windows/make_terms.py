@@ -21,9 +21,12 @@ TERMS = {
              f"código-fonte em {REPO}."),
             ("", "O Markinho é fornecido \"como está\", sem garantias de qualquer tipo. Use por sua conta e risco. "
              "É um projeto pessoal, sem garantia de atualizações ou suporte."),
-            ("Tudo roda no seu computador.", " Nenhum documento é enviado para a internet. A descrição de imagens "
-             "por IA usa apenas o Ollama local, se você o tiver instalado. Os pacotes extras opcionais (idiomas do "
-             "OCR, fórmulas) só são baixados se você pedir — e só o pacote: nenhum documento é enviado."),
+            ("Funciona sem internet.", " O Markinho foi feito para converter no seu computador, sem precisar "
+             "acessar nada fora dele, e não tem função de envio de documentos. A descrição de imagens por IA usa "
+             "apenas o Ollama local, se você o tiver instalado. Os pacotes extras opcionais (idiomas do OCR, "
+             "fórmulas) só são baixados se você pedir. O que acontece com os arquivos depois de salvos (pastas "
+             "sincronizadas com a nuvem, backup, antivírus, e-mail ou serviços de IA onde você colar o texto) "
+             "depende do seu computador e de outros programas e fica fora do controle do Markinho."),
             ("Anonimização.", " A opção “Anonimizar dados pessoais” é uma ajuda automática e nunca é 100%. O "
              "Markinho não se responsabiliza por dados que deixarem de ser encontrados ou que forem trocados por "
              "engano; cabe ao usuário revisar o arquivo anonimizado antes de qualquer uso ou compartilhamento."),
@@ -52,9 +55,12 @@ TERMS = {
              f"the source code is at {REPO}."),
             ("", "Markinho is provided \"as is\", without warranties of any kind. Use it at your own risk. It is a "
              "personal project, with no guarantee of updates or support."),
-            ("Everything runs on your computer.", " No document is sent to the internet. AI image description "
-             "only uses the local Ollama, if you have it installed. The optional extra packs (OCR languages, "
-             "formulas) are only downloaded if you ask — and only the pack: no document is sent."),
+            ("Works without internet.", " Markinho was made to convert on your computer, with no need to access "
+             "anything outside it, and has no feature that sends documents. AI image description only uses the "
+             "local Ollama, if you have it installed. The optional extra packs (OCR languages, formulas) are only "
+             "downloaded if you ask. What happens to files after they are saved (folders synced to the cloud, "
+             "backups, antivirus, e-mail or AI services where you paste the text) depends on your computer and "
+             "other programs and is outside Markinho's control."),
             ("Anonymization.", " The “Anonymize personal data” option is an automatic aid and is never 100%. "
              "Markinho is not responsible for data that is not found or that is replaced by mistake; it is up to "
              "the user to review the anonymized file before any use or sharing."),
@@ -83,9 +89,12 @@ TERMS = {
              f"instalación, y el código fuente en {REPO}."),
             ("", "Markinho se ofrece \"tal cual\", sin garantías de ningún tipo. Úselo bajo su propia "
              "responsabilidad. Es un proyecto personal, sin garantía de actualizaciones ni soporte."),
-            ("Todo se ejecuta en su equipo.", " Ningún documento se envía a internet. La descripción de imágenes "
-             "por IA solo usa el Ollama local, si lo tiene instalado. Los paquetes extra opcionales (idiomas del "
-             "OCR, fórmulas) solo se descargan si usted lo pide — y solo el paquete: no se envía ningún documento."),
+            ("Funciona sin internet.", " Markinho se hizo para convertir en su equipo, sin necesidad de acceder a "
+             "nada fuera de él, y no tiene ninguna función que envíe documentos. La descripción de imágenes por IA "
+             "solo usa el Ollama local, si lo tiene instalado. Los paquetes extra opcionales (idiomas del OCR, "
+             "fórmulas) solo se descargan si usted lo pide. Lo que pasa con los archivos después de guardados "
+             "(carpetas sincronizadas con la nube, copias de seguridad, antivirus, correo o servicios de IA donde "
+             "pegue el texto) depende de su equipo y de otros programas y queda fuera del control de Markinho."),
             ("Anonimización.", " La opción “Anonimizar datos personales” es una ayuda automática y nunca es "
              "100 %. Markinho no se responsabiliza por datos que no se encuentren o que se reemplacen por error; "
              "corresponde al usuario revisar el archivo anonimizado antes de cualquier uso o envío."),

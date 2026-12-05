@@ -26,7 +26,8 @@ para poder oferecer licença comercial no futuro).
    Ao incluir algo novo, confira a licença de toda a árvore de dependências e atualize
    `THIRD_PARTY_LICENSES.md` **e** `markinho/credits.py` (janela Sobre > Créditos). Ideias de outros
    projetos entram em `INSPIRED_BY`; nunca copie código de terceiros.
-2. **Nada sai do computador**: o “OCR hospedado” do AnyDoc nunca é usado (chamamos direto
+2. **Nada sai do computador** (regra interna; nos textos públicos diga “não precisa acessar nada fora do computador” /
+   “funciona sem internet”, nunca prometa “nada sai” — decidido em 05/12/2026 por cautela jurídica): o “OCR hospedado” do AnyDoc nunca é usado (chamamos direto
    `anydoc._anydoc`, sem caminho de rede); a descrição de imagens só usa Ollama local.
 3. **Servidor MCP**: só acessa as pastas autorizadas; gravar exige permissão; nunca sobrescreve
    sem pedido. Qualquer mudança aí precisa manter os testes de acesso negado.

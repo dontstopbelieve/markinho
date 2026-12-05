@@ -7,11 +7,11 @@ O arquivo PRIVACIDADE.md na raiz do projeto é uma cópia deste texto (um teste 
 
 TEXT = """# Privacidade e relatório de erro
 
-## Seus documentos não saem do computador
+## Funciona sem acessar nada fora do seu computador
 
-O Markinho converte tudo **no seu computador**. Ele não envia documentos, textos, imagens nem
-nomes de arquivos para a internet, não tem telemetria (não “conta” o que você faz) e não procura
-atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
+O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
+tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
+(não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
 de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
@@ -33,6 +33,10 @@ de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
   computador. Quando **você** cola esse texto ou usa a skill num assistente on-line (ChatGPT,
   Claude.ai, Gemini…), o conteúdo passa a ir para esse serviço, conforme as regras dele. Para
   documentos sigilosos, anonimize antes ou use um assistente que rode no seu computador.
+- **O que fica fora do controle do Markinho:** o que acontece com os arquivos depois de salvos depende
+  do seu computador e de outros programas — por exemplo, pastas sincronizadas com a nuvem (OneDrive,
+  Google Drive, iCloud, Dropbox), backup, antivírus ou um e-mail que você mande. Para documentos
+  sigilosos, salve o resultado numa pasta que não seja sincronizada.
 - Para **retomar lotes interrompidos**, o Markinho grava, na pasta interna dele (não na sua pasta), um
   registro com impressões digitais (SHA-256) dos arquivos e das configurações — sem o nome nem o caminho
   dos arquivos originais e sem o texto dos erros. **Quando o lote termina, o registro é apagado.** A fila que faltava converter fica
@@ -93,11 +97,11 @@ arquivo for confidencial, marque “Esconder os nomes dos arquivos”.
 
 TEXT_EN = """# Privacy and error report
 
-## Your documents stay on your computer
+## Works without accessing anything outside your computer
 
-Markinho converts everything **on your computer**. It does not send documents, text, images or
-file names to the internet, has no telemetry (it does not “count” what you do) and does not check
-for updates on its own. It only uses the internet when **you ask**, for example to download the AI
+Markinho was made to convert everything **on your computer**, with no need for the internet. It has
+no feature that sends documents, text, images or file names, has no telemetry (it does not “count”
+what you do) and does not check for updates on its own. It only uses the internet when **you ask**, for example to download the AI
 models of an optional engine — and even then no document is sent.
 
 - Image description uses the **Ollama installed on your computer** (a local address); no online
@@ -119,6 +123,10 @@ models of an optional engine — and even then no document is sent.
   When **you** paste that text or use the skill in an online assistant (ChatGPT, Claude.ai,
   Gemini…), the content goes to that service, under its own rules. For confidential documents,
   anonymize first or use an assistant that runs on your computer.
+- **What is outside Markinho's control:** what happens to files after they are saved depends on your
+  computer and other programs — for example folders synced to the cloud (OneDrive, Google Drive,
+  iCloud, Dropbox), backups, antivirus or an e-mail you send. For confidential documents, save the
+  result in a folder that is not synced.
 - To **resume interrupted batches**, Markinho writes, in its own internal folder (not in your folder), a
   record with fingerprints (SHA-256) of the files and settings — without the names or paths of the
   original files and without the error texts. **When the batch finishes, the record is deleted.** The queue still to be converted stays in the user
@@ -180,11 +188,11 @@ confidential, tick “Hide file names”.
 
 TEXT_ES = """# Privacidad e informe de error
 
-## Sus documentos se quedan en su equipo
+## Funciona sin acceder a nada fuera de su equipo
 
-Markinho convierte todo **en su equipo**. No envía documentos, textos, imágenes ni nombres de
-archivos a internet, no tiene telemetría (no “cuenta” lo que usted hace) y no busca actualizaciones
-por su cuenta. Solo usa internet cuando **usted lo pide**, por ejemplo para descargar los modelos de
+Markinho se hizo para convertir todo **en su equipo**, sin necesidad de internet. No tiene ninguna
+función que envíe documentos, textos, imágenes ni nombres de archivos, no tiene telemetría (no
+“cuenta” lo que usted hace) y no busca actualizaciones por su cuenta. Solo usa internet cuando **usted lo pide**, por ejemplo para descargar los modelos de
 IA de un motor opcional — e incluso entonces no se envía ningún documento.
 
 - La descripción de imágenes usa el **Ollama instalado en su equipo** (una dirección local); no se
@@ -206,6 +214,10 @@ IA de un motor opcional — e incluso entonces no se envía ningún documento.
   equipo. Cuando **usted** pega ese texto o usa la skill en un asistente en línea (ChatGPT,
   Claude.ai, Gemini…), el contenido va a ese servicio, según sus propias reglas. Para documentos
   confidenciales, anonimice antes o use un asistente que se ejecute en su equipo.
+- **Lo que queda fuera del control de Markinho:** lo que pasa con los archivos después de guardados
+  depende de su equipo y de otros programas — por ejemplo carpetas sincronizadas con la nube
+  (OneDrive, Google Drive, iCloud, Dropbox), copias de seguridad, antivirus o un correo que usted
+  envíe. Para documentos confidenciales, guarde el resultado en una carpeta que no se sincronice.
 - Para **reanudar lotes interrumpidos**, Markinho guarda, en su carpeta interna (no en su carpeta), un
   registro con huellas (SHA-256) de los archivos y de la configuración — sin el nombre ni la ruta de los
   archivos originales y sin el texto de los errores. **Cuando el lote termina, el registro se borra.** La cola que faltaba convertir

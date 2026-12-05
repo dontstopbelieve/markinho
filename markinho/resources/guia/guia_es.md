@@ -15,7 +15,7 @@ Markinho transforma documentos (PDF, Word, Excel, PowerPoint, páginas web, foto
   Conviértalo en Markinho, copie el texto y péguelo en la IA.
 - **Para editar y reutilizar**: el texto sale organizado, listo para convertirse en un nuevo Word, un PDF o
   una página.
-- **Con confidencialidad**: **todo ocurre en su equipo**. Ningún documento va a internet. Esto es importante
+- **Con confidencialidad**: **todo se hace en su equipo**, sin necesidad de internet. Esto es importante
   para contratos, expedientes, historias clínicas y cualquier cosa confidencial.
 
 ## Primeros pasos: convertir un documento
@@ -238,7 +238,9 @@ Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en t
 
 ## Privacidad y confidencialidad
 
-- **Nada sale de su equipo.** Markinho no envía documentos, no tiene publicidad y no "cuenta" lo que hace.
+- **No necesita acceder a nada fuera de su equipo.** Markinho funciona sin internet, no tiene publicidad y no
+  "cuenta" lo que hace. Cuidado solo con las carpetas sincronizadas con la nube (OneDrive, Google Drive…): lo que
+  guarde en ellas lo copia el programa de la nube, no Markinho.
 - **No busca actualizaciones solo**: de vez en cuando le recuerda revisar la página del proyecto.
 - Si hay un problema, **Ayuda › Generar informe de error…** crea un archivo **sin el contenido de sus
   documentos** para que lo envíe, si quiere.

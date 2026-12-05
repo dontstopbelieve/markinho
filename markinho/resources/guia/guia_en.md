@@ -14,7 +14,7 @@ text organized with headings, lists and tables, that any program understands.
   Example: you have a 40-page contract in PDF and want the AI to summarize the penalty clauses. Convert it
   in Markinho, copy the text and paste it into the AI.
 - **To edit and reuse**: the text comes out organized, ready to become a new Word document, a PDF or a page.
-- **Confidentially**: **everything happens on your computer**. No document goes to the internet. This
+- **Confidentially**: **everything is done on your computer**, with no need for the internet. This
   matters for contracts, legal cases, medical records and anything confidential.
 
 ## First steps: converting a document
@@ -231,8 +231,9 @@ and points you to the Formulas pack, which turns equations into editable text.
 
 ## Privacy and confidentiality
 
-- **Nothing leaves your computer.** Markinho does not send documents, has no ads and does not "count" what
-  you do.
+- **It needs nothing outside your computer.** Markinho works without internet, has no ads and does not
+  "count" what you do. Just be careful with folders synced to the cloud (OneDrive, Google Drive…): whatever you
+  save there is copied by the cloud program, not by Markinho.
 - It **does not check for updates by itself**: from time to time it reminds you to look at the project page.
 - If something goes wrong, **Help › Create error report…** creates a file **without the content of your
   documents** for you to send, if you want.

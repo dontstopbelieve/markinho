@@ -98,9 +98,9 @@ def test_privacidade_no_idioma():
 
     try:
         i18n.set_language_for_tests("en")
-        assert privacy.text() is privacy.TEXT_EN and "stay on your computer" in privacy.text()
+        assert privacy.text() is privacy.TEXT_EN and "without accessing anything outside your computer" in privacy.text()
         i18n.set_language_for_tests("es")
-        assert privacy.text() is privacy.TEXT_ES and "se quedan en su equipo" in privacy.text()
+        assert privacy.text() is privacy.TEXT_ES and "sin acceder a nada fuera de su equipo" in privacy.text()
         i18n.set_language_for_tests("pt")
         assert privacy.text() is privacy.TEXT
     finally:

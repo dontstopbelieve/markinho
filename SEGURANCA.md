@@ -13,9 +13,9 @@ um arquivo de exemplo que o reproduza (sem dados pessoais reais).
 
 ## O que o Markinho garante e o que não garante
 
-**Garante (por projeto e por testes automáticos):**
+**O que o programa faz (por projeto e por testes automáticos):**
 
-- **Nenhum documento sai do computador.** A conversão, o OCR, a anonimização e a exportação rodam
+- **Não precisa acessar nada fora do computador** e não tem função de envio de documentos. A conversão, o OCR, a anonimização e a exportação rodam
   localmente. A descrição de imagens usa apenas o Ollama instalado na própria máquina
   (`localhost`). Não há telemetria nem busca automática de atualizações.
 - **Arquivos maliciosos são recusados ou contidos:** bombas de ZIP, partes gigantes dentro de
@@ -216,7 +216,7 @@ inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atua
 - **Metadados dos 16 documentos do repositório** (exemplos, testes, ícones, termos): sem nome de pessoa; os
   autores são as bibliotecas que geraram os arquivos (python-docx, openpyxl, ReportLab) e o autor do
   python-pptx (modelo padrão). Imagens sem EXIF.
-- **“Nada sai do computador”:** acesso à rede só em `models.download_models`/`ocr.download_ppocr` (pedido da
+- **“Não precisa acessar nada fora do computador”:** acesso à rede só em `models.download_models`/`ocr.download_ppocr` (pedido da
   pessoa) e no Ollama, que recusa endereço que não seja localhost (`describe._LOCAL_HOSTS`); o teste sem rede roda
   no CI com `unshare -rn` (`tests.yml`).
 - **Itens do passo final:** LICENSE (AGPL-3.0) igual ao README e ao `pyproject.toml`; ramo padrão `main`; nada de

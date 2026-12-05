@@ -15,7 +15,7 @@ O Markinho transforma documentos (PDF, Word, Excel, PowerPoint, páginas da web,
   no Markinho, copie o texto e cole na IA.
 - **Para editar e reaproveitar**: o texto sai organizado, pronto para virar um documento novo no Word, um
   PDF ou uma página.
-- **Com sigilo**: **tudo acontece no seu computador**. Nenhum documento vai para a internet. Isso é
+- **Com sigilo**: **tudo é feito no seu computador**, sem precisar de internet. Isso é
   importante para contratos, processos, prontuários e qualquer coisa confidencial.
 
 ## Primeiros passos: converter um documento
@@ -231,8 +231,9 @@ modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações
 
 ## Privacidade e sigilo
 
-- **Nada sai do seu computador.** O Markinho não envia documentos, não tem propaganda e não "conta" o que
-  você faz.
+- **Não precisa acessar nada fora do seu computador.** O Markinho funciona sem internet, não tem propaganda e
+  não "conta" o que você faz. Cuidado só com pastas sincronizadas com a nuvem (OneDrive, Google Drive…): o que
+  for salvo nelas é copiado pelo programa da nuvem, não pelo Markinho.
 - Ele **não procura atualizações sozinho**: de tempos em tempos, lembra você de conferir a página do projeto.
 - Se der um problema, **Ajuda › Gerar relatório de erro…** cria um arquivo **sem o conteúdo dos seus
   documentos** para você mandar, se quiser.

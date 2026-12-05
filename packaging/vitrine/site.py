@@ -64,15 +64,21 @@ HOME = {
         "h1": "Convert PDF, Word and scanned documents to clean Markdown — offline",
         "lead": "Markinho turns contracts, reports, court filings and scanned pages into clean, editable text you can "
                 "save, paste into ChatGPT or Claude, or export to Word, PDF and Excel. "
-                "<b>Your documents never leave your computer.</b>",
+                "<b>No internet needed: everything is processed on your computer.</b>",
         "trust": [("Totally free", "No price, no trial, no ads, no “Pro” version, no account. Every feature, in "
                    "both editions. Open source (AGPL-3.0)."),
-                  ("Private: depends on nothing outside", "Works with the internet off. No server, no cloud AI, no "
+                  ("Private: needs nothing outside", "Works with the internet off. No server, no cloud AI, no "
                    "telemetry, no sign-in. Tested offline on every change."),
                   ("Install only what you need", "STANDARD (~300 MB) runs on any laptop, no graphics card. COMPLETE "
                    "adds a layout AI. Extra packs are optional — even from a .zip, offline."),
                   ("As many computers as you want", "No license key, no seat limit, no activation. At home, at the "
                    "office or on every machine in the company.")],
+        "more": [("You're in control", "Start simple — drag, drop, four big buttons — and go as deep as you want: "
+                  "Fast, Balanced or Maximum quality, engine, OCR, images, file names. Every setting is optional."),
+                 ("In your language", "Interface in English, Portuguese and Spanish, switchable in Settings. The optional "
+                  "OCR languages pack reads Spanish, French, German, Russian, Chinese and Arabic too."),
+                 ("Batches, all at once", "Drop dozens of files or a whole folder and convert everything in one go. "
+                  "Batch report, resume where it stopped, and a watched folder that converts by itself.")],
         "unique_h": "Features that are hard to find elsewhere",
         "unique": [("Anonymization that checks the math", "CPF, CNPJ (also the new alphanumeric one), PIS and voter "
                     "IDs are hidden only when the check digit is valid — then a warning lists what still identifies "
@@ -105,10 +111,10 @@ HOME = {
              "Right-click “Convert to Markdown here” on Windows."),
         ],
         "compare_h": "Where do your documents go?",
-        "compare_cols": ["", "Leaves your computer?", "Needs a GPU?", "Easy window?", "Anonymizes?"],
+        "compare_cols": ["", "Needs internet?", "Needs a GPU?", "Easy window?", "Anonymizes?"],
         "compare_rows": [["Cloud services (Mistral OCR, GPT-4o, Gemini…)", "yes", "—", "—", "no"],
-                         ["Local AI models (olmOCR, Qwen-VL…)", "no", "yes", "no", "no"],
-                         ["AI converters (Marker, MinerU)", "no", "better with", "no", "no"],
+                         ["Local AI models (olmOCR, Qwen-VL…)", "only to download models", "yes", "no", "no"],
+                         ["AI converters (Marker, MinerU)", "only to download models", "better with", "no", "no"],
                          ["Markinho", "no (tested)", "no", "yes", "yes"]],
         "who_h": "Made for people who handle confidential documents",
         "who": ["Lawyers and courts", "Public servants", "Accountants and HR", "Health professionals",
@@ -122,8 +128,8 @@ HOME = {
              "no license key, activation or seat limit."),
             ("Is Markinho really free?", "Yes. It is free and open source (AGPL-3.0), with no ads and no paid plan. "
              "Donations are optional."),
-            ("Does it need the internet?", "No. Everything runs on your computer and the conversion tests run on a "
-             "machine with no network at all. Nothing is uploaded."),
+            ("Does it need the internet?", "No. Everything is processed on your computer and the conversion tests run on a "
+             "machine with no network at all. Markinho has no feature that sends documents."),
             ("Which systems does it run on?", "Windows, macOS (Apple Silicon and Intel) and Linux (.deb, AppImage). "
              "There is also a command line and a Python library."),
             ("Windows says “Windows protected your PC”. Is it safe?", "The installers are not digitally signed yet "
@@ -141,15 +147,22 @@ HOME = {
         "h1": "Converta PDF, Word e escaneados em texto limpo — sem internet",
         "lead": "O Markinho transforma contratos, processos, relatórios e páginas escaneadas em texto editável que você "
                 "salva, cola no ChatGPT ou no Claude, ou exporta para Word, PDF e Excel. "
-                "<b>Os seus documentos não saem do computador.</b>",
+                "<b>Não precisa de internet: tudo é processado no seu computador.</b>",
         "trust": [("Totalmente grátis", "Sem preço, sem período de teste, sem anúncios, sem versão “Pro”, sem "
                    "cadastro. Todos os recursos, nas duas edições. Código aberto (AGPL-3.0)."),
-                  ("Privacidade: não depende de nada de fora", "Funciona com a internet desligada. Sem servidor, sem "
+                  ("Privacidade: não precisa acessar nada de fora", "Funciona com a internet desligada. Sem servidor, sem "
                    "IA na nuvem, sem coleta de dados, sem login. Testado sem internet a cada mudança."),
                   ("Instale só o que precisar", "A PADRÃO (~300 MB) roda em qualquer notebook, sem placa de vídeo. A "
                    "COMPLETA traz IA de layout. Pacotes extras são opcionais — até por .zip, sem internet."),
                   ("Em quantos computadores quiser", "Sem chave de licença, sem limite de máquinas, sem ativação. Em "
                    "casa, no escritório ou em todos os computadores da empresa.")],
+        "more": [("Você no controle", "Comece no simples — arrastar, soltar, quatro botões grandes — e vá tão fundo "
+                  "quanto quiser: Rápido, Equilibrado ou Máxima qualidade, motor, OCR, imagens, nomes dos arquivos. Toda "
+                  "configuração é opcional."),
+                 ("No seu idioma", "Interface em português, inglês e espanhol, com troca em Configurações. O pacote "
+                  "opcional Idiomas do OCR lê também espanhol, francês, alemão, russo, chinês e árabe."),
+                 ("Lotes, todos de uma vez", "Solte dezenas de arquivos ou uma pasta inteira e converta tudo de uma vez, "
+                  "poupando tempo. Relatório do lote, continua de onde parou e pasta monitorada que converte sozinha.")],
         "unique_h": "Recursos difíceis de achar em outros conversores",
         "unique": [("Anonimização que confere a conta", "CPF, CNPJ (inclusive o novo, com letras), PIS e título de "
                     "eleitor só são escondidos quando o dígito verificador bate — e um aviso mostra o que ainda "
@@ -181,10 +194,10 @@ HOME = {
              "opções. Botão direito “Converter para Markdown aqui” no Windows."),
         ],
         "compare_h": "Para onde vão os seus documentos?",
-        "compare_cols": ["", "Sai do computador?", "Precisa de placa de vídeo?", "Janela fácil?", "Anonimiza?"],
+        "compare_cols": ["", "Precisa de internet?", "Precisa de placa de vídeo?", "Janela fácil?", "Anonimiza?"],
         "compare_rows": [["Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…)", "sim", "—", "—", "não"],
-                         ["Modelos de IA locais (olmOCR, Qwen-VL…)", "não", "sim", "não", "não"],
-                         ["Conversores com IA (Marker, MinerU)", "não", "melhor com", "não", "não"],
+                         ["Modelos de IA locais (olmOCR, Qwen-VL…)", "só para baixar modelos", "sim", "não", "não"],
+                         ["Conversores com IA (Marker, MinerU)", "só para baixar modelos", "melhor com", "não", "não"],
                          ["Markinho", "não (testado)", "não", "sim", "sim"]],
         "who_h": "Feito para quem lida com documentos sigilosos",
         "who": ["Advocacia e tribunais (PJe, SEI, eproc)", "Servidores públicos", "Contabilidade e RH",
@@ -199,8 +212,8 @@ HOME = {
              "de licença, ativação nem limite de máquinas."),
             ("O Markinho é gratuito mesmo?", "Sim. É gratuito e de código aberto (AGPL-3.0), sem propaganda e sem "
              "plano pago. Doação por Pix é opcional."),
-            ("Precisa de internet?", "Não. Tudo roda no seu computador, e os testes de conversão rodam numa máquina sem "
-             "rede nenhuma. Nada é enviado."),
+            ("Precisa de internet?", "Não. Tudo é processado no seu computador, e os testes de conversão rodam numa máquina sem "
+             "rede nenhuma. O Markinho não tem função de envio de documentos."),
             ("Serve para processos do PJe e do SEI?", "Sim. Ele tira a faixa “Assinado eletronicamente por…”, os "
              "códigos verificadores e os endereços de conferência, e esconde CPF, nomes e endereços se você pedir."),
             ("O Windows avisou “O Windows protegeu o computador”. É seguro?", "Os instaladores ainda não têm "
@@ -220,16 +233,23 @@ HOME = {
         "h1": "Convierta PDF, Word y escaneados en texto limpio — sin internet",
         "lead": "Markinho convierte contratos, informes, expedientes y páginas escaneadas en texto editable que puede "
                 "guardar, pegar en ChatGPT o Claude, o exportar a Word, PDF y Excel. "
-                "<b>Sus documentos nunca salen de su equipo.</b>",
+                "<b>No necesita internet: todo se procesa en su equipo.</b>",
         "trust": [("Totalmente gratis", "Sin precio, sin período de prueba, sin anuncios, sin versión “Pro”, sin "
                    "registro. Todas las funciones, en las dos ediciones. Código abierto (AGPL-3.0)."),
-                  ("Privacidad: no depende de nada externo", "Funciona sin internet. Sin servidor, sin IA en la nube, "
+                  ("Privacidad: no necesita nada externo", "Funciona sin internet. Sin servidor, sin IA en la nube, "
                    "sin telemetría, sin inicio de sesión. Probado sin conexión en cada cambio."),
                   ("Instale solo lo que necesite", "ESTÁNDAR (~300 MB) funciona en cualquier portátil, sin tarjeta "
                    "gráfica. COMPLETA añade una IA de diseño. Los paquetes extra son opcionales — incluso desde un "
                    ".zip, sin conexión."),
                   ("En cuantos equipos quiera", "Sin clave de licencia, sin límite de equipos, sin activación. En "
                    "casa, en la oficina o en todos los equipos de la empresa.")],
+        "more": [("Usted tiene el control", "Empiece simple — arrastrar, soltar, cuatro botones grandes — y llegue tan "
+                  "lejos como quiera: Rápido, Equilibrado o Máxima calidad, motor, OCR, imágenes, nombres de archivo. "
+                  "Toda configuración es opcional."),
+                 ("En su idioma", "Interfaz en español, portugués e inglés, que se cambia en Configuración. El paquete "
+                  "opcional de idiomas del OCR lee también francés, alemán, ruso, chino y árabe."),
+                 ("Lotes, todos a la vez", "Suelte decenas de archivos o una carpeta entera y conviértalo todo de una vez, "
+                  "ahorrando tiempo. Informe del lote, continúa donde se detuvo y carpeta vigilada que convierte sola.")],
         "unique_h": "Funciones difíciles de encontrar en otros conversores",
         "unique": [("Anonimización que verifica", "CPF, CNPJ (también el nuevo alfanumérico), PIS y título "
                     "electoral de Brasil solo se ocultan si el dígito verificador es válido — y un aviso muestra lo "
@@ -263,10 +283,10 @@ HOME = {
              "opciones. Clic derecho “Convertir a Markdown aquí” en Windows."),
         ],
         "compare_h": "¿Adónde van sus documentos?",
-        "compare_cols": ["", "¿Sale del equipo?", "¿Necesita GPU?", "¿Ventana fácil?", "¿Anonimiza?"],
+        "compare_cols": ["", "¿Necesita internet?", "¿Necesita GPU?", "¿Ventana fácil?", "¿Anonimiza?"],
         "compare_rows": [["Servicios en la nube (Mistral OCR, GPT-4o, Gemini…)", "sí", "—", "—", "no"],
-                         ["Modelos de IA locales (olmOCR, Qwen-VL…)", "no", "sí", "no", "no"],
-                         ["Convertidores con IA (Marker, MinerU)", "no", "mejor con", "no", "no"],
+                         ["Modelos de IA locales (olmOCR, Qwen-VL…)", "solo para descargar modelos", "sí", "no", "no"],
+                         ["Convertidores con IA (Marker, MinerU)", "solo para descargar modelos", "mejor con", "no", "no"],
                          ["Markinho", "no (probado)", "no", "sí", "sí"]],
         "who_h": "Hecho para quien maneja documentos confidenciales",
         "who": ["Abogacía y tribunales", "Administración pública", "Contabilidad y RR. HH.", "Profesionales de la salud",
@@ -281,7 +301,7 @@ HOME = {
             ("¿Markinho es realmente gratis?", "Sí. Es gratuito y de código abierto (AGPL-3.0), sin publicidad ni "
              "planes de pago."),
             ("¿Necesita internet?", "No. Todo funciona en su equipo y las pruebas de conversión se ejecutan en una "
-             "máquina sin red. No se sube nada."),
+             "máquina sin red. Markinho no tiene ninguna función que envíe documentos."),
             ("¿En qué sistemas funciona?", "Windows, macOS (Apple Silicon e Intel) y Linux (.deb, AppImage). También "
              "tiene línea de comandos y biblioteca de Python."),
             ("Windows dice “Windows protegió su PC”. ¿Es seguro?", "Los instaladores aún no tienen firma digital (que "
@@ -299,7 +319,7 @@ TOPICS = {
         "img": "resultado",
         "en": {"title": "Convert PDF to Markdown offline — free desktop app | Markinho",
                "desc": "Free PDF to Markdown converter that runs on your computer: headings, tables, columns, images "
-                       "and formulas, without uploading your file. Also Word, Excel and PowerPoint to Markdown.",
+                       "and formulas, with no internet needed. Also Word, Excel and PowerPoint to Markdown.",
                "h1": "Convert PDF to Markdown — on your own computer",
                "lead": "Online converters upload your PDF to someone else's server. Markinho converts it locally, "
                        "keeps headings, lists, tables and images, and gives you clean Markdown in seconds.",
@@ -313,7 +333,7 @@ TOPICS = {
                           "Batch conversion with names you choose, and a right-click menu on Windows"]},
         "pt": {"title": "Converter PDF para Markdown sem internet — programa grátis | Markinho",
                "desc": "Conversor gratuito de PDF para Markdown que roda no seu computador: títulos, tabelas, colunas, "
-                       "imagens e fórmulas, sem enviar o arquivo. Também Word, Excel e PowerPoint para Markdown.",
+                       "imagens e fórmulas, sem precisar de internet. Também Word, Excel e PowerPoint para Markdown.",
                "h1": "Converter PDF para Markdown — no seu próprio computador",
                "lead": "Conversores on-line mandam o seu PDF para o servidor de outra empresa. O Markinho converte no "
                        "seu computador, mantém títulos, listas, tabelas e imagens e entrega o Markdown em segundos.",
@@ -327,7 +347,7 @@ TOPICS = {
                           "Conversão em lote, com nomes do seu jeito, e botão direito no Windows"]},
         "es": {"title": "Convertir PDF a Markdown sin internet — programa gratuito | Markinho",
                "desc": "Convertidor gratuito de PDF a Markdown que funciona en su equipo: títulos, tablas, columnas, "
-                       "imágenes y fórmulas, sin subir el archivo. También Word, Excel y PowerPoint a Markdown.",
+                       "imágenes y fórmulas, sin necesidad de internet. También Word, Excel y PowerPoint a Markdown.",
                "h1": "Convertir PDF a Markdown — en su propio equipo",
                "lead": "Los convertidores en línea suben su PDF al servidor de otra empresa. Markinho lo convierte en "
                        "su equipo, mantiene títulos, listas, tablas e imágenes y entrega Markdown en segundos.",
@@ -346,9 +366,9 @@ TOPICS = {
         "en": {"title": "Scanned PDF to text with free offline OCR | Markinho",
                "desc": "Turn scanned PDFs, phone photos and screenshots into editable text with free OCR that runs on "
                        "your computer. Straightens pages, detects the language and flags pages to review.",
-               "h1": "Scanned PDF to editable text — free OCR, no upload",
+               "h1": "Scanned PDF to editable text — free OCR, offline",
                "lead": "Markinho reads scanned documents and photos with OCR on your own computer. No account, no "
-                       "page limits, nothing sent to the cloud.",
+                       "page limits, no internet needed.",
                "steps": ["Drop the scanned PDF, photo or screenshot.",
                          "Markinho cleans the image, straightens and rotates pages and reads the text.",
                          "Review the pages it flags, side by side with the original, and save."],
@@ -361,9 +381,9 @@ TOPICS = {
         "pt": {"title": "PDF escaneado para texto com OCR grátis e sem internet | Markinho",
                "desc": "Transforme PDFs escaneados, fotos de celular e prints em texto editável com OCR gratuito que "
                        "roda no seu computador. Endireita páginas, reconhece o idioma e aponta páginas a revisar.",
-               "h1": "PDF escaneado para texto editável — OCR grátis, sem enviar nada",
+               "h1": "PDF escaneado para texto editável — OCR grátis, sem internet",
                "lead": "O Markinho lê documentos escaneados e fotos com OCR no seu próprio computador. Sem conta, sem "
-                       "limite de páginas e sem mandar nada para a nuvem. Ótimo para processos, certidões e contratos "
+                       "limite de páginas e sem precisar de internet. Ótimo para processos, certidões e contratos "
                        "antigos.",
                "steps": ["Solte o PDF escaneado, a foto ou o print.",
                          "O Markinho trata a imagem, endireita e gira as páginas e lê o texto, com acentos.",
@@ -378,9 +398,9 @@ TOPICS = {
         "es": {"title": "PDF escaneado a texto con OCR gratis y sin internet | Markinho",
                "desc": "Convierta PDF escaneados, fotos del móvil y capturas en texto editable con OCR gratuito que "
                        "funciona en su equipo. Endereza páginas, detecta el idioma y señala páginas a revisar.",
-               "h1": "PDF escaneado a texto editable — OCR gratis, sin subir nada",
+               "h1": "PDF escaneado a texto editable — OCR gratis, sin internet",
                "lead": "Markinho lee documentos escaneados y fotos con OCR en su propio equipo. Sin cuenta, sin límite "
-                       "de páginas y sin enviar nada a la nube.",
+                       "de páginas y sin internet.",
                "steps": ["Suelte el PDF escaneado, la foto o la captura.",
                          "Markinho limpia la imagen, endereza y gira las páginas y lee el texto.",
                          "Revise las páginas que señale, junto al original, y guarde."],
@@ -396,7 +416,7 @@ TOPICS = {
         "en": {"title": "Anonymize documents offline (GDPR) — hide names, IDs, e-mails | Markinho",
                "desc": "Free tool to anonymize or pseudonymize documents on your own computer: names, ID numbers, "
                        "e-mails, phones and addresses replaced, with a report of what still identifies someone.",
-               "h1": "Anonymize documents before sharing them — without uploading them",
+               "h1": "Anonymize documents before sharing them — offline",
                "lead": "Sending a contract or a medical record to an AI or to a colleague? Markinho replaces personal "
                        "data with markers like [NAME 1] and [PHONE 1] on your own computer, using rules — no AI, no "
                        "cloud.",
@@ -414,7 +434,7 @@ TOPICS = {
         "pt": {"title": "Anonimizar documentos (LGPD) sem internet — esconder CPF e nomes | Markinho",
                "desc": "Ferramenta gratuita para anonimizar ou pseudonimizar documentos no seu computador: CPF, CNPJ, "
                        "nomes, e-mails, telefones e endereços trocados, com aviso do que ainda identifica a pessoa.",
-               "h1": "Anonimize documentos antes de compartilhar — sem enviá-los a ninguém",
+               "h1": "Anonimize documentos antes de compartilhar — sem internet",
                "lead": "Vai mandar um contrato, um processo ou um prontuário para uma IA ou para um colega? O Markinho "
                        "troca os dados pessoais por marcadores como [NOME 1] e [CPF 1] no seu próprio computador, só "
                        "com regras — sem IA e sem nuvem.",
@@ -434,7 +454,7 @@ TOPICS = {
         "es": {"title": "Anonimizar documentos sin internet (RGPD) — ocultar nombres y DNI | Markinho",
                "desc": "Herramienta gratuita para anonimizar o seudonimizar documentos en su equipo: nombres, DNI/NIE, "
                        "CUIT, CURP, correos, teléfonos y direcciones reemplazados, con aviso de lo que aún identifica.",
-               "h1": "Anonimice documentos antes de compartirlos — sin subirlos",
+               "h1": "Anonimice documentos antes de compartirlos — sin internet",
                "lead": "¿Va a enviar un contrato o un historial clínico a una IA o a un colega? Markinho reemplaza los "
                        "datos personales por marcadores como [NOMBRE 1] y [TELÉFONO 1] en su propio equipo, solo con "
                        "reglas: sin IA y sin nube.",
@@ -454,7 +474,7 @@ TOPICS = {
         "img": "resultado",
         "en": {"title": "Prepare documents for ChatGPT, Claude and RAG — offline converter | Markinho",
                "desc": "Turn PDFs and Office files into lean Markdown for ChatGPT, Claude and Gemini, chunks for RAG "
-                       "(JSONL), skills for Claude Code and a local MCP server — without uploading the originals.",
+                       "(JSONL), skills for Claude Code and a local MCP server — all processed offline.",
                "h1": "Documents ready for ChatGPT, Claude and RAG",
                "lead": "AI assistants understand Markdown best. Markinho converts your files locally, counts tokens, "
                        "splits long documents into parts that fit, and can hide personal data before anything goes to "
@@ -470,7 +490,7 @@ TOPICS = {
                           "Deterministic: nothing is summarized or rewritten"]},
         "pt": {"title": "Documentos prontos para ChatGPT, Claude e RAG — conversor sem internet | Markinho",
                "desc": "Transforme PDFs e arquivos do Office em Markdown enxuto para ChatGPT, Claude e Gemini, pedaços "
-                       "para RAG (JSONL), skills para o Claude Code e servidor MCP local — sem enviar os originais.",
+                       "para RAG (JSONL), skills para o Claude Code e servidor MCP local — tudo processado sem internet.",
                "h1": "Documentos prontos para ChatGPT, Claude e RAG",
                "lead": "Assistentes de IA entendem melhor o Markdown. O Markinho converte seus arquivos no computador, "
                        "conta os tokens, divide documentos longos em partes que cabem e pode esconder dados pessoais "
@@ -487,7 +507,7 @@ TOPICS = {
                           "Determinístico: nada é resumido nem reescrito"]},
         "es": {"title": "Documentos listos para ChatGPT, Claude y RAG — convertidor sin internet | Markinho",
                "desc": "Convierta PDF y archivos de Office en Markdown ligero para ChatGPT, Claude y Gemini, fragmentos "
-                       "para RAG (JSONL), skills para Claude Code y un servidor MCP local, sin subir los originales.",
+                       "para RAG (JSONL), skills para Claude Code y un servidor MCP local, todo procesado sin internet.",
                "h1": "Documentos listos para ChatGPT, Claude y RAG",
                "lead": "Los asistentes de IA entienden mejor Markdown. Markinho convierte sus archivos en su equipo, "
                        "cuenta los tokens, divide documentos largos en partes que caben y puede ocultar datos "
@@ -616,6 +636,9 @@ def home_page(lang: str) -> str:
 </div></section>
 <section id="privacy" class="band"><div class="wrap grid4">
 {''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['trust'])}
+</div></section>
+<section id="control"><div class="wrap grid3">
+{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['more'])}
 </div></section>
 <section id="unique"><div class="wrap">
 <h2>{e(h['unique_h'])}</h2>

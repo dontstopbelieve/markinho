@@ -49,13 +49,22 @@
 **Why Markinho?**
 
 - 💸 **Totally free** — No price, no trial, no ads, no "Pro" version, no account. Both editions, every feature.
-- 🔒 **Private: nothing depends on the outside** — Works with the internet off. No server, no cloud AI, no
-  telemetry, no sign-in: your documents never leave your computer. Tested offline on every change.
+- 🔒 **Private: needs nothing outside your computer** — Works with the internet off. No server, no cloud AI, no
+  telemetry, no sign-in: everything is processed on your own machine. Tested offline on every change.
 - 🧩 **Install only what you need** — Choose the STANDARD edition (~300 MB, runs on any PC) or the COMPLETE one
   (layout AI, ~1.2 GB). Extra packs (more OCR languages, formulas) are optional, and can be installed from a .zip
   file on computers without internet.
 - 🖥️ **Install on as many computers as you want** — No license key, no seat limit, no activation. At home, at the
   office, on the whole company's machines — for personal or professional use.
+- 🎛️ **You're in control** — Start simple (drag, drop, 4 big buttons) and go as deep as you want: Fast, Balanced or
+  Maximum quality modes, engine, OCR, images, file names, how much of the computer to use… Every setting is
+  optional and remembered.
+- 🌍 **In your language** — Interface in English, Portuguese and Spanish, switchable in Settings. The OCR reads
+  Portuguese and English and detects the page language; the optional **OCR languages pack** adds Spanish, French,
+  German, Russian, Chinese and Arabic.
+- ⚡ **Batches, all at once** — Drop dozens of files or a whole folder and convert everything in one go, saving
+  time: scanned pages are read in parallel, a batch report shows what worked, an interrupted batch resumes where it
+  stopped, and a watched folder converts new files by itself.
 - ⭐ **Features that are hard to find elsewhere**, for example:
   - **Anonymization that checks the math**: CPF/CNPJ (including the new alphanumeric CNPJ), PIS and voter IDs are
     only hidden when the check digit is valid, and a warning lists what can still identify the person.
@@ -78,9 +87,9 @@
 ## The converter for confidential documents
 
 Markinho turns contracts, court filings, medical records, payrolls and balance sheets into clean text
-(Markdown) that you can save, paste into an AI assistant or export to Word, PDF or Excel. **Your documents
-never leave your computer**: the program works with the internet turned off, collects no usage data and depends
-on no company. It has a window and a command line, in **English, Portuguese and Spanish**.
+(Markdown) that you can save, paste into an AI assistant or export to Word, PDF or Excel. **It needs nothing
+outside your computer**: the program works with the internet turned off, has no feature that sends documents,
+collects no usage data and depends on no company. It has a window and a command line, in **English, Portuguese and Spanish**.
 
 ### Where do your documents go?
 
@@ -88,11 +97,11 @@ Many AI converters send your file to another company's server. After that, you n
 stored, who reads it, how long it is kept or whether it will be used to train AI. For anyone handling data about
 clients, patients or employees, that collides with professional secrecy, the LGPD (Brazil) and the GDPR.
 
-| | Does the document leave your computer? | Needs a graphics card (GPU)? | Easy window (no coding)? | Anonymizes personal data? |
+| | Needs the internet to convert? | Needs a graphics card (GPU)? | Easy window (no coding)? | Anonymizes personal data? |
 |---|:---:|:---:|:---:|:---:|
-| Cloud services (Mistral OCR, GPT-4o, Gemini…) | **yes** — it goes to the company | — | — | no |
-| Local AI models (olmOCR, Qwen-VL, GOT-OCR) | no | yes, a powerful one | no | no |
-| AI converters (Marker, MinerU) | no | better with one | no | no |
+| Cloud services (Mistral OCR, GPT-4o, Gemini…) | **yes** — the file goes to the company | — | — | no |
+| Local AI models (olmOCR, Qwen-VL, GOT-OCR) | only to download the models | yes, a powerful one | no | no |
+| AI converters (Marker, MinerU) | only to download the models | better with one | no | no |
 | **Markinho** | **no** (tested) | **no** | **yes** | **yes** (IDs, names, e-mails, phones) |
 
 ### How privacy is tested
@@ -133,7 +142,7 @@ makes conversion slower.
 
 The top of the official ranking (72% to 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU,
 Mistral OCR…) uses large AI models that need a **graphics card** or **send the document to a cloud service**.
-Markinho runs on an ordinary processor, offline, without sending the document anywhere. On **not losing text** it
+Markinho runs on an ordinary processor, offline, without needing any online service. On **not losing text** it
 ties with the best; it loses most on formulas and complex tables, which contracts, court filings and reports
 rarely have.
 
@@ -516,8 +525,9 @@ to use `--json`. Idea inspired by [CLI-Anything](https://github.com/HKUDS/CLI-An
 
 ## AI assistants (local MCP server)
 
-Claude Desktop, Cursor, VS Code and other **MCP**-compatible assistants can use Markinho to read your documents,
-with nothing leaving your computer:
+Claude Desktop, Cursor, VS Code and other **MCP**-compatible assistants can use Markinho to read your documents.
+The conversion is done on your computer; what the assistant then reads follows that assistant's own rules (an online
+assistant sends it to its company — for confidential documents, anonymize first or use a local assistant):
 
 1. In Markinho, open **AI assistants**, add the **authorized folders** and, if you want, allow the assistant to save
    files in them.
@@ -793,7 +803,7 @@ form, one per line (nicknames, surname alone, initials, plurals, typos). To make
 
 ## Privacy
 
-Everything runs on your computer: no document, text or file name goes to the internet, and there is no telemetry. The
+Markinho works without internet: the conversion is done on your computer, the program has no feature that sends documents, text or file names, and there is no telemetry. What happens to files after they are saved (cloud-synced folders, backups, e-mail) depends on your computer and other programs. The
 **error report** (Help > Create error report…) gathers the version, basic system data (operating system, processor,
 memory, language, screen), the settings without folders and, for each error, the file's name/type/size, the message,
 the technical details and the settings used — **never the documents' content** or the user's name. It only stays in
@@ -837,14 +847,23 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 
 - 💸 **Totalmente grátis** — Sem preço, sem período de teste, sem anúncios, sem versão “Pro” e sem cadastro. As duas
   edições, com todos os recursos.
-- 🔒 **Privacidade: não depende de nada de fora do seu computador** — Funciona com a internet desligada. Sem
-  servidor, sem IA na nuvem, sem coleta de dados de uso, sem login: os documentos nunca saem do computador.
+- 🔒 **Privacidade: não precisa acessar nada fora do seu computador** — Funciona com a internet desligada. Sem
+  servidor, sem IA na nuvem, sem coleta de dados de uso, sem login: tudo é processado na sua própria máquina.
   Testado sem internet a cada mudança.
 - 🧩 **Instale só o que precisar** — Escolha a edição PADRÃO (~300 MB, roda em qualquer computador) ou a COMPLETA
   (IA de layout, ~1,2 GB). Os pacotes extras (mais idiomas do OCR, fórmulas) são opcionais e podem ser instalados
   a partir de um arquivo .zip em computadores sem internet.
 - 🖥️ **Instale em quantos computadores quiser** — Sem chave de licença, sem limite de máquinas, sem ativação. Em
   casa, no escritório, em todos os computadores da empresa — para uso pessoal ou profissional.
+- 🎛️ **Você no controle** — Comece no simples (arrastar, soltar, 4 botões grandes) e vá tão fundo quanto quiser:
+  modos Rápido, Equilibrado ou Máxima qualidade, motor, OCR, imagens, nomes dos arquivos, quanto do computador
+  usar… Toda configuração é opcional e fica guardada.
+- 🌍 **No seu idioma** — Interface em português, inglês e espanhol, com troca em Configurações. O OCR lê português
+  e inglês e reconhece sozinho o idioma da página; o **pacote opcional Idiomas do OCR** acrescenta espanhol,
+  francês, alemão, russo, chinês e árabe.
+- ⚡ **Lotes, todos de uma vez** — Solte dezenas de arquivos ou uma pasta inteira e converta tudo de uma vez,
+  poupando tempo: as páginas escaneadas são lidas em paralelo, um relatório do lote mostra o que deu certo, um lote
+  interrompido continua de onde parou e uma pasta monitorada converte sozinha os arquivos novos.
 - ⭐ **Recursos difíceis de achar em outros conversores**, por exemplo:
   - **Anonimização que confere a conta**: CPF, CNPJ (inclusive o novo, com letras), PIS e título de eleitor só são
     escondidos quando o dígito verificador bate, e um aviso mostra o que ainda pode identificar a pessoa.
@@ -861,9 +880,9 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 ## O conversor para documentos sigilosos
 
 O Markinho transforma contratos, processos, prontuários, folhas de pagamento e balanços em texto limpo
-(Markdown), que você salva, cola numa IA ou exporta para Word, PDF ou Excel. **Os documentos não saem do seu
-computador**: o programa funciona com a internet desligada, não coleta dados de uso e não depende de nenhuma
-empresa. Tem janela e linha de comando, em **português, inglês e espanhol**.
+(Markdown), que você salva, cola numa IA ou exporta para Word, PDF ou Excel. **Ele não precisa acessar nada
+fora do seu computador**: funciona com a internet desligada, não tem função de envio de documentos, não coleta
+dados de uso e não depende de nenhuma empresa. Tem janela e linha de comando, em **português, inglês e espanhol**.
 
 ### Onde ficam os seus documentos
 
@@ -871,11 +890,11 @@ Muitos conversores com IA mandam o arquivo para o servidor de outra empresa. Dep
 onde ele fica, quem lê, por quanto tempo é guardado nem se ele vai servir para treinar IA. Para quem lida com
 dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profissional, na LGPD e no GDPR.
 
-| | Documento sai do computador? | Precisa de placa de vídeo? | Janela fácil (sem programar)? | Anonimiza dados pessoais? |
+| | Precisa de internet para converter? | Precisa de placa de vídeo? | Janela fácil (sem programar)? | Anonimiza dados pessoais? |
 |---|:---:|:---:|:---:|:---:|
-| Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…) | **sim** — vai para a empresa | — | — | não |
-| Modelos de IA locais (olmOCR, Qwen-VL, GOT-OCR) | não | sim, potente | não | não |
-| Conversores com IA (Marker, MinerU) | não | melhor com | não | não |
+| Serviços na nuvem (Mistral OCR, GPT-4o, Gemini…) | **sim** — o arquivo vai para a empresa | — | — | não |
+| Modelos de IA locais (olmOCR, Qwen-VL, GOT-OCR) | só para baixar os modelos | sim, potente | não | não |
+| Conversores com IA (Marker, MinerU) | só para baixar os modelos | melhor com | não | não |
 | **Markinho** | **não** (testado) | **não** | **sim** | **sim** (CPF, CNPJ, nomes, PJe/SEI) |
 
 ### Como o sigilo é testado
@@ -916,8 +935,8 @@ conversão mais lenta.
 
 Os primeiros colocados do ranking oficial (72% a 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker,
 MinerU, Mistral OCR…) usam modelos grandes de IA que precisam de **placa de vídeo** ou **mandam o documento para
-um serviço na nuvem**. O Markinho roda em processador comum, sem internet e sem enviar o
-documento. Em **não perder texto** ele empata com os melhores; onde mais perde é em fórmulas e tabelas
+um serviço na nuvem**. O Markinho roda em processador comum, sem internet e sem depender
+de serviço on-line. Em **não perder texto** ele empata com os melhores; onde mais perde é em fórmulas e tabelas
 complicadas, que contratos, processos e relatórios quase não têm.
 
 O Markinho junta num só programa ideias do [markitdown](https://github.com/microsoft/markitdown), do
@@ -1310,7 +1329,9 @@ instalada já ensina o assistente a usar o `--json`. Ideia inspirada no
 ## Assistentes de IA (servidor MCP local)
 
 Claude Desktop, Cursor, VS Code e outros assistentes compatíveis com **MCP** podem usar o
-Markinho para ler seus documentos, sem nada sair do computador:
+Markinho para ler seus documentos. A conversão é feita no seu computador; o que o assistente lê depois segue as
+regras dele (um assistente on-line manda para a empresa dele — para documentos sigilosos, anonimize antes ou use um
+assistente local):
 
 1. No Markinho, abra **Assistentes IA**, adicione as **pastas autorizadas** e, se quiser,
    permita que o assistente salve arquivos nelas.
@@ -1610,8 +1631,9 @@ plural, erros de digitação). Para que variações virem o mesmo marcador, use 
 
 ## Privacidade
 
-Tudo roda no seu computador: nenhum documento, texto ou nome de arquivo vai para a internet, e não
-há telemetria. O **relatório de erro** (Ajuda > Gerar relatório de erro…) junta a versão, dados
+O Markinho funciona sem internet: a conversão é feita no seu computador, o programa não tem função de envio de
+documentos, textos ou nomes de arquivos, e não há telemetria. O que acontece com os arquivos depois de salvos
+(pastas sincronizadas com a nuvem, backup, e-mail) depende do seu computador e de outros programas. O **relatório de erro** (Ajuda > Gerar relatório de erro…) junta a versão, dados
 básicos do sistema (sistema operacional, processador, memória, idioma, tela), as configurações
 sem pastas e, para cada erro, o nome/tipo/tamanho do arquivo, a mensagem, os detalhes técnicos e a
 configuração usada — **nunca o conteúdo dos documentos** nem o nome do usuário. Ele só fica na

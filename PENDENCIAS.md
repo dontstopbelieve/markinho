@@ -261,6 +261,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
       (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
 
+- [x] **Textos de privacidade com cautela jurídica** (05/12/2026): em vez de “nada sai do computador”, os textos
+      públicos dizem “não precisa acessar nada fora do computador” / “funciona sem internet” / “não tem função de
+      envio de documentos”; privacidade e termos de uso explicam o que fica fora do controle do Markinho (pastas
+      sincronizadas com a nuvem, backup, antivírus, e-mail, IA on-line). Selo da janela: “Funciona sem internet”.
+      Vitrine ganhou “Você no controle”, “No seu idioma” e “Lotes, todos de uma vez”.
 - [x] **Vitrine feita** (04/12/2026): README em inglês com aviso e versão em português abaixo; animações e telas
       reais en/pt/es (`packaging/vitrine/`: amostra*.py, telas.py, gif.py); `docs/img/social_preview.png`; site
       estático en/pt/es em `docs/` gerado por `packaging/vitrine/site.py` (rode de novo após mudar textos).

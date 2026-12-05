@@ -3,7 +3,7 @@
 """Modos Simples e Completo (como a calculadora do Windows) e o visual comum dos dois.
 
 - ``ModeHeader``: faixa do alto com o nome, a troca **Simples | Completo** (sempre à vista, Ctrl+1/Ctrl+2),
-  o menu Ajuda (no Simples, que não tem barra de menus) e o selo “nada sai do seu computador”.
+  o menu Ajuda (no Simples, que não tem barra de menus) e o selo “funciona sem internet”.
 - ``SimpleView``: o modo Simples — soltar/escolher arquivos (a conversão começa sozinha), depois o texto
   formatado com 4 ações grandes (Salvar, Copiar, Copiar para IA, Exportar) e avisos que levam ao Completo.
   A lista de arquivos é a mesma do Completo (o widget é emprestado), então nada se perde ao trocar.
@@ -143,15 +143,15 @@ class ModeHeader(QWidget):
         lay.addWidget(self.help_btn)
         from . import icons
 
-        tip = tr("Toda a conversão, o OCR, a anonimização e a exportação acontecem aqui, no "
-                 "seu computador. O Markinho não envia documentos, textos nem nomes de "
-                 "arquivos para a internet. Detalhes em Ajuda > Privacidade.")
+        tip = tr("Toda a conversão, o OCR, a anonimização e a exportação são feitos aqui, no "
+                 "seu computador, sem precisar acessar a internet. Detalhes em Ajuda > "
+                 "Privacidade.")
         seal = QHBoxLayout()                    # o selo: cadeado + frase, um só na janela
         seal.setSpacing(6)
         lock_icon = QLabel()
         lock_icon.setPixmap(icons.pixmap("lock", 16, icons.semantic("ok")))
         lock_icon.setToolTip(tip)
-        lock = QLabel(tr("Nada sai do seu computador"))
+        lock = QLabel(tr("Funciona sem internet"))
         lock.setObjectName("lockLabel")
         lock.setToolTip(tip)
         seal.addWidget(lock_icon)

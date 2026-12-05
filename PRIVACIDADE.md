@@ -1,10 +1,10 @@
 # Privacidade e relatório de erro
 
-## Seus documentos não saem do computador
+## Funciona sem acessar nada fora do seu computador
 
-O Markinho converte tudo **no seu computador**. Ele não envia documentos, textos, imagens nem
-nomes de arquivos para a internet, não tem telemetria (não “conta” o que você faz) e não procura
-atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
+O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
+tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
+(não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
 de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
@@ -26,6 +26,10 @@ de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
   computador. Quando **você** cola esse texto ou usa a skill num assistente on-line (ChatGPT,
   Claude.ai, Gemini…), o conteúdo passa a ir para esse serviço, conforme as regras dele. Para
   documentos sigilosos, anonimize antes ou use um assistente que rode no seu computador.
+- **O que fica fora do controle do Markinho:** o que acontece com os arquivos depois de salvos depende
+  do seu computador e de outros programas — por exemplo, pastas sincronizadas com a nuvem (OneDrive,
+  Google Drive, iCloud, Dropbox), backup, antivírus ou um e-mail que você mande. Para documentos
+  sigilosos, salve o resultado numa pasta que não seja sincronizada.
 - Para **retomar lotes interrompidos**, o Markinho grava, na pasta interna dele (não na sua pasta), um
   registro com impressões digitais (SHA-256) dos arquivos e das configurações — sem o nome nem o caminho
   dos arquivos originais e sem o texto dos erros. **Quando o lote termina, o registro é apagado.** A fila que faltava converter fica
