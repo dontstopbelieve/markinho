@@ -88,6 +88,8 @@ What it does:
 - Anonymization: replaces names, IDs, e-mails, phones with [NAME 1], [CPF 1]… and warns what still identifies someone
 - Side-by-side view with the original PDF to check the result
 - Chunks for RAG (JSON/JSONL), a local MCP server limited to folders you allow, --json CLI output
+- Prompt-injection warning without AI: looks for hidden text (white/tiny letters, hidden slides…) that talks to
+  the AI, shows the passage and lets you keep or remove it. Not a guarantee – it misses things and can raise false alarms
 - UI in English, Portuguese and Spanish; AGPL-3.0
 
 There's a test that runs the whole conversion with the network blocked on every change.
@@ -111,8 +113,9 @@ Would love to hear which documents break it.
 ```
 For people feeding documents to local models: Markinho converts PDF/Office/scans to token-friendly
 Markdown on CPU, can anonymize personal data before it reaches any model, outputs RAG chunks
-(JSON/JSONL) and has a local MCP server restricted to folders you authorize. Optional image
-descriptions use Ollama only. https://github.com/dontstopbelieve/markinho
+(JSON/JSONL) and has a local MCP server restricted to folders you authorize. It also warns when a
+document hides text meant to give orders to the AI (prompt injection) and lets you decide what to do — it
+does not catch everything. Optional image descriptions use Ollama only. https://github.com/dontstopbelieve/markinho
 ```
 
 **r/selfhosted** e **r/opensource** — título: `Markinho: open-source document-to-Markdown converter that works offline (desktop app)`
@@ -123,6 +126,8 @@ descriptions use Ollama only. https://github.com/dontstopbelieve/markinho
 Projeto pessoal, gratuito e de código aberto: o Markinho converte PDF, Word, Excel, PowerPoint e
 páginas escaneadas em texto limpo (Markdown), tudo no seu computador. Tem OCR, tabelas para Excel,
 fórmulas em LaTeX e anonimização (CPF, CNPJ com dígito verificador, nomes, e-mails…) pensando na LGPD.
+Também avisa quando o documento esconde texto para dar ordens à IA (prompt injection): mostra o trecho e
+você decide se mantém ou tira — não pega tudo e pode dar alarme falso.
 Lê bem documentos do PJe e do SEI. Interface em português. Sem versão paga, sem
 limite de computadores e sem chave de licença.
 https://dontstopbelieve.github.io/markinho/pt/
@@ -150,6 +155,7 @@ conteúdo para o ChatGPT ou o Claude depois de esconder CPF, nomes e endereços,
 ✔ Lotes: dezenas de arquivos ou uma pasta inteira, todos de uma vez
 ✔ Recursos difíceis de achar: anonimização que confere o dígito do CPF/CNPJ, fórmulas sem IA,
   PDF original rolando junto com o texto, limpeza de PDFs do PJe/SEI e Word no padrão ABNT
+✔ Aviso de ordens escondidas para a IA: mostra o trecho suspeito e você decide (não pega tudo)
 ✔ Windows, macOS e Linux, em português, inglês e espanhol
 Baixe em: https://dontstopbelieve.github.io/markinho/pt/
 #LGPD #privacidade #InteligenciaArtificial #produtividade #codigoaberto

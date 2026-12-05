@@ -71,6 +71,10 @@
   - **Right-click "Convert to Markdown here"** on Windows, without opening the window.
   - **Tables only → Excel** with real numbers (ready to sum) and merged cells.
   - **Local MCP server that only sees the folders you allow**, and **export as a skill** for Claude Code.
+  - **Warns about hidden orders for AI** (prompt injection): it looks for text hidden in the original (white
+    letters, tiny print, hidden slides…) that tries to give orders to the AI. When it finds something, it stops
+    and shows the passage highlighted in the text, with its page: you ignore each alert, remove the passages or
+    keep everything. It does not catch every attempt and may raise false alarms — you decide.
   - **Can clean court and government PDFs**, if you want (the PJe/SEI electronic-signature strip and verification codes) and exports
     to a Word file in the Brazilian ABNT standard.
 - 📄 **90 file types** — PDF (digital and scanned), Word, Excel, PowerPoint, legacy .doc/.xls/.ppt, LibreOffice,
@@ -955,6 +959,10 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
   - **Botão direito “Converter para Markdown aqui”** no Windows, sem abrir a janela.
   - **Só as tabelas → Excel**, com números de verdade (dá para somar) e células mescladas.
   - **Servidor MCP local que só enxerga as pastas que você autorizar** e **exportação como skill** para o Claude Code.
+  - **Avisa sobre ordens escondidas para a IA** (prompt injection): procura no original texto escondido (letra
+    branca, letra minúscula, slide oculto…) que tenta dar ordens à IA. Quando acha, para e mostra o trecho marcado
+    no texto, com a página: você ignora cada alerta, tira os trechos ou mantém tudo. Não pega todas as tentativas
+    e pode dar alarme falso — quem decide é você.
   - **Limpa PDFs do PJe e do SEI**, se você quiser (faixa de assinatura eletrônica e códigos de verificação) e exporta para Word no
     **padrão ABNT**.
 - 📄 **90 tipos de arquivo** — PDF (digital e escaneado), Word, Excel, PowerPoint, .doc/.xls/.ppt antigos,

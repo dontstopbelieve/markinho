@@ -110,6 +110,9 @@ HOME = {
              "JSON output for agents."),
             ("Simple or Full", "Simple mode: drag, drop and four big buttons. Full mode: every engine and option. "
              "Right-click “Convert to Markdown here” on Windows."),
+            ("Hidden orders for AI", "Looks for hidden text that tries to give orders to the AI (white or tiny "
+             "letters, hidden slides…), shows the passage marked in the text and lets you decide. It does not "
+             "catch everything and may raise false alarms."),
         ],
         "compare_h": "Where do your documents go?",
         "compare_cols": ["", "Needs internet?", "Needs a GPU?", "Easy window?", "Anonymizes?"],
@@ -195,6 +198,9 @@ HOME = {
              "local e resposta em JSON para agentes."),
             ("Simples ou Completo", "Modo Simples: arrastar e quatro botões grandes. Completo: todos os motores e "
              "opções. Botão direito “Converter para Markdown aqui” no Windows."),
+            ("Ordens escondidas para a IA", "Procura texto escondido que tenta dar ordens à IA (letra branca ou "
+             "minúscula, slide oculto…), mostra o trecho marcado no texto e deixa você decidir. Não pega tudo e "
+             "pode dar alarme falso."),
         ],
         "compare_h": "Para onde vão os seus documentos?",
         "compare_cols": ["", "Precisa de internet?", "Precisa de placa de vídeo?", "Janela fácil?", "Anonimiza?"],
@@ -287,6 +293,9 @@ HOME = {
              "local y salida JSON para agentes."),
             ("Simple o Completo", "Modo Simple: arrastrar y cuatro botones grandes. Completo: todos los motores y "
              "opciones. Clic derecho “Convertir a Markdown aquí” en Windows."),
+            ("Órdenes ocultas para la IA", "Busca texto oculto que intenta dar órdenes a la IA (letra blanca o "
+             "diminuta, diapositiva oculta…), muestra el fragmento marcado en el texto y le deja decidir. No lo "
+             "detecta todo y puede dar falsas alarmas."),
         ],
         "compare_h": "¿Adónde van sus documentos?",
         "compare_cols": ["", "¿Necesita internet?", "¿Necesita GPU?", "¿Ventana fácil?", "¿Anonimiza?"],
@@ -655,7 +664,7 @@ def home_page(lang: str) -> str:
 </div></section>
 <section id="features"><div class="wrap">
 <h2>{e(h['features_h'])}</h2>
-<div class="grid4">{''.join(f'<div class="feat"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['features'])}</div>
+<div class="grid3 feats">{''.join(f'<div class="feat"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['features'])}</div>
 <div class="pair">{img(lang, 'lado_a_lado', h['features'][5][0])}{img(lang, 'anonimizado', h['features'][4][0])}</div>
 </div></section>
 <section class="band"><div class="wrap">
@@ -730,6 +739,7 @@ padding:14px 26px;border-radius:10px;border:2px solid var(--brand)}
 section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0 20px}
 .grid3,.grid4{display:grid;gap:18px}.grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .grid4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.feats{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .card,.feat,.topic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .card h3,.feat h3{margin:0 0 6px;font-size:18px}.card h3:before{content:"✓ ";color:var(--ok)}.feat p,.card p{margin:0;color:var(--muted)}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:26px}
