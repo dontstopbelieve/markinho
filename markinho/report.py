@@ -12,6 +12,7 @@ from pathlib import Path
 
 COLUMNS = [("arquivo", tr("Arquivo")), ("pasta", tr("Pasta")), ("situacao", tr("Situação")), ("motor", tr("Motor")),
            ("caracteres", tr("Caracteres")), ("imagens", tr("Imagens")), ("segundos", tr("Segundos")),
+           ("paginas", tr("Páginas")), ("velocidade", tr("Páginas por segundo")),
            ("cobertura", tr("Cobertura do texto (%)")), ("revisar", tr("Páginas a revisar")), ("avisos", tr("Avisos")), ("erro", tr("Erro"))]
 # situação de cada linha: o código fica em "estado" (não depende do idioma); "situacao" é o texto visível
 STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": tr("Erro"),
@@ -21,7 +22,7 @@ STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": 
 def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
     p = Path(path)
     r = {"arquivo": p.name, "pasta": str(p.parent), "situacao": "", "motor": "", "caracteres": "",
-         "imagens": "", "segundos": "", "cobertura": "", "revisar": "", "avisos": "", "erro": error}
+         "imagens": "", "segundos": "", "paginas": "", "velocidade": "", "cobertura": "", "revisar": "", "avisos": "", "erro": error}
     if error:
         r["estado"] = "erro"
     elif result is not None:
@@ -31,6 +32,10 @@ def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
         r.update(estado="aviso" if warn else "ok", motor=result.converter,
                  caracteres=len(result.markdown), imagens=len(result.assets), segundos=f"{result.seconds:.2f}",
                  revisar=", ".join(map(str, result.review_pages)), avisos=" | ".join(result.warnings))
+        pages = page_count(result)
+        if pages:
+            r["paginas"] = pages
+            r["velocidade"] = decimal(speed(pages, result.seconds) or 0)
         cov = getattr(result, "coverage", None)
         if cov is not None:
             from .coverage import percent_text
@@ -40,6 +45,44 @@ def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
         r["estado"] = "fila" if queued else "convertendo"
     r["situacao"] = STATES[r["estado"]]
     return r
+
+
+def page_count(result) -> int | None:
+    """Páginas (ou slides) convertidas: pelas marcas de página do motor; senão, pelo arquivo original.
+    Planilhas, Word e HTML não têm páginas fixas: devolve None (a velocidade não se aplica)."""
+    starts = getattr(result, "page_starts", None) or []
+    if starts:
+        return len({p for p, _ in starts})
+    meta = getattr(result, "metadata", None) or {}
+    n = meta.get("pages") or meta.get("slides")
+    return int(n) if isinstance(n, int) and n > 0 else None
+
+
+def speed(pages: int | None, seconds: float) -> float | None:
+    """Páginas por segundo (None sem páginas ou sem tempo medido)."""
+    if not pages or seconds <= 0:
+        return None
+    return pages / seconds
+
+
+def decimal(x: float, places: int = 1) -> str:
+    """Número com a vírgula do idioma: 2,5 (português, espanhol) ou 2.5 (inglês)."""
+    s = f"{x:.{places}f}"
+    return s if language() == "en" else s.replace(".", ",")
+
+
+def speed_text(pages: int | None, seconds: float) -> str:
+    """“12 página(s) em 6,1 s (2,0 páginas/s)”; vazio quando não se aplica."""
+    v = speed(pages, seconds)
+    if v is None:
+        return ""
+    return tr("{0} página(s) em {1} s ({2} páginas/s)").format(pages, decimal(seconds), decimal(v))
+
+
+def batch_speed_text(results, seconds: float) -> str:
+    """Velocidade do lote: soma das páginas ÷ tempo de relógio do lote (conversões em paralelo contam uma vez)."""
+    pages = sum(page_count(r) or 0 for r in results)
+    return speed_text(pages, seconds)
 
 
 def summary(rows: list[dict]) -> str:

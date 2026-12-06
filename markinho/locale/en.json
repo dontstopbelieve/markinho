@@ -1394,5 +1394,8 @@
 "lista_padrao.txt": "standard_list.txt",
 "não foi encontrado ou não pôde ser aberto": "it was not found or could not be opened",
 "{0} termo(s) novo(s) entraram na lista padrão (a versão anterior ficou em “{1}”).\n\nLimpar a caixa? Os termos agora vêm do arquivo.": "{0} new term(s) were added to the standard list (the previous version was kept in “{1}”).\n\nClear the box? The terms now come from the file.",
-"Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Last folders used (open, save, export, compare, right-click…) and the output folder"
+"Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Last folders used (open, save, export, compare, right-click…) and the output folder",
+"Páginas": "Pages",
+"Páginas por segundo": "Pages per second",
+"{0} página(s) em {1} s ({2} páginas/s)": "{0} page(s) in {1} s ({2} pages/s)"
 }

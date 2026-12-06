@@ -30,6 +30,7 @@ class JsonReport:
     def ok(self, source: str, res, output: Path | str | None = None, **extra: Any) -> dict[str, Any]:
         """Arquivo convertido. ``res`` é o ConversionResult; ``extra``: markdown, chunks, images, mapping…"""
         from .aitools import estimate_tokens
+        from .report import page_count, speed
 
         entry: dict[str, Any] = {
             "source": str(source), "status": "ok", "output": str(output) if output is not None else None,
@@ -39,6 +40,10 @@ class JsonReport:
             "warnings": list(res.warnings), "review_pages": sorted(set(res.review_pages)),
             "fixes": res.fix_report.total if res.fix_report is not None else 0,
         }
+        pages = page_count(res)
+        if pages:
+            entry["pages_converted"] = pages
+            entry["pages_per_second"] = round(speed(pages, res.seconds) or 0, 2)
         cov = getattr(res, "coverage", None)
         if cov is not None:
             entry["coverage"] = {"percent": cov.percent, "words": cov.words, "found": cov.found, "unit": cov.unit,

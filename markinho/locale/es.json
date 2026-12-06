@@ -1394,5 +1394,8 @@
 "lista_padrao.txt": "lista_estandar.txt",
 "não foi encontrado ou não pôde ser aberto": "no se encontró o no se pudo abrir",
 "{0} termo(s) novo(s) entraram na lista padrão (a versão anterior ficou em “{1}”).\n\nLimpar a caixa? Os termos agora vêm do arquivo.": "{0} término(s) nuevo(s) entraron en la lista estándar (la versión anterior quedó en “{1}”).\n\n¿Vaciar el cuadro? Los términos ahora vienen del archivo.",
-"Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Últimas carpetas usadas (abrir, guardar, exportar, comparar, clic derecho…) y la carpeta de salida"
+"Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Últimas carpetas usadas (abrir, guardar, exportar, comparar, clic derecho…) y la carpeta de salida",
+"Páginas": "Páginas",
+"Páginas por segundo": "Páginas por segundo",
+"{0} página(s) em {1} s ({2} páginas/s)": "{0} página(s) en {1} s ({2} páginas/s)"
 }

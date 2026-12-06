@@ -3007,6 +3007,11 @@ class MainWindow(QMainWindow):
                          else _ic.icon("circle-check", _ic.semantic("ok")))
             secs = f"{e.result.seconds:.2f}".replace(".", ",")
             tip = tr("{0}\n\n{1} • {2} caracteres • {3} s").format(e.path, e.result.converter, num_br(len(e.text)), secs)
+            from .report import page_count, speed_text
+
+            spd = speed_text(page_count(e.result), e.result.seconds)
+            if spd:
+                tip += "\n" + spd
             if rep is not None:
                 tip += tr('\n{0} correção(ões) de caracteres').format(rep.total)
                 if warn:
@@ -3044,6 +3049,9 @@ class MainWindow(QMainWindow):
         self._tasks.pop(path, None)
         e = self.entries[path]
         e.result, e.error, e.busy, e.edited, e.text = result, "", False, False, result.markdown
+        if not hasattr(self, "_batch_results"):
+            self._batch_results = []
+        self._batch_results.append(result)       # velocidade do lote (páginas por segundo)
         e.progress = None
         e.partial = None
         from .support import count_conversion
@@ -3155,9 +3163,16 @@ class MainWindow(QMainWindow):
             due, self._support_due = self._support_due, None
             QTimer.singleShot(1200, self, lambda: self.support(due))
         if pending:
+            if not getattr(self, "_batch_running", False):
+                import time
+
+                self._batch_t0 = time.monotonic()
+                self._batch_results = []
+                self._batch_speed = ""
             self._batch_running = True
         elif getattr(self, "_batch_running", False):
             self._batch_running = False
+            self._batch_speed = self._speed_of_batch()
             QTimer.singleShot(300, self, self._batch_finished)
         if pending:
             self.progress.setVisible(True)
@@ -3181,9 +3196,25 @@ class MainWindow(QMainWindow):
                        if e.result and e.result.anon_report)
             if any(e.result and e.result.anon_report is not None for e in self.entries.values()):
                 msg += (tr(' • anonimizado: {0} dado(s) trocado(s) — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)').format(anon))
+            if getattr(self, "_batch_speed", ""):
+                msg += " • " + self._batch_speed
             if total == 1 and getattr(self, "_sample_key", None) in self.entries and not errors:
                 msg += " • " + self._sample_hint()      # só o exemplo aberto: a dica continua à vista
             self.statusBar().showMessage(msg if total else tr("Pronto"))
+
+    def _speed_of_batch(self) -> str:
+        """“12 página(s) em 6,1 s (2,0 páginas/s)” do lote que acabou: páginas ÷ tempo de relógio (em paralelo
+        conta uma vez). Vazio se não houve páginas (Word, planilha…) ou se não deu para medir."""
+        import time
+
+        from .report import batch_speed_text
+
+        t0 = getattr(self, "_batch_t0", None)
+        results = getattr(self, "_batch_results", [])
+        self._batch_results = []
+        if t0 is None or not results:
+            return ""
+        return batch_speed_text(results, time.monotonic() - t0)
 
     def _batch_finished(self) -> None:
         """Lote terminou: se algum arquivo espera a decisão do alerta de IA, mostra quem ficou pronto e quem

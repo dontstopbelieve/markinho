@@ -208,6 +208,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Feito em 06/12/2026
 
+- [x] **Velocidade da conversão** (06/12/2026, ideia da análise dos concorrentes): páginas por segundo no fim do
+      lote (páginas ÷ tempo de relógio; em paralelo conta uma vez), na dica de cada arquivo da fila, no terminal,
+      no `--json` (`pages_converted`, `pages_per_second`) e no relatório do lote (colunas Páginas e Páginas por
+      segundo). Word/planilha/HTML não têm página fixa: não mostra. `report.page_count/speed_text`; `tests/test_velocidade.py`.
 - [x] **Ajuda › Esquecer pastas e listas guardadas…** (`gui.forget_remembered`): apaga `dir/*`, `last_dir`,
       `out_dir` e, se a pessoa marcar, `anon/words` e `anon/list_file` (o .txt não é apagado). O Markinho nunca
       guardou lista de arquivos recentes nem nomes de documentos (conferido em 06/12/2026).
@@ -297,6 +301,24 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       5. **Nunca só a cor**: ícone/texto junto (alertas e avisos já têm texto); paletas para daltonismo só se faltar.
       Divulgar como “tem opções de acessibilidade”, nunca “é acessível” sem confirmação de quem usa leitor de tela.
       Traduções en/es, guia ×3 e testes.
+- [ ] **Depois da 1ª versão — ideias da análise dos concorrentes (06/12/2026)**, nesta ordem (custo em trabalho;
+      nenhum custa dinheiro). Referência medida/publicada: Marker 2 só processador 24 pág/s com 44%; Docling ~50%;
+      LiteParse 1.700 pág/s com ~22%; líderes 76–86% com placa de vídeo. Markinho PADRÃO 53%, ~2 pág/s.
+      1. **Posição de cada trecho** (só com o que temos, ~1–2 dias): página + caixa de cada bloco no JSON para IA
+         (chunker) e no MCP/docnav, para a IA citar “pág. 3, 2º parágrafo”. O motor do PDF já tem a posição das palavras.
+      2. **Página difícil vai para o motor pesado** (COMPLETA, ~2–3 dias + benchmark): converte rápido e manda ao
+         Docling só as páginas com cobertura baixa, tabela ou escaneadas (usa `review_pages`/cobertura). Medir no olmOCR-bench.
+      3. **Pacote “Leitura por IA”** (agregar, junto com o 2): Granite-Docling 258M (IBM, Apache 2.0; o Docling já
+         sabe usar) só nas páginas difíceis. Pacote de ~0,5–1 GB nas Releases, com SHA-256; só COMPLETA (na PADRÃO
+         traria o PyTorch). **Antes**: conferir licença da árvore e medir s/página num PC comum. PaddleOCR-VL
+         (Apache) descartado: traz outro motor de IA (PaddlePaddle).
+      4. **Modelos de extração para documentos padronizados** (só com o que temos, ~1–2 semanas): marcar uma vez
+         “Processo nº:”, “Valor:”… e tirar os campos de todos os documentos iguais para planilha; sem IA quando o
+         documento é sempre igual, Ollama opcional para os diferentes. Junta com a lista padrão da anonimização.
+         A parte difícil é a janela para montar o modelo de forma simples.
+      5. **Transcrição de áudio/vídeo** (item próprio logo abaixo).
+      6. **DocLang** (formato “para IA” de IBM/ABBYY/Linux Foundation, 2026): só acompanhar; exportar se pegar.
+      Fora: OCRia-nano (licença com restrição comercial), gráficos → tabela (IA grande), LiteParse (lê pior).
 - [ ] **Depois da 1ª versão — Áudio e vídeo → Markdown (pacote extra “Transcrição”)** (o dono achou que tem a ver,
       06/12/2026). Gravação também é documento: reunião, audiência, aula, entrevista, mensagem de voz → Markdown com
       marcas de tempo (`**[04:32]**`), títulos a cada trecho (Sumário), pronto para anonimizar/dividir/Para IA.

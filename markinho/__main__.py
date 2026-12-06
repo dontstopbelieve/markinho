@@ -560,6 +560,10 @@ def cli(argv: list[str]) -> int:
                     print(tr("tabela de correspondência: {0} (guarde em local seguro, separada do documento)")
                           .format(table), file=sys.stderr)
             extra = tr(', {0} imagem(ns)').format(n) if n else ""
+            from .report import page_count, speed_text
+
+            spd = speed_text(page_count(res), res.seconds)
+            extra += f", {spd}" if spd else ""
             print(f"{f} -> {target} ({res.converter}{extra})", file=sys.stderr)
             if report is not None:
                 report.ok(f, res, target, images=n or None, mapping=str(table) if table else None)
