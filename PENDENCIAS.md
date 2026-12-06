@@ -265,6 +265,25 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
+- [ ] **Depois da 1ª versão — Pandoc como pacote extra “Exportação extra”** (aprovado pelo dono em 06/12/2026;
+      não fazer antes da 1ª versão, para não refazer o teste no Windows). Tira ~150 MB da PADRÃO; não melhora a
+      qualidade do PDF → Markdown (isso é do motor próprio). **Sem o pacote continuam:** exportar Word (inclusive
+      ABNT), PDF, HTML, TXT, Excel/CSV das tabelas e pedaços para RAG; ler PDF, Office (novo e antigo),
+      LibreOffice (.odt/.ods/.odp, pelo AnyDoc), RTF, EPUB, HTML, imagens, CSV/JSON/XML/ZIP. **Passam ao pacote:**
+      exportar ODT, EPUB, LaTeX, RTF etc. (~13 formatos) e ler LaTeX, AsciiDoc, Org, MediaWiki, DocBook, Typst…
+      Planejado:
+      - Pacote no mesmo sistema dos outros (`packs.py`, .zip nas Releases conferido por SHA-256); no instalador do
+        Windows, mais uma caixinha (que baixa sozinha com barra de progresso, como hoje), **desmarcada** por padrão.
+        O programa acha o Pandoc pelo arquivo (`engines.bundled_pandoc`), sem reiniciar. Pandoc (GPL) segue
+        programa separado; licença no pacote.
+      - **O programa continua sem acessar a internet** (decisão mantida): formato que precisa do pacote → aviso
+        claro + botão “Baixar o pacote” que abre o **navegador no link direto do .zip** + “Instalar o pacote
+        baixado…” já na pasta Downloads. No Windows, também dá para rodar o instalador de novo e marcar o pacote.
+      - **Leitores próprios fáceis:** Jupyter (.ipynb: células Markdown + código) e talvez FB2 (XML de e-book).
+        LaTeX e o resto ficam no Pandoc (fazer bem seria muito trabalho).
+      - Sem o pacote, formatos de texto técnicos (.tex, .adoc, .org…) abrem como **texto puro** com aviso
+        (“para converter direito, instale o pacote Exportação extra”), em vez de recusar.
+      - Atualizar README, guia ×3, site e notas da versão com o que vem junto e o que é do pacote; testes.
 - [x] **Velocidade** (medição de 04/12/2026, 4 núcleos a 2,3 GHz): PDF digital
       0,06–0,36 s/pág (70% nas bibliotecas pdfminer/pdfplumber, só 3–4% no código do Markinho → fast-anything não
       ajuda). Feito: **OCR com várias páginas ao mesmo tempo** (`perf.py`, grupo único; só Tesseract 15,1 → 6,8 s
