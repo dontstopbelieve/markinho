@@ -58,7 +58,7 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       × 46%) e fórmulas (82% × 0%) — precisam de IA que lê a imagem. Próximo passo possível: medir o Docling
       com o pacote Fórmulas na categoria de fórmulas.
       **Medição completa de 04/12/2026 (PADRÃO): 47,4%** (base 99,5 · cabeçalhos 79,2 · letra miúda 74,0 ·
-      colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0, depois 44,8: ver abaixo). Ranking oficial: líderes 72–83% (Chandra,
+      colunas 59,0 · tabelas 46,3 · escaneados 21,5 · fórmulas 0, depois 44,8: ver abaixo). **Com as fórmulas: 53,0%** (média das 8 categorias; README e site usam esse número desde 06/12/2026). Ranking oficial: líderes 72–83% (Chandra,
       Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU, Mistral OCR), todos com placa de vídeo ou nuvem.
       **Pacote Fórmulas (COMPLETA, 04/12/2026)**, amostra de 45 PDFs: fórmulas de artigos **0% → 17,3%**, de
       escaneados antigos **0% → 30,7%**; ~50 s/página. A 1ª medição deu 0% por um defeito: o OCR punha

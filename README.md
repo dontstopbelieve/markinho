@@ -126,8 +126,11 @@ clients, patients or employees, that collides with professional secrecy, the LGP
 
 On the public [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) test (Allen AI), the
 STANDARD edition — which runs on any computer, without AI, at about 0.5 s per page of a digital PDF — scored
-**47.4%** (measured on 4 Dec 2026; it was 42.5% on 27 Nov, before the header, column and small-print
-improvements). The COMPLETE edition, with a layout AI running on your own computer, scored **53.5%**.
+**53.0%** (measured on 4 Dec 2026, with formulas read from the math fonts; it was 47.4% just before that and
+42.5% on 27 Nov, before the header, column and small-print improvements). The COMPLETE edition, with a layout AI
+running on your own computer, scored **53.5%** on 27 Nov — before the formula improvement and with a defect that
+has since been fixed; it has not been measured again, so its current score is unknown. Where it gets ahead is in
+the categories below (columns, tables, headers).
 
 | Test category | STANDARD | COMPLETE |
 |---|:---:|:---:|
@@ -1007,9 +1010,12 @@ dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profission
 ### Qualidade medida
 
 No teste público [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (Allen AI), a edição
-PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página de PDF digital, tirou **47,4%**
-(medido em 04/12/2026; era 42,5% em 27/11, antes das melhorias de cabeçalhos, colunas e letra miúda). A
-COMPLETA, com IA de layout rodando no próprio computador, tirou **53,5%**.
+PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página de PDF digital, tirou **53,0%**
+(medido em 04/12/2026, já com as fórmulas lidas pelas fontes de matemática; era 47,4% logo antes disso e 42,5%
+em 27/11, antes das melhorias de cabeçalhos, colunas e letra miúda). A COMPLETA, com IA de layout rodando no
+próprio computador, tirou **53,5%** em 27/11 — antes da melhoria das fórmulas e com um defeito já corrigido; ela
+não foi medida de novo, então a nota atual dela não é conhecida. Onde ela vai mais longe é nas categorias abaixo
+(colunas, tabelas, cabeçalhos).
 
 | Categoria do teste | PADRÃO | COMPLETA |
 |---|:---:|:---:|
