@@ -388,6 +388,23 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
   e, se marcado, `anon/words` e `anon/list_file`. O Markinho não guarda lista de arquivos recentes nem nomes de
   documentos (conferido); o arquivo .txt da lista padrão não é apagado (é do usuário).
 
+### 06/12/2026 — Leitor de PDF alternativo (PDFium) e leitura reaproveitada (`tests/test_pdfreader.py`)
+
+Experiência no ramo `experimento-pdfium`; o leitor padrão continua o pdfminer.
+- **Mesma porta**: `pdfreader.open_pdf` devolve páginas do pdfplumber; com `MARKINHO_PDF_READER=pdfium` as letras e
+  desenhos vêm do PDFium (o mesmo que já desenha as páginas). Se o PDFium não abrir o arquivo ou falhar numa
+  página, volta o pdfminer naquela página. Nada novo é instalado (pypdfium2 já vinha; licença BSD/Apache).
+- **Sem lixo disfarçado**: letra que o PDFium não sabe traduzir (`HasUnicodeMapError`) vira o que o pdfminer diria
+  (tabela da fonte ou “(cid:N)”), para a correção de caracteres continuar avisando que há caracteres perdidos.
+- **Memória e arquivo**: a leitura guardada é por tarefa (thread), só do último documento, com teto de letras; a
+  página desenhada compartilhada tem teto pela soma dos pixels das fotos (64 milhões). Tudo é solto ao fim de cada
+  conversão, também quando ela dá erro (`core.convert` → `forget` no `finally`): o arquivo não fica preso aberto.
+- **Alerta de IA**: o texto atrás de imagem usa a ordem de desenho do PDFium e confere a máscara da imagem no
+  dicionário do PDF (o PDFium não avisa); testes com imagem opaca e semitransparente nos dois leitores.
+- **Figuras**: desenhadas uma vez por página e recortadas; conferido pixel a pixel contra o jeito antigo.
+- **Medido**: leitor padrão com resultado idêntico letra por letra (35 documentos do acervo, mesmos avisos,
+  cobertura e alertas) e 809 testes passando com cada leitor.
+
 ## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
 
 Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,

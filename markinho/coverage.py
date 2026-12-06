@@ -91,12 +91,12 @@ def _zip_pages(path: Path, kind: str) -> list[str]:
 
 
 def _pdf_pages(path: Path) -> list[str]:
-    import pdfplumber
-
     from .core import check_cancel
 
     pages = []
-    with pdfplumber.open(str(path)) as pdf:
+    from .pdfreader import open_pdf
+
+    with open_pdf(path) as pdf:
         for i, page in enumerate(pdf.pages):
             if i >= MAX_PAGES:
                 break

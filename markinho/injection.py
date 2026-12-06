@@ -420,11 +420,11 @@ def _over(box, w) -> bool:
 
 def hidden_pdf(path: Path) -> list[tuple[int, str, str]]:
     """(página, trecho, como) do texto que quem lê o PDF não vê."""
-    import pdfplumber
-
     out: list[tuple[int, str, str]] = []
     drawn = _PageRender(path)
-    with pdfplumber.open(str(path)) as pdf:
+    from .pdfreader import open_pdf
+
+    with open_pdf(path) as pdf:
         for n, page in enumerate(pdf.pages[:MAX_PDF_PAGES], 1):
             try:
                 words = page.extract_words(extra_attrs=["size", "non_stroking_color"], keep_blank_chars=False)
@@ -487,6 +487,7 @@ class _PageRender:
 
     def __init__(self, path: Path):
         self.doc = None
+        self.path = path
         self.spent = 0.0
         try:
             import pypdfium2 as pdfium
@@ -494,6 +495,12 @@ class _PageRender:
             self.doc = pdfium.PdfDocument(str(path))
         except Exception:  # noqa: BLE001 - sem PDFium: só as regras
             self.doc = None
+
+    def _page(self, n: int):
+        """Página já aberta nesta conversão (a foto grande não é aberta de novo) ou a do documento próprio."""
+        from .pdfreader import shared_page
+
+        return shared_page(self.path, n) or self.doc[n - 1]
 
     def page(self, n: int, page, words) -> list[bool] | None:
         import time
@@ -506,7 +513,7 @@ class _PageRender:
             raw = page.page_obj
             mb, cb = raw.mediabox, raw.cropbox
             dx, dy = cb[0] - mb[0], mb[3] - cb[3]
-            img = self.doc[n - 1].render(scale=RENDER_SCALE, draw_annots=False).to_pil().convert("RGB")
+            img = self._page(n).render(scale=RENDER_SCALE, draw_annots=False).to_pil().convert("RGB")
         except Exception:  # noqa: BLE001
             return None
         finally:
@@ -540,9 +547,44 @@ def _opaque(img) -> bool:
 def _behind_images(page) -> list[str]:
     """Texto desenhado **antes** de uma imagem opaca que o cobre (na ordem do PDF, quem vem depois fica por
     cima). Imagem de página inteira não conta: é o padrão dos escaneados com OCR (texto embaixo da foto)."""
+    from .pdfreader import stream_items
+
+    seq = stream_items(page)
+    if seq is None:
+        seq = _layout_items(page)
+    area = max(page.width * page.height, 1.0)
+    # Longe das bordas: a caixa da imagem pode ser maior que o desenhado (recorte), e a legenda logo abaixo
+    # cairia dentro dela.  Item: (tipo, x0, y0, x1, y1, tamanho, texto, opaca)
+    covers = [(k, o, max(4.0, 0.08 * min(o[3] - o[1], o[4] - o[2]))) for k, o in enumerate(seq)
+              if o[0] == "i" and o[7] and (o[3] - o[1]) * (o[4] - o[2]) < 0.8 * area]
+    if not covers:
+        return []
+    runs: list[list[str]] = []
+    last = None
+    for k, o in enumerate(seq):
+        if o[0] != "c":
+            continue
+        _, x0, y0, x1, y1, size, text, _ = o
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        hid = any(j > k and im[1] + m <= cx <= im[3] - m and im[2] + m <= cy <= im[4] - m for j, im, m in covers)
+        if not hid:
+            last = None
+            continue
+        if last is None:
+            runs.append([])
+        elif x0 - last[3] > 0.25 * max(size, 1) or abs(y0 - last[2]) > 0.5 * max(size, 1):
+            runs[-1].append(" ")
+        runs[-1].append(text)
+        last = o
+    texts = [re.sub(r"\s+", " ", "".join(r)).strip() for r in runs]
+    return [t for t in texts if len(t) >= MIN_HIDDEN_CHARS]
+
+
+def _layout_items(page) -> list[tuple]:
+    """Letras e imagens na ordem do PDF pelo pdfminer (leitor de sempre)."""
     from pdfminer.layout import LTChar, LTContainer, LTImage
 
-    seq: list[tuple[str, Any]] = []
+    seq: list[tuple] = []
     stack = [iter(page.layout)]
     while stack:
         obj = next(stack[-1], None)
@@ -550,36 +592,12 @@ def _behind_images(page) -> list[str]:
             stack.pop()
             continue
         if isinstance(obj, LTChar):
-            seq.append(("c", obj))
+            seq.append(("c", obj.x0, obj.y0, obj.x1, obj.y1, obj.size, obj.get_text(), True))
         elif isinstance(obj, LTImage):
-            seq.append(("i", obj))
+            seq.append(("i", obj.x0, obj.y0, obj.x1, obj.y1, 0.0, "", _opaque(obj)))
         elif isinstance(obj, LTContainer) and len(stack) < 50:
             stack.append(iter(obj))
-    area = max(page.width * page.height, 1.0)
-    # Longe das bordas: a caixa da imagem pode ser maior que o desenhado (recorte), e a legenda logo abaixo
-    # cairia dentro dela.
-    covers = [(k, o, max(4.0, 0.08 * min(o.x1 - o.x0, o.y1 - o.y0))) for k, (t, o) in enumerate(seq)
-              if t == "i" and _opaque(o) and (o.x1 - o.x0) * (o.y1 - o.y0) < 0.8 * area]
-    if not covers:
-        return []
-    runs: list[list[str]] = []
-    last = None
-    for k, (t, o) in enumerate(seq):
-        if t != "c":
-            continue
-        cx, cy = (o.x0 + o.x1) / 2, (o.y0 + o.y1) / 2
-        hid = any(j > k and im.x0 + m <= cx <= im.x1 - m and im.y0 + m <= cy <= im.y1 - m for j, im, m in covers)
-        if not hid:
-            last = None
-            continue
-        if last is None:
-            runs.append([])
-        elif o.x0 - last.x1 > 0.25 * max(o.size, 1) or abs(o.y0 - last.y0) > 0.5 * max(o.size, 1):
-            runs[-1].append(" ")
-        runs[-1].append(o.get_text())
-        last = o
-    texts = [re.sub(r"\s+", " ", "".join(r)).strip() for r in runs]
-    return [t for t in texts if len(t) >= MIN_HIDDEN_CHARS]
+    return seq
 
 
 _W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

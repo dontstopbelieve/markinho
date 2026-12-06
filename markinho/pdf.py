@@ -963,8 +963,6 @@ def _is_stamp(text: str) -> bool:
 
 
 def _layout_pdf(path: Path) -> str:
-    import pdfplumber
-
     from .core import check_cancel, report_partial, report_progress, warn
     from .ocr import mean_confidence
 
@@ -982,7 +980,9 @@ def _layout_pdf(path: Path) -> str:
     empty_pages: list[int] = []
     stamps: set[int] = set()
     try:
-        pdf = pdfplumber.open(str(path))
+        from .pdfreader import open_pdf
+
+        pdf = open_pdf(path)
         pdf.pages  # noqa: B018  - força a leitura (PDFs com senha falham aqui)
     except Exception as exc:  # noqa: BLE001
         text = f"{type(exc).__name__} {exc!r} {exc.__context__!r} {exc.__cause__!r}".lower()
@@ -1065,6 +1065,7 @@ def _layout_pdf(path: Path) -> str:
                     blocks += found
                 blocks += segs
                 if want_images:
+                    rendered: dict = {}                   # página desenhada uma vez por resolução, recortada por figura
                     for im in page.images:
                         x0, top, x1, bottom = (max(0, im["x0"]), max(0, im["top"]), min(W, im["x1"]), min(H, im["bottom"]))
                         if (x1 - x0) < 40 or (bottom - top) < 40:
@@ -1072,8 +1073,8 @@ def _layout_pdf(path: Path) -> str:
                         try:
                             from .safety import safe_resolution
 
-                            pil = page.crop((x0, top, x1, bottom)).to_image(
-                                resolution=safe_resolution(x1 - x0, bottom - top, 150)).original
+                            pil = _crop_image(page, (x0, top, x1, bottom),
+                                              safe_resolution(x1 - x0, bottom - top, 150), rendered)
                         except Exception:  # noqa: BLE001
                             continue
                         ref = sink.add_pil(pil, tr('Imagem da página {0}').format(i + 1))
@@ -1329,3 +1330,17 @@ def convert_image(path: Path) -> str:
         text = blocks_to_markdown([(k, body)])
         parts += text or [tr("_Nenhum texto reconhecido na imagem._")]
     return "\n\n".join(parts)
+
+
+def _crop_image(page, bbox, resolution, rendered: dict):
+    """Figura recortada da página desenhada (igual a ``page.crop(bbox).to_image(resolution)``, pixel por pixel),
+    mas a página é desenhada uma vez só por resolução: o pdfplumber abria o PDF e desenhava a página inteira de
+    novo para cada figura."""
+    from pdfplumber.display import PageImage
+
+    full = rendered.get(resolution)
+    if full is None:
+        from .pdfreader import render_page
+
+        full = rendered[resolution] = render_page(page, resolution)
+    return PageImage(page.crop(bbox), original=full, resolution=resolution).original
