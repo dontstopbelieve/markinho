@@ -145,8 +145,8 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       (73 commits); e-mail de autor é o “noreply” do GitHub; `pip-audit` sem falhas conhecidas nas três
       edições e nas ferramentas de desenvolvimento. Nome real trocado por fictício num teste.
 - [x] **Histórico recomeçado** (16/11/2026): um único commit inicial; o histórico antigo (com rascunhos
-      de ícone e um nome de usuário de teste) foi guardado pelo dono fora do GitHub
-      (`markinho-historico-ate-2026-11-16.bundle`). Execuções antigas do GitHub Actions apagadas
+      de ícone e um nome de usuário de teste) foi apagado de vez a pedido do dono (06/12/2026), junto com
+      todo resto do nome antigo do projeto. Execuções antigas do GitHub Actions apagadas
       pelo dono (16/11/2026).
 - [x] **Aviso de contribuições** (26/11/2026): CONTRIBUTING.md, modelo de pull request com aviso,
       modelos de issue (problema e sugestão) e link para relato privado de segurança.

@@ -223,8 +223,8 @@ inteiro** (76 commits, ramo `main`, tag `pacotes-1`), não só nos arquivos atua
   `.env`, pastas de editor ou bancos de dados rastreados; maior arquivo: `tests/fixtures/slides.ppt` (633 KB,
   de propósito); relato privado de falhas ligado.
 - **Não conferido:** as medições do README (olmOCR-bench) refeitas a partir de uma cópia limpa; as configurações
-  do GitHub que só o dono vê. O histórico anterior a 16/11/2026 fica só no arquivo local
-  `markinho-historico-ate-2026-11-16.bundle`, que **não** está no GitHub (manter privado).
+  do GitHub que só o dono vê. O histórico anterior a 16/11/2026 foi apagado de vez a pedido do dono
+  (06/12/2026); não existe cópia.
 - **Opcional:** os alertas do Dependabot (avisos de biblioteca vulnerável, sem abrir pedidos de código) estão
   desligados; ligar em Settings › Code security não custa nada.
 
