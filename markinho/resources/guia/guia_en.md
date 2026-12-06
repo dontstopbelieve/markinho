@@ -29,6 +29,10 @@ The simplest way, in three steps (the bar at the top of the window shows which s
 **Example:** drag `contract.pdf` onto the window → wait for the ✔ in the list → click **Copy** → paste it
 into the AI or an e-mail.
 
+**Want to try it first, without using a document of your own?** On the start screen, click **Try it with a
+sample**: Markinho opens and converts a fictitious agreement (with an ID number, e-mail, phone and a table, all
+made up). You can check the result, copy it, save it and try anonymization freely.
+
 **Simple mode and Full mode** (buttons at the top right): **Simple** shows only the essentials, great for
 beginners. **Full** shows the file list, the settings and all the tools. You can switch at any time
 (shortcuts **Ctrl+1** and **Ctrl+2**).

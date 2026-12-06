@@ -206,6 +206,15 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       EPUB, expressões regulares lentas), HTML exportado com `<script>`, cadeia de suprimentos do
       GitHub Actions. É a operação mais cara: muitos agentes.
 
+## Feito em 06/12/2026
+
+- [x] **“Experimente com um exemplo”** na tela inicial (Simples e Completo): abre e converte um contrato fictício
+      (`markinho/resources/exemplos/exemplo_{pt,en,es}.pdf`, gerados por `packaging/vitrine/amostra*.py`; CPF,
+      e-mail, telefone e tabela inventados; sem alerta de IA). A cópia vai para a pasta temporária
+      (`gui.sample_copy`), porque a pasta do programa pode ser só leitura; abrir de novo não duplica. A dica na
+      barra de status fala só dos botões que existem em cada modo. Testes em `tests/test_exemplo.py`; guia ×3 e
+      README atualizados. Entrada antiga e curta de “Acessibilidade” juntada à de “Aparência e acessibilidade”.
+
 ## Feito em 05/12/2026
 
 - [x] **Nota de cobertura do texto** (`coverage.py`): quanto das palavras do original chegou ao Markdown, com a lista
@@ -403,7 +412,6 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       com uma réplica do arquivo (nunca o documento real de terceiros).
 - [ ] **README**: casos de uso (advocacia/PJe + anonimização, pesquisa + RAG, Obsidian, IA/JSONL),
       screenshots e GIFs (depois do ícone).
-- [ ] **Acessibilidade**: contraste, navegação por teclado, leitor de tela, fonte ampliada.
 - [ ] **Assinatura digital gratuita** para código aberto (ex.: SignPath Foundation; tem requisitos),
       depois de o repositório ficar público.
 - [x] **Benchmark de qualidade** dos motores: feito com o olmOCR-bench em 27/11/2026 (ver “Teste público” acima).

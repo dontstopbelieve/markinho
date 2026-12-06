@@ -2566,6 +2566,21 @@ class MainWindow(QMainWindow):
         brow.addWidget(b_write)
         brow.addStretch(1)
         wl.addLayout(brow)
+        erow = QHBoxLayout()
+        erow.addStretch(1)
+        b_example = QPushButton(tr("Experimente com um exemplo"))
+        b_example.setObjectName("tryExample")
+        from . import icons as _icons_ex
+
+        b_example.setIcon(_icons_ex.icon("lightbulb"))
+        b_example.setFlat(True)
+        b_example.setCursor(Qt.PointingHandCursor)
+        b_example.setToolTip(tr("Abre um contrato fictício para você ver como o Markinho funciona, sem usar um "
+                                "documento seu."))
+        b_example.clicked.connect(self.open_sample)
+        erow.addWidget(b_example)
+        erow.addStretch(1)
+        wl.addLayout(erow)
         tips = QLabel(tr("Dicas: <b>Ctrl+Shift+V</b> cola e converte um texto ou imagem copiados · no Windows, clique "
                       "com o botão direito num arquivo › <b>Markinho</b>"))
         tips.setAlignment(Qt.AlignCenter)
@@ -2711,6 +2726,36 @@ class MainWindow(QMainWindow):
         if files:
             remember_dir(self.settings, files[0], "open")
             self.add_paths(files)
+
+    def open_sample(self) -> None:
+        """“Experimente com um exemplo”: abre um contrato fictício para ver o Markinho funcionando sem arriscar um
+        documento de verdade."""
+        try:
+            path = sample_copy()
+        except OSError:
+            path = None
+        if path is None:
+            self.statusBar().showMessage(tr("O documento de exemplo não foi encontrado."), 5000)
+            return
+        key = str(path.resolve())
+        if key in self.entries:                   # já aberto: só mostra de novo
+            for i in range(self.list.count()):
+                if self.list.item(i).data(ROLE_PATH) == key:
+                    self.list.setCurrentRow(i)
+        else:
+            self.add_paths([str(path)])
+        e = self.entries.get(key)
+        if e is not None and not e.busy and e.result is None and not e.error:
+            self._start(key)                      # o exemplo converte sempre, mesmo sem “Converter ao adicionar”
+        self._sample_key = key
+        self.statusBar().showMessage(self._sample_hint(), 15000)
+
+    def _sample_hint(self) -> str:
+        if getattr(self, "mode", "complete") == "simple":
+            return tr("Contrato de exemplo, com dados fictícios: experimente Salvar, Copiar ou Copiar para IA. "
+                      "Para esconder CPF e nomes, marque “Esconder dados pessoais” na tela inicial.")
+        return tr("Contrato de exemplo, com dados fictícios: confira com “Ver original ao lado” e experimente "
+                  "“Anonimizar dados pessoais” nas Configurações.")
 
     def add_folder_dialog(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, tr("Escolher pasta"), recall_dir(self.settings, "open"))
@@ -3097,6 +3142,8 @@ class MainWindow(QMainWindow):
                        if e.result and e.result.anon_report)
             if any(e.result and e.result.anon_report is not None for e in self.entries.values()):
                 msg += (tr(' • anonimizado: {0} dado(s) trocado(s) — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)').format(anon))
+            if total == 1 and getattr(self, "_sample_key", None) in self.entries and not errors:
+                msg += " • " + self._sample_hint()      # só o exemplo aberto: a dica continua à vista
             self.statusBar().showMessage(msg if total else tr("Pronto"))
 
     def _batch_finished(self) -> None:
@@ -4512,6 +4559,38 @@ def draw_icon(kind: str) -> QIcon:
 def icon_path() -> Path | None:
     p = Path(__file__).resolve().parent / "resources" / "markinho.png"
     return p if p.is_file() else None
+
+
+# Documento de exemplo (contrato fictício, com CPF, e-mail, telefone e uma tabela) no idioma da janela.
+SAMPLE_NAMES = {"pt": "contrato_de_exemplo.pdf", "en": "sample_agreement.pdf", "es": "contrato_de_ejemplo.pdf"}
+
+
+def sample_document(lang: str | None = None) -> Path | None:
+    """PDF de exemplo que vem com o programa (somente leitura); português se faltar o do idioma."""
+    from .i18n import language
+
+    base = Path(__file__).resolve().parent / "resources" / "exemplos"
+    for code in (lang or language(), "pt"):
+        p = base / f"exemplo_{code}.pdf"
+        if p.is_file():
+            return p
+    return None
+
+
+def sample_copy(lang: str | None = None, folder: Path | None = None) -> Path | None:
+    """Copia o exemplo para uma pasta temporária gravável (a do programa pode ser só leitura) e devolve a cópia."""
+    import shutil
+    import tempfile
+
+    src = sample_document(lang)
+    if src is None:
+        return None
+    code = src.stem.rsplit("_", 1)[-1]
+    out = folder or Path(tempfile.gettempdir()) / "Markinho-exemplo"
+    out.mkdir(parents=True, exist_ok=True)
+    dst = out / SAMPLE_NAMES.get(code, SAMPLE_NAMES["pt"])
+    shutil.copyfile(src, dst)
+    return dst
 
 
 def recall_dir(settings, kind: str = "", fallback: str | None = None) -> str:

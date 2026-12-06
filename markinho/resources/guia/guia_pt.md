@@ -31,6 +31,10 @@ O jeito mais simples, em três passos (a barra no alto da janela mostra em que p
 **Exemplo:** arraste `contrato.pdf` para a janela → espere aparecer o ✔ na lista → clique em **Copiar** →
 cole na IA ou num e-mail.
 
+**Quer testar antes, sem usar um documento seu?** Na tela inicial, clique em **Experimente com um exemplo**:
+o Markinho abre e converte um contrato fictício (com CPF, e-mail, telefone e uma tabela, todos inventados).
+Dá para conferir o resultado, copiar, salvar e experimentar a anonimização à vontade.
+
 **Modo Simples e modo Completo** (botões no alto, à direita): o **Simples** mostra só o essencial, ótimo
 para quem está começando. O **Completo** mostra a lista de arquivos, as configurações e todas as
 ferramentas. Dá para trocar a qualquer momento (atalhos **Ctrl+1** e **Ctrl+2**).

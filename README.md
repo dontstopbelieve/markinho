@@ -278,6 +278,7 @@ python run.py
 
 | Feature | How to use it |
 |---|---|
+| **Try it with a sample** | On the start screen, **Try it with a sample** opens and converts a fictitious agreement (made-up ID numbers, e-mail, phone and a table): see how Markinho works without using a document of your own |
 | **Clickable outline** | The document's headings appear next to the text; click to jump to them (View > Outline, Ctrl+Shift+O) |
 | **Preview while converting** | In large PDFs, the text of pages already read shows up while the rest converts (provisional; the final text, with headings and tables, arrives at the end) |
 | **Read an image as a table or code** | Right-click a photo/screenshot in the list > **Read this image as table / code / plain text**: OCR builds table columns or keeps code indentation |
@@ -1165,6 +1166,7 @@ python run.py
 
 | Recurso | Como usar |
 |---|---|
+| **Experimente com um exemplo** | Na tela inicial, **Experimente com um exemplo** abre e converte um contrato fictício (CPF, e-mail, telefone e tabela inventados): veja como o Markinho funciona sem usar um documento seu |
 | **Sumário clicável** | Ao lado do texto aparecem os títulos do documento; clique para ir até eles (Exibir > Sumário, Ctrl+Shift+O) |
 | **Prévia enquanto converte** | Em PDFs grandes, o texto das páginas já lidas aparece enquanto o resto converte (provisório; o texto final, com títulos e tabelas, vem ao terminar) |
 | **Ler imagem como tabela ou código** | Botão direito numa foto/print da lista > **Ler esta imagem como tabela / código / texto corrido**: o OCR monta colunas de tabela ou mantém a indentação do código |
