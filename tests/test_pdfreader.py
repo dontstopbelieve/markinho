@@ -126,3 +126,51 @@ def test_pdfium_que_nao_abre_volta_ao_leitor_de_sempre(tmp_path, monkeypatch):
         assert type(a.pages[0]).__name__ == "MinerPage"
         assert "Fundação" in a.pages[0].extract_text()
     pr.forget()
+
+
+def test_letra_sem_traducao_fica_como_no_pdfminer():
+    class Fonte:
+        def to_unichr(self, cid):
+            if cid == 65:
+                return "A"
+            raise KeyError(cid)
+
+        def is_vertical(self):
+            return False
+
+        def char_width(self, cid):
+            return 0.5
+
+    assert pr._undefined(Fonte(), 65) == ("A", 0.5)
+    assert pr._undefined(Fonte(), 55) == ("(cid:55)", 0.5)   # nada de “7KHUH” no lugar de “There”
+
+
+def test_pagina_compartilhada_tem_teto_e_e_solta(tmp_path, monkeypatch):
+    f = _pdf(tmp_path)
+    pr.forget()
+    p1 = pr.shared_page(f, 1)
+    assert p1 is not None and pr.shared_page(f, 1) is p1        # mesma página reaproveitada
+    assert pr._image_pixels(p1) == 60 * 20
+    pr.forget()
+    assert getattr(pr._LOCAL, "shared", None) is None             # arquivo solto no fim da conversão
+    assert pr.shared_page(None, 1) is None
+    assert pr.shared_page(tmp_path / "nao_existe.pdf", 1) is None
+
+
+def test_figura_recortada_igual_ao_pdfplumber(tmp_path):
+    from PIL import ImageChops
+
+    from markinho.pdf import _crop_image
+
+    f = _pdf(tmp_path)
+    pr.forget()
+    with pr.open_pdf(f) as pdf:
+        page = pdf.pages[0]
+        im = page.images[0]
+        box = (im["x0"], im["top"], im["x1"], im["bottom"])
+        antes = page.crop(box).to_image(resolution=150).original
+        cache: dict = {}
+        agora = _crop_image(page, box, 150, cache)
+        assert antes.size == agora.size and ImageChops.difference(antes, agora).getbbox() is None
+        assert _crop_image(page, box, 150, cache).size == antes.size and len(cache) == 1
+    pr.forget()

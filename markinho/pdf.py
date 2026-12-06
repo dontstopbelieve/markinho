@@ -963,8 +963,6 @@ def _is_stamp(text: str) -> bool:
 
 
 def _layout_pdf(path: Path) -> str:
-    import pdfplumber
-
     from .core import check_cancel, report_partial, report_progress, warn
     from .ocr import mean_confidence
 

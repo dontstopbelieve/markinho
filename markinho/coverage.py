@@ -91,8 +91,6 @@ def _zip_pages(path: Path, kind: str) -> list[str]:
 
 
 def _pdf_pages(path: Path) -> list[str]:
-    import pdfplumber
-
     from .core import check_cancel
 
     pages = []

@@ -340,8 +340,6 @@ def enrich_docling(doc, pdf_path) -> int:
     """Refaz, pelas fontes de matemática do PDF, o texto dos parágrafos do Docling que têm fórmulas no meio
     (o Docling os deixa como texto comum) e preenche as fórmulas destacadas que a IA não leu. Só troca quando
     o texto refeito bate com o do Docling (mesmas letras). Devolve quantos trechos mudaram."""
-    import pdfplumber
-
     from .pdf import WORD_GAP, _set_baseline
 
     changed = 0

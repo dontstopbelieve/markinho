@@ -320,22 +320,33 @@ def _chars(page, ppage, ctm, order: dict | None = None) -> list[dict]:
         if R.FPDFText_IsGenerated(tp, i) == 1:         # espaço/quebra que o PDFium inventa: o pdfminer não tem
             continue
         u = R.FPDFText_GetUnicode(tp, i)
-        if u in (0x0A, 0x0D) or u == 0:
+        unmapped = R.FPDFText_HasUnicodeMapError(tp, i) == 1
+        if not unmapped and (u in (0x0A, 0x0D) or u == 0):
             continue
-        if 0xDC00 <= u <= 0xDFFF:                      # 2ª metade de um par (já juntada à 1ª) ou metade solta
+        # letra que o PDFium não soube traduzir (a fonte não diz qual é): ele devolve o código cru, que vira lixo
+        # disfarçado (“7KHUH” no lugar de “There”). Fica como no pdfminer: a letra da tabela da fonte, se houver,
+        # senão “(cid:N)” — honesto, e a correção de caracteres e as fórmulas sabem lidar.
+        code = u if unmapped else None
+        if code is not None:
+            pass
+        elif 0xDC00 <= u <= 0xDFFF:                    # 2ª metade de um par (já juntada à 1ª) ou metade solta
             continue
-        if 0xD800 <= u <= 0xDBFF:                      # letra fora do básico em duas metades (UTF-16): junta
+        elif 0xD800 <= u <= 0xDBFF:                      # letra fora do básico em duas metades (UTF-16): junta
             lo = R.FPDFText_GetUnicode(tp, i + 1) if i + 1 < n else 0
             if not 0xDC00 <= lo <= 0xDFFF:
                 continue
             u = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00)
         # 0x02: hífen de fim de linha; outros códigos de controle: letra sem tradução (quase sempre o espaço)
-        text = "-" if u == 0x02 else (" " if u < 0x20 else chr(u))
+        if code is not None:
+            text = f"(cid:{code})"
+        else:
+            text = "-" if u == 0x02 else (" " if u < 0x20 else chr(u))
         obj = R.FPDFText_GetTextObject(tp, i)
         addr = ctypes.cast(obj, ctypes.c_void_p).value or 0
         R.FPDFText_GetCharOrigin(tp, i, ox, oy)
         last = raw[-1] if raw else None
-        if last is not None and last["addr"] == addr and last["ox"] == ox.value and last["oy"] == oy.value:
+        if (code is None and last is not None and last.get("code") is None and last["addr"] == addr
+                and last["ox"] == ox.value and last["oy"] == oy.value):
             last["text"] += text
             continue
         info = objinfo.get(addr)
@@ -346,7 +357,8 @@ def _chars(page, ppage, ctm, order: dict | None = None) -> list[dict]:
             R.FPDFText_GetStrokeColor(tp, i, cr, cg, cb, ca)
             info = objinfo[addr] = ((m.a, m.b, m.c, m.d), R.FPDFText_GetFontSize(tp, i), fill, alpha,
                                     _color(cr, cg, cb, ca), R.FPDFTextObj_GetTextRenderMode(obj) if obj else 0)
-        raw.append({"i": i, "text": text, "obj": obj, "addr": addr, "ox": ox.value, "oy": oy.value, "info": info})
+        raw.append({"i": i, "text": text, "obj": obj, "addr": addr, "ox": ox.value, "oy": oy.value, "info": info,
+                    "code": code})
 
     # 2) caixa de cada letra igual à do pdfminer
     out: list[dict] = []
@@ -375,7 +387,9 @@ def _chars(page, ppage, ctm, order: dict | None = None) -> list[dict]:
         w = None
         if cands:                       # a mesma fonte vista pelo pdfminer: nome completo e descida
             name, d = cands[0][0], cands[0][1]
-            if len(cands) == 1:         # largura oficial só sem dúvida de qual cópia (subset) da fonte é
+            if r["code"] is not None and len(cands) == 1:
+                r["text"], w = _undefined(cands[0][2], r["code"])
+            elif len(cands) == 1:       # largura oficial só sem dúvida de qual cópia (subset) da fonte é
                 w = _advance(cands[0][2], r["text"])
         mtx, size, fill, alpha, stroke, mode = r["info"]
         # Igual ao pdfminer: matriz do texto (Tm × CTM, sem o tamanho da fonte) + tamanho da fonte (Tf).
@@ -398,6 +412,19 @@ def _chars(page, ppage, ctm, order: dict | None = None) -> list[dict]:
         attr["size"] = round(y1 - y0, 4)            # sem ruído de arredondamento: palavras não se partem
         out.append(_finish(page, attr))
     return out
+
+
+def _undefined(font, code: int) -> tuple[str, float | None]:
+    """Letra sem tradução no PDFium: o que o pdfminer diria (tabela da fonte ou “(cid:N)”) e a largura oficial."""
+    try:
+        text = font.to_unichr(code)
+    except Exception:  # noqa: BLE001 - sem tradução também no pdfminer
+        text = f"(cid:{code})"
+    try:
+        w = None if font.is_vertical() else float(font.char_width(code))
+    except Exception:  # noqa: BLE001
+        w = None
+    return text, (w if w and w > 0 else None)
 
 
 def _advance(font, text: str) -> float | None:

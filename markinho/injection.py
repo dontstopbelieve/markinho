@@ -420,8 +420,6 @@ def _over(box, w) -> bool:
 
 def hidden_pdf(path: Path) -> list[tuple[int, str, str]]:
     """(página, trecho, como) do texto que quem lê o PDF não vê."""
-    import pdfplumber
-
     out: list[tuple[int, str, str]] = []
     drawn = _PageRender(path)
     from .pdfreader import open_pdf
