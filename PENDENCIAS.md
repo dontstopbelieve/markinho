@@ -297,6 +297,17 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       5. **Nunca só a cor**: ícone/texto junto (alertas e avisos já têm texto); paletas para daltonismo só se faltar.
       Divulgar como “tem opções de acessibilidade”, nunca “é acessível” sem confirmação de quem usa leitor de tela.
       Traduções en/es, guia ×3 e testes.
+- [ ] **Depois da 1ª versão — Áudio e vídeo → Markdown (pacote extra “Transcrição”)** (o dono achou que tem a ver,
+      06/12/2026). Gravação também é documento: reunião, audiência, aula, entrevista, mensagem de voz → Markdown com
+      marcas de tempo (`**[04:32]**`), títulos a cada trecho (Sumário), pronto para anonimizar/dividir/Para IA.
+      Sem internet: Whisper (modelos MIT) via faster-whisper/CTranslate2 (MIT) ou whisper.cpp (MIT).
+      **Antes de começar, conferir**: licença de toda a árvore (o decodificador de áudio/vídeo — PyAV/FFmpeg — tem de
+      ser build LGPL, sem partes GPL); nunca deixar a biblioteca baixar modelo sozinha (regra do RapidOCR vale aqui:
+      modelo só pelo pacote conferido com SHA-256). Pacote nas Releases como Idiomas/Fórmulas, instalado pelo
+      instalador ou pela janela. Escolha do modelo: medir em PC comum (pequeno ~500 MB × turbo ~800 MB) velocidade e
+      erros em pt/en/es com gravações próprias (nunca de terceiros no repositório). Mostrar tempo estimado e
+      permitir parar. Falas de várias pessoas (quem falou) fica para depois. Divulgar: “transcreve sem enviar o
+      áudio para site nenhum”; sempre dizer que a transcrição pode ter erros e precisa de revisão.
 - [ ] **Depois da 1ª versão — Pandoc como pacote extra “Exportação extra”** (aprovado pelo dono em 06/12/2026;
       não fazer antes da 1ª versão, para não refazer o teste no Windows). Tira ~150 MB da PADRÃO; não melhora a
       qualidade do PDF → Markdown (isso é do motor próprio). **Sem o pacote continuam:** exportar Word (inclusive
