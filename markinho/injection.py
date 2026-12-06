@@ -424,7 +424,9 @@ def hidden_pdf(path: Path) -> list[tuple[int, str, str]]:
 
     out: list[tuple[int, str, str]] = []
     drawn = _PageRender(path)
-    with pdfplumber.open(str(path)) as pdf:
+    from .pdfreader import open_pdf
+
+    with open_pdf(path) as pdf:
         for n, page in enumerate(pdf.pages[:MAX_PDF_PAGES], 1):
             try:
                 words = page.extract_words(extra_attrs=["size", "non_stroking_color"], keep_blank_chars=False)

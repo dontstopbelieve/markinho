@@ -346,7 +346,9 @@ def enrich_docling(doc, pdf_path) -> int:
 
     changed = 0
     cache: dict[int, list[dict]] = {}
-    with pdfplumber.open(str(pdf_path)) as pdf:
+    from .pdfreader import open_pdf
+
+    with open_pdf(pdf_path) as pdf:
         def page_words(no: int) -> list[dict]:
             if no not in cache:
                 page = pdf.pages[no - 1]

@@ -1,0 +1,456 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 dontstopbelieve — Markinho
+"""Quem lê o PDF por dentro: dois “motores” atrás da mesma porta.
+
+O resto do programa (pdf.py, pdfmath.py, coverage.py, injection.py) pede as páginas a ``open_pdf`` e recebe páginas
+do pdfplumber de sempre: ``chars``, ``rects``, ``lines``, ``curves``, ``images``, ``extract_words``, ``find_tables``,
+``crop``… O que muda é só quem descobre as letras e os desenhos da página:
+
+* ``pdfminer`` (padrão): o leitor de sempre, escrito em Python.
+* ``pdfium``: o PDFium (o mesmo que desenha as páginas no programa, licença BSD/Apache), bem mais rápido. Cada letra
+  sai no mesmo formato do pdfminer (caixa pela linha de base e pela descida da fonte, tamanho, cor, matriz), e as
+  ferramentas do pdfplumber (palavras, tabelas, recortes) continuam as mesmas.
+
+Escolha: ``MARKINHO_PDF_READER=pdfium`` (experiência; o padrão continua o pdfminer até as medições mostrarem ganho).
+"""
+from __future__ import annotations
+
+import ctypes
+import os
+from pathlib import Path
+from typing import Any
+
+READERS = ("pdfminer", "pdfium")
+
+
+def reader_name(reader: str | None = None) -> str:
+    r = (reader or os.environ.get("MARKINHO_PDF_READER") or "pdfminer").strip().lower()
+    return r if r in READERS else "pdfminer"
+
+
+def open_pdf(path: str | Path, reader: str | None = None, **kwargs):
+    """Abre o PDF com o pdfplumber; com o leitor PDFium, as páginas tiram letras e desenhos do PDFium."""
+    import pdfplumber
+
+    pdf = pdfplumber.open(str(path), **kwargs)
+    if reader_name(reader) == "pdfium":
+        try:
+            import pypdfium2 as pdfium
+
+            doc = pdfium.PdfDocument(str(path))
+        except Exception:  # noqa: BLE001 - PDFium não abriu: fica o leitor de sempre
+            return pdf
+        pdf._markinho_pdfium = doc
+        for page in pdf.pages:
+            page.__class__ = _PdfiumPage
+        close = pdf.close
+
+        def _close() -> None:
+            try:
+                doc.close()
+            finally:
+                close()
+
+        pdf.close = _close
+    return pdf
+
+
+def _make_page_class():
+    from pdfplumber.page import Page
+
+    class PdfiumPage(Page):
+        @property
+        def objects(self) -> dict[str, list[dict[str, Any]]]:
+            if hasattr(self, "_objects"):
+                return self._objects
+            try:
+                self._objects = _objects(self)
+            except Exception:  # noqa: BLE001 - página estranha: o leitor de sempre resolve
+                self._objects = self.parse_objects()
+            return self._objects
+
+    return PdfiumPage
+
+
+# --------------------------------------------------------------------------- #
+# Geometria
+# --------------------------------------------------------------------------- #
+def _mul(m1, m2):
+    """m1 depois m2 (matrizes do PDF: a b c d e f)."""
+    a1, b1, c1, d1, e1, f1 = m1
+    a2, b2, c2, d2, e2, f2 = m2
+    return (a1 * a2 + b1 * c2, a1 * b2 + b1 * d2, c1 * a2 + d1 * c2, c1 * b2 + d1 * d2,
+            e1 * a2 + f1 * c2 + e2, e1 * b2 + f1 * d2 + f2)
+
+
+def _apply(m, x, y):
+    a, b, c, d, e, f = m
+    return a * x + c * y + e, b * x + d * y + f
+
+
+def _rect(m, x0, y0, x1, y1):
+    pts = [_apply(m, x, y) for x, y in ((x0, y0), (x0, y1), (x1, y0), (x1, y1))]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _page_ctm(page) -> tuple:
+    """Mesma conta do pdfminer: espaço do PDF → espaço da página (giro da página e origem da MediaBox)."""
+    mb = page.page_obj.mediabox
+    x0, y0, x1, y1 = (float(v) for v in mb)
+    rot = page.rotation
+    if rot == 90:
+        return (0, -1, 1, 0, -y0, x1)
+    if rot == 180:
+        return (-1, 0, 0, -1, x1, y1)
+    if rot == 270:
+        return (0, 1, -1, 0, y1, -x0)
+    return (1, 0, 0, 1, -x0, -y0)
+
+
+def _finish(page, attr: dict) -> dict:
+    """Mesmas contas finais do pdfplumber: y para baixo, origem da MediaBox, doctop."""
+    mb_x0, mb_top = page.mediabox[:2]
+    attr["top"] = (page.height - attr["y1"]) + mb_top
+    attr["bottom"] = (page.height - attr["y0"]) + mb_top
+    attr["doctop"] = page.initial_doctop + attr["top"]
+    if mb_x0:
+        attr["x0"] += mb_x0
+        attr["x1"] += mb_x0
+    attr["width"] = attr["x1"] - attr["x0"]
+    attr["height"] = attr["bottom"] - attr["top"]
+    return attr
+
+
+def _color(r, g, b, a) -> tuple:
+    return (round(r.value / 255, 4), round(g.value / 255, 4), round(b.value / 255, 4))
+
+
+# --------------------------------------------------------------------------- #
+# Letras
+# --------------------------------------------------------------------------- #
+def _chars(page, ppage, ctm) -> list[dict]:
+    import pypdfium2.raw as R
+
+    tp = ppage.get_textpage()
+    n = R.FPDFText_CountChars(tp)
+    buf = ctypes.create_string_buffer(256)
+    flags = ctypes.c_int()
+    fonts: dict[int, tuple[str, float, list]] = {}
+    ox, oy = ctypes.c_double(), ctypes.c_double()
+    rc = R.FS_RECTF()
+    m = R.FS_MATRIX()
+    cr, cg, cb, ca = (ctypes.c_uint() for _ in range(4))
+    desc = ctypes.c_float()
+    miner = _miner_fonts(page)                 # nome completo, descida e larguras das fontes, como o pdfminer lê
+
+    # 1) letras do PDFium; as que nascem da mesma figura (ligadura “ﬁ” → “f” + “i”) voltam a ser uma só
+    raw: list[dict] = []
+    for i in range(n):
+        if R.FPDFText_IsGenerated(tp, i) == 1:         # espaço/quebra que o PDFium inventa: o pdfminer não tem
+            continue
+        u = R.FPDFText_GetUnicode(tp, i)
+        if u in (0x0A, 0x0D) or u == 0:
+            continue
+        # 0x02: hífen de fim de linha; outros códigos de controle: letra sem tradução (quase sempre o espaço)
+        text = "-" if u == 0x02 else (" " if u < 0x20 else chr(u))
+        obj = R.FPDFText_GetTextObject(tp, i)
+        addr = ctypes.cast(obj, ctypes.c_void_p).value or 0
+        R.FPDFText_GetCharOrigin(tp, i, ox, oy)
+        last = raw[-1] if raw else None
+        if last is not None and last["addr"] == addr and last["ox"] == ox.value and last["oy"] == oy.value:
+            last["text"] += text
+            continue
+        R.FPDFText_GetMatrix(tp, i, m)
+        R.FPDFText_GetLooseCharBox(tp, i, rc)
+        R.FPDFText_GetFillColor(tp, i, cr, cg, cb, ca)
+        fill, alpha = _color(cr, cg, cb, ca), round(ca.value / 255, 4)
+        R.FPDFText_GetStrokeColor(tp, i, cr, cg, cb, ca)
+        raw.append({"i": i, "text": text, "obj": obj, "addr": addr, "ox": ox.value, "oy": oy.value,
+                    "m": (m.a, m.b, m.c, m.d), "size": R.FPDFText_GetFontSize(tp, i),
+                    "loose": (rc.left, rc.right, rc.bottom, rc.top), "fill": fill, "alpha": alpha,
+                    "stroke": _color(cr, cg, cb, ca)})
+
+    # 2) caixa de cada letra igual à do pdfminer
+    out: list[dict] = []
+    for r in raw:
+        obj = r["obj"]
+        key = r["addr"]
+        fi = fonts.get(key)
+        if fi is None:
+            font = R.FPDFTextObj_GetFont(obj) if obj else None
+            name, d, cands = "", 0.0, []
+            if font:
+                if R.FPDFFont_GetBaseFontName(font, buf, 256):
+                    name = buf.value.decode("utf-8", "replace")
+                else:
+                    R.FPDFText_GetFontInfo(tp, r["i"], buf, 256, flags)
+                    name = buf.value.decode("utf-8", "replace")
+                if R.FPDFFont_GetDescent(font, 1.0, ctypes.byref(desc)):
+                    d = desc.value
+                cands = miner.get(name.split("+")[-1], [])
+                if not cands and not R.FPDFFont_GetIsEmbedded(font):
+                    std = _std14_descent(name)          # fontes padrão sem arquivo: tabela AFM, como o pdfminer
+                    if std is not None:
+                        d = std
+            fi = fonts[key] = (name, d, cands)
+        name, d, cands = fi
+        w = None
+        if cands:                       # a mesma fonte vista pelo pdfminer: nome completo e descida
+            name, d = cands[0][0], cands[0][1]
+            if len(cands) == 1:         # largura oficial só sem dúvida de qual cópia (subset) da fonte é
+                w = _advance(cands[0][2], r["text"])
+        size = r["size"]
+        # Igual ao pdfminer: matriz do texto (Tm × CTM, sem o tamanho da fonte) + tamanho da fonte (Tf).
+        # Caixa no espaço do texto: do avanço 0 ao avanço da letra, da descida da fonte até descida + tamanho.
+        a, b, c, dd = r["m"]
+        sx = (a * a + b * b) ** 0.5 or 1.0
+        if w is not None:                               # largura oficial da letra (a mesma do pdfminer)
+            adv = w * size
+        else:                                           # sem a largura: caixa “solta” do PDFium no sentido do texto
+            left, right, bottom, top = r["loose"]
+            adv = ((right - left) if abs(a) >= abs(b) else (top - bottom)) / sx
+        full = _mul((a, b, c, dd, r["ox"], r["oy"]), ctm)
+        x0, y0, x1, y1 = _rect(full, 0.0, d * size, adv, d * size + size)
+        fa, fb, fc, fd = full[:4]
+        attr = {"object_type": "char", "page_number": page.page_number, "text": r["text"], "fontname": name,
+                "adv": adv, "upright": fa * fd > 0 and fb * fc <= 0, "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+                "matrix": full, "non_stroking_color": r["fill"], "stroking_color": r["stroke"],
+                "mcid": None, "tag": None, "render_mode": R.FPDFTextObj_GetTextRenderMode(obj) if obj else 0,
+                "fill_alpha": r["alpha"]}
+        attr["size"] = round(y1 - y0, 4)            # sem ruído de arredondamento: palavras não se partem
+        out.append(_finish(page, attr))
+    return out
+
+
+def _advance(font, text: str) -> float | None:
+    """Largura oficial da letra (em “em”, como o pdfminer), achada pelo código da letra na tabela da fonte. Se a
+    letra tiver vários códigos possíveis com larguras diferentes, não chuta (devolve None)."""
+    rev = getattr(font, "_markinho_rev", None)
+    if rev is None:
+        rev = {}
+        try:
+            um = getattr(font, "unicode_map", None)
+            for cid, u in (getattr(um, "cid2unichr", None) or {}).items():
+                rev.setdefault(u, []).append(cid)
+            for cid, u in (getattr(font, "cid2unicode", None) or {}).items():
+                lst = rev.setdefault(u, [])
+                if cid not in lst:
+                    lst.append(cid)
+        except Exception:  # noqa: BLE001
+            rev = {}
+        try:
+            font._markinho_rev = rev
+        except Exception:  # noqa: BLE001
+            pass
+    cids = rev.get(text)
+    if not cids:
+        return None
+    widths = getattr(font, "widths", None) or {}
+    cid_font = hasattr(font, "cidcoding")
+    found: set[float] = set()
+    for cid in cids:
+        if cid not in widths and not cid_font:          # fonte simples sem a largura desse código: ignora
+            continue
+        try:
+            w = float(font.char_width(cid))
+        except Exception:  # noqa: BLE001
+            continue
+        if w > 0:
+            found.add(round(w, 6))
+    return found.pop() if len(found) == 1 else None
+
+
+# --------------------------------------------------------------------------- #
+# Desenhos (retângulos, linhas, curvas) e imagens
+# --------------------------------------------------------------------------- #
+def _walk(objs, parent, sink, depth=0):
+    import pypdfium2.raw as R
+
+    for obj in objs:
+        mt = R.FS_MATRIX()
+        if not R.FPDFPageObj_GetMatrix(obj, mt):
+            mt.a, mt.b, mt.c, mt.d, mt.e, mt.f = 1, 0, 0, 1, 0, 0
+        typ = R.FPDFPageObj_GetType(obj)
+        if typ == R.FPDF_PAGEOBJ_FORM:
+            m = _mul((mt.a, mt.b, mt.c, mt.d, mt.e, mt.f), parent)
+            if depth < 12:
+                kids = [R.FPDFFormObj_GetObject(obj, k) for k in range(R.FPDFFormObj_CountObjects(obj))]
+                _walk(kids, m, sink, depth + 1)
+        else:
+            sink(obj, typ, (mt.a, mt.b, mt.c, mt.d, mt.e, mt.f), parent)
+
+
+def _graphics(page, ppage, ctm) -> dict[str, list[dict]]:
+    import pypdfium2.raw as R
+
+    out: dict[str, list[dict]] = {}
+    cr, cg, cb, ca = (ctypes.c_uint() for _ in range(4))
+    fm, st = ctypes.c_int(), ctypes.c_int()
+    px, py = ctypes.c_float(), ctypes.c_float()
+    lw = ctypes.c_float()
+
+    def add(kind: str, attr: dict) -> None:
+        out.setdefault(kind, []).append(_finish(page, attr))
+
+    def sink(obj, typ, mt, parent):
+        if typ == R.FPDF_PAGEOBJ_PATH:
+            # pontos do caminho já vêm com a matriz do objeto; falta a do formulário e a da página
+            full = _mul(parent, ctm)
+            R.FPDFPath_GetDrawMode(obj, fm, st)
+            fill, stroke = fm.value != 0, bool(st.value)
+            if not fill and not stroke:
+                return
+            R.FPDFPageObj_GetFillColor(obj, cr, cg, cb, ca)
+            ncol = _color(cr, cg, cb, ca)
+            R.FPDFPageObj_GetStrokeColor(obj, cr, cg, cb, ca)
+            scol = _color(cr, cg, cb, ca)
+            width = lw.value if R.FPDFPageObj_GetStrokeWidth(obj, ctypes.byref(lw)) else 1.0
+            subs: list[list[tuple[str, tuple[float, float]]]] = []
+            for k in range(R.FPDFPath_CountSegments(obj)):
+                seg = R.FPDFPath_GetPathSegment(obj, k)
+                R.FPDFPathSegment_GetPoint(seg, px, py)
+                x, y = _apply(mt, px.value, py.value)
+                x, y = _apply(full, x, y)
+                t = R.FPDFPathSegment_GetType(seg)
+                op = {R.FPDF_SEGMENT_MOVETO: "m", R.FPDF_SEGMENT_LINETO: "l",
+                      R.FPDF_SEGMENT_BEZIERTO: "c"}.get(t, "l")
+                if op == "m" or not subs:
+                    subs.append([])
+                subs[-1].append((op, (x, y)))
+                if R.FPDFPathSegment_GetClose(seg):
+                    subs[-1].append(("h", subs[-1][0][1]))
+            for sp in subs:
+                closed = sp[-1][0] == "h"
+                body = [s for s in sp if s[0] != "h"]
+                # o PDFium repete o 1º ponto antes de fechar (o “re” do PDF): igual ao pdfminer, sem a repetição
+                while closed and len(body) > 2 and _same(body[-1][1], body[0][1]):
+                    body.pop()
+                pts = [p for _, p in body]
+                if len(pts) < 2:
+                    continue
+                ops = "".join(o for o, _ in body) + ("h" if closed else "")
+                sp = body + ([("h", body[0][1])] if closed else [])
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                kind = "curve"
+                if ops in ("ml", "mlh"):
+                    kind = "line"
+                elif ops in ("mlllh", "mllll") and _is_rect(pts):
+                    kind = "rect"
+                H = page.height
+                mb_top = page.mediabox[1]
+                attr = {"object_type": kind, "page_number": page.page_number,
+                        "x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys),
+                        "pts": [(x, H - y + mb_top) for x, y in pts],
+                        "path": [(o,) if o == "h" else (o, (x, H - y + mb_top)) for o, (x, y) in sp],
+                        "fill": fill, "stroke": stroke, "evenodd": fm.value == 1, "linewidth": width,
+                        "non_stroking_color": ncol, "stroking_color": scol, "dash": None, "mcid": None, "tag": None}
+                add(kind, attr)
+        elif typ == R.FPDF_PAGEOBJ_IMAGE:
+            full = _mul(_mul(mt, parent), ctm)
+            x0, y0, x1, y1 = _rect(full, 0, 0, 1, 1)
+            w, h = ctypes.c_uint(), ctypes.c_uint()
+            try:
+                R.FPDFImageObj_GetImagePixelSize(obj, w, h)
+                src = (w.value, h.value)
+            except Exception:  # noqa: BLE001
+                src = (0, 0)
+            add("image", {"object_type": "image", "page_number": page.page_number, "x0": x0, "y0": y0,
+                          "x1": x1, "y1": y1, "srcsize": src, "name": "", "stream": None, "mcid": None, "tag": None,
+                          "imagemask": None, "colorspace": [], "bits": None})
+
+    top = [R.FPDFPage_GetObject(ppage.raw, k) for k in range(R.FPDFPage_CountObjects(ppage.raw))]
+    _walk(top, (1, 0, 0, 1, 0, 0), sink)
+    return out
+
+
+def _miner_fonts(page) -> dict[str, list[tuple[str, float, Any]]]:
+    """Fontes da página lidas pelo pdfminer (só o dicionário da fonte, sem interpretar a página): nome completo
+    (“ABCDEF+Times-Roman”) e descida. Assim a caixa de cada letra sai igual à do leitor de sempre."""
+    out: dict[str, list[tuple[str, float, Any]]] = {}
+    try:
+        from pdfminer.pdftypes import PDFObjRef, resolve1
+    except Exception:  # noqa: BLE001
+        return out
+    rsrc = getattr(page.pdf, "rsrcmgr", None)
+    if rsrc is None:
+        return out
+
+    def scan(res, depth: int) -> None:
+        res = resolve1(res) or {}
+        if not isinstance(res, dict):
+            return
+        fonts = resolve1(res.get("Font")) or {}
+        if isinstance(fonts, dict):
+            for spec in fonts.values():
+                try:
+                    objid = spec.objid if isinstance(spec, PDFObjRef) else None
+                    f = rsrc.get_font(objid, resolve1(spec))
+                    name = f.fontname
+                    if isinstance(name, bytes):
+                        name = name.decode("latin-1", "replace")
+                    name = str(name)
+                    item = (name, float(f.get_descent()), f)
+                    lst = out.setdefault(name.split("+")[-1], [])
+                    if all(x[0] != name for x in lst):  # o mesmo nome pode ter várias cópias parciais (subsets)
+                        lst.append(item)
+                except Exception:  # noqa: BLE001 - fonte estranha: fica a do PDFium
+                    continue
+        if depth < 3:
+            xo = resolve1(res.get("XObject")) or {}
+            if isinstance(xo, dict):
+                for x in xo.values():
+                    x = resolve1(x)
+                    attrs = getattr(x, "attrs", None)
+                    if attrs and str(resolve1(attrs.get("Subtype"))).endswith("Form") and "Resources" in attrs:
+                        scan(attrs["Resources"], depth + 1)
+
+    try:
+        scan(page.page_obj.resources, 0)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _same(p, q) -> bool:
+    return abs(p[0] - q[0]) < 1e-3 and abs(p[1] - q[1]) < 1e-3
+
+
+_STD14: dict[str, float] | None = None
+
+
+def _std14_descent(name: str) -> float | None:
+    """Descida das 14 fontes padrão pela mesma tabela do pdfminer (para as caixas saírem iguais)."""
+    global _STD14
+    if _STD14 is None:
+        try:
+            from pdfminer.fontmetrics import FONT_METRICS
+
+            _STD14 = {k: v[0].get("Descent", 0) / 1000 for k, v in FONT_METRICS.items()}
+        except Exception:  # noqa: BLE001
+            _STD14 = {}
+    return _STD14.get(name.split("+")[-1])
+
+
+def _is_rect(pts) -> bool:
+    p = pts[:4]
+    if len(p) < 4:
+        return False
+    xs = {round(x, 3) for x, _ in p}
+    ys = {round(y, 3) for _, y in p}
+    return len(xs) == 2 and len(ys) == 2
+
+
+def _objects(page) -> dict[str, list[dict]]:
+    doc = page.pdf._markinho_pdfium
+    ppage = doc[page.page_number - 1]
+    ctm = _page_ctm(page)
+    objs: dict[str, list[dict]] = {}
+    chars = _chars(page, ppage, ctm)
+    if chars:
+        objs["char"] = chars
+    objs.update(_graphics(page, ppage, ctm))
+    return objs
+
+
+_PdfiumPage = _make_page_class()

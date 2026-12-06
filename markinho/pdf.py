@@ -982,7 +982,9 @@ def _layout_pdf(path: Path) -> str:
     empty_pages: list[int] = []
     stamps: set[int] = set()
     try:
-        pdf = pdfplumber.open(str(path))
+        from .pdfreader import open_pdf
+
+        pdf = open_pdf(path)
         pdf.pages  # noqa: B018  - força a leitura (PDFs com senha falham aqui)
     except Exception as exc:  # noqa: BLE001
         text = f"{type(exc).__name__} {exc!r} {exc.__context__!r} {exc.__cause__!r}".lower()
