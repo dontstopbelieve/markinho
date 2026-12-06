@@ -223,6 +223,9 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
                                    .format(missing, result.converter))
         return result
     finally:
+        from .pdfreader import forget
+
+        forget()                    # leitura do PDF guardada nesta conversão sai da memória (e o arquivo é solto)
         _PROGRESS.reset(t_prog)
         _CANCEL.reset(t_cancel)
         _PARTIAL.reset(t_part)

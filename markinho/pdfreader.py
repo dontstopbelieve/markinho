@@ -67,6 +67,99 @@ def _cache_put(key, page_number: int, objects: dict) -> None:
 def forget() -> None:
     """Esquece a leitura guardada desta tarefa (chamado no fim de cada conversão)."""
     _LOCAL.cache = None
+    _close_shared()
+
+
+# Página desenhada pelo PDFium, reaproveitada: tirar as figuras e o alerta desenham as mesmas páginas, e o que
+# mais custa é abrir as fotos grandes do PDF (o PDFium guarda a foto aberta na página). Pixels iguais aos de abrir
+# de novo (conferido). Teto pela soma dos pixels das fotos das páginas guardadas (as mais antigas saem).
+SHARED_MAX_PIXELS = 64_000_000
+
+
+def _close_shared() -> None:
+    sh = getattr(_LOCAL, "shared", None)
+    _LOCAL.shared = None
+    if not sh:
+        return
+    for page, _ in sh["pages"].values():
+        try:
+            page.close()
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        sh["doc"].close()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _image_pixels(ppage) -> int:
+    import pypdfium2.raw as R
+
+    total = 0
+    w, h = ctypes.c_uint(), ctypes.c_uint()
+
+    def walk(objs, depth):
+        nonlocal total
+        for obj in objs:
+            typ = R.FPDFPageObj_GetType(obj)
+            if typ == R.FPDF_PAGEOBJ_IMAGE and R.FPDFImageObj_GetImagePixelSize(obj, w, h):
+                total += w.value * h.value
+            elif typ == R.FPDF_PAGEOBJ_FORM and depth < 12:
+                walk([R.FPDFFormObj_GetObject(obj, k) for k in range(R.FPDFFormObj_CountObjects(obj))], depth + 1)
+
+    try:
+        walk([R.FPDFPage_GetObject(ppage.raw, k) for k in range(R.FPDFPage_CountObjects(ppage.raw))], 0)
+    except Exception:  # noqa: BLE001
+        pass
+    return total
+
+
+def shared_page(path, n: int):
+    """Página ``n`` (a partir de 1) do PDFium, a mesma para todas as partes desta tarefa. None = abra por conta."""
+    from collections import OrderedDict
+
+    key = _doc_key(path, "render") if path else None
+    if key is None:
+        return None
+    sh = getattr(_LOCAL, "shared", None)
+    if sh is None or sh["key"] != key:
+        _close_shared()
+        try:
+            import pypdfium2 as pdfium
+
+            doc = pdfium.PdfDocument(str(path))
+        except Exception:  # noqa: BLE001 - com senha, estragado…: quem pediu abre do seu jeito
+            return None
+        sh = _LOCAL.shared = {"key": key, "doc": doc, "pages": OrderedDict(), "pixels": 0}
+    pages = sh["pages"]
+    if n in pages:
+        pages.move_to_end(n)
+        return pages[n][0]
+    try:
+        page = sh["doc"][n - 1]
+    except Exception:  # noqa: BLE001
+        return None
+    px = _image_pixels(page)
+    pages[n] = (page, px)
+    sh["pixels"] += px
+    while sh["pixels"] > SHARED_MAX_PIXELS and len(pages) > 1:
+        _, (old, opx) = pages.popitem(last=False)
+        sh["pixels"] -= opx
+        try:
+            old.close()
+        except Exception:  # noqa: BLE001
+            pass
+    return page
+
+
+def render_page(page, resolution: float):
+    """O mesmo desenho de ``page.to_image(resolution).original`` do pdfplumber (mesmas opções, mesmos pixels),
+    pela página compartilhada."""
+    pp = shared_page(getattr(page.pdf, "path", None), page.page_number) if not page.pdf.password else None
+    if pp is None:
+        return page.to_image(resolution=resolution).original
+    return pp.render(scale=resolution / 72, no_smoothtext=True, no_smoothpath=True, no_smoothimage=True,
+                     prefer_bgrx=True).to_pil().convert("RGB")
 
 
 def open_pdf(path: str | Path, reader: str | None = None, **kwargs):
@@ -205,7 +298,7 @@ def _color(r, g, b, a) -> tuple:
 # --------------------------------------------------------------------------- #
 # Letras
 # --------------------------------------------------------------------------- #
-def _chars(page, ppage, ctm) -> list[dict]:
+def _chars(page, ppage, ctm, order: dict | None = None) -> list[dict]:
     import pypdfium2.raw as R
 
     tp = ppage.get_textpage()
@@ -300,7 +393,8 @@ def _chars(page, ppage, ctm) -> list[dict]:
         attr = {"object_type": "char", "page_number": page.page_number, "text": r["text"], "fontname": name,
                 "adv": adv, "upright": fa * fd > 0 and fb * fc <= 0, "x0": x0, "y0": y0, "x1": x1, "y1": y1,
                 "matrix": full, "non_stroking_color": fill, "stroking_color": stroke,
-                "mcid": None, "tag": None, "render_mode": mode, "fill_alpha": alpha}
+                "mcid": None, "tag": None, "render_mode": mode, "fill_alpha": alpha,
+                "seq": order.get(key, -1) if order else -1}
         attr["size"] = round(y1 - y0, 4)            # sem ruído de arredondamento: palavras não se partem
         out.append(_finish(page, attr))
     return out
@@ -364,11 +458,13 @@ def _walk(objs, parent, sink, depth=0):
             sink(obj, typ, (mt.a, mt.b, mt.c, mt.d, mt.e, mt.f), parent)
 
 
-def _graphics(page, ppage, ctm) -> dict[str, list[dict]]:
+def _graphics(page, ppage, ctm, order: dict | None = None) -> dict[str, list[dict]]:
     import pypdfium2.raw as R
 
     out: dict[str, list[dict]] = {}
     cr, cg, cb, ca = (ctypes.c_uint() for _ in range(4))
+    if order is None:
+        order = {}
     fm, st = ctypes.c_int(), ctypes.c_int()
     px, py = ctypes.c_float(), ctypes.c_float()
     lw = ctypes.c_float()
@@ -377,6 +473,9 @@ def _graphics(page, ppage, ctm) -> dict[str, list[dict]]:
         out.setdefault(kind, []).append(_finish(page, attr))
 
     def sink(obj, typ, mt, parent):
+        # ordem no conteúdo da página (quem vem depois fica por cima): o alerta de texto atrás de imagem usa
+        seq = len(order)
+        order[ctypes.cast(obj, ctypes.c_void_p).value] = seq
         if typ == R.FPDF_PAGEOBJ_PATH:
             # pontos do caminho já vêm com a matriz do objeto; falta a do formulário e a da página
             full = _mul(parent, ctm)
@@ -440,7 +539,8 @@ def _graphics(page, ppage, ctm) -> dict[str, list[dict]]:
                 src = (0, 0)
             add("image", {"object_type": "image", "page_number": page.page_number, "x0": x0, "y0": y0,
                           "x1": x1, "y1": y1, "srcsize": src, "name": "", "stream": None, "mcid": None, "tag": None,
-                          "imagemask": None, "colorspace": [], "bits": None})
+                          "imagemask": None, "colorspace": [], "bits": None, "seq": seq,
+                          "opaque": not R.FPDFPageObj_HasTransparency(obj)})
 
     top = [R.FPDFPage_GetObject(ppage.raw, k) for k in range(R.FPDFPage_CountObjects(ppage.raw))]
     _walk(top, (1, 0, 0, 1, 0, 0), sink)
@@ -485,8 +585,41 @@ def _miner_fonts(page) -> dict[str, list[tuple[str, float, Any]]]:
                 for x in xo.values():
                     x = resolve1(x)
                     attrs = getattr(x, "attrs", None)
-                    if attrs and str(resolve1(attrs.get("Subtype"))).endswith("Form") and "Resources" in attrs:
+                    if attrs and str(getattr(resolve1(attrs.get("Subtype")), "name", "")).endswith("Form") and "Resources" in attrs:
                         scan(attrs["Resources"], depth + 1)
+
+    try:
+        scan(page.page_obj.resources, 0)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _masked_sizes(page) -> set[tuple[int, int]]:
+    """Tamanhos (em pixels) das imagens da página que têm máscara ou transparência (SMask, Mask, ImageMask). O
+    PDFium não conta isso ao perguntar se o objeto é transparente; o dicionário da imagem conta (sem interpretar
+    a página)."""
+    out: set[tuple[int, int]] = set()
+    try:
+        from pdfminer.pdftypes import resolve1
+    except Exception:  # noqa: BLE001
+        return out
+
+    def scan(res, depth: int) -> None:
+        res = resolve1(res) or {}
+        xo = resolve1(res.get("XObject")) if isinstance(res, dict) else None
+        if not isinstance(xo, dict):
+            return
+        for x in xo.values():
+            attrs = getattr(resolve1(x), "attrs", None) or {}
+            sub = str(getattr(resolve1(attrs.get("Subtype")), "name", ""))
+            if sub.endswith("Image") and any(k in attrs for k in ("SMask", "Mask", "ImageMask", "IM")):
+                try:
+                    out.add((int(resolve1(attrs.get("Width"))), int(resolve1(attrs.get("Height")))))
+                except Exception:  # noqa: BLE001
+                    continue
+            elif sub.endswith("Form") and "Resources" in attrs and depth < 3:
+                scan(attrs["Resources"], depth + 1)
 
     try:
         scan(page.page_obj.resources, 0)
@@ -529,11 +662,31 @@ def _objects(page) -> dict[str, list[dict]]:
     ppage = doc[page.page_number - 1]
     ctm = _page_ctm(page)
     objs: dict[str, list[dict]] = {}
-    chars = _chars(page, ppage, ctm)
+    order: dict[int, int] = {}
+    graphics = _graphics(page, ppage, ctm, order)
+    chars = _chars(page, ppage, ctm, order)
     if chars:
         objs["char"] = chars
-    objs.update(_graphics(page, ppage, ctm))
+    objs.update(graphics)
     return objs
 
 
 _MinerPage, _PdfiumPage = _make_page_classes()
+
+
+def stream_items(page) -> list[tuple] | None:
+    """Letras e imagens na ordem em que a página as desenha, sem o pdfminer interpretar a página de novo:
+    (tipo "c"/"i", x0, y0, x1, y1, tamanho, texto, opaca). Só no leitor PDFium; None = use o caminho de sempre."""
+    if not isinstance(page, _PdfiumPage):
+        return None
+    objs = page.objects
+    chars, images = objs.get("char", []), objs.get("image", [])
+    if any("seq" not in o for o in chars) or any("seq" not in o for o in images):
+        return None                                     # o PDFium falhou nesta página e o pdfminer leu
+    items = [(o["seq"], 1, k, ("c", o["x0"], o["y0"], o["x1"], o["y1"], o.get("size", 0.0), o["text"], True))
+             for k, o in enumerate(chars)]
+    masked = _masked_sizes(page) if images else set()
+    items += [(o["seq"], 0, k, ("i", o["x0"], o["y0"], o["x1"], o["y1"], 0.0, "",
+                                o["opaque"] and tuple(o["srcsize"]) not in masked))
+              for k, o in enumerate(images)]
+    return [it[3] for it in sorted(items)]
