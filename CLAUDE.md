@@ -20,7 +20,7 @@ para poder oferecer licença comercial no futuro).
 ## Regras que não podem ser quebradas
 
 1. **Só componentes com licença permissiva** (MIT, BSD, Apache, PSF, LGPL com ligação dinâmica,
-   CDLA-Permissive): mantém possível uma licença comercial futura. Nada AGPL/GPL embutido no programa, nem modelos com restrição
+   CDLA-Permissive; para fontes, SIL OFL 1.1 sem alteração — decidido em 06/12/2026): mantém possível uma licença comercial futura. Nada AGPL/GPL embutido no programa, nem modelos com restrição
    comercial. **Marker** e **PyMuPDF/PyMuPDF4LLM** nunca entram nos instaladores (o código só os
    usa se o usuário instalar por conta própria). Pandoc (GPL) vai como programa separado.
    Ao incluir algo novo, confira a licença de toda a árvore de dependências e atualize

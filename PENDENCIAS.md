@@ -208,15 +208,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Feito em 06/12/2026
 
-- [x] **Aparência e acessibilidade** (ramo `visual-central`, esperando o dono aprovar as telas para juntar):
+- [x] **Aparência e acessibilidade** (juntado ao `main` em 06/12/2026, aprovado pelo dono):
       modelo **Central** (padrão, ideia visual do OSIRIS: menu lateral, faixa do alto, cartão do resultado, rodapé do
       lote) e **Clássico** (a janela de antes) como opção; tema claro/escuro/do sistema nos dois; fonte (do sistema,
       Atkinson Hyperlegible, OpenDyslexic, JetBrains Mono — OFL 1.1, sem alteração), **tamanho das letras** (80–200%)
       e **espaço entre as letras** (0–30%) para a janela inteira; troca fácil pelo botão **Aparência** do cabeçalho,
       Exibir › Aparência, painel Configurações e Ctrl+Alt+=/−. Todos os botões novos com nome para leitor de tela e
       Tab; faixas com resumo falado; estado de cada arquivo em palavras (não só cor). `appearance.py`, `gui_central.py`.
-      Obs.: a OFL não está na lista de licenças do CLAUDE.md, mas já era usada (Raleway do ícone) e permite incluir
-      e vender junto com o programa.
+      Decidido: a SIL OFL 1.1 (fontes sem alteração) entrou na lista de licenças permitidas do CLAUDE.md.
 - [x] **Leitor de PDF: experiência com o PDFium** (juntado ao `main` em 06/12/2026, opção A do dono):
       `pdfreader.open_pdf` com dois leitores atrás da mesma porta (`MARKINHO_PDF_READER=pdfium`; padrão pdfminer).
       Ganhos para os dois: leitura reaproveitada entre conversão, cobertura e alerta; figura desenhada uma vez por
