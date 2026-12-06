@@ -303,19 +303,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Mais tarde
 
-- [ ] **Depois da 1ª versão — Aparência e acessibilidade** (aprovado pelo dono em 06/12/2026). Sem aba nova:
-      Configurações › Aparência vira “Aparência e acessibilidade”. Já existe: tema (sistema/claro/escuro), A−/A+ do
-      documento (Ctrl +/−/rodinha), zoom do original, 3 idiomas; a escala de tela do Windows já aumenta tudo.
-      Em ordem de prioridade:
-      1. **Leitor de tela (NVDA/Narrador)** — hoje nenhum `setAccessibleName`: botões só com ícone ficam mudos.
-         Dar nome a cada um, conferir uso só pelo teclado (ordem do Tab, foco visível), testar com o NVDA no Windows.
-      2. **Tamanho da interface** (100/125/150/200%; vale ao reabrir).
-      3. **Fonte legível opcional**: Atkinson Hyperlegible (OFL, < 1 MB; licença em THIRD_PARTY_LICENSES e
-         credits). OpenDyslexic fica de fora (ganho não comprovado; licença a conferir).
-      4. **Tema alto contraste** (revisar cores próprias: faixa vermelha do alerta, marca amarela, selos).
-      5. **Nunca só a cor**: ícone/texto junto (alertas e avisos já têm texto); paletas para daltonismo só se faltar.
+- [ ] **Aparência e acessibilidade — o que falta** (a parte principal foi feita em 06/12/2026: modelos Central e
+      Clássico, tamanho e espaço das letras, fontes livres, nomes para leitor de tela no modelo Central):
+      1. **Testar com o NVDA/Narrador num Windows de verdade** (só o dono consegue) e conferir o uso só pelo teclado.
+      2. Nomes para leitor de tela também nos botões só com ícone do modelo **Clássico** e nas janelas antigas.
+      3. **Tema alto contraste** (revisar cores próprias: faixa vermelha do alerta, marca amarela, selos).
       Divulgar como “tem opções de acessibilidade”, nunca “é acessível” sem confirmação de quem usa leitor de tela.
-      Traduções en/es, guia ×3 e testes.
 - [ ] **Depois da 1ª versão — ideias da análise dos concorrentes (06/12/2026)**, nesta ordem (custo em trabalho;
       nenhum custa dinheiro). Referência medida/publicada: Marker 2 só processador 24 pág/s com 44%; Docling ~50%;
       LiteParse 1.700 pág/s com ~22%; líderes 76–86% com placa de vídeo. Markinho PADRÃO 53%, ~2 pág/s.
