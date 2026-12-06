@@ -275,6 +275,24 @@ precisa de nenhum. Dá para refazer a pergunta em **Ferramentas › Assistente i
 **Exemplo:** você converte artigos de física para estudar. Responda "Artigos científicos": o Markinho liga o
 modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações em texto editável.
 
+## Aparência e acessibilidade
+
+- **Modelo da janela**: **Central** (o padrão: menu lateral, faixa com documento, fila, velocidade, motor e MCP no
+  alto, cartão do resultado e rodapé do lote) ou **Clássico** (a janela de antes, com barra de ferramentas e as
+  etapas ① ② ③). Os dois têm **tema claro e escuro** (ou o do sistema).
+- Para trocar rápido: botão **Aparência** no alto da janela (ou menu **Exibir › Aparência**). Para tudo de uma
+  vez: **Aparência e acessibilidade…** — modelo, tema, **fonte**, **tamanho das letras** (80% a 200%) e
+  **espaço entre as letras**. Muda na hora; **Cancelar** volta ao que era e **Voltar ao padrão** desfaz tudo.
+- Atalhos: **Ctrl+Alt+=** letras maiores, **Ctrl+Alt+−** letras menores (a janela inteira). O texto do documento
+  também tem o seu tamanho: **A− / A+** ao lado das abas (Ctrl + / Ctrl −).
+- **Fontes livres** que já vêm com o programa: **Atkinson Hyperlegible** (letras fáceis de distinguir, feita
+  pelo Braille Institute para baixa visão), **OpenDyslexic** (para quem tem dislexia) e **JetBrains Mono**
+  (letras de mesma largura). Valem só dentro do Markinho; nada é instalado no computador.
+- **Leitores de tela** (NVDA, Narrador, VoiceOver, Orca): todos os botões do menu lateral têm nome e explicação,
+  chegam pelo **Tab** e funcionam com Enter/Espaço. A faixa do alto e o cartão do resultado também recebem o
+  Tab e leem um resumo (por exemplo, “Documento: contrato.pdf; Fila: 2/3…”). No rodapé do lote, cada arquivo
+  diz o seu estado em palavras (pronto, na fila, esperando decisão…), não só pela cor.
+
 ## Privacidade e sigilo
 
 - **Não precisa acessar nada fora do seu computador.** O Markinho funciona sem internet, não tem propaganda e

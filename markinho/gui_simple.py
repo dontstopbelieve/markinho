@@ -31,10 +31,18 @@ DARK = {"bg": "#1e1f22", "card": "#2a2b2f", "line": "#3d4046", "text": "#e4e6ea"
         "warn_bg": "#3a3214", "warn_line": "#a8861a", "warn_text": "#f5e6b3", "drop": "#56657a"}
 
 
-def stylesheet(dark: bool = False) -> str:
-    """Folha de estilo comum (Simples e Completo). Só mexe em bordas, cantos, espaços e cores de destaque."""
-    c = DARK if dark else LIGHT
-    return f"""
+def stylesheet(dark: bool = False, template: str = "classico", scale: int = 100, mono: str | None = None) -> str:
+    """Folha de estilo comum (Simples e Completo). Só mexe em bordas, cantos, espaços e cores de destaque.
+    ``template``: ``classico`` (o visual de antes) ou ``central``; ``scale``: tamanho das letras em %; ``mono``:
+    família de letras de mesma largura dos rótulos do Central."""
+    from .appearance import colors
+
+    c = colors(template, dark)
+
+    def px(n: float) -> int:                 # tamanhos fixos acompanham o ajuste de tamanho das letras
+        return max(8, round(n * scale / 100))
+
+    sheet = f"""
 QMainWindow, QDialog {{ background: {c['bg']}; }}
 QToolBar {{ background: {c['card']}; border: none; border-bottom: 1px solid {c['line']}; spacing: 4px; padding: 4px 6px; }}
 QToolBar QToolButton {{ padding: 5px 9px; border-radius: 6px; border: 1px solid transparent; }}
@@ -65,7 +73,7 @@ QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; font-
 QDockWidget::title {{ background: {c['card']}; padding: 7px 10px; border-bottom: 1px solid {c['line']}; }}
 QScrollArea {{ border: none; background: transparent; }}
 #modeHeader {{ background: {c['card']}; }}
-#appName {{ font-size: 17px; font-weight: 600; }}
+#appName {{ font-size: {px(17)}px; font-weight: 600; }}
 #appSub, #muted {{ color: {c['muted']}; }}
 #lockLabel {{ color: {c['ok']}; font-weight: 500; }}
 QPushButton#zoomBtn {{ padding: 3px 0; }}
@@ -73,10 +81,10 @@ QPushButton#segLeft, QPushButton#segRight {{ padding: 6px 18px; font-weight: 600
     background: {c['bg']}; border: 1px solid {c['line']}; border-radius: 15px; min-height: 18px; }}
 QPushButton#segLeft:checked, QPushButton#segRight:checked {{ background: {c['blue']}; color: white; border-color: {c['blue2']}; }}
 #dropZone {{ border: 2px dashed {c['drop']}; border-radius: 16px; background: {c['card']}; }}
-#dropTitle {{ font-size: 24px; font-weight: 600; }}
+#dropTitle {{ font-size: {px(24)}px; font-weight: 600; }}
 #card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 12px; }}
 #cardTitle {{ font-weight: 600; padding: 2px 2px 6px 2px; }}
-QPushButton#bigAction, QToolButton#bigAction {{ font-size: 15px; font-weight: 500; padding: 11px 20px; border-radius: 9px;
+QPushButton#bigAction, QToolButton#bigAction {{ font-size: {px(15)}px; font-weight: 500; padding: 11px 20px; border-radius: 9px;
     background: {c['card']}; border: 1px solid {c['line']}; }}
 QToolButton#bigAction:hover {{ border-color: {c['blue']}; }}
 QToolButton#bigAction::menu-indicator {{ subcontrol-position: right center; right: 8px; }}
@@ -87,6 +95,63 @@ QPushButton#bigAction:disabled, QToolButton#bigAction:disabled {{ background: {c
     color: {c['muted']}; }}
 #warnBar {{ background: {c['warn_bg']}; border: 1px solid {c['warn_line']}; color: {c['warn_text']}; border-radius: 9px;
     padding: 8px 12px; }}
+QLabel[hint="true"] {{ font-size: {px(12)}px; }}
+QLabel[hint="small"] {{ font-size: {px(11)}px; }}
+QPushButton[pickBig="true"] {{ padding: 10px 18px; font-size: {px(14)}px; }}
+QToolBar#railBar {{ padding: 0; border: none; spacing: 0; }}
+"""
+    if template == "central":
+        sheet += central_stylesheet(c, px, mono or "monospace")
+    return sheet
+
+
+def central_stylesheet(c: dict, px, mono: str) -> str:
+    """Acréscimos do modelo Central: cantos retos, menu lateral, faixa do alto, cartão do resultado, rodapé do lote.
+    Os rótulos em letras de mesma largura têm a propriedade ``mono``."""
+    return f"""
+QToolBar, QMenuBar, QStatusBar, QDockWidget::title, #modeHeader {{ background: {c['card']}; }}
+QListWidget, QPlainTextEdit, QTextBrowser, QTextEdit, QTabWidget::pane, QGroupBox, #card {{ border-radius: 3px; }}
+QPushButton, QLineEdit, QComboBox, QSpinBox {{ border-radius: 3px; }}
+QPushButton#segLeft, QPushButton#segRight {{ border-radius: 3px; }}
+QPushButton[primary="true"], QPushButton#segLeft:checked, QPushButton#segRight:checked,
+QPushButton#bigAction[primary="true"] {{ color: {c['on_blue']}; }}
+QTabBar::tab {{ font-family: "{mono}"; }}
+*[mono="true"] {{ font-family: "{mono}"; }}
+#railName {{ color: {c['blue']}; font-family: "{mono}"; font-weight: 700; font-size: {px(15)}px; }}
+#rail {{ background: {c['card']}; border-right: 1px solid {c['line']}; }}
+#rail QPushButton {{ text-align: left; border: none; border-left: 2px solid transparent; border-radius: 0;
+    padding: 7px 12px; background: transparent; color: {c['text']}; font-family: "{mono}"; }}
+#rail QPushButton:hover {{ color: {c['text']}; background: {c['hover']}; }}
+#rail QPushButton:focus {{ color: {c['text']}; border-left: 2px solid {c['blue']}; background: {c['hover']}; }}
+#rail QPushButton:checked {{ color: {c['blue']}; border-left: 2px solid {c['blue']}; background: {c['sel']}; }}
+#rail QPushButton[primary="true"] {{ color: {c['blue']}; font-weight: 700; }}
+#rail QPushButton:disabled {{ color: {c['muted']}; }}
+#railFoot {{ color: {c['ok']}; font-family: "{mono}"; font-size: {px(10)}px; }}
+#topStrip, #lotStrip {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 3px; }}
+#topStrip QLabel, #lotStrip QLabel {{ font-family: "{mono}"; }}
+QLabel[cap="true"] {{ color: {c['muted']}; font-family: "{mono}"; font-size: {px(10)}px; }}
+QLabel[val="true"] {{ color: {c['text']}; font-family: "{mono}"; font-weight: 700; }}
+QLabel[val="ok"] {{ color: {c['ok']}; font-family: "{mono}"; font-weight: 700; }}
+QLabel[val="warn"] {{ color: {c['warn_line']}; font-family: "{mono}"; font-weight: 700; }}
+QLabel[val="acc"] {{ color: {c['blue']}; font-family: "{mono}"; font-weight: 700; }}
+#resultCard {{ background: {c['panel']}; border: 1px solid {c['line']}; border-left: 3px solid {c['blue']};
+    border-radius: 3px; }}
+#resultCard[state="ok"] {{ border-left-color: {c['ok']}; }}
+#resultCard[state="warn"] {{ border-left-color: {c['warn_line']}; }}
+#lotStrip QToolButton {{ border: 1px solid transparent; border-radius: 3px; padding: 2px 6px;
+    font-family: "{mono}"; font-size: {px(11)}px; color: {c['text']}; }}
+#lotStrip QToolButton:hover, #lotStrip QToolButton:focus {{ border-color: {c['blue']}; }}
+#lotStrip QToolButton:checked {{ background: {c['sel']}; border-color: {c['blue']}; }}
+QCheckBox::indicator, QRadioButton::indicator {{ width: {px(14)}px; height: {px(14)}px;
+    border: 1px solid {c['muted']}; background: {c['card']}; }}
+QCheckBox::indicator {{ border-radius: 2px; }}
+QRadioButton::indicator {{ border-radius: {px(14) // 2}px; }}
+QCheckBox::indicator:hover, QRadioButton::indicator:hover, QCheckBox::indicator:focus,
+QRadioButton::indicator:focus {{ border-color: {c['blue']}; }}
+QCheckBox::indicator:checked {{ background: {c['blue']}; border-color: {c['blue']}; }}
+QRadioButton::indicator:checked {{ background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+    stop:0 {c['blue']}, stop:0.45 {c['blue']}, stop:0.5 {c['card']}, stop:1 {c['card']}); border-color: {c['blue']}; }}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ border-color: {c['line']}; background: {c['bg']}; }}
 """
 
 
@@ -138,6 +203,14 @@ class ModeHeader(QWidget):
             b.clicked.connect(lambda _c=False, m=mode: on_mode(m))
             seg.addWidget(b)
         lay.addLayout(seg)
+        self.look_btn = QToolButton()
+        self.look_btn.setText(tr("Aparência"))
+        self.look_btn.setPopupMode(QToolButton.InstantPopup)
+        self.look_btn.setToolTip(tr("Modelo da janela, tema claro ou escuro, fonte, tamanho e espaço entre as letras"))
+        self.look_btn.setAccessibleName(tr("Aparência"))
+        self.look_btn.setAccessibleDescription(self.look_btn.toolTip())
+        self.look_btn.setVisible(False)                      # aparece quando a janela entrega o menu
+        lay.addWidget(self.look_btn)
         self.help_btn = QToolButton()
         self.help_btn.setText(tr("Ajuda"))
         self.help_btn.setPopupMode(QToolButton.InstantPopup)
@@ -159,6 +232,10 @@ class ModeHeader(QWidget):
         seal.addWidget(lock_icon)
         seal.addWidget(lock)
         lay.addLayout(seal)
+
+    def set_look_menu(self, menu: QMenu) -> None:
+        self.look_btn.setMenu(menu)
+        self.look_btn.setVisible(True)
 
     def set_mode(self, mode: str) -> None:
         self.simple_btn.setChecked(mode == "simple")

@@ -295,6 +295,7 @@ python run.py
 | **Watched folder** | Tools > Watched folder: every new file that lands in the folder (Downloads, scanner…) is converted automatically while Markinho is open |
 | **Export as an AI skill** | Tools > Export as AI skill: the document becomes an index + one file per chapter that the assistant reads only where needed (see [Skills for AI assistants](#skills-for-ai-assistants)) |
 | **Interface language** | Settings > Appearance > Language: English, Portuguese or Spanish (or the system's). See [Languages](#languages) |
+| **Appearance and accessibility** | Two window layouts — **Central** (default: side menu, information strip, result card, batch footer) and **Classic** (toolbar and steps) — each with light and dark themes; adjustable **letter size** (80–200%) and **space between letters**; free fonts included (**Atkinson Hyperlegible**, **OpenDyslexic**, **JetBrains Mono**); every button named for screen readers (NVDA, Narrator, VoiceOver, Orca). **Appearance** button at the top of the window |
 | **Merge and split** | File > Merge all into one .md; Tools > Split by headings (one file per chapter) |
 | **Batch report** | Tools > Batch report: a spreadsheet (CSV, opens in Excel) or HTML page with what worked, warnings and errors |
 | **Error report** | Help > Create error report: text to send to support, **without the documents' content** (you check it before saving) |
@@ -667,7 +668,7 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   one it used.
 - Tabs: **Markdown** (editable), **Preview** (with images) and **Fixes**.
 - **Settings** panel: engine and options, character fixes, **Output** (images, profile, metadata, Ollama) and
-  **Appearance** (light/dark theme and language).
+  **Appearance** (window layout, light/dark theme, language and the **Font, letter size and spacing…** button).
 - Fixes, profile, metadata and image mode apply instantly, without converting again.
 
 **Terminal:** with files, the same command runs without the interface. On Windows, use `markinho-cli.exe`, which is
@@ -1189,6 +1190,7 @@ python run.py
 | **Pasta monitorada** | Ferramentas > Pasta monitorada: todo arquivo novo que cair na pasta (Downloads, scanner…) é convertido sozinho enquanto o Markinho estiver aberto |
 | **Exportar como skill para IA** | Ferramentas > Exportar como skill para IA: o documento vira um índice + um arquivo por capítulo que o assistente consulta só onde precisa (veja [Skills para assistentes de IA](#skills-para-assistentes-de-ia)) |
 | **Idioma da interface** | Configurações > Aparência > Idioma: português, inglês ou espanhol (ou o do sistema). Veja [Idiomas](#idiomas) |
+| **Aparência e acessibilidade** | Dois modelos de janela — **Central** (padrão: menu lateral, faixa de informações, cartão do resultado, rodapé do lote) e **Clássico** (barra de ferramentas e etapas) — cada um com tema claro e escuro; **tamanho das letras** (80–200%) e **espaço entre as letras** ajustáveis; fontes livres incluídas (**Atkinson Hyperlegible**, **OpenDyslexic**, **JetBrains Mono**); todos os botões com nome para leitores de tela (NVDA, Narrador, VoiceOver, Orca). Botão **Aparência** no alto da janela |
 | **Juntar e dividir** | Arquivo > Juntar todos em um .md; Ferramentas > Dividir por títulos (um arquivo por capítulo) |
 | **Relatório do lote** | Ferramentas > Relatório do lote: planilha (CSV, abre no Excel) ou página HTML com o que deu certo, avisos e erros |
 | **Relatório de erro** | Ajuda > Gerar relatório de erro: texto para mandar ao suporte, **sem o conteúdo dos documentos** (você confere antes de salvar) |
@@ -1587,7 +1589,8 @@ precisar de LaTeX), HTML e TXT.
   sozinho e avisa qual usou.
 - Abas: **Markdown** (editável), **Visualização** (com imagens) e **Correções**.
 - Painel **Configurações**: motor e opções, correção de caracteres, **Saída** (imagens,
-  perfil, metadados, Ollama) e **Aparência** (tema claro/escuro e idioma).
+  perfil, metadados, Ollama) e **Aparência** (modelo da janela, tema claro/escuro, idioma e o botão **Fonte,
+  tamanho e espaço das letras…**).
 - Correções, perfil, metadados e modo das imagens mudam na hora, sem reconverter.
 
 **Terminal:** com arquivos, o mesmo comando roda sem interface. No Windows, use

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 
 
 WARN_STYLE = ("QLabel{background: #fff3cd; color: #3d2e00; border: 1px solid #e0b100; border-radius: 4px; "
-              "padding: 6px; font-size: 12px;}")
+              "padding: 6px;}")
 
 
 def anon_warning(text: str | None = None) -> QLabel:
@@ -35,7 +35,7 @@ def anon_warning(text: str | None = None) -> QLabel:
 def _hint(text: str) -> QLabel:
     lb = QLabel(text)
     lb.setWordWrap(True)
-    lb.setStyleSheet("color: palette(window-text); font-size: 11px;")
+    lb.setProperty("hint", "small")
     return lb
 
 
@@ -1243,7 +1243,7 @@ class AnonDialog(QDialog):
         self.b_merge.clicked.connect(self._merge_list)
         lrow.addWidget(self.b_merge)
         self.labels_info = QLabel()
-        self.labels_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.labels_info.setProperty("hint", True)
         lrow.addWidget(self.labels_info, 1)
         wl.addLayout(lrow)
         self.words.textChanged.connect(self._show_labels)
@@ -1251,7 +1251,7 @@ class AnonDialog(QDialog):
         self._show_list()
         rules = QLabel(tr("<b>Como a lista funciona:</b> ") + LIST_HELP)
         rules.setWordWrap(True)
-        rules.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        rules.setProperty("hint", True)
         wl.addWidget(rules)
         blay.addWidget(words)
         mode = QGroupBox(tr("Como substituir"))

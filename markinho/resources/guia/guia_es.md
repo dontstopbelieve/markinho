@@ -284,6 +284,25 @@ informes no hace falta ninguno. Puede responder de nuevo en **Herramientas › A
 **Ejemplo:** convierte artículos de física para estudiar. Responda "Artículos científicos": Markinho activa la
 Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en texto editable.
 
+## Apariencia y accesibilidad
+
+- **Diseño de la ventana**: **Central** (el predeterminado: menú lateral, franja con documento, cola, velocidad,
+  motor y MCP arriba, tarjeta del resultado y pie del lote) o **Clásico** (la ventana de antes, con barra de
+  herramientas y los pasos ① ② ③). Los dos tienen **tema claro y oscuro** (o el del sistema).
+- Para cambiar rápido: botón **Apariencia** arriba en la ventana (o menú **Ver › Apariencia**). Para todo a la
+  vez: **Apariencia y accesibilidad…** — diseño, tema, **fuente**, **tamaño de las letras** (80% a 200%) y
+  **espacio entre letras**. Cambia al instante; **Cancelar** vuelve a lo que era y **Volver a lo predeterminado**
+  lo deshace todo.
+- Atajos: **Ctrl+Alt+=** letras más grandes, **Ctrl+Alt+−** letras más pequeñas (toda la ventana). El texto del
+  documento tiene su propio tamaño: **A− / A+** junto a las pestañas (Ctrl + / Ctrl −).
+- **Fuentes libres** incluidas en el programa: **Atkinson Hyperlegible** (letras fáciles de distinguir, creada por
+  el Braille Institute para baja visión), **OpenDyslexic** (para personas con dislexia) y **JetBrains Mono**
+  (letras del mismo ancho). Solo valen dentro de Markinho; no se instala nada en el ordenador.
+- **Lectores de pantalla** (NVDA, Narrador, VoiceOver, Orca): todos los botones del menú lateral tienen nombre y
+  explicación, se alcanzan con **Tab** y funcionan con Intro/Espacio. La franja de arriba y la tarjeta del
+  resultado también reciben el Tab y leen un resumen (por ejemplo, “Documento: contrato.pdf; Cola: 2/3…”). En el
+  pie del lote, cada archivo dice su estado con palabras (listo, en la cola, esperando decisión…), no solo con color.
+
 ## Privacidad y confidencialidad
 
 - **No necesita acceder a nada fuera de su equipo.** Markinho funciona sin internet, no tiene publicidad y no

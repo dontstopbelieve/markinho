@@ -426,3 +426,21 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 2. Testes completos: `QT_QPA_PLATFORM=offscreen python -m pytest -q --cov`.
 3. Conferir que nenhum segredo ou dado pessoal entrou no repositório.
 4. Registrar aqui o que foi verificado.
+
+### 06/12/2026 — Aparência: modelos Central/Clássico, fontes livres, tamanho e espaçamento (`tests/test_aparencia.py`)
+
+- **Fontes**: Atkinson Hyperlegible, OpenDyslexic e JetBrains Mono baixadas dos repositórios oficiais (googlefonts,
+  antijingoist, JetBrains), **sem alteração**, com o texto da SIL OFL 1.1 ao lado (`markinho/resources/fonts/` e
+  `licenses/`). SHA-256: AtkinsonHyperlegible-Regular `7fb917c8…97669`, -Bold `5a3b0c8c…ab92f`; OpenDyslexic-Regular
+  `32f5840f…6919a`, -Bold `5d690ea4…f4f03`; JetBrainsMono-Regular `e6fd0d7e…aed1`, -Bold `d22c4f38…30ada`.
+  Registradas só para o processo do Markinho (`QFontDatabase.addApplicationFont`); nada é instalado no sistema e
+  nada é baixado ao abrir. Arquivo que faltar ou não carregar simplesmente não aparece na lista.
+- **Configurações**: `ui/template`, `theme`, `ui/font`, `ui/font_scale`, `ui/letter_spacing` são lidas com conserto
+  (valor estranho → padrão; tamanho preso entre 80% e 200%, espaçamento entre 0% e 30%), então um arquivo de
+  configurações mexido não quebra a janela nem deixa letras ilegíveis.
+- **Faixa do MCP** no modelo Central: só **lê** o `mcp.json` pelo `load_config` (com o selo; mexido por fora =
+  “Desligado”), no máximo a cada 5 s; não executa programa nenhum (o teste de desempenho da abertura continua valendo).
+- **Leitor de tela**: os nomes acessíveis da faixa do alto, do cartão e do rodapé do lote têm só o nome do arquivo,
+  números e estados — o texto do documento nunca vai para eles. Eles ficam no computador (a acessibilidade do
+  sistema), como o resto da janela.
+- O relatório de erro não leva as escolhas de aparência além do que já levava (nenhum texto de documento).

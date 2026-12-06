@@ -275,6 +275,24 @@ need none. You can answer again in **Tools › Setup assistant**.
 **Example:** you convert physics papers to study. Answer "Scientific papers": Markinho turns on Maximum quality
 and points you to the Formulas pack, which turns equations into editable text.
 
+## Appearance and accessibility
+
+- **Window layout**: **Central** (the default: side menu, a strip with document, queue, speed, engine and MCP at
+  the top, result card and batch footer) or **Classic** (the previous window, with toolbar and steps ① ② ③).
+  Both have a **light and dark theme** (or the system's).
+- To switch quickly: the **Appearance** button at the top of the window (or **View › Appearance**). For
+  everything at once: **Appearance and accessibility…** — layout, theme, **font**, **letter size** (80% to 200%)
+  and **space between letters**. Changes apply right away; **Cancel** goes back and **Back to default** undoes all.
+- Shortcuts: **Ctrl+Alt+=** larger letters, **Ctrl+Alt+−** smaller letters (the whole window). The document text
+  has its own size too: **A− / A+** next to the tabs (Ctrl + / Ctrl −).
+- **Free fonts** included with the program: **Atkinson Hyperlegible** (easy-to-tell-apart letters, made by the
+  Braille Institute for low vision), **OpenDyslexic** (for people with dyslexia) and **JetBrains Mono**
+  (same-width letters). They apply only inside Markinho; nothing is installed on the computer.
+- **Screen readers** (NVDA, Narrator, VoiceOver, Orca): every side-menu button has a name and a description, is
+  reached with **Tab** and works with Enter/Space. The top strip and the result card also take Tab focus and read
+  a summary (for example, “Document: contract.pdf; Queue: 2/3…”). In the batch footer, each file says its state
+  in words (ready, queued, waiting for a decision…), not only by color.
+
 ## Privacy and confidentiality
 
 - **It needs nothing outside your computer.** Markinho works without internet, has no ads and does not

@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QTextBrowser, QToolBar, QVBoxLayout, QWidget,
 )
 
-from . import __version__
+from . import __version__, appearance
 from .assets import IMAGE_MODES, write_assets
 from .core import ConversionError, ConversionResult, convert, finalize_result
 from .engines import AUTO, ENGINES, all_input_extensions, pandoc_version
@@ -512,6 +512,8 @@ class SettingsPanel(QWidget):
     fix_changed = Signal()
     output_changed = Signal()
     theme_changed = Signal(str)
+    look_changed = Signal()           # modelo da janela mudou (Central/Clássico)
+    look_dialog = Signal()            # abrir “Aparência e acessibilidade…”
     threads_changed = Signal(int)
     reconvert = Signal(bool)          # True = todos, False = selecionados
 
@@ -541,7 +543,7 @@ class SettingsPanel(QWidget):
         mf.addRow(tr("Velocidade:"), self.mode)
         self.mode_info = QLabel()
         self.mode_info.setWordWrap(True)
-        self.mode_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.mode_info.setProperty("hint", True)
         mf.addRow(self.mode_info)
         import os as _os
 
@@ -593,7 +595,7 @@ class SettingsPanel(QWidget):
                                         "processador para cada)."))
         self.perf_info = QLabel()
         self.perf_info.setWordWrap(True)
-        self.perf_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.perf_info.setProperty("hint", True)
         pf.addRow(tr("Uso do computador:"), self.perf_profile)
         pf.addRow(tr("Páginas de OCR ao mesmo tempo:"), self.perf_workers)
         pf.addRow(tr("Conversões ao mesmo tempo:"), self.threads)
@@ -643,7 +645,7 @@ class SettingsPanel(QWidget):
         self.engine_info = QLabel()
         self.engine_info.setWordWrap(True)
         self.engine_info.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.engine_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.engine_info.setProperty("hint", True)
         bl.addWidget(self.engine_info)
         self.opt_form = QFormLayout()
         self.opt_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
@@ -658,7 +660,7 @@ class SettingsPanel(QWidget):
         fl_outer = QVBoxLayout(self.fix_box)
         frow = QHBoxLayout()
         self.fix_summary = QLabel()
-        self.fix_summary.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.fix_summary.setProperty("hint", True)
         self.fix_more = _QTB()
         self.fix_more.setText(tr("Escolher quais"))
         self.fix_more.setCheckable(True)
@@ -782,14 +784,14 @@ class SettingsPanel(QWidget):
         self.ollama_status.setWordWrap(True)
         self.ollama_status.setTextFormat(Qt.RichText)
         self.ollama_status.setOpenExternalLinks(True)
-        self.ollama_status.setStyleSheet("font-size: 12px;")
+        self.ollama_status.setProperty("hint", True)
         of.addRow(self.ollama_status)
         self._ollama_sig = _OllamaSignals()
         self._ollama_sig.found.connect(self._ollama_found)
         self.describe.toggled.connect(self._describe_toggled)
         self.out_hint = QLabel()
         self.out_hint.setWordWrap(True)
-        self.out_hint.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.out_hint.setProperty("hint", True)
         of.addRow(self.out_hint)
         # alerta de opções que se anulam (ex.: descrever imagens com um perfil que remove as imagens)
         from PySide6.QtWidgets import QFrame
@@ -821,6 +823,15 @@ class SettingsPanel(QWidget):
         # ---- aparência ----
         abox = QGroupBox(tr("Aparência"))
         af = QFormLayout(abox)
+        from . import appearance as _ap
+
+        self.template = QComboBox()
+        for val in _ap.TEMPLATES:
+            self.template.addItem(_ap.template_label(val), val)
+        self.template.setCurrentIndex(max(0, self.template.findData(_ap.Look.load(self.settings).template)))
+        self.template.currentIndexChanged.connect(
+            lambda _i: (self.settings.setValue("ui/template", self.template.currentData()), self.look_changed.emit()))
+        af.addRow(tr("Modelo da janela:"), self.template)
         self.theme = QComboBox()
         for val, lbl in (("system", tr("Do sistema")), ("light", tr("Claro")), ("dark", tr("Escuro"))):
             self.theme.addItem(lbl, val)
@@ -829,6 +840,10 @@ class SettingsPanel(QWidget):
             lambda _i: (self.settings.setValue("theme", self.theme.currentData()),
                         self.theme_changed.emit(self.theme.currentData())))
         af.addRow(tr("Tema:"), self.theme)
+        look_btn = QPushButton(tr("Fonte, tamanho e espaço das letras…"))
+        look_btn.setToolTip(tr("Aparência e acessibilidade: fonte, tamanho e espaço entre as letras, modelo e tema"))
+        look_btn.clicked.connect(self.look_dialog.emit)
+        af.addRow(look_btn)
         from .i18n import LANGUAGES
 
         self.lang = QComboBox()
@@ -857,7 +872,7 @@ class SettingsPanel(QWidget):
                       "aplicá-las aos que já estão na lista. Correções, perfil, metadados e o modo das "
                       "imagens são aplicados na hora."))
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        hint.setProperty("hint", True)
         adv.addWidget(hint)
         lay.addStretch()
 
@@ -895,6 +910,13 @@ class SettingsPanel(QWidget):
         n = _perf.apply_settings(self.settings)
         self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) "
                                   "ao mesmo tempo.").format(n, _perf.cpu_count(), self.threads.value()))
+
+    def sync_look(self, look) -> None:
+        """Deixa as listas de modelo e tema iguais ao que foi escolhido em outro lugar (menu, janela)."""
+        for combo, val in ((self.template, look.template), (self.theme, look.theme)):
+            combo.blockSignals(True)
+            combo.setCurrentIndex(max(0, combo.findData(val)))
+            combo.blockSignals(False)
 
     def engine_id(self) -> str:
         return self.engine.currentData()
@@ -1227,7 +1249,7 @@ class NamingWidget(QGroupBox):
                         "{data} data de hoje · {original} nome com extensão · {pasta} pasta de origem · "
                         "{motor} motor usado"))
         tokens.setWordWrap(True)
-        tokens.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        tokens.setProperty("hint", True)
         form.addRow(tokens)
         nums = QHBoxLayout()
         self.start = QSpinBox()
@@ -1352,7 +1374,7 @@ class SaveAllDialog(QDialog):
         note = QLabel(tr("As imagens de cada documento vão para a pasta <i>&lt;nome&gt;_assets</i>, acompanhando o "
                       "novo nome, e os links dentro do .md são corrigidos."))
         note.setWordWrap(True)
-        note.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        note.setProperty("hint", True)
         lay.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Save).setText(tr("Salvar"))
@@ -1496,7 +1518,7 @@ class ExportDialog(QDialog):
 
         self.note = QLabel()
         self.note.setWordWrap(True)
-        self.note.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.note.setProperty("hint", True)
         lay.addWidget(self.note)
 
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -1826,7 +1848,7 @@ class McpDialog(QDialog):
         self.client_info = QLabel()
         self.client_info.setWordWrap(True)
         self.client_info.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.client_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        self.client_info.setProperty("hint", True)
         cl.addWidget(self.client_info)
         row2 = QHBoxLayout()
         b_cc = QPushButton(tr("Copiar comando do Claude Code"))
@@ -2255,7 +2277,7 @@ class MainWindow(QMainWindow):
         tools.addAction(st.standardIcon(QStyle.SP_ComputerIcon), tr("Motores de conversão…"),
                         lambda: EnginesDialog(self).exec())
         a_mcp = tools.addAction(st.standardIcon(QStyle.SP_DriveNetIcon), tr("Assistentes de IA (MCP)…"),
-                                lambda: McpDialog(self).exec())
+                                self.open_mcp)
         a_mcp.setToolTip(tr("Deixar Claude Desktop, Cursor ou VS Code converterem arquivos pelo Markinho"))
         tools.addSeparator()
         extra = [(tr("Pasta monitorada…"), self.watch_dialog), (tr("Dividir por títulos…"), self.split_current),
@@ -2308,7 +2330,7 @@ class MainWindow(QMainWindow):
         self.menuBar().insertMenu(help_menu.menuAction(), edit_menu)
         tool_menu = self.menuBar().addMenu(tr("Ferramentas"))
         tool_menu.addAction(tr("Motores de conversão…"), lambda: EnginesDialog(self).exec())
-        tool_menu.addAction(tr("Assistentes de IA (MCP)…"), lambda: McpDialog(self).exec())
+        tool_menu.addAction(tr("Assistentes de IA (MCP)…"), self.open_mcp)
         tool_menu.addAction(tr("Pacotes extras…"), self.open_packs)
         tool_menu.addSeparator()
         tool_menu.addAction(tr("Anonimizar um arquivo Markdown…"), self.anonymize_file)
@@ -2383,7 +2405,7 @@ class MainWindow(QMainWindow):
         lv.addWidget(self.act_auto)
         fmt = QLabel(tr('Lê {0} tipos de arquivo: PDF, Word, Excel, PowerPoint, páginas da web, e-books, fotos e escaneados…').format(len(all_input_extensions())))
         fmt.setWordWrap(True)
-        fmt.setStyleSheet("color: palette(window-text); font-size: 12px;")
+        fmt.setProperty("hint", True)
         lv.addWidget(fmt)
 
         # ---- centro: abas ----
@@ -2424,6 +2446,8 @@ class MainWindow(QMainWindow):
                 a.triggered.connect(lambda _c=False, st=step: self.text_zoom(st))
                 self.addAction(a)
         self._base_pt = {id(w): w.font().pointSizeF() for w in (self.editor, self.preview)}
+        self._scale_at_build = appearance.Look.load(self.settings).scale if QApplication.instance() and \
+            QApplication.instance().property("markinho_template") else 100
         # temporizadores presos à janela: se ela fechar antes, o Qt os cancela (sem erro de objeto apagado)
         QTimer.singleShot(0, self, lambda: self.text_zoom(None))     # aplica o tamanho guardado
         # avisos da abertura: só com a janela na tela (nunca por trás nem depois de fechada)
@@ -2556,7 +2580,7 @@ class MainWindow(QMainWindow):
         brow.addStretch(1)
         b_pick = QPushButton(tr("Escolher arquivos…"))
         b_pick.setProperty("primary", True)
-        b_pick.setStyleSheet("QPushButton { padding: 10px 18px; font-size: 14px; }")
+        b_pick.setProperty("pickBig", True)
         b_pick.clicked.connect(self.add_files_dialog)
         brow.addWidget(b_pick)
         b_folder = QPushButton(tr("Uma pasta inteira…"))
@@ -2586,7 +2610,8 @@ class MainWindow(QMainWindow):
                       "com o botão direito num arquivo › <b>Markinho</b>"))
         tips.setAlignment(Qt.AlignCenter)
         tips.setWordWrap(True)
-        tips.setStyleSheet("color: palette(window-text); font-size: 12px; margin-top: 18px;")
+        tips.setProperty("hint", True)
+        tips.setContentsMargins(0, 18, 0, 0)
         wl.addWidget(tips)
         wl.addWidget(self._feedback_label())
         wl.addStretch(2)
@@ -2597,14 +2622,20 @@ class MainWindow(QMainWindow):
         self.steps = QLabel()
         self.steps.setTextFormat(Qt.RichText)
         self.steps.setAlignment(Qt.AlignCenter)
-        self.steps.setStyleSheet("padding: 4px; font-size: 13px;")
+        self.steps.setStyleSheet("padding: 4px;")
         self.steps.setTextInteractionFlags(Qt.LinksAccessibleByMouse | Qt.LinksAccessibleByKeyboard)
         self.steps.linkActivated.connect(self._step_clicked)     # a etapa atual é um botão: faz o que ela diz
+        from .gui_central import CentralParts
+
+        self.central = CentralParts(self)          # peças do modelo Central (escondidas no Clássico)
+        cv.insertWidget(1, self.central.card)
         cwrap = QWidget()
         cwl = QVBoxLayout(cwrap)
         cwl.setContentsMargins(6, 6, 6, 0)
         cwl.addWidget(self.steps)
+        cwl.addWidget(self.central.top)
         cwl.addWidget(self.center_stack, 1)
+        cwl.addWidget(self.central.lot)
         split.addWidget(cwrap)
         split.setStretchFactor(1, 1)
         split.setSizes([290, 700])
@@ -2624,7 +2655,9 @@ class MainWindow(QMainWindow):
         self.panel = SettingsPanel(self.settings)
         self.panel.fix_changed.connect(self._refix_all)
         self.panel.output_changed.connect(self._refix_all)
-        self.panel.theme_changed.connect(apply_theme)
+        self.panel.theme_changed.connect(lambda _t: self.reload_look())
+        self.panel.look_changed.connect(self.reload_look)
+        self.panel.look_dialog.connect(self.open_appearance)
         self.panel.threads_changed.connect(self.pool.setMaxThreadCount)
         self.pool.setMaxThreadCount(self.panel.threads.value())     # segue o “Uso do computador”
         self.panel.reconvert.connect(self.reconvert)
@@ -2666,6 +2699,9 @@ class MainWindow(QMainWindow):
             a_z.setShortcutContext(Qt.WidgetShortcut)      # o atalho de verdade já existe na janela
             vm.addAction(a_z)
         vm.addSeparator()
+        self._look_menu = self._build_look_menu()
+        vm.addMenu(self._look_menu)
+        vm.addSeparator()
         for mode, text, key in (("simple", tr("Modo simples"), "Ctrl+1"), ("complete", tr("Modo completo"), "Ctrl+2")):
             a_m = QAction(text, self)
             a_m.setShortcut(key)
@@ -2682,6 +2718,7 @@ class MainWindow(QMainWindow):
             dock.setVisible(saved_panel in (True, "true", "1"))
         dock.visibilityChanged.connect(lambda v: self.settings.setValue("ui/panel", v)
                                        if self.isVisible() and getattr(self, "mode", "complete") == "complete" else None)
+        dock.visibilityChanged.connect(lambda _v: self.central.schedule())
 
         self.progress = QProgressBar()
         self.progress.setMaximumWidth(200)
@@ -2750,7 +2787,7 @@ class MainWindow(QMainWindow):
                          "pastas liberadas para assistentes de IA são desligadas nas janelas delas. O próprio Windows "
                          "pode lembrar os últimos arquivos nas janelas de abrir e salvar; isso fica fora do Markinho."))
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray; font-size: 12px;")
+        note.setProperty("hint", True)
         lay.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.Cancel)
         go = bb.addButton(tr("Esquecer"), QDialogButtonBox.AcceptRole)
@@ -3392,6 +3429,8 @@ class MainWindow(QMainWindow):
             self.original.load(e.path if not e.path.startswith("<") else "")
 
     def _show_item(self, item: QListWidgetItem | None, *_):
+        if hasattr(self, "central"):
+            self.central.schedule()
         self._load_original()
         self.editor.setExtraSelections([])     # marca amarela de um alerta não passa para outro documento
         self._loading = True
@@ -3567,6 +3606,8 @@ class MainWindow(QMainWindow):
         self._update_steps(pending)
         self._set_primary(self.act_convert, pending)
         self._set_primary(self.act_save, not pending and self.act_save.isEnabled())
+        if hasattr(self, "central"):
+            self.central.schedule()
 
     def _update_steps(self, pending: bool | None = None) -> None:
         """Barra ① Adicionar → ② Converter → ③ Salvar e tela de boas-vindas com a lista vazia."""
@@ -4399,6 +4440,19 @@ class MainWindow(QMainWindow):
         self.insertToolBar(self._toolbar, hb)
         self.insertToolBarBreak(self._toolbar)
         self._header_bar = hb
+        self.header.set_look_menu(self._look_menu)
+        rb = QToolBar(tr("Menu lateral"))
+        rb.setObjectName("railBar")
+        rb.setMovable(False)
+        rb.setFloatable(False)
+        rb.toggleViewAction().setVisible(False)
+        rb.addWidget(self.central.rail)
+        self.addToolBar(Qt.LeftToolBarArea, rb)
+        self._rail_bar = rb
+        for act in self._toolbar.actions():           # atalhos valem mesmo com a barra escondida (Central)
+            if not act.isSeparator() and act.shortcut() and act not in self.actions():
+                self.addAction(act)
+        self._template = appearance.Look.load(self.settings).template
         self.simple = SimpleView(self)
         self.root_stack = QStackedWidget()
         self.takeCentralWidget()
@@ -4409,6 +4463,7 @@ class MainWindow(QMainWindow):
         mode = self.settings.value("ui/mode", None)
         self.mode = "complete"
         self.set_mode(str(mode) if mode in ("simple", "complete") else self.DEFAULT_MODE)   # 1ª vez: Simples
+        self.apply_template(self._template)
 
     def set_mode(self, mode: str) -> None:
         """Simples (só o essencial) ou Completo (tudo). Lembra o último; a fila e os textos são os mesmos."""
@@ -4422,7 +4477,7 @@ class MainWindow(QMainWindow):
             self._dock_was = self._dock.isVisible()
         self.mode = mode
         self.menuBar().setVisible(not simple)
-        self._toolbar.setVisible(not simple)
+        self.apply_template(self._template)
         self.offline_label.setVisible(False)            # o selo já está no cabeçalho
         if simple:
             self._dock.setVisible(False)
@@ -4436,6 +4491,113 @@ class MainWindow(QMainWindow):
             self._dock.setVisible(getattr(self, "_dock_was", self.settings.value("ui/panel", True) in (True, "true", "1")))
             self._show_item(self.list.currentItem())
         self.list.setVisible(True)
+
+    # ---------------- aparência: modelo Central/Clássico, tema, fonte, tamanho, espaçamento ----------------
+    def apply_template(self, template: str) -> None:
+        """Central: menu lateral, faixa do alto, cartão e rodapé do lote. Clássico: barra de ferramentas e etapas."""
+        self._template = template if template in appearance.TEMPLATES else "central"
+        central = self._template == "central"
+        complete = getattr(self, "mode", "complete") != "simple"
+        self._rail_bar.setVisible(central and complete)
+        self._toolbar.setVisible(complete and not central)
+        self.steps.setVisible(not central)
+        for w in (self.central.top, self.central.card, self.central.lot):
+            w.setVisible(central)
+        if central:
+            self.central.refresh()
+
+    def _build_look_menu(self):
+        """Menu “Aparência” (cabeçalho e Exibir): troca de modelo e de tema num clique, letras maiores/menores."""
+        from PySide6.QtGui import QActionGroup
+        from PySide6.QtWidgets import QMenu
+
+        menu = QMenu(tr("Aparência"), self)
+        menu.setToolTipsVisible(True)
+        self._look_actions: dict[tuple[str, str], QAction] = {}
+        for title, field_, keys, label in ((tr("Modelo da janela"), "template", appearance.TEMPLATES,
+                                            appearance.template_label),
+                                           (tr("Tema"), "theme", appearance.THEMES, appearance.theme_label)):
+            menu.addSection(title)
+            group = QActionGroup(menu)
+            group.setExclusive(True)
+            for key in keys:
+                a = QAction(label(key), menu, checkable=True)
+                a.triggered.connect(lambda _c=False, f=field_, k=key: self.set_look(**{f: k}))
+                group.addAction(a)
+                menu.addAction(a)
+                self._look_actions[(field_, key)] = a
+        menu.addSection(tr("Letras"))
+        for text, step, key in ((tr("Letras maiores"), 10, "Ctrl+Alt+="), (tr("Letras menores"), -10, "Ctrl+Alt+-")):
+            a = QAction(text, menu)
+            a.setShortcut(key)
+            a.triggered.connect(lambda _c=False, st=step: self.set_look(scale_step=st))
+            menu.addAction(a)
+            self.addAction(a)
+        menu.addSeparator()
+        more = QAction(tr("Aparência e acessibilidade…"), menu)
+        more.setToolTip(tr("Fonte, tamanho e espaço entre as letras, modelo e tema"))
+        more.triggered.connect(self.open_appearance)
+        menu.addAction(more)
+        self._sync_look_menu()
+        return menu
+
+    def _sync_look_menu(self) -> None:
+        look = appearance.Look.load(self.settings)
+        for (field_, key), a in getattr(self, "_look_actions", {}).items():
+            a.setChecked(getattr(look, field_) == key)
+
+    def set_look(self, template: str | None = None, theme: str | None = None, scale_step: int = 0) -> None:
+        look = appearance.Look.load(self.settings)
+        if template:
+            look.template = template
+        if theme:
+            look.theme = theme
+        if scale_step:
+            look.scale = max(appearance.SCALE_MIN, min(appearance.SCALE_MAX, look.scale + scale_step))
+            self.statusBar().showMessage(tr("Tamanho das letras: {0}%").format(look.scale), 2000)
+        look.save(self.settings)
+        self.apply_look(look)
+
+    def reload_look(self) -> None:
+        self.apply_look(appearance.Look.load(self.settings))
+
+    def apply_look(self, look) -> None:
+        """Aplica na hora (sem reabrir) e deixa menus e painel de acordo."""
+        appearance.apply(look)
+        self.apply_template(look.template)
+        self._sync_look_menu()
+        if hasattr(self.panel, "sync_look"):
+            self.panel.sync_look(look)
+        base = getattr(self, "_base_pt_raw", None)
+        if base is None:                                   # tamanho do texto do documento antes da escala
+            scale0 = getattr(self, "_scale_at_build", 100) or 100
+            base = self._base_pt_raw = {k: v * 100 / scale0 for k, v in self._base_pt.items()}
+        self._base_pt = {k: v * look.scale / 100 for k, v in base.items()}
+        self.text_zoom(None)
+        self._update_steps()
+        self.central.schedule()
+
+    def open_appearance(self) -> None:
+        from .gui_central import AppearanceDialog
+
+        AppearanceDialog(self, self.settings, self.apply_look).exec()
+
+    def open_mcp(self) -> None:
+        McpDialog(self).exec()
+        self.central.forget_mcp()
+        self.central.schedule()
+
+    def go_next_alert(self) -> None:
+        """Seleciona o próximo arquivo que espera a decisão sobre o alerta de IA."""
+        n = self.list.count()
+        start = self.list.currentRow()
+        for step in range(1, n + 1):
+            i = (start + step) % n
+            if waiting_decision(self.entries.get(self.list.item(i).data(ROLE_PATH))):
+                self.list.setCurrentRow(i)
+                self.alert_panel.setFocus()
+                return
+        self.statusBar().showMessage(tr("Nenhum arquivo esperando decisão."), 3000)
 
     def open_in_complete(self, review: bool = False) -> None:
         """Link dos avisos do Simples: vai para o Completo e, se houver páginas a revisar, mostra o original."""
@@ -4737,48 +4899,16 @@ def install_translations(app) -> None:
 
 def _light_palette(app) -> QPalette:
     """Paleta clara do Fusion com textos de apoio escuros (o cinza padrão é difícil de ler)."""
-    p = app.style().standardPalette()
-    p.setColor(QPalette.PlaceholderText, QColor(85, 85, 85))
-    p.setColor(QPalette.Mid, QColor(70, 70, 70))
-    p.setColor(QPalette.Link, QColor(21, 101, 192))          # o azul do Markinho, não o azul de navegador
-    return p
+    return appearance.palette("classico", False, app)
 
 
-def apply_theme(theme: str) -> None:
-    """Tema claro/escuro/do sistema com a paleta do estilo Fusion."""
-    app = QApplication.instance()
-    if app is None:
-        return
-    from .gui_simple import stylesheet
-
-    if theme == "system":
-        app.setPalette(_light_palette(app))
-        app.setStyleSheet(stylesheet(False))
-        try:
-            hints = QGuiApplication.styleHints()
-            if hints.colorScheme() == Qt.ColorScheme.Dark:
-                theme = "dark"
-        except AttributeError:
-            pass
-        if theme == "system":
-            return
-    if theme == "light":
-        app.setPalette(_light_palette(app))
-        app.setStyleSheet(stylesheet(False))
-        return
-    p = QPalette()
-    dark, base, text, mid = QColor(37, 37, 38), QColor(30, 30, 30), QColor(225, 225, 225), QColor(128, 128, 128)
-    for role, color in [(QPalette.Window, dark), (QPalette.WindowText, text), (QPalette.Base, base),
-                        (QPalette.AlternateBase, QColor(45, 45, 48)), (QPalette.ToolTipBase, dark),
-                        (QPalette.ToolTipText, text), (QPalette.Text, text), (QPalette.Button, QColor(50, 50, 52)),
-                        (QPalette.ButtonText, text), (QPalette.BrightText, QColor(255, 80, 80)),
-                        (QPalette.Highlight, QColor(42, 130, 218)), (QPalette.HighlightedText, QColor(255, 255, 255)),
-                        (QPalette.Link, QColor(110, 168, 255)), (QPalette.PlaceholderText, mid), (QPalette.Mid, mid)]:
-        p.setColor(role, color)
-    for role in (QPalette.Text, QPalette.ButtonText, QPalette.WindowText):
-        p.setColor(QPalette.Disabled, role, QColor(110, 110, 110))
-    app.setPalette(p)
-    app.setStyleSheet(stylesheet(True))
+def apply_theme(theme: str | None = None) -> None:
+    """Aplica a aparência guardada (modelo, fonte, tamanho, espaçamento), com o tema ``theme`` se for dado."""
+    settings = QSettings("Markinho", "Markinho")
+    look = appearance.Look.load(settings)
+    if theme in appearance.THEMES:
+        look.theme = theme
+    appearance.apply(look)
 
 
 def main(listener=None, early: dict | None = None, splash=None, claimed: bool = False) -> int:

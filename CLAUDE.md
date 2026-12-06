@@ -130,6 +130,10 @@ markinho/
   privacy.py       texto de privacidade (Ajuda > Privacidade); PRIVACIDADE.md é cópia (teste confere)
   watch.py         pasta monitorada (QFileSystemWatcher + varredura)
   icons.py         ícones Lucide (ISC/MIT; resources/icons/ + LICENSE) na cor do tema: icon(nome), pixmap(); sem emojis na janela
+  appearance.py    aparência: modelo (ui/template central|classico), tema, fonte (resources/fonts, OFL), tamanho
+                   (ui/font_scale 80–200) e espaço entre letras (ui/letter_spacing); apply() = paleta + fonte + estilo
+  gui_central.py   modelo Central (padrão): NavRail (barra à esquerda), TopStrip, ResultCard, LotStrip (CentralParts) e
+                   AppearanceDialog; nomes acessíveis em tudo (tests/test_aparencia.py)
   gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro)
   gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
                    texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)
