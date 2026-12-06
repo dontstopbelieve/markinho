@@ -174,3 +174,36 @@ def test_figura_recortada_igual_ao_pdfplumber(tmp_path):
         assert antes.size == agora.size and ImageChops.difference(antes, agora).getbbox() is None
         assert _crop_image(page, box, 150, cache).size == antes.size and len(cache) == 1
     pr.forget()
+
+
+def test_melhor_do_pdfium_no_leitor_de_sempre(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(pr, "_cid_from_pdfium", lambda page, chars: chamadas.append([c["text"] for c in chars]))
+
+    class Pagina:
+        rotation = 0
+
+    chars = [{"text": "لا", "fontname": "Arial"}, {"text": "(cid:51)", "fontname": "ABCDEF+Dingbats"},
+             {"text": "(cid:80)", "fontname": "XYZ+CMEX10"}, {"text": "a", "fontname": "Arial"}]
+    pr._improve(Pagina(), chars)
+    assert chars[0]["text"] == "ال"                       # ligadura árabe na ordem da linha
+    assert chamadas == [["(cid:51)"]]                     # fonte de fórmula (CMEX) fica para o pdfmath
+    assert chars[3]["text"] == "a"
+    Pagina.rotation = 90
+    chamadas.clear()
+    pr._improve(Pagina(), [{"text": "(cid:51)", "fontname": "F"}])
+    assert chamadas == []                                 # página girada: não arrisca
+
+
+def test_cid_do_pdfium_so_com_letra_de_verdade(tmp_path):
+    f = _pdf(tmp_path, image=False)
+    pr.forget()
+    with pr.open_pdf(f, "pdfminer") as pdf:
+        page = pdf.pages[0]
+        letra = next(c for c in page.chars if c["text"] == "F")
+        falso = dict(letra, text="(cid:41)")
+        longe = dict(letra, text="(cid:41)", x0=1, x1=2, y0=1, y1=2)
+        pr._cid_from_pdfium(page, [falso, longe])
+    assert falso["text"] == "F"                           # o PDFium sabe qual é a letra naquele ponto
+    assert longe["text"] == "(cid:41)"                    # nada ali: fica como estava
+    pr.forget()

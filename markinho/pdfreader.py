@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import re
 import threading
 from pathlib import Path
 from typing import Any
@@ -218,6 +219,10 @@ def _make_page_classes():
             got = _cache_get(key, self.page_number)
             if got is None:
                 got = self.parse_objects()
+                try:
+                    _improve(self, got.get("char", []))
+                except Exception:  # noqa: BLE001 - melhoria é opcional: fica o que o pdfminer leu
+                    pass
                 _cache_put(key, self.page_number, got)
             self._objects = got
             return got
@@ -239,6 +244,65 @@ def _make_page_classes():
             return got
 
     return MinerPage, PdfiumPage
+
+
+# --------------------------------------------------------------------------- #
+# O melhor do PDFium dentro do leitor de sempre
+# --------------------------------------------------------------------------- #
+_RTL = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
+_CID = re.compile(r"\(cid:(\d+)\)")
+# fontes de matemática: o “(cid:N)” delas é lido pelas fórmulas (pdfmath: ∑, ∫…), não se troca
+_MATH_FONT = re.compile(r"(?i)cmex|cmsy|cmmi|cmbsy|msam|msbm|eufm|eusm|rsfs|LMMath|txsy|pxsy|NewTX|NewPX")
+
+
+def _improve(page, chars: list[dict]) -> None:
+    """Duas coisas que o PDFium faz melhor, trazidas para as letras do pdfminer (o resto fica igual):
+
+    * ligadura árabe (“لا”) vem com as letras na ordem lógica dentro de uma linha que está na ordem visual: as
+      letras dela são viradas para combinar com a linha (como o PDFium entrega);
+    * “(cid:N)” (fonte que não diz qual é a letra): se o PDFium souber qual é (pela própria fonte embutida, sem
+      marcar erro de tradução), fica a letra dele — “✓” no lugar de “(cid:51)”.
+    """
+    pending = []
+    for c in chars:
+        t = c.get("text", "")
+        if len(t) > 1 and _RTL.search(t) and not t.startswith("(cid:"):
+            c["text"] = t[::-1]
+        elif t.startswith("(cid:") and _CID.fullmatch(t) and not _MATH_FONT.search(c.get("fontname") or ""):
+            pending.append(c)
+    if pending and not (page.rotation or 0) % 360:
+        _cid_from_pdfium(page, pending)
+
+
+def _cid_from_pdfium(page, chars: list[dict]) -> None:
+    import pypdfium2.raw as R
+
+    pp = shared_page(getattr(page.pdf, "path", None), page.page_number) if not page.pdf.password else None
+    if pp is None:
+        return
+    tp = pp.get_textpage()
+    try:
+        mb = page.page_obj.mediabox
+        for c in chars:
+            # centro da letra no espaço do PDF (o pdfplumber mede a altura a partir de baixo da MediaBox)
+            x = (c["x0"] + c["x1"]) / 2
+            y = (c["y0"] + c["y1"]) / 2 + float(mb[1])
+            i = R.FPDFText_GetCharIndexAtPos(tp.raw, x, y, 1.0, 1.0)
+            if i < 0 or R.FPDFText_HasUnicodeMapError(tp.raw, i) == 1 or R.FPDFText_IsGenerated(tp.raw, i) == 1:
+                continue
+            u = R.FPDFText_GetUnicode(tp.raw, i)
+            if 0xD800 <= u <= 0xDBFF:
+                lo = R.FPDFText_GetUnicode(tp.raw, i + 1)
+                if not 0xDC00 <= lo <= 0xDFFF:
+                    continue
+                u = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00)
+            ch = chr(u) if u > 0x20 else ""
+            # nada de código de controle, espaço, área de uso privado ou outro “(cid”
+            if not ch or ch.isspace() or 0xE000 <= u <= 0xF8FF or 0xF0000 <= u or u == 0xFFFD:
+                continue
+            c["text"] = ch
+    finally:
+        tp.close()
 
 
 # --------------------------------------------------------------------------- #
