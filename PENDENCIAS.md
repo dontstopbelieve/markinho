@@ -208,13 +208,13 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Feito em 06/12/2026
 
-- [x] **Leitor de PDF: experiência com o PDFium** (ramo `experimento-pdfium`, ainda não juntado ao `main`):
+- [x] **Leitor de PDF: experiência com o PDFium** (juntado ao `main` em 06/12/2026, opção A do dono):
       `pdfreader.open_pdf` com dois leitores atrás da mesma porta (`MARKINHO_PDF_READER=pdfium`; padrão pdfminer).
       Ganhos para os dois: leitura reaproveitada entre conversão, cobertura e alerta; figura desenhada uma vez por
       página; página do PDFium compartilhada (foto grande aberta uma vez). Acervo de 35 PDFs: 67 s → 35 s com
       resultado idêntico. O melhor do PDFium entrou no leitor de sempre: “(cid:N)” vira a letra quando o PDFium
       sabe (✓ ✗) e a ligadura árabe “لا” fica na ordem da linha. olmOCR-bench (5 categorias digitais, com
-      `--limpar`): empate, PDFium +18 testes. Falta o dono decidir: juntar ao `main` e se o PDFium vira padrão.
+      `--limpar`): empate, PDFium +18 testes. Decidido: o pdfminer continua padrão; PDFium como opção.
 - [x] **Velocidade da conversão** (06/12/2026, ideia da análise dos concorrentes): páginas por segundo no fim do
       lote (páginas ÷ tempo de relógio; em paralelo conta uma vez), na dica de cada arquivo da fila, no terminal,
       no `--json` (`pages_converted`, `pages_per_second`) e no relatório do lote (colunas Páginas e Páginas por
