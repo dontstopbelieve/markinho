@@ -25,7 +25,9 @@ de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
   versões no GitHub (Ajuda > Procurar atualizações…). A página só abre se você clicar; o lembrete
   pode ser desligado.
 - As suas configurações (motor, opções, últimas pastas usadas) ficam salvas apenas no seu
-  computador, nas configurações do usuário do sistema.
+  computador, nas configurações do usuário do sistema. O Markinho **não guarda a lista de arquivos abertos
+  nem os nomes dos documentos**; ele lembra só as últimas **pastas** usadas, a sua lista de nomes para
+  anonimizar e qual é a sua lista padrão. Para apagar isso: **Ajuda › Esquecer pastas e listas guardadas…**.
 - O Markinho conta, só no seu computador, quantos documentos você já converteu, para mostrar
   **uma única vez** um agradecimento aos 100 e aos 1.000 documentos (com a opção “Não mostrar de
   novo”). Esse número nunca é enviado a ninguém.
@@ -122,7 +124,9 @@ models of an optional engine — and even then no document is sent.
   page on GitHub (Help > Check for updates…). The page only opens if you click; the reminder can be
   turned off.
 - Your settings (engine, options, last folders used) are saved only on your computer, in the
-  system user settings.
+  system user settings. Markinho **does not keep a list of opened files or the names of your documents**;
+  it only remembers the last **folders** used, your list of names to anonymize and which file is your
+  standard list. To erase that: **Help › Forget saved folders and lists…**.
 - Markinho counts, only on your computer, how many documents you have converted, to show a thank
   you **only once** at 100 and at 1,000 documents (with a “Don't show again” option). This number
   is never sent to anyone.
@@ -220,7 +224,9 @@ IA de un motor opcional — e incluso entonces no se envía ningún documento.
   versiones en GitHub (Ayuda > Buscar actualizaciones…). La página solo se abre si usted hace clic; el
   recordatorio se puede desactivar.
 - Su configuración (motor, opciones, últimas carpetas usadas) se guarda solo en su equipo, en la
-  configuración de usuario del sistema.
+  configuración de usuario del sistema. Markinho **no guarda la lista de archivos abiertos ni los nombres
+  de los documentos**; solo recuerda las últimas **carpetas** usadas, su lista de nombres para anonimizar y
+  cuál es su lista estándar. Para borrarlo: **Ayuda › Olvidar carpetas y listas guardadas…**.
 - Markinho cuenta, solo en su equipo, cuántos documentos ha convertido, para mostrar un
   agradecimiento **una sola vez** a los 100 y a los 1.000 documentos (con la opción “No volver a
   mostrar”). Ese número nunca se envía a nadie.

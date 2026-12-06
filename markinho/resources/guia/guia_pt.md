@@ -163,6 +163,14 @@ Antes de mandar um documento para alguém (ou para uma IA), você pode **esconde
   botão **Novo rótulo…**).
 - **Aviso do que sobrou**: se ficar algo que ainda ajude a descobrir a pessoa (um endereço, uma idade), o
   Markinho avisa. Tirar só o nome não basta.
+- **Lista padrão (arquivo .txt)**: se você trabalha sempre com o mesmo cliente ou com documentos
+  padronizados, guarde os nomes que sempre devem sair num arquivo .txt (mesmo formato da lista, com
+  rótulos) e escolha-o em **Escolher lista padrão…**. Ele vale sempre, junto com a caixa, que fica para o que
+  for diferente. Depois, **Juntar à lista padrão** acrescenta à lista padrão o que você escreveu na caixa, sem
+  repetir (guardando uma cópia `.bak` da versão anterior), e **Salvar em arquivo…** grava só as entradas novas
+  num arquivo separado. Se o arquivo sumir, o Markinho avisa e usa só a caixa.
+- **Esquecer**: em **Ajuda › Esquecer pastas e listas guardadas…** você apaga as últimas pastas usadas e, se
+  quiser, a lista de nomes e a escolha da lista padrão (o arquivo .txt não é apagado).
 - **Tabela de correspondência** (opcional): guarda num arquivo separado quem é `[PESSOA 1]`, para você
   poder desfazer depois. Guarde esse arquivo em lugar seguro, longe do documento.
 

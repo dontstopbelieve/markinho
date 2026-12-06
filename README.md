@@ -876,6 +876,12 @@ Markdown file…** for an already saved .md. Everything happens on your computer
 - **Your list** of names, companies and places (ignoring case and accents; `term = replacement`), with **your own
   labels**: a line `[COMPANY]` (or the **New label…** button) turns the terms below it into `[COMPANY 1]`,
   `[COMPANY 2]`…; without a label they become `[NAME 1]`, `[NAME 2]`…
+- **Standard list in a .txt file** (for the same client or standard documents): **Choose standard list…** uses
+  it every time, together with the box, which is left for whatever is different. **Add to the standard list**
+  adds the box's terms without duplicates (keeping a `.bak` copy); **Save to file…** saves only the new entries.
+  If the file goes missing, Markinho warns you and uses only the box.
+- **Forget**: Markinho keeps no list of opened files or document names; **Help › Forget saved folders and
+  lists…** erases the last folders used and, if you want, the list of names and the choice of standard list.
 - **Metadata and images**: removes author, dates, subject and file name from the frontmatter; removes GPS/camera data
   from images without recompressing; option to leave images out.
 - **How to replace**: numbered pseudonym (`[PERSON 1]`, the same data always gets the same number), marker (`[CPF]`)
@@ -1807,6 +1813,13 @@ Marque **Anonimizar dados pessoais** nas configurações (botão **Opções…**
 - **Sua lista** de nomes, empresas e lugares (sem diferenciar maiúsculas e acentos; `termo = substituto`), com
   **rótulos seus**: uma linha `[EMPRESA]` (ou o botão **Novo rótulo…**) faz os termos de baixo virarem
   `[EMPRESA 1]`, `[EMPRESA 2]`…; sem rótulo, viram `[NOME 1]`, `[NOME 2]`…
+- **Lista padrão num arquivo .txt** (para o mesmo cliente ou documentos padronizados): **Escolher lista padrão…**
+  usa o arquivo sempre, junto com a caixa, que fica para o que for diferente. **Juntar à lista padrão** acrescenta
+  os termos da caixa sem repetir (guardando uma cópia `.bak`); **Salvar em arquivo…** grava só as entradas novas.
+  Se o arquivo sumir, o Markinho avisa e usa só a caixa.
+- **Esquecer**: o Markinho não guarda lista de arquivos abertos nem nomes de documentos; **Ajuda › Esquecer
+  pastas e listas guardadas…** apaga as últimas pastas usadas e, se você quiser, a lista de nomes e a escolha
+  da lista padrão.
 - **Metadados e imagens**: tira autor, datas, assunto e nome do arquivo do frontmatter; tira GPS/câmera
   das imagens sem recompactar; opção de não incluir imagens.
 - **Como trocar**: pseudônimo numerado (`[PESSOA 1]`, o mesmo dado sempre com o mesmo número),

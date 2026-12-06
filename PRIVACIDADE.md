@@ -18,7 +18,9 @@ de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
   versões no GitHub (Ajuda > Procurar atualizações…). A página só abre se você clicar; o lembrete
   pode ser desligado.
 - As suas configurações (motor, opções, últimas pastas usadas) ficam salvas apenas no seu
-  computador, nas configurações do usuário do sistema.
+  computador, nas configurações do usuário do sistema. O Markinho **não guarda a lista de arquivos abertos
+  nem os nomes dos documentos**; ele lembra só as últimas **pastas** usadas, a sua lista de nomes para
+  anonimizar e qual é a sua lista padrão. Para apagar isso: **Ajuda › Esquecer pastas e listas guardadas…**.
 - O Markinho conta, só no seu computador, quantos documentos você já converteu, para mostrar
   **uma única vez** um agradecimento aos 100 e aos 1.000 documentos (com a opção “Não mostrar de
   novo”). Esse número nunca é enviado a ninguém.

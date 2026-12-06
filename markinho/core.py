@@ -423,6 +423,8 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
         from .anonymize import anonymize, clean_metadata, strip_image_metadata
 
         text, result.anon_report = anonymize(text, anon)
+        if result.anon_report.list_error and result.anon_report.list_error not in result.warnings:
+            result.warnings.append(result.anon_report.list_error)
         if result.anon_report.residual:
             msg = result.anon_report.residual_summary()
             if msg not in result.warnings:

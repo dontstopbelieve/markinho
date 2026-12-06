@@ -161,6 +161,14 @@ Before sending a document to someone (or to an AI), you can **hide the personal 
   **New label…** button).
 - **Warning about what is left**: if something remains that could still help find the person (an address,
   an age), Markinho warns you. Removing only the name is not enough.
+- **Standard list (.txt file)**: if you always work with the same client or with standard documents, keep
+  the names that must always be removed in a .txt file (same format as the list, with labels) and choose it
+  in **Choose standard list…**. It always applies, together with the box, which is left for whatever is
+  different. Later, **Add to the standard list** adds what you wrote in the box to the standard list without
+  duplicates (keeping a `.bak` copy of the previous version), and **Save to file…** saves only the new entries
+  in a separate file. If the file goes missing, Markinho warns you and uses only the box.
+- **Forget**: in **Help › Forget saved folders and lists…** you erase the last folders used and, if you want,
+  the list of names and the choice of standard list (the .txt file is not deleted).
 - **Mapping table** (optional): keeps, in a separate file, who `[PERSON 1]` is, so you can undo it later.
   Keep that file somewhere safe, away from the document.
 

@@ -364,7 +364,9 @@ def cli(argv: list[str]) -> int:
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 
-        words = Path(args.anonimizar_lista).read_text(encoding="utf-8-sig") if args.anonimizar_lista else ""
+        from .anonymize import read_list_file
+
+        words = read_list_file(args.anonimizar_lista) if args.anonimizar_lista else ""
         output.anon = AnonOptions(words=words, save_mapping=args.anonimizar_tabela, birth_year=args.anonimizar_ano)
         from .anonymize import DISCLAIMER
 

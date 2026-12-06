@@ -208,6 +208,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 
 ## Feito em 06/12/2026
 
+- [x] **Ajuda › Esquecer pastas e listas guardadas…** (`gui.forget_remembered`): apaga `dir/*`, `last_dir`,
+      `out_dir` e, se a pessoa marcar, `anon/words` e `anon/list_file` (o .txt não é apagado). O Markinho nunca
+      guardou lista de arquivos recentes nem nomes de documentos (conferido em 06/12/2026).
+- [x] **Lista padrão da anonimização num .txt** (ideia do dono: “ontologia” por cliente/empresa): mesmo formato
+      da lista (rótulos, `termo = substituto`, `#` comentário); `AnonOptions.list_file`, usada junto com a caixa
+      (`anonymize.combined_words`, um `[NOME]` separa as duas). Na janela de opções: Escolher lista padrão… /
+      Não usar / Salvar em arquivo… (só as entradas novas, `new_terms`) / Juntar à lista padrão (`merge_lists`,
+      sem repetir, cópia `.bak`, gravação atômica). Arquivo sumido → aviso no resultado e só a caixa é usada.
+      Leitura UTF-8 (com BOM) ou Windows-1252, até 2 MB (também no `--anonimizar-lista`). O relatório de erro não
+      mostra o caminho nem a lista. Testes em `tests/test_listas_esquecer.py`.
 - [x] **“Experimente com um exemplo”** na tela inicial (Simples e Completo): abre e converte um contrato fictício
       (`markinho/resources/exemplos/exemplo_{pt,en,es}.pdf`, gerados por `packaging/vitrine/amostra*.py`; CPF,
       e-mail, telefone e tabela inventados; sem alerta de IA). A cópia vai para a pasta temporária

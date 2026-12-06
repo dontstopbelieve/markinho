@@ -20,6 +20,7 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 
 DISCLAIMER = (tr("O Markinho não se responsabiliza por dados que deixarem de ser encontrados ou que forem trocados "
@@ -96,6 +97,7 @@ class AnonOptions:
     remove_images: bool = False  # não incluir imagens (fotos, assinaturas escaneadas)
     birth_year: bool = False     # data de nascimento → só o ano (generalização, em vez de esconder tudo)
     save_mapping: bool = False   # gravar a tabela de correspondência ([PESSOA 1] = …) em arquivo separado
+    list_file: str = ""          # lista padrão num arquivo .txt (mesmo formato), usada junto com `words`
 
 
 @dataclass
@@ -103,6 +105,7 @@ class AnonReport:
     counts: Counter = field(default_factory=Counter)
     # pseudônimo → formas originais encontradas (só no modo pseudônimo; para a tabela de correspondência)
     mapping: dict[str, list[str]] = field(default_factory=dict)
+    list_error: str = ""         # a lista padrão (arquivo) não pôde ser lida: o aviso diz qual e por quê
     # o que ficou no texto e ainda pode ajudar a identificar alguém (tipo → quantidade)
     residual: Counter = field(default_factory=Counter)
 
@@ -414,6 +417,108 @@ def _word_list(text: str) -> list[tuple[str, str | None, str]]:
     return sorted(items, key=lambda t: -len(t[0]))
 
 
+MAX_LIST_BYTES = 2_000_000   # lista padrão: texto puro; mais que isso não é uma lista de nomes
+
+
+def read_list_file(path: str | Path) -> str:
+    """Lê uma lista em .txt (UTF-8, com ou sem BOM; ou o padrão do Bloco de Notas antigo, Windows-1252)."""
+    p = Path(path)
+    if p.stat().st_size > MAX_LIST_BYTES:
+        raise ValueError(tr("arquivo grande demais para uma lista ({0} MB no máximo)").format(MAX_LIST_BYTES // 1_000_000))
+    data = p.read_bytes()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def combined_words(opts: "AnonOptions") -> tuple[str, str]:
+    """Lista padrão (arquivo) + lista da janela. Devolve (texto, erro). Termos da janela sem rótulo
+    continuam [NOME…]: um “[NOME]” separa as duas listas."""
+    words = opts.words or ""
+    path = (getattr(opts, "list_file", "") or "").strip()
+    if not path:
+        return words, ""
+    try:
+        base = read_list_file(path)
+    except (OSError, ValueError) as exc:
+        reason = str(exc) if isinstance(exc, ValueError) else tr("não foi encontrado ou não pôde ser aberto")
+        return words, tr("A lista padrão “{0}” não foi usada: {1}. Só a lista da janela foi aplicada.").format(
+            Path(path).name, reason)
+    return (base.rstrip("\n") + "\n[NOME]\n" + words) if words.strip() else base, ""
+
+
+def _sections(text: str) -> tuple[list[str], dict[str, list[str]]]:
+    """Lista → (comentários do começo, {rótulo: linhas na ordem}); “NOME” é o grupo sem rótulo."""
+    head: list[str] = []
+    groups: dict[str, list[str]] = {"NOME": []}
+    label, started = "NOME", False
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            if not started:
+                head.append(line)
+            continue
+        started = True
+        m = _LABEL_LINE.match(line)
+        if m:
+            label = clean_label(m.group("label")) or "NOME"
+            groups.setdefault(label, [])
+            continue
+        groups.setdefault(label, []).append(line)
+    return head, groups
+
+
+def _term_key(line: str) -> str:
+    return _fold(line.partition("=")[0].strip())
+
+
+def _render(head: list[str], groups: dict[str, list[str]]) -> str:
+    out = list(head)
+    if groups.get("NOME"):
+        if head:
+            out.append("")
+        out += groups["NOME"]
+    for label, lines in groups.items():
+        if label == "NOME" or not lines:
+            continue
+        out += ["", f"[{label}]", *lines]
+    return "\n".join(out).strip("\n") + ("\n" if out else "")
+
+
+def merge_lists(base: str, extra: str) -> str:
+    """Junta `extra` à lista `base`, cada termo no seu rótulo, sem repetir (maiúsculas e acentos não contam).
+    Os comentários do começo da `base` ficam."""
+    head, groups = _sections(base)
+    seen = {label: {_term_key(x) for x in lines} for label, lines in groups.items()}
+    for label, lines in _sections(extra)[1].items():
+        dest = groups.setdefault(label, [])
+        known = seen.setdefault(label, set())
+        for line in lines:
+            k = _term_key(line)
+            if k and k not in known:
+                dest.append(line)
+                known.add(k)
+    return _render(head, groups)
+
+
+def new_terms(base: str, current: str) -> str:
+    """Só o que está em `current` e não está em `base` (no mesmo rótulo): as entradas novas."""
+    have = {label: {_term_key(x) for x in lines} for label, lines in _sections(base)[1].items()}
+    groups: dict[str, list[str]] = {"NOME": []}
+    for label, lines in _sections(current)[1].items():
+        for line in lines:
+            if _term_key(line) not in have.get(label, set()):
+                groups.setdefault(label, []).append(line)
+    return _render([], groups)
+
+
+def count_terms(text: str) -> int:
+    return len(_word_list(text))
+
+
 def list_labels(text: str) -> list[str]:
     """Rótulos usados na lista, na ordem em que aparecem (para mostrar na janela)."""
     out: list[str] = []
@@ -456,8 +561,9 @@ def anonymize(md: str, opts: AnonOptions) -> tuple[str, AnonReport]:
 
     text = _PROTECT.sub(keep, md)
 
-    # 1) lista do usuário (primeiro: o usuário sabe o que quer esconder)
-    for i, (term, sub, label) in enumerate(_word_list(opts.words)):
+    # 1) lista do usuário (primeiro: o usuário sabe o que quer esconder): lista padrão (arquivo) + a da janela
+    words, rep.report.list_error = combined_words(opts)
+    for i, (term, sub, label) in enumerate(_word_list(words)):
         def repl_word(m: re.Match, sub=sub, label=label) -> str:
             if sub:
                 rep.report.counts["lista"] += 1

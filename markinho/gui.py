@@ -2291,6 +2291,7 @@ class MainWindow(QMainWindow):
         help_menu.addAction(tr("Licenças de terceiros"), lambda: self.about(2))
         help_menu.addSeparator()
         help_menu.addAction(tr("Privacidade e relatório de erro"), self.privacy)
+        help_menu.addAction(tr("Esquecer pastas e listas guardadas…"), self.forget_dialog)
         help_menu.addAction(tr("Gerar relatório de erro…"), self.error_report)
         help_menu.addAction(tr("Críticas e sugestões…"), self.feedback)
         help_menu.addAction(tr("Página do projeto"), self.open_project_page)
@@ -2726,6 +2727,44 @@ class MainWindow(QMainWindow):
         if files:
             remember_dir(self.settings, files[0], "open")
             self.add_paths(files)
+
+    def forget_dialog(self) -> int:
+        """Ajuda › Esquecer pastas e listas guardadas: a pessoa escolhe o que apagar."""
+        from PySide6.QtWidgets import QCheckBox, QDialogButtonBox
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Esquecer pastas e listas guardadas"))
+        lay = QVBoxLayout(dlg)
+        intro = QLabel(tr("O Markinho não guarda a lista de arquivos abertos nem os nomes dos documentos. Ele lembra "
+                          "só o que está abaixo, no seu computador. Escolha o que esquecer:"))
+        intro.setWordWrap(True)
+        lay.addWidget(intro)
+        c_dirs = QCheckBox(tr("Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta "
+                              "de saída"))
+        c_dirs.setChecked(True)
+        c_words = QCheckBox(tr("Sua lista de nomes para anonimizar (o que está escrito na caixa)"))
+        c_list = QCheckBox(tr("A lista padrão escolhida (só deixa de usar; o arquivo .txt não é apagado)"))
+        for c in (c_dirs, c_words, c_list):
+            lay.addWidget(c)
+        note = QLabel(tr("Modo, idioma, tema e as outras configurações continuam como estão. A pasta monitorada e as "
+                         "pastas liberadas para assistentes de IA são desligadas nas janelas delas. O próprio Windows "
+                         "pode lembrar os últimos arquivos nas janelas de abrir e salvar; isso fica fora do Markinho."))
+        note.setWordWrap(True)
+        note.setStyleSheet("color: gray; font-size: 12px;")
+        lay.addWidget(note)
+        bb = QDialogButtonBox(QDialogButtonBox.Cancel)
+        go = bb.addButton(tr("Esquecer"), QDialogButtonBox.AcceptRole)
+        go.setObjectName("forgetGo")
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+        self._forget_dlg = dlg                     # para os testes
+        if dlg.exec() != QDialog.Accepted:
+            return 0
+        n = forget_remembered(self.settings, c_dirs.isChecked(), c_words.isChecked(), c_list.isChecked())
+        self.statusBar().showMessage(tr("Pronto: o Markinho esqueceu o que você escolheu.") if n
+                                     else tr("Não havia nada guardado para esquecer."), 6000)
+        return n
 
     def open_sample(self) -> None:
         """“Experimente com um exemplo”: abre um contrato fictício para ver o Markinho funcionando sem arriscar um
@@ -4601,6 +4640,26 @@ def recall_dir(settings, kind: str = "", fallback: str | None = None) -> str:
         if v and Path(v).is_dir():
             return str(v)
     return fallback if fallback and Path(fallback).is_dir() else str(Path.home())
+
+
+def forget_remembered(settings, folders: bool = True, words: bool = False, list_file: bool = False) -> int:
+    """Esquece o que o Markinho lembra entre uma vez e outra: as últimas pastas usadas (e a pasta de saída), a
+    lista de nomes da anonimização e a lista padrão escolhida (o arquivo .txt não é apagado). Configurações como
+    modo, idioma e tema ficam. Devolve quantos itens foram esquecidos."""
+    keys: list[str] = []
+    if folders:
+        keys += [k for k in settings.allKeys() if k.startswith("dir/")] + ["last_dir", "out_dir"]
+    if words:
+        keys.append("anon/words")
+    if list_file:
+        keys.append("anon/list_file")
+    n = 0
+    for k in keys:
+        if settings.contains(k):
+            settings.remove(k)
+            n += 1
+    settings.sync()
+    return n
 
 
 def remember_dir(settings, path: str | Path, kind: str = "") -> None:

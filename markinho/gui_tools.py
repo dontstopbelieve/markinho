@@ -1150,6 +1150,15 @@ class DoneDialog(QDialog):
 # --------------------------------------------------------------------------- #
 # Anonimizar
 # --------------------------------------------------------------------------- #
+def _write_atomic(path: Path, text: str) -> None:
+    """Grava em arquivo temporário ao lado e troca de uma vez (uma queda no meio não deixa a lista pela metade)."""
+    import os
+
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 class AnonDialog(QDialog):
     """O que anonimizar e como. Com `markdown`, mostra quanto foi encontrado e permite salvar uma cópia
     anonimizada (Ferramentas > Anonimizar um arquivo Markdown…)."""
@@ -1192,6 +1201,24 @@ class AnonDialog(QDialog):
         blay.addWidget(kinds)
         words = QGroupBox(tr("Sua lista: nomes, empresas, lugares… (um por linha)"))
         wl = QVBoxLayout(words)
+        # lista padrão: um .txt com o que sempre deve sair (ex.: os nomes de um cliente); a caixa fica para o resto
+        self.list_file = o.list_file
+        frow = QHBoxLayout()
+        self.list_info = QLabel()
+        self.list_info.setWordWrap(True)
+        frow.addWidget(self.list_info, 1)
+        b_pick = QPushButton(tr("Escolher lista padrão…"))
+        b_pick.setObjectName("pickList")
+        b_pick.setToolTip(tr("Um arquivo .txt com os termos que devem sair sempre (por exemplo, os nomes de um "
+                             "cliente ou de uma empresa). Ele é usado junto com a lista abaixo, sem precisar "
+                             "copiar nada."))
+        b_pick.clicked.connect(self._pick_list)
+        frow.addWidget(b_pick)
+        self.b_nolist = QPushButton(tr("Não usar"))
+        self.b_nolist.setToolTip(tr("Deixa de usar a lista padrão (o arquivo .txt não é apagado)."))
+        self.b_nolist.clicked.connect(lambda: self._set_list(""))
+        frow.addWidget(self.b_nolist)
+        wl.addLayout(frow)
         self.words = QPlainTextEdit(o.words)
         self.words.setPlaceholderText(tr("João da Silva\nJoão = [PESSOA A]\n[EMPRESA]\nEmpresa Exemplo Ltda\n"
                                       "Outra Empresa S.A.\n[LOCAL]\nFazenda Boa Vista"))
@@ -1203,12 +1230,25 @@ class AnonDialog(QDialog):
                               "embaixo dela viram [EMPRESA 1], [EMPRESA 2]…"))
         b_label.clicked.connect(self._new_label)
         lrow.addWidget(b_label)
+        b_save = QPushButton(tr("Salvar em arquivo…"))
+        b_save.setObjectName("saveList")
+        b_save.setToolTip(tr("Grava a lista desta caixa num arquivo .txt. Se houver lista padrão, grava só as "
+                             "entradas novas (as que ainda não estão nela)."))
+        b_save.clicked.connect(self._save_list)
+        lrow.addWidget(b_save)
+        self.b_merge = QPushButton(tr("Juntar à lista padrão"))
+        self.b_merge.setObjectName("mergeList")
+        self.b_merge.setToolTip(tr("Acrescenta os termos desta caixa ao arquivo da lista padrão, sem repetir. Antes, "
+                                   "guarda uma cópia do arquivo antigo (.bak)."))
+        self.b_merge.clicked.connect(self._merge_list)
+        lrow.addWidget(self.b_merge)
         self.labels_info = QLabel()
         self.labels_info.setStyleSheet("color: palette(window-text); font-size: 12px;")
         lrow.addWidget(self.labels_info, 1)
         wl.addLayout(lrow)
         self.words.textChanged.connect(self._show_labels)
         self._show_labels()
+        self._show_list()
         rules = QLabel(tr("<b>Como a lista funciona:</b> ") + LIST_HELP)
         rules.setWordWrap(True)
         rules.setStyleSheet("color: palette(window-text); font-size: 12px;")
@@ -1277,7 +1317,8 @@ class AnonDialog(QDialog):
         return AnonOptions(kinds=[k for k, cb in self.kind_boxes.items() if cb.isChecked()], mode=mode,
                            words=self.words.toPlainText(), metadata=self.meta.isChecked(),
                            image_metadata=self.exif.isChecked(), remove_images=self.noimg.isChecked(),
-                           birth_year=self.birth_year.isChecked(), save_mapping=self.save_mapping.isChecked())
+                           birth_year=self.birth_year.isChecked(), save_mapping=self.save_mapping.isChecked(),
+                           list_file=self.list_file)
 
     def result_text(self) -> tuple[str, object]:
         from .anonymize import anonymize, strip_frontmatter_private
@@ -1305,6 +1346,111 @@ class AnonDialog(QDialog):
         labels = list_labels(self.words.toPlainText())
         self.labels_info.setText(tr("Rótulos da lista: {0}").format(", ".join(f"[{x} 1]" for x in labels))
                                  if labels else "")
+
+    # ---- lista padrão (arquivo .txt) ----
+    def _base_text(self) -> str | None:
+        from .anonymize import read_list_file
+
+        if not self.list_file:
+            return None
+        try:
+            return read_list_file(self.list_file)
+        except (OSError, ValueError):
+            return None
+
+    def _show_list(self) -> None:
+        from .anonymize import count_terms
+
+        base = self._base_text()
+        if not self.list_file:
+            self.list_info.setText(tr("<b>Lista padrão:</b> nenhuma. Se você usa sempre os mesmos nomes (de um "
+                                      "cliente, de uma empresa), guarde-os num arquivo .txt e escolha-o aqui."))
+        elif base is None:
+            self.list_info.setText(tr("<b>Lista padrão:</b> ⚠ “{0}” não pôde ser aberta (o arquivo foi movido ou "
+                                      "apagado?). Escolha de novo ou clique em “Não usar”.").format(
+                                          html.escape(Path(self.list_file).name)))
+        else:
+            self.list_info.setText(tr("<b>Lista padrão:</b> {0} · {1} termo(s), usados sempre, junto com a "
+                                      "caixa abaixo.").format(html.escape(Path(self.list_file).name),
+                                                              num(count_terms(base))))
+            self.list_info.setToolTip(self.list_file)
+        self.b_nolist.setEnabled(bool(self.list_file))
+        self.b_merge.setEnabled(base is not None)
+        if self.markdown is not None and hasattr(self, "_recount"):
+            self._recount.start()
+
+    def _set_list(self, path: str) -> None:
+        self.list_file = path
+        self._show_list()
+
+    def _pick_list(self) -> None:
+        from .gui import recall_dir, remember_dir
+
+        start = str(Path(self.list_file).parent) if self.list_file else recall_dir(self.settings, "list")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Escolher lista padrão"), start,
+                                              tr("Lista de termos (*.txt);;Todos os arquivos (*)"))
+        if path:
+            remember_dir(self.settings, path, "list")
+            self._set_list(path)
+
+    def _save_list(self) -> str:
+        """Grava a caixa num .txt (só as entradas novas, se houver lista padrão). Devolve o caminho ou ""."""
+        from .anonymize import count_terms, new_terms
+        from .gui import recall_dir, remember_dir
+
+        text = self.words.toPlainText()
+        base = self._base_text()
+        if base is not None:
+            text = new_terms(base, text)
+        if not count_terms(text):
+            QMessageBox.information(self, tr("Nada para salvar"),
+                                    tr("Não há termos novos na caixa.") if base is not None
+                                    else tr("A caixa está vazia."))
+            return ""
+        name = tr("lista_novos_termos.txt") if base is not None else tr("lista_padrao.txt")
+        path, _ = QFileDialog.getSaveFileName(self, tr("Salvar lista"), str(Path(recall_dir(self.settings, "list"))
+                                                                         / name), tr("Lista de termos (*.txt)"))
+        if not path:
+            return ""
+        remember_dir(self.settings, path, "list")
+        _write_atomic(Path(path), text)
+        if base is None and QMessageBox.question(
+                self, tr("Lista padrão"),
+                tr("Usar este arquivo como sua lista padrão? Os termos saem da caixa e passam a vir do arquivo, "
+                   "sempre que você anonimizar.")) == QMessageBox.Yes:
+            self.words.clear()
+            self._set_list(path)
+        return path
+
+    def _merge_list(self) -> int:
+        """Junta a caixa ao arquivo da lista padrão (com cópia .bak). Devolve quantos termos entraram."""
+        import shutil
+
+        from .anonymize import count_terms, merge_lists
+
+        base = self._base_text()
+        if base is None:
+            return 0
+        merged = merge_lists(base, self.words.toPlainText())
+        added = count_terms(merged) - count_terms(base)
+        if added <= 0:
+            QMessageBox.information(self, tr("Lista padrão"), tr("Todos os termos da caixa já estão na lista padrão."))
+            return 0
+        target = Path(self.list_file)
+        try:
+            shutil.copyfile(target, target.with_name(target.name + ".bak"))
+            _write_atomic(target, merged)
+        except OSError as exc:
+            QMessageBox.warning(self, tr("Lista padrão"), tr("Não foi possível gravar a lista padrão: {0}").format(exc))
+            return 0
+        if QMessageBox.question(
+                self, tr("Lista padrão"),
+                tr("{0} termo(s) novo(s) entraram na lista padrão (a versão anterior ficou em “{1}”).\n\n"
+                   "Limpar a caixa? Os termos agora vêm do arquivo.").format(num(added), target.name + ".bak")
+        ) == QMessageBox.Yes:
+            self.words.clear()
+        self._show_list()
+        return added
 
     def _new_label(self, name: str | None = None) -> str:
         """Pergunta o nome do rótulo e acrescenta “[RÓTULO]” no fim da lista, pronto para digitar os termos."""

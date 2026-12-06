@@ -374,6 +374,20 @@ Pedido do dono: o Markinho não pode receber ordens de fora. Canais verificados:
 - Marcar o trecho do alerta na tela (`injection.locate`): regex só com palavras escapadas e `\W+` entre elas,
   no máximo 40 palavras — sem retrocesso perigoso com texto preparado.
 
+### 06/12/2026 — Lista padrão da anonimização e “Esquecer pastas e listas guardadas” (`tests/test_listas_esquecer.py`)
+
+- **Arquivo .txt do usuário**: lido com limite de 2 MB (`anonymize.MAX_LIST_BYTES`); UTF-8 (com ou sem BOM) e, se
+  falhar, cp1252. O conteúdo vira só lista de termos (nada é executado). Se o arquivo sumiu ou não abre, a conversão
+  continua só com a lista da janela e mostra um aviso (não falha calada).
+- **Gravação**: “Salvar em arquivo…” e “Juntar à lista padrão” gravam em arquivo temporário e trocam de uma vez
+  (`os.replace`); antes de juntar, guarda a versão anterior em `.bak`. Juntar não repete termos (compara sem
+  acento/maiúscula) e mantém os rótulos.
+- **Relatório de erro**: `anon/list_file` fica fora da lista permitida (`_SAFE_PREFIXES`); o teste confere que nem o
+  caminho nem os nomes da lista aparecem.
+- **Esquecer**: Ajuda › Esquecer pastas e listas guardadas apaga das configurações `dir/*`, `last_dir`, `out_dir`
+  e, se marcado, `anon/words` e `anon/list_file`. O Markinho não guarda lista de arquivos recentes nem nomes de
+  documentos (conferido); o arquivo .txt da lista padrão não é apagado (é do usuário).
+
 ## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
 
 Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,

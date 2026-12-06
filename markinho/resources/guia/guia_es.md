@@ -165,6 +165,14 @@ Antes de mandar un documento a alguien (o a una IA), puede **ocultar los datos p
   `[EMPRESA 2]`… (o use el botón **Nueva etiqueta…**).
 - **Aviso de lo que queda**: si queda algo que todavía ayude a descubrir a la persona (una dirección, una
   edad), Markinho avisa. Quitar solo el nombre no basta.
+- **Lista estándar (archivo .txt)**: si trabaja siempre con el mismo cliente o con documentos estándar,
+  guarde los nombres que siempre deben salir en un archivo .txt (mismo formato que la lista, con etiquetas) y
+  elíjalo en **Elegir lista estándar…**. Vale siempre, junto con el cuadro, que queda para lo que sea
+  diferente. Después, **Añadir a la lista estándar** agrega a la lista estándar lo que escribió en el cuadro,
+  sin repetir (guardando una copia `.bak` de la versión anterior), y **Guardar en archivo…** guarda solo las
+  entradas nuevas en un archivo aparte. Si el archivo desaparece, Markinho avisa y usa solo el cuadro.
+- **Olvidar**: en **Ayuda › Olvidar carpetas y listas guardadas…** borra las últimas carpetas usadas y, si
+  quiere, la lista de nombres y la elección de la lista estándar (el archivo .txt no se borra).
 - **Tabla de correspondencia** (opcional): guarda en un archivo aparte quién es `[PERSONA 1]`, para poder
   deshacerlo después. Guarde ese archivo en un lugar seguro, lejos del documento.
 
