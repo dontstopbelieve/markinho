@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -28,21 +29,65 @@ def reader_name(reader: str | None = None) -> str:
     return r if r in READERS else "pdfminer"
 
 
+# Leitura reaproveitada: a conversão, a nota de cobertura e o alerta abrem o mesmo PDF; a 2ª e a 3ª vez usam o
+# que a 1ª leu. Fica por tarefa (thread: conversões em paralelo não se misturam), só do último documento, com teto
+# de letras (PDF enorme não fica na memória) e é esquecida no fim de cada conversão (``forget``).
+_LOCAL = threading.local()
+CACHE_MAX_CHARS = 400_000
+
+
+def _doc_key(path, reader: str) -> tuple | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (os.path.abspath(str(path)), st.st_mtime_ns, st.st_size, reader)
+
+
+def _cache_get(key, page_number: int):
+    c = getattr(_LOCAL, "cache", None)
+    if key is None or c is None or c["key"] != key:
+        return None
+    return c["pages"].get(page_number)
+
+
+def _cache_put(key, page_number: int, objects: dict) -> None:
+    if key is None:
+        return
+    c = getattr(_LOCAL, "cache", None)
+    if c is None or c["key"] != key:
+        c = _LOCAL.cache = {"key": key, "pages": {}, "chars": 0}
+    n = len(objects.get("char", ()))
+    if c["chars"] + n > CACHE_MAX_CHARS:
+        return
+    c["pages"][page_number] = objects
+    c["chars"] += n
+
+
+def forget() -> None:
+    """Esquece a leitura guardada desta tarefa (chamado no fim de cada conversão)."""
+    _LOCAL.cache = None
+
+
 def open_pdf(path: str | Path, reader: str | None = None, **kwargs):
     """Abre o PDF com o pdfplumber; com o leitor PDFium, as páginas tiram letras e desenhos do PDFium."""
     import pdfplumber
 
     pdf = pdfplumber.open(str(path), **kwargs)
-    if reader_name(reader) == "pdfium":
+    name = reader_name(reader)
+    pdf._markinho_key = _doc_key(path, name)
+    if name == "pdfium":
         try:
             import pypdfium2 as pdfium
 
             doc = pdfium.PdfDocument(str(path))
         except Exception:  # noqa: BLE001 - PDFium não abriu: fica o leitor de sempre
+            doc = None
+        if doc is None:
+            _swap(pdf, _MinerPage)
             return pdf
         pdf._markinho_pdfium = doc
-        for page in pdf.pages:
-            page.__class__ = _PdfiumPage
+        _swap(pdf, _PdfiumPage)
         close = pdf.close
 
         def _close() -> None:
@@ -52,24 +97,55 @@ def open_pdf(path: str | Path, reader: str | None = None, **kwargs):
                 close()
 
         pdf.close = _close
+    else:
+        _swap(pdf, _MinerPage)
     return pdf
 
 
-def _make_page_class():
+def _swap(pdf, cls) -> None:
+    """Troca o “motor” só das páginas de verdade do pdfplumber (testes usam páginas de mentira)."""
     from pdfplumber.page import Page
+
+    for page in pdf.pages:
+        if type(page) is Page:
+            page.__class__ = cls
+
+
+def _make_page_classes():
+    from pdfplumber.page import Page
+
+    class MinerPage(Page):
+        """Página do leitor de sempre, reaproveitando a leitura já feita nesta conversão."""
+
+        @property
+        def objects(self) -> dict[str, list[dict[str, Any]]]:
+            if hasattr(self, "_objects"):
+                return self._objects
+            key = getattr(self.pdf, "_markinho_key", None)
+            got = _cache_get(key, self.page_number)
+            if got is None:
+                got = self.parse_objects()
+                _cache_put(key, self.page_number, got)
+            self._objects = got
+            return got
 
     class PdfiumPage(Page):
         @property
         def objects(self) -> dict[str, list[dict[str, Any]]]:
             if hasattr(self, "_objects"):
                 return self._objects
-            try:
-                self._objects = _objects(self)
-            except Exception:  # noqa: BLE001 - página estranha: o leitor de sempre resolve
-                self._objects = self.parse_objects()
-            return self._objects
+            key = getattr(self.pdf, "_markinho_key", None)
+            got = _cache_get(key, self.page_number)
+            if got is None:
+                try:
+                    got = _objects(self)
+                except Exception:  # noqa: BLE001 - página estranha: o leitor de sempre resolve
+                    got = self.parse_objects()
+                _cache_put(key, self.page_number, got)
+            self._objects = got
+            return got
 
-    return PdfiumPage
+    return MinerPage, PdfiumPage
 
 
 # --------------------------------------------------------------------------- #
@@ -146,12 +222,20 @@ def _chars(page, ppage, ctm) -> list[dict]:
 
     # 1) letras do PDFium; as que nascem da mesma figura (ligadura “ﬁ” → “f” + “i”) voltam a ser uma só
     raw: list[dict] = []
+    objinfo: dict[int, tuple] = {}
     for i in range(n):
         if R.FPDFText_IsGenerated(tp, i) == 1:         # espaço/quebra que o PDFium inventa: o pdfminer não tem
             continue
         u = R.FPDFText_GetUnicode(tp, i)
         if u in (0x0A, 0x0D) or u == 0:
             continue
+        if 0xDC00 <= u <= 0xDFFF:                      # 2ª metade de um par (já juntada à 1ª) ou metade solta
+            continue
+        if 0xD800 <= u <= 0xDBFF:                      # letra fora do básico em duas metades (UTF-16): junta
+            lo = R.FPDFText_GetUnicode(tp, i + 1) if i + 1 < n else 0
+            if not 0xDC00 <= lo <= 0xDFFF:
+                continue
+            u = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00)
         # 0x02: hífen de fim de linha; outros códigos de controle: letra sem tradução (quase sempre o espaço)
         text = "-" if u == 0x02 else (" " if u < 0x20 else chr(u))
         obj = R.FPDFText_GetTextObject(tp, i)
@@ -161,15 +245,15 @@ def _chars(page, ppage, ctm) -> list[dict]:
         if last is not None and last["addr"] == addr and last["ox"] == ox.value and last["oy"] == oy.value:
             last["text"] += text
             continue
-        R.FPDFText_GetMatrix(tp, i, m)
-        R.FPDFText_GetLooseCharBox(tp, i, rc)
-        R.FPDFText_GetFillColor(tp, i, cr, cg, cb, ca)
-        fill, alpha = _color(cr, cg, cb, ca), round(ca.value / 255, 4)
-        R.FPDFText_GetStrokeColor(tp, i, cr, cg, cb, ca)
-        raw.append({"i": i, "text": text, "obj": obj, "addr": addr, "ox": ox.value, "oy": oy.value,
-                    "m": (m.a, m.b, m.c, m.d), "size": R.FPDFText_GetFontSize(tp, i),
-                    "loose": (rc.left, rc.right, rc.bottom, rc.top), "fill": fill, "alpha": alpha,
-                    "stroke": _color(cr, cg, cb, ca)})
+        info = objinfo.get(addr)
+        if info is None:                               # igual para o trecho todo: pergunta uma vez só
+            R.FPDFText_GetMatrix(tp, i, m)
+            R.FPDFText_GetFillColor(tp, i, cr, cg, cb, ca)
+            fill, alpha = _color(cr, cg, cb, ca), round(ca.value / 255, 4)
+            R.FPDFText_GetStrokeColor(tp, i, cr, cg, cb, ca)
+            info = objinfo[addr] = ((m.a, m.b, m.c, m.d), R.FPDFText_GetFontSize(tp, i), fill, alpha,
+                                    _color(cr, cg, cb, ca), R.FPDFTextObj_GetTextRenderMode(obj) if obj else 0)
+        raw.append({"i": i, "text": text, "obj": obj, "addr": addr, "ox": ox.value, "oy": oy.value, "info": info})
 
     # 2) caixa de cada letra igual à do pdfminer
     out: list[dict] = []
@@ -200,24 +284,23 @@ def _chars(page, ppage, ctm) -> list[dict]:
             name, d = cands[0][0], cands[0][1]
             if len(cands) == 1:         # largura oficial só sem dúvida de qual cópia (subset) da fonte é
                 w = _advance(cands[0][2], r["text"])
-        size = r["size"]
+        mtx, size, fill, alpha, stroke, mode = r["info"]
         # Igual ao pdfminer: matriz do texto (Tm × CTM, sem o tamanho da fonte) + tamanho da fonte (Tf).
         # Caixa no espaço do texto: do avanço 0 ao avanço da letra, da descida da fonte até descida + tamanho.
-        a, b, c, dd = r["m"]
+        a, b, c, dd = mtx
         sx = (a * a + b * b) ** 0.5 or 1.0
         if w is not None:                               # largura oficial da letra (a mesma do pdfminer)
             adv = w * size
         else:                                           # sem a largura: caixa “solta” do PDFium no sentido do texto
-            left, right, bottom, top = r["loose"]
-            adv = ((right - left) if abs(a) >= abs(b) else (top - bottom)) / sx
+            R.FPDFText_GetLooseCharBox(tp, r["i"], rc)
+            adv = ((rc.right - rc.left) if abs(a) >= abs(b) else (rc.top - rc.bottom)) / sx
         full = _mul((a, b, c, dd, r["ox"], r["oy"]), ctm)
         x0, y0, x1, y1 = _rect(full, 0.0, d * size, adv, d * size + size)
         fa, fb, fc, fd = full[:4]
         attr = {"object_type": "char", "page_number": page.page_number, "text": r["text"], "fontname": name,
                 "adv": adv, "upright": fa * fd > 0 and fb * fc <= 0, "x0": x0, "y0": y0, "x1": x1, "y1": y1,
-                "matrix": full, "non_stroking_color": r["fill"], "stroking_color": r["stroke"],
-                "mcid": None, "tag": None, "render_mode": R.FPDFTextObj_GetTextRenderMode(obj) if obj else 0,
-                "fill_alpha": r["alpha"]}
+                "matrix": full, "non_stroking_color": fill, "stroking_color": stroke,
+                "mcid": None, "tag": None, "render_mode": mode, "fill_alpha": alpha}
         attr["size"] = round(y1 - y0, 4)            # sem ruído de arredondamento: palavras não se partem
         out.append(_finish(page, attr))
     return out
@@ -453,4 +536,4 @@ def _objects(page) -> dict[str, list[dict]]:
     return objs
 
 
-_PdfiumPage = _make_page_class()
+_MinerPage, _PdfiumPage = _make_page_classes()

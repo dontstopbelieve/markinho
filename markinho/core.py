@@ -351,6 +351,9 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
                               injection_ignored=ignored)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
+    from .pdfreader import forget
+
+    forget()                                   # a leitura do PDF reaproveitada nesta conversão sai da memória
     return result
 
 
