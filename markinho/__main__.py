@@ -11,7 +11,6 @@ from __future__ import annotations
 from .i18n import tr
 
 import argparse
-import os
 import sys
 from pathlib import Path
 

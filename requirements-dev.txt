@@ -3,3 +3,5 @@ pytest-cov>=7   # cobertura de testes (MIT; só para desenvolvimento)
 reportlab>=4
 build
 pyinstaller>=6.6
+vulture>=2.16   # procura código sem uso (MIT; só para desenvolvimento)
+pyflakes>=3     # importações e variáveis esquecidas (MIT; só para desenvolvimento)

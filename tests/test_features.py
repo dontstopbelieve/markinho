@@ -73,7 +73,7 @@ def _docx_with_merges(path: Path, png: Path) -> Path:
     t.cell(1, 0).merge(t.cell(2, 0))
     for (r, c), v in {(1, 1): "10", (1, 2): "20", (2, 1): "30", (2, 2): "40"}.items():
         t.cell(r, c).text = v
-    p = d.add_paragraph("Veja o ")
+    d.add_paragraph("Veja o ")
     d.add_picture(str(png))
     d.save(path)
     return path

@@ -1,8 +1,6 @@
 """DOCX com controles de conteúdo (w:sdt), caixas de texto e tabelas-moldura; EPUB com imagens;
 PDF com senha; tentativa automática com outro motor."""
-import copy
 import zipfile
-from pathlib import Path
 
 import docx
 import pytest

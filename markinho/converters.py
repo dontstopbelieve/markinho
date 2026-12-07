@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 from typing import Iterable, Sequence
 
-from .core import ConversionError, _REGISTRY, option, register
+from .core import _REGISTRY, option, register
 
 
 # --------------------------------------------------------------------------- #

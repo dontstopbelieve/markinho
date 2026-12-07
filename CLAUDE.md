@@ -159,10 +159,14 @@ QT_QPA_PLATFORM=offscreen python -m pytest -q                    # ~270 testes, 
 QT_QPA_PLATFORM=offscreen python -m pytest -q --cov               # cobertura (mínimo em pyproject: fail_under)
 python run.py                                                    # interface
 python -m markinho arquivo.pdf -o saida.md                        # terminal
+vulture markinho --min-confidence 61 && python -m pyflakes markinho tests   # código/importações sem uso
 python packaging/build.py --edition padrao app zip deb           # instaladores (alvos: --help)
 ```
 
 - Testes de interface rodam sem tela com `QT_QPA_PLATFORM=offscreen`.
+- Código sem uso: `vulture`/`pyflakes` dão alarmes falsos conhecidos (atributos do python-docx/openpyxl, ferramentas
+  do MCP por decorador, métodos do Qt/HTMLParser, `import x  # noqa: F401` que só confere se o pacote existe).
+  Antes de apagar, procure o nome em markinho/, tests/ e packaging/ (limpeza de 07/12/2026).
 - Função nova = teste novo (a cobertura mínima trava o CI). Regras de negócio (textfix, chunker, exporter,
   anonymize, mcp_server) devem ficar ≥ 90%; `quick.py` é testado também em subprocesso (não entra na conta).
 - Tesseract do sistema: `apt-get install tesseract-ocr tesseract-ocr-por`.

@@ -296,7 +296,7 @@ class Renderer:
         from .converters import md_table
 
         texts: list[list[str]] = []
-        for ri, row in enumerate(t.grid):
+        for row in t.grid:
             r = []
             for slot in row:
                 if slot.kind == "origin" and slot.cell is not None:

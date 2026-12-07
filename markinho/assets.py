@@ -158,10 +158,6 @@ def set_alt_texts(md: str, alts: dict[str, str]) -> str:
     return _IMG_RE.sub(repl, md)
 
 
-def image_refs(md: str) -> list[tuple[str, str]]:
-    return [(m.group(1), m.group(2)) for m in _IMG_RE.finditer(md)]
-
-
 # --------------------------------------------------------------------------- #
 # Tabelas com células mescladas -> HTML
 # --------------------------------------------------------------------------- #

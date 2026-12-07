@@ -1,6 +1,5 @@
 """Só as tabelas → Excel/CSV: leitura das tabelas do Markdown, números, mesclagens e segurança."""
 import csv
-from pathlib import Path
 
 import pytest
 
@@ -114,8 +113,6 @@ def test_tabela_html_absurda_nao_trava():
 
 
 def test_terminal_tabelas_para_excel(tmp_path, monkeypatch):
-    import shutil
-
     from markinho.__main__ import cli
 
     monkeypatch.chdir(tmp_path)

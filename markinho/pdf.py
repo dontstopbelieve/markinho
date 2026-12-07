@@ -225,19 +225,18 @@ def column_rivers(words: list[dict], width: float, min_rows: int = 6,
         grid.append(st)
     found: list[tuple[int, int, int, int]] = []          # (x, linha inicial, linha final, linhas com vão)
     for x in range(int(width * 0.08), int(width * 0.92)):
-        start, count, last_gap = None, 0, None
+        start, count = None, 0
         for r in range(len(rows) + 1):
             v = grid[r][x] if r < len(rows) else 0
             if v == 0:
                 if start is not None and count >= min_rows:
                     found.append((x, start, r - 1, count))     # até o fim da faixa vazia (coluna mais longa)
-                start, count, last_gap = None, 0, None
+                start, count = None, 0
             else:
                 if start is None:
                     start = r
                 if v == 1:
                     count += 1
-                    last_gap = r
     if not found:
         return []
     # junta posições vizinhas do mesmo corredor (x a 1 pt e linhas em comum); fica a do meio

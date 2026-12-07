@@ -63,14 +63,3 @@ def resolve(preset_id: str) -> tuple[str, dict[str, dict[str, Any]], str | None]
         engine = "native"          # Qualidade sem Docling: motor nativo com OCR forçado
     return engine, p.engine_options, p.images
 
-
-def engine_for(preset_id: str, path) -> tuple[str, dict[str, Any]]:
-    """Motor e opções para um arquivo: no modo Qualidade, formatos que o Docling não lê usam o automático."""
-    from pathlib import Path
-
-    from .engines import ENGINES, pick_engine
-
-    engine, opts, _ = resolve(preset_id)
-    if engine != "auto" and not ENGINES[engine].supports(Path(path)):
-        engine = pick_engine(Path(path)).id
-    return engine, dict(opts.get(engine, {}))

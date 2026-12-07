@@ -206,7 +206,7 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
     cancel:          `threading.Event`; quando ligado, a conversão para na próxima página.
     partial:         função (página, texto provisório) chamada a cada página lida (PDF nativo).
     """
-    from .engines import ENGINES, pick_engine
+    from .engines import ENGINES
 
     missing = None
     if engine != "auto" and engine in ENGINES and not ENGINES[engine].available()[0]:
@@ -444,11 +444,6 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     result.markdown = finalize(normalize(text), out, result.assets, meta,
                                result.source, result.converter, hide_source=hide)
     return result
-
-
-def apply_fix(result: ConversionResult, fix: Any) -> ConversionResult:
-    """Compatibilidade: reaplica só a correção de caracteres."""
-    return finalize_result(result, fix, result.output)
 
 
 def normalize(md: str) -> str:

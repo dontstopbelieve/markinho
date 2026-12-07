@@ -554,7 +554,6 @@ class SettingsPanel(QWidget):
                                 "processador; mais = termina lotes mais rápido. A IA de layout sempre usa 1."))
         self.threads.valueChanged.connect(lambda v: (self.settings.setValue("queue/threads", v),
                                                      self.threads_changed.emit(v)))
-        self._mode_form = mf
         lay.addWidget(mbox)
 
         # ---- opções avançadas (abre e fecha; fica fechado de início) ----
@@ -614,7 +613,6 @@ class SettingsPanel(QWidget):
                                   "(confere a impressão digital SHA-256 de cada arquivo)."))
         self.resume.toggled.connect(lambda v: self.settings.setValue("batch/resume", v))
         pf.addRow(self.resume)
-        self._perf_form = pf
         adv.addWidget(perf)
 
         def _adv(on: bool) -> None:
@@ -1030,13 +1028,6 @@ class SettingsPanel(QWidget):
             w.setEnabled(ok)
             self._opt_widgets[opt.key] = w
 
-    def set_simple(self, on: bool) -> None:
-        """Modo simples: só a parte Principal; as opções avançadas ficam escondidas."""
-        self.engine_box.setVisible(not on)
-        self.fix_box.setVisible(not on)
-        self.adv_toggle.setVisible(not on)
-        self.advanced.setVisible(not on and self.adv_toggle.isChecked())
-
     def _update_fix_summary(self, *_):
         on = sum(cb.isChecked() for cb in self.fix_checks.values())
         self.fix_summary.setText(tr('{0} de {1} correções ligadas').format(on, len(self.fix_checks)))
@@ -1066,9 +1057,6 @@ class SettingsPanel(QWidget):
             else:
                 out[opt.key] = self.settings.value(key, opt.default)
         return out
-
-    def all_saved_options(self) -> dict[str, dict[str, Any]]:
-        return {eid: self.engine_options(eid) for eid in ENGINES}
 
     # --- correção ---
     def fix_options(self) -> FixOptions | None:
@@ -1980,11 +1968,6 @@ class McpDialog(QDialog):
             self.msg.setText(tr("Markinho desligado do {0}. Os outros servidores dele ficaram como estavam.").format(
                 html.escape(name)))
 
-    def _install_claude(self):
-        """Compatibilidade: liga no Claude Desktop."""
-        self.client.setCurrentIndex(max(0, self.client.findData("claude")))
-        self._connect(True)
-
     def _copy_client(self) -> None:
         self._save()
         QGuiApplication.clipboard().setText(self.mc.snippet(self.client.currentData()))
@@ -2271,7 +2254,7 @@ class MainWindow(QMainWindow):
             " padding: 3px 10px; font-weight: 600; }"
             "QToolButton#primaryButton:enabled:hover { background: #0D47A1; }")
         self._secondary = [self.act_paste, self.act_cancel, self.act_copy, self.act_ai, self.act_save_all]
-        from PySide6.QtWidgets import QMenu, QToolButton
+        from PySide6.QtWidgets import QMenu
 
         tools = QMenu(self)
         tools.addAction(st.standardIcon(QStyle.SP_ComputerIcon), tr("Motores de conversão…"),
@@ -2299,7 +2282,6 @@ class MainWindow(QMainWindow):
         tools.addAction(self.act_shell)
         tools.addAction(tr("Assistente inicial…"), self.first_run)
         tools.addSeparator()
-        self._tools_menu = tools
         tools.addAction(st.standardIcon(QStyle.SP_MessageBoxInformation), tr("Sobre o Markinho"), self.about)
         # barra de menus: Ajuda > Sobre (no macOS, “Sobre” vai para o menu do app)
         help_menu = self.menuBar().addMenu(tr("Ajuda"))
@@ -3403,8 +3385,6 @@ class MainWindow(QMainWindow):
         widget = self._sync_widgets()
         if widget is None:
             return
-        from PySide6.QtGui import QTextCursor
-
         from .pagesync import page_at, position_of
 
         positions = self._page_positions(widget)
@@ -4895,11 +4875,6 @@ def install_translations(app) -> None:
         if tr.load(QLocale("pt_BR"), name, "_", folder):
             app.installTranslator(tr)
             app._markinho_tr.append(tr)
-
-
-def _light_palette(app) -> QPalette:
-    """Paleta clara do Fusion com textos de apoio escuros (o cinza padrão é difícil de ler)."""
-    return appearance.palette("classico", False, app)
 
 
 def apply_theme(theme: str | None = None) -> None:

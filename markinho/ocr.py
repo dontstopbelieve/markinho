@@ -66,8 +66,6 @@ class OcrTimeout(RuntimeError):
     """O Tesseract passou do tempo numa imagem (a página fica sem texto, com aviso)."""
 
 
-OCR_BACKENDS = [("auto", "Automático"), ("tesseract", tr("Tesseract (mantém acentos)")),
-                ("rapidocr", tr("PP-OCR latino (ótimo em letra miúda, mantém acentos)"))]
 
 # PP-OCR (PaddleOCR, Apache-2.0) pelo RapidOCR: detector do próprio RapidOCR + reconhecedor de escrita latina
 # (português, espanhol, francês, alemão… com acentos), baixado do Hugging Face no build (~8 MB)

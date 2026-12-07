@@ -1,6 +1,5 @@
 """Instruções universais (AGENTS.md / GEMINI.md) e sumário/seção/busca pelo terminal."""
 import json
-import shutil
 from pathlib import Path
 
 import pytest

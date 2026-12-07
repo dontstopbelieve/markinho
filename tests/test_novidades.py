@@ -1,5 +1,4 @@
 """Novidades de 27/11/2026: sumário, comparação de versões, prévia, imagem como tabela/código, código colorido."""
-import shutil
 import time
 from pathlib import Path
 

@@ -17,7 +17,6 @@ from __future__ import annotations
 from .i18n import tr
 
 import importlib.util
-import re
 import os
 import shutil
 import subprocess
@@ -680,10 +679,6 @@ _AUTO_PREFER = {".tex": "pandoc", ".latex": "pandoc", ".ipynb": "pandoc", ".msg"
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}
 
 
-def get_engine(engine_id: str) -> Engine:
-    return ENGINES[engine_id]
-
-
 def available_engines() -> list[Engine]:
     return [e for e in ENGINES.values() if e.available()[0]]
 
@@ -722,6 +717,3 @@ def all_input_extensions() -> list[str]:
         exts |= e.extensions()
     return sorted(exts)
 
-
-def safe_filename(name: str) -> str:
-    return re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", name).strip() or "documento"

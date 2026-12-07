@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .engines import pandoc_path, pandoc_writes, run_pandoc
+from .engines import pandoc_writes, run_pandoc
 
 
 @dataclass(frozen=True)

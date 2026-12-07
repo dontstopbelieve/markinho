@@ -5,7 +5,6 @@ Cada teste descreve um caso real de uso; o objetivo é garantir o comportamento,
 import builtins
 import io
 import json
-from pathlib import Path
 
 import pytest
 
