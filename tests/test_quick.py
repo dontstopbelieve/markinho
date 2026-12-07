@@ -180,8 +180,40 @@ def test_quick_many_files_at_once(tmp_path):
     procs = [subprocess.Popen([sys.executable, "-m", "markinho", "--converter-aqui", str(f)], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE) for f in files]
     for p in procs:
-        assert p.wait(timeout=180) == 0
+        out, err = p.communicate(timeout=180)
+        assert p.returncode == 0, err.decode("utf-8", "replace")[-3000:]
     assert sorted(x.name for x in tmp_path.glob("*.md")) == [f"doc{i}.md" for i in range(5)]
+
+
+def test_senha_do_canal_com_varias_instancias_juntas(tmp_path, monkeypatch):
+    """Seleção múltipla: várias instâncias gravando a senha do canal ao mesmo tempo não podem cair
+    (antes, o arquivo temporário era o mesmo para todas e uma delas parava com erro)."""
+    import threading
+
+    from markinho import single
+
+    monkeypatch.setattr(single, "token_path", lambda name: tmp_path / "dados" / f"{name}.senha")
+    errors, tokens = [], []
+
+    def write():
+        try:
+            for _ in range(30):
+                tokens.append(single._new_token("canal"))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=write) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
+    assert (tmp_path / "dados" / "canal.senha").read_text(encoding="ascii") in tokens
+    assert not list((tmp_path / "dados").glob("*.tmp"))                  # nenhum temporário esquecido
+    # sem conseguir gravar (pasta sem permissão, disco cheio…), a instância segue sem cair
+    monkeypatch.setattr(single, "token_path", lambda name: tmp_path / "arquivo" / "x" / "canal.senha")
+    (tmp_path / "arquivo").write_text("não é pasta")
+    assert len(single._new_token("canal")) == 64
 
 
 def test_convert_to_chosen_target_and_export(tmp_path):

@@ -444,3 +444,11 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   números e estados — o texto do documento nunca vai para eles. Eles ficam no computador (a acessibilidade do
   sistema), como o resto da janela.
 - O relatório de erro não leva as escolhas de aparência além do que já levava (nenhum texto de documento).
+
+### 07/12/2026 — Senha do canal da instância única com vários arquivos ao mesmo tempo (`tests/test_quick.py`)
+
+- Falha achada pelo GitHub Actions (intermitente): com vários arquivos no botão direito, duas instâncias gravavam a
+  senha do canal no **mesmo** arquivo temporário; uma perdia o arquivo e parava sem converter o seu documento.
+- Correção em `single._new_token`: temporário próprio de cada processo (pid + sorteio), criado com `O_EXCL` e
+  permissão só do usuário (0600), troca atômica; falha ao gravar só é registrada (a instância converte o seu
+  arquivo, sem receber os das outras). A senha continua exigida em toda mensagem do canal (regra 3).

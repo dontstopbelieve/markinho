@@ -44,16 +44,26 @@ def token_path(name: str):
 
 
 def _new_token(name: str) -> str:
+    """Senha nova do canal, gravada só para o usuário. Várias instâncias podem chegar aqui juntas (seleção
+    múltipla no botão direito): cada uma usa o seu arquivo temporário, e uma falha ao gravar nunca impede a
+    conversão do próprio arquivo — no máximo esta instância não recebe os arquivos das outras."""
     import secrets
 
     tok = secrets.token_hex(32)
     p = token_path(name)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="ascii") as f:
-        f.write(tok)
-    os.replace(tmp, p)
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="ascii") as f:
+            f.write(tok)
+        os.replace(tmp, p)
+    except OSError as exc:
+        logging.getLogger("markinho.single").warning("não deu para gravar a senha do canal: %s", exc)
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
     return tok
 
 
