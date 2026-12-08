@@ -1335,7 +1335,7 @@ def _layout_pdf(path: Path) -> str:
     if not parts:
         return f"# {_title(meta_title, path)}\n\n{NO_TEXT}"
     keep_title = not (hybrid and getattr(hibrido.improve, "replaced_headings", False)
-                      and any(p.lstrip().startswith("#") for p in parts))
+                      and any(ln.lstrip().startswith("#") for p in parts for ln in p.splitlines()))
     if keep_title and not any(p.startswith("# ") for p in parts):
         parts.insert(0, f"# {_title(meta_title, path)}")
     if ocr_pages:

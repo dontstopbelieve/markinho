@@ -67,7 +67,7 @@ def is_toc(blocks: list[dict]) -> bool:
     """Página de sumário (“3. Capítulo ....... 26”): o nativo já faz lista, melhor que a tabela que a IA faria."""
     from .pdf import _TOC_RE
 
-    lines = [b["text"].strip() for b in blocks if b.get("kind") == "line"]
+    lines = [b.get("text", "").strip() for b in blocks if b.get("kind") == "line"]
     if any(_TOC_RE.match(t) for t in lines):
         return True                               # título “Sumário” / “Table of contents” na página
     return sum(1 for t in lines if re.search(r"(?:\.{3,}|…{2,}|\s{2,})\s*\d{1,4}$", t)) >= 5   # “Capítulo .... 26”
