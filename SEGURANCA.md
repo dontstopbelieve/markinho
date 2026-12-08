@@ -452,3 +452,16 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 - Correção em `single._new_token`: temporário próprio de cada processo (pid + sorteio), criado com `O_EXCL` e
   permissão só do usuário (0600), troca atômica; falha ao gravar só é registrada (a instância converte o seu
   arquivo, sem receber os das outras). A senha continua exigida em toda mensagem do canal (regra 3).
+
+### 08/12/2026 — Placa de vídeo e limite de núcleos da IA (`tests/test_placa_video.py`)
+
+- **Detectar sem executar nada**: a placa de vídeo é lida de arquivos do sistema (Linux: `/sys/class/drm`,
+  `/proc/driver/nvidia`) e do registro do Windows (só leitura); nenhum programa é chamado e a IA não é carregada —
+  o teste de abertura da janela (`test_desempenho`) continua valendo. No Mac, só a arquitetura do processador.
+- **Relatório de erro**: entra só o fabricante, o modelo e “usada / não usada” — nada de nome do computador ou do
+  usuário.
+- **Instalador sem bibliotecas da NVIDIA** (licença não permissiva): continua só com processador; a placa é só
+  mostrada.
+- **Núcleos da IA**: o perfil “Uso do computador” chega ao Docling pela opção de acelerador dele
+  (`AcceleratorOptions(num_threads=…)` e `torch.set_num_threads`), **sem** variáveis de ambiente (o
+  `OMP_THREAD_LIMIT=1` no programa todo esvaziava as fórmulas). Conferido: com 1 núcleo as fórmulas saem iguais.

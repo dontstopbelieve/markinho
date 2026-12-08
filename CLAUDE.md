@@ -58,7 +58,9 @@ markinho/
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
   perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
                    padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
-                   (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)
+                   (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos);
+                   ai_threads() = mesmo limite para a IA (acelerador do Docling); gpu_info()/gpu_text(): placa de
+                   vídeo só lendo /sys, /proc e o registro do Windows (nunca executa programas)
   ocr.py           Tesseract (principal) / PP-OCR latino (RapidOCR, modelos locais em ppocr/; letra miúda limpa no
                    modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas) · nunca deixar o RapidOCR baixar nada
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML
