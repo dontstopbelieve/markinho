@@ -184,10 +184,12 @@ def test_melhor_do_pdfium_no_leitor_de_sempre(monkeypatch):
         rotation = 0
 
     chars = [{"text": "لا", "fontname": "Arial"}, {"text": "(cid:51)", "fontname": "ABCDEF+Dingbats"},
-             {"text": "(cid:80)", "fontname": "XYZ+CMEX10"}, {"text": "a", "fontname": "Arial"}]
+             {"text": "(cid:80)", "fontname": "XYZ+CMEX10"}, {"text": "a", "fontname": "Arial"},
+             {"text": "\ufffd", "fontname": "GKDCHH+Brill-Roman"}]
     pr._improve(Pagina(), chars)
     assert chars[0]["text"] == "ال"                       # ligadura árabe na ordem da linha
-    assert chamadas == [["(cid:51)"]]                     # fonte de fórmula (CMEX) fica para o pdfmath
+    # fonte de fórmula (CMEX) fica para o pdfmath; “�” (letra que o pdfminer não soube) também vai ao PDFium
+    assert chamadas == [["(cid:51)", "\ufffd"]]
     assert chars[3]["text"] == "a"
     Pagina.rotation = 90
     chamadas.clear()

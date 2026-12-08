@@ -327,6 +327,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       5. **Transcrição de áudio/vídeo** (item próprio logo abaixo).
       6. **DocLang** (formato “para IA” de IBM/ABBYY/Linux Foundation, 2026): só acompanhar; exportar se pegar.
       Fora: OCRia-nano (licença com restrição comercial), gráficos → tabela (IA grande), LiteParse (lê pior).
+- [ ] **opendataloader-bench** (teste público de qualidade, Apache-2.0, 200 PDFs; 08/12/2026): notas publicadas de
+      Docling 0,882, OpenDataLoader 0,831, PyMuPDF4LLM 0,732, MarkItDown 0,589 (ordem de leitura, tabelas, títulos).
+      Markinho já convertido localmente (200 PDFs, nada no repositório); falta rodar o avaliador deles (precisa da
+      autorização do dono para executar o código baixado) e publicar a nota no README se for boa.
+      Ideias do OpenDataLoader (Apache-2.0; só ideias): usar as marcações de estrutura de PDFs “acessíveis”
+      (StructTreeRoot: títulos e ordem de leitura que o próprio arquivo traz); ordem de leitura XY-Cut++.
 - [ ] **Depois da 1ª versão — Áudio e vídeo → Markdown (pacote extra “Transcrição”)** (o dono achou que tem a ver,
       06/12/2026). Gravação também é documento: reunião, audiência, aula, entrevista, mensagem de voz → Markdown com
       marcas de tempo (`**[04:32]**`), títulos a cada trecho (Sumário), pronto para anonimizar/dividir/Para IA.

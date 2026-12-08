@@ -260,15 +260,17 @@ def _improve(page, chars: list[dict]) -> None:
 
     * ligadura árabe (“لا”) vem com as letras na ordem lógica dentro de uma linha que está na ordem visual: as
       letras dela são viradas para combinar com a linha (como o PDFium entrega);
-    * “(cid:N)” (fonte que não diz qual é a letra): se o PDFium souber qual é (pela própria fonte embutida, sem
-      marcar erro de tradução), fica a letra dele — “✓” no lugar de “(cid:51)”.
+    * “(cid:N)” ou “�” (fonte que não diz qual é a letra, ou diz errado): se o PDFium souber qual é (pela própria
+      fonte embutida, sem marcar erro de tradução), fica a letra dele — “✓” no lugar de “(cid:51)”, “1” no
+      lugar de “�” (número de página “3�4” → “314”).
     """
     pending = []
     for c in chars:
         t = c.get("text", "")
         if len(t) > 1 and _RTL.search(t) and not t.startswith("(cid:"):
             c["text"] = t[::-1]
-        elif t.startswith("(cid:") and _CID.fullmatch(t) and not _MATH_FONT.search(c.get("fontname") or ""):
+        elif ((t.startswith("(cid:") and _CID.fullmatch(t)) or t == "\ufffd") \
+                and not _MATH_FONT.search(c.get("fontname") or ""):
             pending.append(c)
     if pending and not (page.rotation or 0) % 360:
         _cid_from_pdfium(page, pending)
