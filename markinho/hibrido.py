@@ -1,17 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve — Markinho
-"""Modo híbrido do PDF (edição COMPLETA): o motor nativo converte tudo e pede ajuda ao Docling só nas páginas que a
-conferência aponta como difíceis.
+"""Modo híbrido do PDF: o motor nativo converte tudo e pede ajuda a outro motor só nas páginas que a conferência
+aponta como difíceis. O ajudante é o **Docling** quando ele está no computador (edição COMPLETA) e o **AnyDoc** nos
+outros casos (edição PADRÃO; sem IA).
 
 1. **Conferência por página** (sem IA, frações de segundo): página com tabela — achada pelo nativo ou com cara de
    tabela no original (linhas com 3+ blocos estreitos alinhados) —, com legenda “Tabela N” sem tabela por perto ou
    com a ordem das palavras muito diferente da do papel (duas colunas, fórmulas bagunçadas). Sumário fica de fora.
-2. **Pedido de ajuda**: as páginas suspeitas vão juntas numa chamada só ao Docling (um PDF temporário só com elas).
-3. **Conferência da resposta** (“ACK”): a página do Docling só entra se trouxer as palavras do original pelo menos
+   Com o AnyDoc, só as páginas com tabela (na ordem e no resto ele não supera o nativo).
+2. **Pedido de ajuda**: Docling = as páginas suspeitas juntas numa chamada só (um PDF temporário só com elas);
+   AnyDoc = uma página por vez (é rápido: milissegundos).
+3. **Conferência da resposta** (“ACK”): a página do ajudante só entra se trouxer as palavras do original pelo menos
    tão bem quanto a do nativo; senão fica a do nativo. O pior caso é ficar igual ao nativo.
 
-Só funciona com o Docling **e os modelos dele no computador** (COMPLETA): nada é baixado da internet. Medido no
-opendataloader-bench (200 PDFs, 08/12/2026): nativo 0,860 → híbrido ~0,895, com o Docling em ~1/3 das páginas.
+O Docling só ajuda com os modelos dele no computador; o AnyDoc roda localmente (o “OCR hospedado” dele nunca é usado):
+nada é baixado nem enviado. Medido no opendataloader-bench (200 PDFs, 08/12/2026): nativo 0,860 → com o AnyDoc ~0,878
+(PADRÃO) e com o Docling ~0,88–0,90 (COMPLETA).
 """
 from __future__ import annotations
 
@@ -30,10 +34,7 @@ _WORD = re.compile(r"\w+", re.U)
 _LOCK = threading.Lock()             # o Docling é pesado: um pedido de ajuda por vez no programa todo
 
 
-def available() -> bool:
-    """Docling instalado e com os modelos no computador (nunca baixa nada). MARKINHO_HYBRID=0 desliga."""
-    if os.environ.get("MARKINHO_HYBRID", "").strip() == "0":
-        return False
+def _docling_ready() -> bool:
     from .engines import ENGINES
 
     eng = ENGINES.get("docling")
@@ -41,7 +42,33 @@ def available() -> bool:
         return False
     from .models import docling_artifacts
 
-    return docling_artifacts() is not None
+    return docling_artifacts() is not None            # com os modelos no computador: nunca baixa nada
+
+
+def helper() -> str | None:
+    """Quem ajuda: "docling" (COMPLETA, modelos no computador), "anydoc" (PADRÃO) ou None. MARKINHO_HYBRID=0
+    desliga a ajuda."""
+    env = os.environ.get("MARKINHO_HYBRID", "").strip().lower()
+    if env == "0":
+        return None
+    if env == "anydoc":                                  # medir a edição PADRÃO num computador com a COMPLETA
+        from .engines import ENGINES
+
+        eng = ENGINES.get("anydoc")
+        return "anydoc" if eng is not None and eng.available()[0] else None
+    if _docling_ready():
+        return "docling"
+    from .engines import ENGINES
+
+    eng = ENGINES.get("anydoc")
+    return "anydoc" if eng is not None and eng.available()[0] else None
+
+
+def available() -> bool:
+    return helper() is not None
+
+
+HELPER_NAMES = {"docling": "Docling", "anydoc": "AnyDoc"}
 
 
 def table_like(blocks: list[dict]) -> bool:
@@ -97,15 +124,15 @@ def order_agreement(blocks: list[dict], md: str) -> float:
     return sum(m.size for m in sm.get_matching_blocks()) / len(a)
 
 
-def suspects(pages: list[tuple[int, list[dict]]], page_md: dict[int, str]) -> list[int]:
-    """Páginas (a partir de 1) que a conferência aponta como difíceis."""
+def suspects(pages: list[tuple[int, list[dict]]], page_md: dict[int, str], who: str = "docling") -> list[int]:
+    """Páginas (a partir de 1) que a conferência aponta como difíceis. Para o AnyDoc, só as de tabela."""
     out = []
     for n, blocks in pages:
         num = n + 1
         if is_toc(blocks):
             continue
         md = page_md.get(num, "")
-        if table_like(blocks) or orphan_caption(md) or order_agreement(blocks, md) < ORDER_LIMIT:
+        if table_like(blocks) or orphan_caption(md) or (who == "docling" and order_agreement(blocks, md) < ORDER_LIMIT):
             out.append(num)
     return out
 
@@ -197,6 +224,28 @@ def docling_pages(path: Path, pages: list[int]) -> dict[int, str]:
     return out
 
 
+def anydoc_pages(path: Path, pages: list[int]) -> dict[int, str]:
+    """Converte cada página pedida com o AnyDoc (um PDF temporário de uma página por vez; local, sem rede)."""
+    from pypdf import PdfReader, PdfWriter
+
+    from .anydoc_engine import convert as anydoc_convert
+
+    out: dict[int, str] = {}
+    reader = PdfReader(str(path))
+    with tempfile.TemporaryDirectory(prefix="markinho-hibrido-") as tmp:
+        for num in pages:
+            sub = Path(tmp) / f"p{num}.pdf"
+            writer = PdfWriter()
+            writer.add_page(reader.pages[num - 1])
+            with open(sub, "wb") as fh:
+                writer.write(fh)
+            try:
+                out[num] = anydoc_convert(sub, {"tables_html": True}).strip()
+            except Exception:  # noqa: BLE001  - página escaneada, protegida…: fica a do nativo
+                out[num] = ""
+    return out
+
+
 def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], keep_markers: bool,
             starts: list | None = None) -> list[str]:
     """Troca as páginas difíceis pela versão do Docling (quando ela passa na conferência). Devolve as partes do
@@ -207,16 +256,17 @@ def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], k
     improve.replaced_headings = False
     head, by_page, order = split_pages(parts)
     page_md = {n: "\n\n".join(by_page.get(n, [])) for n in order}
-    wanted = suspects(pages, page_md)
+    who = helper() or "docling"
+    wanted = suspects(pages, page_md, who)
     if len(wanted) > MAX_PAGES:
-        warn(tr("Muitas páginas com tabela: a ajuda da IA de layout foi usada só nas {0} primeiras. Para o documento "
+        warn(tr("Muitas páginas difíceis: a ajuda de outro motor foi usada só nas {0} primeiras. Para o documento "
                 "inteiro, use o modo Máxima qualidade.").format(MAX_PAGES), info=True)
         wanted = wanted[:MAX_PAGES]
     done: list[int] = []
     if wanted:
         check_cancel()
         try:
-            helped = docling_pages(path, wanted)
+            helped = docling_pages(path, wanted) if who == "docling" else anydoc_pages(path, wanted)
             originals = original_words(path, wanted)
         except Exception:  # noqa: BLE001  - a ajuda falhou: fica tudo como o nativo fez
             helped, originals = {}, {}
@@ -232,8 +282,8 @@ def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], k
     if done:
         from .pdf import _pages_text
 
-        warn(tr("Página(s) {0} refeita(s) com a IA de layout (Docling): tabelas e estrutura mais precisas.")
-             .format(_pages_text(done)), info=True)
+        warn(tr("Página(s) {0} refeita(s) com o motor {1}: tabelas e estrutura mais precisas.")
+             .format(_pages_text(done), HELPER_NAMES.get(who, who)), info=True)
     if done and any(ln.lstrip().startswith("#") for n in done for p in by_page[n] for ln in p.splitlines()):
         improve.replaced_headings = True     # a página refeita trouxe títulos: sem o título de reserva (nome do arquivo)
     out = list(head)

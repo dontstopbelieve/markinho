@@ -78,3 +78,39 @@ def test_ordem_das_palavras():
     bagunca = " ".join(b["text"] for b in linhas[10:] + linhas[:10])
     assert hibrido.order_agreement(linhas, bagunca) < hibrido.ORDER_LIMIT
     assert hibrido.order_agreement(linhas[:3], "") == 1.0          # página quase sem texto: não decide nada
+
+
+def test_quem_ajuda(monkeypatch):
+    monkeypatch.delenv("MARKINHO_HYBRID", raising=False)
+    monkeypatch.setattr(hibrido, "_docling_ready", lambda: True)
+    assert hibrido.helper() == "docling"                       # COMPLETA
+    monkeypatch.setattr(hibrido, "_docling_ready", lambda: False)
+    assert hibrido.helper() in ("anydoc", None)                 # PADRÃO: AnyDoc (se instalado)
+    monkeypatch.setenv("MARKINHO_HYBRID", "0")
+    assert hibrido.helper() is None
+
+
+def test_anydoc_so_ajuda_nas_tabelas():
+    linhas = [{"kind": "line", "top": 10 * i, "x0": 0, "x1": 100, "text": f"palavra{i} outra{i} mais{i}"}
+              for i in range(20)]
+    bagunca = " ".join(b["text"] for b in linhas[10:] + linhas[:10])
+    pages = [(0, linhas), (1, [{"kind": "table", "top": 1}])]
+    assert hibrido.suspects(pages, {1: bagunca}, "docling") == [1, 2]
+    assert hibrido.suspects(pages, {1: bagunca}, "anydoc") == [2]      # ordem fica com o nativo
+
+
+def test_ajuda_do_anydoc_de_verdade(tmp_path, monkeypatch):
+    pytest.importorskip("anydoc")
+    pytest.importorskip("reportlab")
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
+    from reportlab.lib.styles import getSampleStyleSheet
+
+    pdf = tmp_path / "t.pdf"
+    st = getSampleStyleSheet()["Normal"]
+    SimpleDocTemplate(str(pdf), pagesize=A4).build(
+        [Paragraph("Página de texto comum, sem tabela.", st), Spacer(1, 400),
+         Paragraph("Mais texto.", st), Table([["Mês", "Receita", "Meta"], ["Julho", "120", "100"],
+                                               ["Agosto", "135", "110"]])])
+    out = hibrido.anydoc_pages(pdf, [1])
+    assert "Julho" in out[1] and "135" in out[1]
