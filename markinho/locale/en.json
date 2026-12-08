@@ -1473,5 +1473,11 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (font)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Same-width letters of the Central layout and optional font, unmodified",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)",
+"chip Apple": "Apple chip",
+"Placa de vídeo: nenhuma encontrada (o Markinho usa só o processador).": "Graphics card: none found (Markinho uses only the processor).",
+"Placa de vídeo: {0} — a IA de layout (edição COMPLETA) pode usar a parte gráfica do chip.": "Graphics card: {0} — the layout AI (COMPLETE edition) can use the chip's graphics part.",
+"Placa de vídeo: {0} — sem uso nesta edição (a PADRÃO não usa IA).": "Graphics card: {0} — not used in this edition (STANDARD uses no AI).",
+"Placa de vídeo: {0} — pode ser usada pela IA de layout desta instalação.": "Graphics card: {0} — may be used by this installation's layout AI.",
+"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Graphics card: {0} — not used; this installation uses only the processor."
 }

@@ -139,6 +139,17 @@ def _memory_gb() -> str:
     return "desconhecida"
 
 
+def _gpu_line() -> str:
+    try:
+        from .perf import gpu_info
+
+        g = gpu_info()
+        used = {True: "usada", False: "não usada", None: "talvez usada"}[g["used"]]
+        return f"Placa de vídeo: {g['vendor'] or 'nenhuma'} {g['name']} ({used})".replace("  ", " ")
+    except Exception:  # noqa: BLE001
+        return "Placa de vídeo: ?"
+
+
 def system_info() -> list[str]:
     """Informações do computador úteis para o suporte (sem nome de usuário ou de computador)."""
     import locale
@@ -146,6 +157,7 @@ def system_info() -> list[str]:
     lines = [f"Sistema: {platform.platform(terse=False)}",
              f"Processador: {platform.machine()} — {os.cpu_count() or '?'} núcleo(s)",
              f"Memória: {_memory_gb()}",
+             _gpu_line(),
              f"Idioma do sistema: {locale.getlocale()[0] or '?'}"]
     try:
         from PySide6 import __version__ as pyside

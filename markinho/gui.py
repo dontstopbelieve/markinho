@@ -599,6 +599,11 @@ class SettingsPanel(QWidget):
         pf.addRow(tr("Páginas de OCR ao mesmo tempo:"), self.perf_workers)
         pf.addRow(tr("Conversões ao mesmo tempo:"), self.threads)
         pf.addRow(self.perf_info)
+        self.gpu_info = QLabel()                 # placa de vídeo: preenchido logo depois de a janela abrir
+        self.gpu_info.setWordWrap(True)
+        self.gpu_info.setProperty("hint", True)
+        pf.addRow(self.gpu_info)
+        QTimer.singleShot(0, self, self._show_gpu)
         saved = str(self.settings.value("perf/profile", "equilibrado"))
         self.perf_profile.setCurrentIndex(max(0, self.perf_profile.findData(saved)))
         self.perf_workers.setValue(int(self.settings.value("perf/workers", 0) or 0) or _perf.default_workers())
@@ -908,6 +913,13 @@ class SettingsPanel(QWidget):
         n = _perf.apply_settings(self.settings)
         self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) "
                                   "ao mesmo tempo.").format(n, _perf.cpu_count(), self.threads.value()))
+
+    def _show_gpu(self) -> None:
+        """Mostra a placa de vídeo e se é usada (só lê arquivos/registro; nunca executa programas)."""
+        try:
+            self.gpu_info.setText(_perf.gpu_text())
+        except Exception:  # noqa: BLE001  - detecção é só informativa
+            self.gpu_info.setText("")
 
     def sync_look(self, look) -> None:
         """Deixa as listas de modelo e tema iguais ao que foi escolhido em outro lugar (menu, janela)."""

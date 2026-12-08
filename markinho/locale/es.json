@@ -1473,5 +1473,11 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (fuente)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Letras del mismo ancho del diseño Central y fuente opcional, sin modificar",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)",
+"chip Apple": "chip Apple",
+"Placa de vídeo: nenhuma encontrada (o Markinho usa só o processador).": "Tarjeta de video: no se encontró ninguna (Markinho usa solo el procesador).",
+"Placa de vídeo: {0} — a IA de layout (edição COMPLETA) pode usar a parte gráfica do chip.": "Tarjeta de video: {0} — la IA de diseño (edición COMPLETA) puede usar la parte gráfica del chip.",
+"Placa de vídeo: {0} — sem uso nesta edição (a PADRÃO não usa IA).": "Tarjeta de video: {0} — sin uso en esta edición (la ESTÁNDAR no usa IA).",
+"Placa de vídeo: {0} — pode ser usada pela IA de layout desta instalação.": "Tarjeta de video: {0} — puede ser usada por la IA de diseño de esta instalación.",
+"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Tarjeta de video: {0} — no se usa; esta instalación usa solo el procesador."
 }
