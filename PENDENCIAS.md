@@ -335,6 +335,22 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       Onde perde: tabelas sem linhas de grade (7 de 42 com nota 0) e títulos em negrito do tamanho do texto, inclusive
       “B.3 Título” no começo do parágrafo; o “# nome do arquivo” no topo também conta contra (escolha do dono).
       Publicar no README só se o dono quiser.
+- [ ] **Protocolo de conferência (ideia do dono, 08/12/2026)**: original × resultado, como o “ACK” das transmissões.
+      Conteúdo tem conferência exata (palavras, números e códigos por página, contagem de linhas/colunas de tabela);
+      estrutura só por indícios (numeração de títulos em sequência, legenda sem tabela, ordem de leitura). Redundância
+      = dois leitores/dois OCRs que discordam; “retransmissão” = reconverter só a página que falhou (outro leitor, outro
+      OCR ou o Docling na COMPLETA); recibo de conversão (o que passou em cada página; nunca “garantia”).
+      **Passo 1 feito (só medição, fora do programa; opendataloader-bench, 200 PDFs):**
+      - títulos perdidos (negrito/numerado/maior que o texto, inclusive colado no parágrafo): acerta ~50% dos
+        documentos com nota baixa de títulos (o acaso daria 33%) e encontra ~50% deles;
+      - **legenda “Table/Tabela N” sem tabela por perto**: pega 4 das 7 tabelas perdidas, só 3 alarmes em 158
+        documentos sem tabela (sinal forte e barato); vãos largos entre palavras não serviram;
+      - ordem das palavras (original × resultado) < 0,9: encontra 60% dos documentos com ordem ruim (precisão 32%;
+        acaso 17%); números fora de ordem: parecido; dois leitores discordando: fraco aqui (PDFs digitais limpos).
+      - Simulação do híbrido (mandar ao Docling só o que as conferências apontam): 104 de 200 documentos → 0,883
+        (Docling sozinho 0,882; Markinho 0,835). Ganho modesto por documento inteiro; o próximo passo é por página
+        e depois das melhorias de títulos/tabelas. Cuidado: limites escolhidos olhando este mesmo teste — conferir no
+        olmOCR-bench antes de confiar.
       Ideias do OpenDataLoader (Apache-2.0; só ideias): usar as marcações de estrutura de PDFs “acessíveis”
       (StructTreeRoot: títulos e ordem de leitura que o próprio arquivo traz); ordem de leitura XY-Cut++.
 - [ ] **Depois da 1ª versão — Áudio e vídeo → Markdown (pacote extra “Transcrição”)** (o dono achou que tem a ver,
