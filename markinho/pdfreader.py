@@ -256,7 +256,8 @@ _MATH_FONT = re.compile(r"(?i)cmex|cmsy|cmmi|cmbsy|msam|msbm|eufm|eusm|rsfs|LMMa
 
 
 def _improve(page, chars: list[dict]) -> None:
-    """Duas coisas que o PDFium faz melhor, trazidas para as letras do pdfminer (o resto fica igual):
+    """Consertos nas letras do pdfminer (o resto fica igual): letra matemática dobrada pelo Word e duas coisas que o
+    PDFium faz melhor:
 
     * ligadura árabe (“لا”) vem com as letras na ordem lógica dentro de uma linha que está na ordem visual: as
       letras dela são viradas para combinar com a linha (como o PDFium entrega);
@@ -267,7 +268,9 @@ def _improve(page, chars: list[dict]) -> None:
     pending = []
     for c in chars:
         t = c.get("text", "")
-        if len(t) > 1 and _RTL.search(t) and not t.startswith("(cid:"):
+        if len(t) == 2 and t[0] == t[1] and 0x1D400 <= ord(t[0]) <= 0x1D7FF:
+            c["text"] = t[0]        # Word + Cambria Math: uma letra desenhada vem como duas (“𝜇𝜇L” → “𝜇L”)
+        elif len(t) > 1 and _RTL.search(t) and not t.startswith("(cid:"):
             c["text"] = t[::-1]
         elif ((t.startswith("(cid:") and _CID.fullmatch(t)) or t == "\ufffd") \
                 and not _MATH_FONT.search(c.get("fontname") or ""):
