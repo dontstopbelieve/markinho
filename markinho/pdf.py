@@ -537,6 +537,67 @@ def _columns_from_words(words: list[dict], row_tops: list[float], box: tuple[flo
     return rows if len(rows) >= 2 else None
 
 
+def ruled_tables(page, words: list[dict], width: float, height: float) -> tuple[list[dict], list[dict]]:
+    """Tabelas “de artigo” (estilo booktabs): sem linhas verticais, só réguas horizontais do mesmo tamanho — em
+    cima, (às vezes abaixo do cabeçalho) e embaixo; com só duas réguas a exigência é maior. As colunas vêm dos vãos entre as palavras de toda a região. Devolve
+    (blocos de tabela, palavras que sobraram). Aceita só o que parece tabela: 2–8 colunas, cabeçalho com 2+ células,
+    células curtas; senão a região continua como texto."""
+    from .converters import md_table
+
+    lines: dict[int, list[dict]] = {}
+    for e in page.edges:
+        if e["orientation"] == "h" and e["x1"] - e["x0"] > width * 0.15:
+            lines.setdefault(round(e["top"]), []).append(e)
+    rules = sorted((y, min(e["x0"] for e in es), max(e["x1"] for e in es)) for y, es in lines.items())
+    # réguas na mesma altura (±2 pt) são a mesma régua desenhada em pedaços
+    merged: list[list[float]] = []
+    for y, a, b in rules:
+        if merged and y - merged[-1][0] <= 2 and abs(a - merged[-1][1]) < 6 and abs(b - merged[-1][2]) < 6:
+            continue
+        merged.append([y, a, b])
+    tables, left = [], list(words)
+    i = 0
+    while i < len(merged):
+        y, a, b = merged[i]
+        group = [merged[i]]
+        for j in range(i + 1, len(merged)):
+            y2, a2, b2 = merged[j]
+            if abs(a2 - a) < 6 and abs(b2 - b) < 6 and y2 - group[-1][0] < height * 0.35:
+                group.append(merged[j])
+            elif y2 - group[-1][0] >= height * 0.35:
+                break
+        i += max(1, len(group))
+        if len(group) < 2:
+            continue
+        strict = len(group) == 2                 # só régua em cima e embaixo: exige mais para ser tabela
+        top, bottom = group[0][0], group[-1][0]
+        inner = [w for w in left if a - 2 <= (w["x0"] + w["x1"]) / 2 <= b + 2 and top < (w["top"] + w["bottom"]) / 2 < bottom]
+        if len(inner) < 4:
+            continue
+        tops: list[float] = []
+        for w in sorted(inner, key=lambda w: w["top"]):
+            if not tops or w["top"] - tops[-1] > 0.6 * (w.get("size") or 10):
+                tops.append(w["top"])
+        rows = _columns_from_words(inner, tops, (a - 2, b + 2, top, bottom))
+        if not rows or not 2 <= len(rows[0]) <= 8 or len(rows) > 80:
+            continue
+        cells = [c for r in rows for c in r if c]
+        if sum(1 for c in rows[0] if c) < 2 or sorted(len(c.split()) for c in cells)[len(cells) // 2] > (4 if strict else 8):
+            continue
+        if strict and (len(rows) < 3 or bottom - top > height * 0.4):
+            continue
+        body = rows[1:] or rows
+        first_col = sum(1 for r in body if r[0]) / len(body)
+        multi = sum(1 for r in body if sum(1 for c in r if c) >= 2) / len(body)
+        if first_col < 0.6 and multi < 0.5:
+            continue                             # rótulos espalhados de gráfico, não tabela
+        tables.append({"kind": "table", "text": md_table(rows), "rows": rows, "x0": a, "x1": b,
+                       "top": top, "bottom": bottom})
+        gone = {id(w) for w in inner}
+        left = [w for w in left if id(w) not in gone]
+    return tables, left
+
+
 def borderless_tables(segs: list[dict], width: float, fine: list[dict] | None = None,
                       words: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """Tabelas SEM linhas desenhadas, achadas pelo alinhamento: 3+ linhas seguidas com 2+ células curtas cada,
@@ -1073,6 +1134,9 @@ def _layout_pdf(path: Path) -> str:
                      if not inside(w)]
             for w in words:
                 _set_baseline(w)
+            if option("pdf_tables", True) and option("pdf_ruled_tables", True) and not bboxes:
+                found_r, words = ruled_tables(page, words, W, H)       # tabelas só com réguas horizontais
+                blocks.extend(found_r)
             if strip_stamps:
                 # texto vertical nas laterais (faixa “Assinado eletronicamente por…” do PJe/SEI, carimbo do
                 # arXiv): só quando forma uma frase longa — rótulos curtos de gráficos ficam
