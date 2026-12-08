@@ -452,3 +452,16 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 - Correção em `single._new_token`: temporário próprio de cada processo (pid + sorteio), criado com `O_EXCL` e
   permissão só do usuário (0600), troca atômica; falha ao gravar só é registrada (a instância converte o seu
   arquivo, sem receber os das outras). A senha continua exigida em toda mensagem do canal (regra 3).
+
+### 08/12/2026 — Modo híbrido: outro motor refaz só as páginas difíceis (`tests/test_hibrido.py`)
+
+- **Nada sai do computador**: o Docling só é chamado com os modelos no computador (`models.docling_artifacts()`;
+  sem eles não ajuda, para nunca baixar nada); o AnyDoc é chamado pelo conversor local (`anydoc_engine`, módulo Rust
+  sem caminho de rede) — o “OCR hospedado” dele continua sem uso.
+- **Temporários**: as páginas pedidas viram um PDF temporário em `tempfile.TemporaryDirectory` (apagado ao terminar).
+- **Nada se perde em silêncio**: a página do ajudante só entra se trouxer as palavras do original pelo menos tão bem
+  quanto a do nativo; qualquer erro do ajudante mantém a página do nativo. Um aviso informativo diz quais páginas
+  foram refeitas e por qual motor. Alerta de IA, anonimização e cobertura continuam valendo para o documento inteiro
+  (rodam depois, no resultado final).
+- **Peso**: um pedido ao Docling por vez no programa (trava), no máximo 40 páginas por documento (aviso para usar o
+  Máxima qualidade).

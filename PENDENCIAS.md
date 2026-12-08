@@ -206,6 +206,53 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       EPUB, expressões regulares lentas), HTML exportado com `<script>`, cadeia de suprimentos do
       GitHub Actions. É a operação mais cara: muitos agentes.
 
+## Feito em 07–08/12/2026
+
+- [x] **Limpeza com vulture + pyflakes** (07/12): 10 funções sem uso, variáveis mortas e importações esquecidas
+      removidas; ferramentas só de desenvolvimento (MIT). Alarmes falsos conhecidos anotados no CLAUDE.md.
+- [x] **Botão direito com vários arquivos** (07/12): duas instâncias gravavam a senha do canal no mesmo temporário e uma
+      parava (um arquivo ficava sem converter). Achado pelo GitHub Actions (falha intermitente); corrigido e testado.
+- [x] **Nada do nome antigo** (07–08/12): pasta de trabalho renomeada para `markinho`, endereço do GitHub atualizado,
+      configurações, temporários, registros de sessões e uma cópia antiga de modelos (1,3 GB) apagados; histórico
+      antigo (bundle) apagado de vez a pedido do dono. Nenhum arquivo do projeto cita o nome antigo.
+- [x] **opendataloader-bench** (teste público, 200 PDFs, Apache-2.0; local, nada no repositório). Melhorias medidas
+      nos dois testes (OpenDataLoader + olmOCR-bench) antes de juntar, todas no `main`:
+      - “3�4” → “314”: letra que o pdfminer não sabe vem do PDFium (`pdfreader._improve`).
+      - **Títulos**: negrito “-Medi” das fontes Nimbus, rótulo curto com “:”, título numerado colado no parágrafo;
+        linha de algoritmo (“6: end while”) não vira título. Títulos 0,699 → 0,770.
+      - **Tabelas**: só réguas horizontais (estilo artigo) viram tabela (`pdf.ruled_tables`); arrumação das tabelas
+        desenhadas (`pdf.tidy_rows`: coluna partida, cabeçalho em várias linhas, colunas vazias); “μ” dobrado pelo
+        Word (`𝜇𝜇L` → `𝜇L`). Tabelas 0,634 → 0,727.
+      - Nota geral do nativo: **0,835 → 0,860**; olmOCR-bench 51,0% → 51,4% (tabelas 46,3% → 49,1%).
+- [x] **Protocolo de conferência — passo 1 (medição)**: legenda “Tabela N” sem tabela pega 4 de 7 tabelas perdidas com
+      3 alarmes em 158; títulos perdidos e ordem das palavras acertam ~2× o acaso. Base do modo híbrido.
+- [x] **Ranking (opendataloader-bench, 08/12)**: COMPLETA “Máxima qualidade” (Docling + nossos acréscimos) **0,905**
+      = 2º geral (1º: OpenDataLoader híbrido 0,907; empate técnico); Docling publicado 0,882; AnyDoc 0,867; Marker
+      0,861; nativo 0,860. Perdemos para o 1º em ordem de leitura (−0,015) e tabelas (−0,016); ganhamos em títulos
+      (+0,031). Teto “melhor motor por documento” 0,930. Tirar o “# nome do arquivo” piora (0,832): fica.
+- [ ] **Modo híbrido** (ramo `hibrido`, esperando o olmOCR-bench): o nativo pede ajuda só nas páginas difíceis
+      (`markinho/hibrido.py`). Ajudante = **Docling** na COMPLETA (tabela, legenda sem tabela, ordem das palavras ruim)
+      e **AnyDoc** na PADRÃO (só páginas com tabela); a página do ajudante só entra se trouxer as palavras do original
+      pelo menos tão bem (“ACK”); sumário fica com o nativo; sem o “# nome do arquivo” quando a página refeita traz
+      títulos. Opção `pdf_hybrid` (ligada no Equilibrado; desligada no Rápido; `MARKINHO_HYBRID=0` desliga,
+      `=anydoc` força o AnyDoc). Medido: PADRÃO **0,873** (~47 s/200 pág.), COMPLETA **0,879** (~5 min) — simulação
+      previa ~0,895; os que pioram são páginas em que a tabela do nativo já era melhor (dois critérios testados para
+      separar, nenhum ajudou). Devolver ao nativo as páginas em que o Docling perde palavras piora o Máxima qualidade
+      (0,889–0,900): descartado.
+- [ ] **Hardware** (ramo `placa-video`): Configurações › Desempenho mostra a placa de vídeo e se é usada
+      (`perf.gpu_info`/`gpu_text`; só lê /sys, /proc e o registro do Windows; também no relatório de erro); o
+      “Uso do computador” passa a limitar também a IA de layout (`perf.ai_threads` → acelerador do Docling;
+      conferido: com 1 núcleo as fórmulas saem iguais). O instalador segue só com processador (bibliotecas NVIDIA:
+      licença não permissiva). Ideias: pacote “Aceleração por placa de vídeo” (conferir a licença antes), escolha
+      “usar placa: auto/sim/não”, aviso de pouca memória.
+- [ ] **Tabelas do Docling** (em teste): o 1º lugar usa o modo rápido do TableFormer e acerta tabelas que erramos
+      (ex.: cabeçalho grudado nos dados). Testando modo rápido e sem “cell matching” nas 42 páginas com tabela.
+- [ ] **Depois**: ordem de leitura (ideia XY-Cut++, só a ideia); OCR de tabela que é imagem dentro do PDF (2 das
+      tabelas perdidas); juiz treinado “melhor motor por página” (teto 0,930; treinar com outros documentos, nunca
+      com os testes); refazer **toda a documentação e a vitrine** com os números novos (mensagem: qualidade de
+      primeira linha, sem internet e sem programar — não usar “1º sem internet”, quase todos da tabela também rodam
+      localmente). AnyDoc 0.2.5 já saiu (usamos 0.2.4).
+
 ## Feito em 06/12/2026
 
 - [x] **Aparência e acessibilidade** (juntado ao `main` em 06/12/2026, aprovado pelo dono):

@@ -52,6 +52,10 @@ markinho/
   engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown, PyMuPDF4LLM
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
+  hibrido.py       modo híbrido do PDF: o nativo pede ajuda só nas páginas que a conferência aponta (tabela, legenda sem
+                   tabela; na COMPLETA também ordem das palavras ruim); ajudante Docling (COMPLETA) ou AnyDoc (PADRÃO);
+                   “ACK” = página do ajudante só entra se trouxer as palavras do original pelo menos tão bem. Opção
+                   pdf_hybrid; MARKINHO_HYBRID=0 desliga (os testes rodam assim; tests/test_hibrido.py liga)
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat
@@ -213,6 +217,9 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
   vai direto ao PP-OCR. Mudou a decisão? Confira no olmOCR-bench (letra miúda + escaneados) antes de juntar.
 - Fórmulas em PDF: use a linha de base das letras (`w["base"]`, de `return_chars`), não a caixa: a do CMSY vem
   deslocada e ≥/∀ caíam em outra linha. Índices pequenos se juntam à linha certa em `pdf._math_rows`.
+- Medir qualidade: opendataloader-bench (200 PDFs; avaliador deles num ambiente separado) **e** olmOCR-bench; só
+  juntar o que não piora nenhum dos dois. Não ajustar olhando um teste só (a nota fica “viciada”). Testes, PDFs e
+  resultados ficam fora do repositório.
 - PDF sai **completo por padrão** (decidido em 05/12/2026): `pdf_strip_headers`/`pdf_strip_stamps` desligados; limpeza
   só se o usuário pedir (`--limpar`). No olmOCR-bench, meça com `--limpar` (a categoria de cabeçalhos cobra a retirada).
 - Console do Windows é cp1252: não imprima “→”/acentos sem `reconfigure` (já feito em build.py e __main__).
