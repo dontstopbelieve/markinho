@@ -969,7 +969,6 @@
 "Uma tabela longa que quebra entre páginas vira uma tabela só (sem repetir o cabeçalho), inteira também nos pedaços para IA.": "A long table that breaks across pages becomes a single table (without repeating the header), whole in the AI chunks too.",
 "Unstructured": "Unstructured",
 "Unstructured Technologies": "Unstructured Technologies",
-"Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) ao mesmo tempo.": "Uses up to {0} of {1} cores to read scanned pages and converts {2} file(s) at the same time.",
 "Usa metade do processador e um arquivo por vez: dá para continuar usando o computador com folga enquanto converte.": "Uses half of the processor and one file at a time: you can keep using the computer comfortably while it converts.",
 "Usa todo o processador menos um núcleo, que fica livre para a janela e os outros programas.": "Uses all of the processor except one core, which stays free for the window and other programs.",
 "Usa todo o processador: o mais rápido para lotes grandes e escaneados, mas o computador fica mais lento para outras coisas enquanto converte.": "Uses the whole processor: the fastest for large batches and scans, but the computer gets slower for other things while it converts.",
@@ -1479,5 +1478,6 @@
 "Placa de vídeo: {0} — a IA de layout (edição COMPLETA) pode usar a parte gráfica do chip.": "Graphics card: {0} — the layout AI (COMPLETE edition) can use the chip's graphics part.",
 "Placa de vídeo: {0} — sem uso nesta edição (a PADRÃO não usa IA).": "Graphics card: {0} — not used in this edition (STANDARD uses no AI).",
 "Placa de vídeo: {0} — pode ser usada pela IA de layout desta instalação.": "Graphics card: {0} — may be used by this installation's layout AI.",
-"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Graphics card: {0} — not used; this installation uses only the processor."
+"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Graphics card: {0} — not used; this installation uses only the processor.",
+"Usa até {0} de {1} núcleos para ler páginas escaneadas e para a IA de layout, e converte {2} arquivo(s) ao mesmo tempo.": "Uses up to {0} of {1} cores to read scanned pages and for the layout AI, and converts {2} file(s) at the same time."
 }

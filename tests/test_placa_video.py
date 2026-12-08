@@ -41,3 +41,31 @@ def test_aparece_no_relatorio_de_erro():
     from markinho.diagnostics import system_info
 
     assert any(line.startswith("Placa de vídeo:") for line in system_info())
+
+
+def test_ia_segue_o_uso_do_computador(monkeypatch):
+    monkeypatch.setattr(perf, "_CHOSEN", 2)
+    assert perf.ai_threads() == 2
+    monkeypatch.setattr(perf, "_CHOSEN", None)
+    monkeypatch.delenv("MARKINHO_WORKERS", raising=False)
+    assert perf.ai_threads() == perf.default_workers()
+
+
+def test_docling_recebe_o_limite_de_nucleos(monkeypatch):
+    import pytest
+
+    from markinho.engines import ENGINES
+
+    eng = ENGINES["docling"]
+    if not eng.available()[0]:
+        pytest.skip("Docling só na edição COMPLETA")
+    monkeypatch.setattr(perf, "_CHOSEN", 3)
+    eng._cache.clear()
+    from docling.datamodel.base_models import InputFormat
+
+    conv = eng._converter({"ocr": False, "tables": False})
+    assert conv.format_to_options[InputFormat.PDF].pipeline_options.accelerator_options.num_threads == 3
+    monkeypatch.setattr(perf, "_CHOSEN", 1)
+    conv2 = eng._converter({"ocr": False, "tables": False})          # mudou o perfil: novo conversor
+    assert conv2.format_to_options[InputFormat.PDF].pipeline_options.accelerator_options.num_threads == 1
+    eng._cache.clear()

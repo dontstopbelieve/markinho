@@ -969,7 +969,6 @@
 "Uma tabela longa que quebra entre páginas vira uma tabela só (sem repetir o cabeçalho), inteira também nos pedaços para IA.": "Una tabla larga que se corta entre páginas se convierte en una sola tabla (sin repetir el encabezado), entera también en los fragmentos para IA.",
 "Unstructured": "Unstructured",
 "Unstructured Technologies": "Unstructured Technologies",
-"Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) ao mesmo tempo.": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y convierte {2} archivo(s) al mismo tiempo.",
 "Usa metade do processador e um arquivo por vez: dá para continuar usando o computador com folga enquanto converte.": "Usa la mitad del procesador y un archivo a la vez: puede seguir usando el equipo con holgura mientras convierte.",
 "Usa todo o processador menos um núcleo, que fica livre para a janela e os outros programas.": "Usa todo el procesador menos un núcleo, que queda libre para la ventana y los otros programas.",
 "Usa todo o processador: o mais rápido para lotes grandes e escaneados, mas o computador fica mais lento para outras coisas enquanto converte.": "Usa todo el procesador: lo más rápido para lotes grandes y escaneados, pero el equipo queda más lento para otras cosas mientras convierte.",
@@ -1479,5 +1478,6 @@
 "Placa de vídeo: {0} — a IA de layout (edição COMPLETA) pode usar a parte gráfica do chip.": "Tarjeta de video: {0} — la IA de diseño (edición COMPLETA) puede usar la parte gráfica del chip.",
 "Placa de vídeo: {0} — sem uso nesta edição (a PADRÃO não usa IA).": "Tarjeta de video: {0} — sin uso en esta edición (la ESTÁNDAR no usa IA).",
 "Placa de vídeo: {0} — pode ser usada pela IA de layout desta instalação.": "Tarjeta de video: {0} — puede ser usada por la IA de diseño de esta instalación.",
-"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Tarjeta de video: {0} — no se usa; esta instalación usa solo el procesador."
+"Placa de vídeo: {0} — não usada; esta instalação usa só o processador.": "Tarjeta de video: {0} — no se usa; esta instalación usa solo el procesador.",
+"Usa até {0} de {1} núcleos para ler páginas escaneadas e para a IA de layout, e converte {2} arquivo(s) ao mesmo tempo.": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y para la IA de diseño, y convierte {2} archivo(s) a la vez."
 }

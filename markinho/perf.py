@@ -211,3 +211,9 @@ def gpu_text(info: dict | None = None) -> str:
     if info.get("used") is None:
         return tr("Placa de vídeo: {0} — pode ser usada pela IA de layout desta instalação.").format(label)
     return tr("Placa de vídeo: {0} — não usada; esta instalação usa só o processador.").format(label)
+
+
+def ai_threads() -> int:
+    """Núcleos para a IA de layout (Docling/PyTorch): o mesmo limite do “Uso do computador” — no Econômico a IA também
+    deixa o computador livre; no Máximo usa tudo."""
+    return workers()

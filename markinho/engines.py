@@ -365,7 +365,10 @@ class DoclingEngine(Engine):
         from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
         from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
 
-        key = tuple(sorted((k, str(v)) for k, v in opts.items() if not k.startswith("_tmp")))
+        from .perf import ai_threads
+
+        threads = ai_threads()
+        key = tuple(sorted((k, str(v)) for k, v in opts.items() if not k.startswith("_tmp"))) + (("_threads", threads),)
         with self._lock:
             if key in self._cache:
                 return self._cache[key]
@@ -380,6 +383,18 @@ class DoclingEngine(Engine):
 
                 _os.environ["HF_HUB_OFFLINE"] = "1"
                 _os.environ["TRANSFORMERS_OFFLINE"] = "1"
+            try:                                    # núcleos da IA seguem o “Uso do computador” (sem variáveis de ambiente)
+                from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
+
+                po.accelerator_options = AcceleratorOptions(num_threads=threads, device=AcceleratorDevice.AUTO)
+            except Exception:  # noqa: BLE001  - versão do Docling sem essa opção: fica o padrão dele
+                pass
+            try:
+                import torch
+
+                torch.set_num_threads(threads)
+            except Exception:  # noqa: BLE001
+                pass
             if hasattr(po, "enable_remote_services"):
                 po.enable_remote_services = False   # nunca usar serviços remotos (APIs de IA na nuvem)
             po.do_ocr = bool(opts.get("ocr", True))

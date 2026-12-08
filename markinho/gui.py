@@ -911,8 +911,9 @@ class SettingsPanel(QWidget):
             self.settings.setValue("perf/workers", self.perf_workers.value())
             self.settings.setValue("queue/threads", self.threads.value())
         n = _perf.apply_settings(self.settings)
-        self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) "
-                                  "ao mesmo tempo.").format(n, _perf.cpu_count(), self.threads.value()))
+        self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e para a IA de layout, e "
+                                  "converte {2} arquivo(s) ao mesmo tempo.").format(n, _perf.cpu_count(),
+                                                                                  self.threads.value()))
 
     def _show_gpu(self) -> None:
         """Mostra a placa de vídeo e se é usada (só lê arquivos/registro; nunca executa programas)."""
