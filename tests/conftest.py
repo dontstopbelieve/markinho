@@ -4,6 +4,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["MARKINHO_LANG"] = "pt"          # os testes conferem os textos em português
+os.environ["MARKINHO_HYBRID"] = "0"        # sem a ajuda do Docling: resultados iguais nas duas edições (test_hibrido liga)
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 

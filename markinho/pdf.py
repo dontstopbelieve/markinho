@@ -1320,7 +1320,15 @@ def _layout_pdf(path: Path) -> str:
             warn(tr("{0} tabela(s) que continuavam na página seguinte foram juntadas.").format(merged), info=True)
 
     starts: list = []
-    parts = blocks_to_markdown(pages, page_markers=option("pdf_page_markers", False), page_starts=starts)
+    markers = option("pdf_page_markers", False)
+    hybrid = False
+    if option("pdf_hybrid", True) and pages:
+        from . import hibrido
+
+        hybrid = hibrido.available()
+    parts = blocks_to_markdown(pages, page_markers=markers or hybrid, page_starts=starts)
+    if hybrid:                           # COMPLETA: páginas difíceis refeitas pelo Docling (ver hibrido.py)
+        parts = hibrido.improve(path, pages, parts, keep_markers=markers, starts=starts)
     from .core import record_page_starts
 
     record_page_starts(starts)

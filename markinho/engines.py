@@ -122,6 +122,10 @@ class NativeEngine(Engine):
                help=tr("Corta uma faixa fixa no topo de todas as páginas (0 = não cortar).")),
         Option("pdf_margin_bottom", tr("PDF: ignorar rodapé da página (%)"), "int", 0),
         Option("pdf_page_markers", tr("PDF: marcar início de cada página"), "bool", False),
+        Option("pdf_hybrid", tr("PDF: pedir ajuda à IA de layout nas páginas difíceis"), "bool", True,
+               help=tr("Edição COMPLETA: as páginas com tabela são refeitas pelo Docling, e a versão dele só fica "
+                       "se trouxer o texto do original pelo menos tão bem. As outras páginas seguem rápidas, "
+                       "pelo motor nativo. Sem o Docling, não faz nada.")),
         Option("pdf_merge_tables", tr("PDF: juntar tabelas que continuam na página seguinte"), "bool", True,
                help=tr("Uma tabela longa que quebra entre páginas vira uma tabela só (sem repetir o cabeçalho), "
                        "inteira também nos pedaços para IA.")),

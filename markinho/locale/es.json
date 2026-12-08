@@ -1473,5 +1473,9 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (fuente)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Letras del mismo ancho del diseño Central y fuente opcional, sin modificar",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)",
+"PDF: pedir ajuda à IA de layout nas páginas difíceis": "PDF: pedir ayuda a la IA de diseño en las páginas difíciles",
+"Edição COMPLETA: as páginas com tabela são refeitas pelo Docling, e a versão dele só fica se trouxer o texto do original pelo menos tão bem. As outras páginas seguem rápidas, pelo motor nativo. Sem o Docling, não faz nada.": "Edición COMPLETA: las páginas con tablas se rehacen con Docling, y su versión solo queda si trae el texto del original al menos igual de bien. Las demás páginas siguen rápidas, con el motor nativo. Sin Docling, no hace nada.",
+"Muitas páginas com tabela: a ajuda da IA de layout foi usada só nas {0} primeiras. Para o documento inteiro, use o modo Máxima qualidade.": "Muchas páginas con tablas: la IA de diseño ayudó solo en las primeras {0}. Para todo el documento, use el modo Máxima calidad.",
+"Página(s) {0} refeita(s) com a IA de layout (Docling): tabelas e estrutura mais precisas.": "Página(s) {0} rehecha(s) con la IA de diseño (Docling): tablas y estructura más precisas."
 }

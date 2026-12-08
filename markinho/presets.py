@@ -33,13 +33,13 @@ PRESETS: dict[str, Preset] = {p.id: p for p in (
            "imagens; em PDFs sai texto corrido, sem títulos."),
            "auto",
            {"native": {"ocr": "off", "pdf_layout": False, "pdf_columns": False,
-                       "tables_html": True}},
+                       "tables_html": True, "pdf_hybrid": False}},
            images="none"),
     Preset("equilibrado", tr("Equilibrado (padrão)"), tr("Bom para a maioria dos documentos: títulos, colunas, tabelas, "
            "imagens e leitura de páginas escaneadas."),
            "auto",
            {"native": {"ocr": "auto", "pdf_layout": True, "pdf_columns": True,
-                       "tables_html": True}},
+                       "tables_html": True, "pdf_hybrid": True}},
            images="folder"),
     Preset("qualidade", tr("Máxima qualidade"), tr("Mais lento, para PDFs difíceis: tabelas complicadas, fórmulas e "
            "escaneados ruins (usa IA de layout na edição COMPLETA)."),

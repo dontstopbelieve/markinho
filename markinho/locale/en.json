@@ -1473,5 +1473,9 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (font)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Same-width letters of the Central layout and optional font, unmodified",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)",
+"PDF: pedir ajuda à IA de layout nas páginas difíceis": "PDF: ask the layout AI for help on difficult pages",
+"Edição COMPLETA: as páginas com tabela são refeitas pelo Docling, e a versão dele só fica se trouxer o texto do original pelo menos tão bem. As outras páginas seguem rápidas, pelo motor nativo. Sem o Docling, não faz nada.": "COMPLETE edition: pages with tables are redone by Docling, and its version is kept only if it brings the original text at least as well. The other pages stay fast, with the native engine. Without Docling, it does nothing.",
+"Muitas páginas com tabela: a ajuda da IA de layout foi usada só nas {0} primeiras. Para o documento inteiro, use o modo Máxima qualidade.": "Many pages with tables: the layout AI helped only on the first {0}. For the whole document, use Maximum quality mode.",
+"Página(s) {0} refeita(s) com a IA de layout (Docling): tabelas e estrutura mais precisas.": "Page(s) {0} redone with the layout AI (Docling): more accurate tables and structure."
 }
