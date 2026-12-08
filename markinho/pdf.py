@@ -409,6 +409,47 @@ _MONTH_DATE = re.compile(r"\b(?:jan|feb|fev|mar|apr|abr|may|mai|jun|jul|aug|ago|
                          r"jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-zç]*\.?\s+(?:de\s+)?(?:19|20)\d\d\b", re.I)
 
 
+def tidy_rows(rows: list[list]) -> list[list]:
+    """Arruma a grade de uma tabela com linhas desenhadas: tira colunas vazias de cima a baixo (sobras do
+    desenho), junta a coluna que o desenho partiu em duas e junta ao cabeçalho as linhas de continuação logo abaixo
+    dele — sem a 1ª célula e com só 1–2 células preenchidas (cabeçalho que quebrou em várias linhas e o desenho
+    separou). Nenhum texto se perde."""
+    original = rows
+    rows = [[(c or "") for c in r] for r in rows]
+    if not rows:
+        return rows
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    keep = [k for k in range(width) if any(r[k].strip() for r in rows)]
+    if len(keep) >= 2:                           # sem sobrar menos de duas colunas (senão deixa de ser tabela)
+        rows = [[r[k] for k in keep] for r in rows]
+    if not rows or not rows[0]:
+        return rows
+    # coluna partida pelo desenho: cabeçalho numa metade, dados na outra (nunca as duas na mesma linha)
+    k = 0
+    while k < len(rows[0]) - 1 and len(rows[0]) > 2:
+        a, b = rows[0][k].strip(), rows[0][k + 1].strip()
+        if bool(a) != bool(b) and not any(r[k].strip() and r[k + 1].strip() for r in rows):
+            rows = [r[:k] + [(r[k] + " " + r[k + 1]).strip()] + r[k + 2:] for r in rows]
+            continue
+        k += 1
+    # cabeçalho que quebrou em várias linhas: só logo abaixo da 1ª linha (no meio da tabela, uma linha sem a 1ª
+    # célula pode ser uma entrada de verdade — nada é juntado ali)
+    limit = max(1, len(rows[0]) // 3)
+    out: list[list] = [list(rows[0])]
+    i = 1
+    while i < len(rows) and len(rows[0]) >= 3:
+        r = rows[i]
+        filled = [k for k, c in enumerate(r) if c.strip()]
+        if r[0].strip() or not 0 < len(filled) <= limit:
+            break
+        for k in filled:
+            out[0][k] = (out[0][k] + " " + r[k]).strip()
+        i += 1
+    out += [list(r) for r in rows[i:]]
+    return out if len(out[0]) >= 2 else original
+
+
 def _flat_cell(text) -> str | None:
     """Célula de tabela de PDF: a quebra de linha é só o texto que não coube na largura — junta as linhas e
     emenda a palavra hifenizada (“Grund-⏎skola” → “Grundskola”)."""
@@ -1119,6 +1160,8 @@ def _layout_pdf(path: Path) -> str:
             bboxes = []
             for t in tables:
                 rows = [[_flat_cell(c) for c in r] for r in (t.extract(**WORD_GAP) or [])]
+                if option("pdf_tidy_tables", True):
+                    rows = tidy_rows(rows)
                 if rows and max(len(r) for r in rows) >= 2 and len(rows) >= 2:
                     bboxes.append(t.bbox)
                     blocks.append({"kind": "table", "text": md_table(rows), "rows": rows, "x0": t.bbox[0], "x1": t.bbox[2],

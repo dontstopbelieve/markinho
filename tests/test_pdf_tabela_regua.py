@@ -60,3 +60,21 @@ def test_rotulos_de_grafico_entre_reguas_nao_viram_tabela(tmp_path):
     md = convert(_page(tmp_path / "grafico.pdf", None, chart=True), "native").markdown
     assert "|" not in md
     assert "44%" in md and "32%" in md                  # o texto continua lá
+
+
+def test_arrumar_grade_de_tabela_desenhada():
+    from markinho.pdf import tidy_rows
+
+    rows = [["Jurisdição", "Reserva", "Restrições", "", "Comunicação"],
+            [None, None, None, None, "à autoridade"],             # cabeçalho que quebrou em 2 linhas
+            ["Argentina", "S", "Proibição perto de rios", "", ""],
+            ["Austrália", "N", "Aprovação do Tesouro", "Aquisições informadas", ""],
+            [None, None, "linha sem a 1ª célula no meio", None, None]]
+    out = tidy_rows(rows)
+    assert out[0] == ["Jurisdição", "Reserva", "Restrições", "Comunicação à autoridade"]   # coluna partida juntada
+    assert out[2] == ["Austrália", "N", "Aprovação do Tesouro", "Aquisições informadas"]
+    assert out[3][2] == "linha sem a 1ª célula no meio"                 # no meio da tabela nada é juntado
+    assert len(out) == 4
+    # 1ª coluna toda vazia: não sobra tabela de uma coluna só
+    one = [["", "Título"], ["", "item 1"], ["", "item 2"]]
+    assert all(len(r) == 2 for r in tidy_rows(one))
