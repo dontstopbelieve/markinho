@@ -34,6 +34,7 @@ def _doc(target: Path) -> Path:
         Paragraph("<b>4.2 Resultados Principais</b> O texto do parágrafo começa na mesma linha do título e " + TEXT,
                   body), Spacer(1, 10),
         Paragraph("<b>Estudo dos dados.</b> Abertura em negrito sem número continua sendo parágrafo, " + TEXT, body),
+        Spacer(1, 10), Paragraph("6: end while", bold), Spacer(1, 4), Paragraph(TEXT, body),
     ]
     SimpleDocTemplate(str(target), pagesize=A4).build(story)
     return target
@@ -48,5 +49,6 @@ def test_titulos_novos(tmp_path):
     assert not any("O texto do parágrafo" in h for h in heads)                    # o resto não vai junto
     assert "O texto do parágrafo começa na mesma linha do título" in " ".join(md.split())   # nada some
     assert not any("Estudo dos dados" in h for h in heads)                        # sem número: só destaque
+    assert not any("end while" in h for h in heads)                               # linha de algoritmo
     flat = " ".join(md.split())
     assert flat.index("4.2 Resultados Principais") < flat.index("O texto do parágrafo")   # ordem mantida

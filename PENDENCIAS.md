@@ -334,6 +334,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       (~0,27 s/página) neste computador. Acima do OpenDataLoader rápido (0,831) e do PyMuPDF4LLM (0,732).
       Onde perde: tabelas sem linhas de grade (7 de 42 com nota 0) e títulos em negrito do tamanho do texto, inclusive
       “B.3 Título” no começo do parágrafo; o “# nome do arquivo” no topo também conta contra (escolha do dono).
+      **Títulos melhorados (08/12/2026)**: negrito “-Medi” das fontes Nimbus, rótulo curto em negrito com “:”,
+      título numerado colado no parágrafo; linha de algoritmo (“6: end while”) não vira título. Nota **0,851**
+      (títulos 0,699 → 0,768; 13 documentos melhores, nenhum pior). olmOCR-bench igual (51,0% antes e depois).
       Publicar no README só se o dono quiser.
 - [ ] **Protocolo de conferência (ideia do dono, 08/12/2026)**: original × resultado, como o “ACK” das transmissões.
       Conteúdo tem conferência exata (palavras, números e códigos por página, contagem de linhas/colunas de tabela);

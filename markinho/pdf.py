@@ -902,6 +902,8 @@ def _can_be_heading(text: str, b: dict, nxt: dict | None, inferred: bool = True,
     letters = sum(c.isalpha() for c in text)
     if re.fullmatch(r"[\d\s.,/%-]+", text) or (letters < 2 and not cont):
         return False
+    if re.match(r"\d{1,3}:\s", text):
+        return False                                     # linha numerada de algoritmo (“6: end while”)
     if _NOT_HEADING.search(text) and " " not in text.strip():
         return False
     if cont or not inferred:
