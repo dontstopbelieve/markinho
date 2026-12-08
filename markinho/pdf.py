@@ -23,7 +23,8 @@ from pathlib import Path
 from .core import ConversionError, current_sink, option
 
 _MONO_RE = re.compile(r"mono|courier|consol|menlo|code|typewriter|fixed|inconsolata|source ?code|dejavusansm", re.I)
-_BOLD_RE = re.compile(r"bold|black|heavy|semibold|demi", re.I)
+# “-Medi”: o negrito das fontes Nimbus (Times do LaTeX: NimbusRomNo9L-Medi), não o peso “Medium” de outras famílias
+_BOLD_RE = re.compile(r"bold|black|heavy|semibold|demi|-medi(?:ital)?$", re.I)
 NO_TEXT = (tr("_Nenhum texto encontrado. O PDF provavelmente é uma imagem escaneada e não há OCR "
            "disponível — instale o Tesseract ou use o motor **Docling**/**Marker**._"))
 
@@ -347,7 +348,12 @@ def _make_seg(ws: list[dict]) -> dict:
 
         if has_math(ws):                    # fonte de matemática na linha: fórmulas em $…$
             text = line_text(sorted(ws, key=lambda w: w["x0"]))
-    return {"kind": "line", "text": text,
+    bold_words = [bool(_BOLD_RE.search(f)) for f in fonts]
+    lead = next((i for i, bw in enumerate(bold_words) if not bw), n)    # palavras em negrito no começo
+    run_in = None
+    if 1 <= lead < n and not any(bold_words[lead:]):
+        run_in = (_join_words(ws[:lead]), _join_words(ws[lead:]))
+    return {"kind": "line", "text": text, "run_in": run_in,
             "x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
             "top": min(w["top"] for w in ws), "bottom": max(w["bottom"] for w in ws),
             "size": statistics.median(sizes),
@@ -807,7 +813,9 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
             lvl = level_of(b["size"])
             inferred = False
             section = _SECTION_RE.match(text) if b.get("bold") else None
-            if lvl is None and b.get("bold") and len(text) < 90 and not text.endswith((".", ",", ";", ":")) \
+            label = text.endswith(":") and len(text.split()) <= 6       # “Procedimento:” sozinho na linha
+            if lvl is None and b.get("bold") and not b.get("run_in") and len(text) < 90 \
+                    and (label or not text.endswith((".", ",", ";", ":"))) \
                     and body * 0.92 < b["size"] < (levels[-1] * 0.96 if levels else body * 1.6) \
                     and not re.match(r"^[•\-–*]", text) and (section or not re.match(r"\d+[.)]\s", text)):
                 lvl = len(levels) + 1 + offset   # negrito (corpo ou um pouco maior), sozinho na linha = subtítulo
@@ -816,6 +824,16 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
                 inferred = True
             if lvl and not _can_be_heading(text, b, nxt, inferred, cont, body):
                 lvl = None
+            run_in = _run_in_heading(b, prev, para, para_right, body, levels) if lvl is None else None
+            if run_in:
+                flush_para()
+                head, rest, dots = run_in
+                parts.append("#" * min(len(levels) + 1 + offset + dots, 6) + " " + head)
+                para_right = b["x1"]
+                para.append(rest)
+                prev_heading = False
+                prev = b
+                continue
             if lvl:
                 flush_para()
                 same = (parts and prev is not None and parts[-1].startswith("#" * lvl + " ")
@@ -844,6 +862,31 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
             if new:
                 page_starts.append((page_no + 1, new[0]))
     return parts
+
+
+# título numerado colado no começo do parágrafo: “B.3 Prompt Engineering A key research area…”, “4.2 Resultados O…”
+_RUN_IN_RE = re.compile(r"^((?:\d{1,2}|[A-Z])(?:\.\d{1,2}){0,3})\.?\s+\S")
+
+
+def _run_in_heading(b: dict, prev: dict | None, para: list[str], para_right: float, body: float,
+                    levels: list[float]) -> tuple[str, str, int] | None:
+    """(título, resto da linha, pontos do número) quando a linha começa um parágrafo com um título numerado em
+    negrito do tamanho do texto, seguido do texto normal. Só o começo de parágrafo (espaço antes, ou a linha de cima
+    terminou o parágrafo): no meio de um parágrafo, negrito é só destaque."""
+    run = b.get("run_in")
+    if not run or b.get("bold"):
+        return None
+    head, rest = run[0].strip(), run[1].strip()
+    m = _RUN_IN_RE.match(head)
+    if not m or not 2 <= len(head.split()) <= 10 or head.endswith((",", ";")) or not rest:
+        return None
+    if body and abs(b["size"] - body) > body * 0.15:
+        return None
+    starts = (not para or prev is None or b["top"] - prev["bottom"] > b["size"] * 0.5
+              or _ends_paragraph(prev, para_right))
+    if not starts:
+        return None
+    return head.rstrip("."), rest, m.group(1).count(".")
 
 
 # seção numerada em negrito (“1. Introdução”, “4.2 Resultados”): número curto + título curto sem ponto final
