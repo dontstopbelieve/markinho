@@ -4,7 +4,8 @@
 conferência aponta como difíceis.
 
 1. **Conferência por página** (sem IA, frações de segundo): página com tabela — achada pelo nativo ou com cara de
-   tabela no original (linhas com 3+ blocos alinhados) — ou com legenda “Tabela N” sem tabela por perto.
+   tabela no original (linhas com 3+ blocos estreitos alinhados) —, com legenda “Tabela N” sem tabela por perto ou
+   com a ordem das palavras muito diferente da do papel (duas colunas, fórmulas bagunçadas). Sumário fica de fora.
 2. **Pedido de ajuda**: as páginas suspeitas vão juntas numa chamada só ao Docling (um PDF temporário só com elas).
 3. **Conferência da resposta** (“ACK”): a página do Docling só entra se trouxer as palavras do original pelo menos
    tão bem quanto a do nativo; senão fica a do nativo. O pior caso é ficar igual ao nativo.
@@ -47,11 +48,15 @@ def table_like(blocks: list[dict]) -> bool:
     """O original tem cara de tabela: tabela achada pelo nativo, ou 3+ linhas com 3+ blocos lado a lado."""
     if any(b.get("kind") == "table" for b in blocks):
         return True
-    rows: dict[int, int] = {}
-    for b in blocks:
-        if b.get("kind") == "line":
-            rows[round(b["top"] / 3)] = rows.get(round(b["top"] / 3), 0) + 1
-    return sum(1 for n in rows.values() if n >= 3) >= 3
+    lines = [b for b in blocks if b.get("kind") == "line" and "x0" in b]
+    if not lines:
+        return False
+    span = max(b["x1"] for b in lines) - min(b["x0"] for b in lines) or 1
+    rows: dict[int, list[dict]] = {}
+    for b in lines:
+        rows.setdefault(round(b["top"] / 3), []).append(b)
+    # células de tabela são estreitas; texto em colunas (notas de rodapé lado a lado) tem blocos largos
+    return sum(1 for r in rows.values() if len(r) >= 3 and all(b["x1"] - b["x0"] < span * 0.3 for b in r)) >= 3
 
 
 def orphan_caption(md: str) -> bool:
@@ -73,6 +78,25 @@ def is_toc(blocks: list[dict]) -> bool:
     return sum(1 for t in lines if re.search(r"(?:\.{3,}|…{2,}|\s{2,})\s*\d{1,4}$", t)) >= 5   # “Capítulo .... 26”
 
 
+ORDER_LIMIT = 0.85
+
+
+def order_agreement(blocks: list[dict], md: str) -> float:
+    """Quanto da ordem “linha a linha” das palavras da página (de cima para baixo, da esquerda para a direita, como
+    estão no papel) sobrevive no resultado. Baixo = colunas reordenadas ou trechos bagunçados — onde a IA de layout
+    costuma acertar mais (duas colunas, fórmulas com símbolos trocados)."""
+    import difflib
+
+    lines = sorted((b for b in blocks if b.get("kind") == "line" and "x0" in b),
+                   key=lambda b: (round(b["top"] / 3), b["x0"]))
+    a = [w.lower() for b in lines for w in _WORD.findall(b.get("text", ""))]
+    if len(a) < 30:
+        return 1.0
+    b = [w.lower() for w in _WORD.findall(md)]
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return sum(m.size for m in sm.get_matching_blocks()) / len(a)
+
+
 def suspects(pages: list[tuple[int, list[dict]]], page_md: dict[int, str]) -> list[int]:
     """Páginas (a partir de 1) que a conferência aponta como difíceis."""
     out = []
@@ -80,7 +104,8 @@ def suspects(pages: list[tuple[int, list[dict]]], page_md: dict[int, str]) -> li
         num = n + 1
         if is_toc(blocks):
             continue
-        if table_like(blocks) or orphan_caption(page_md.get(num, "")):
+        md = page_md.get(num, "")
+        if table_like(blocks) or orphan_caption(md) or order_agreement(blocks, md) < ORDER_LIMIT:
             out.append(num)
     return out
 

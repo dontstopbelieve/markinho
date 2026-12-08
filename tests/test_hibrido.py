@@ -9,9 +9,11 @@ from markinho import hibrido
 
 def test_conferencia_por_pagina():
     tabela = [{"kind": "table", "top": 10}]
-    alinhado = [{"kind": "line", "top": t} for t in (100, 100, 100, 120, 120, 120, 140, 140, 140)]
-    texto = [{"kind": "line", "top": t} for t in (100, 120, 140, 160)]
-    pages = [(0, tabela), (1, alinhado), (2, texto), (3, texto)]
+    alinhado = [{"kind": "line", "top": t, "x0": x, "x1": x + 50} for t in (100, 120, 140) for x in (0, 200, 400)]
+    texto = [{"kind": "line", "top": t, "x0": 0, "x1": 450} for t in (100, 120, 140, 160)]
+    notas = [{"kind": "line", "top": t, "x0": x0, "x1": x1} for t in (100, 120, 140)
+             for x0, x1 in ((0, 210), (220, 235), (245, 450))]       # notas em duas colunas + número no meio
+    pages = [(0, tabela), (1, alinhado), (2, texto), (3, texto), (4, notas)]
     md = {3: "Table 2. Resultados por região\n\nTexto que segue sem tabela nenhuma.", 4: "Só texto."}
     assert hibrido.suspects(pages, md) == [1, 2, 3]            # tabela achada, cara de tabela, legenda sem tabela
     assert not hibrido.orphan_caption("Table 2. Resultados\n\n| a | b |\n|---|---|\n| 1 | 2 |")
@@ -66,3 +68,13 @@ def test_hibrido_de_verdade_com_docling(tmp_path, monkeypatch):
 
     res = convert(pdf, "native")
     assert "Julho" in res.markdown and "135" in res.markdown
+
+
+def test_ordem_das_palavras():
+    linhas = [{"kind": "line", "top": 10 * i, "x0": 0, "x1": 100, "text": f"palavra{i} outra{i} mais{i}"}
+              for i in range(20)]
+    certo = " ".join(b["text"] for b in linhas)
+    assert hibrido.order_agreement(linhas, certo) == 1.0
+    bagunca = " ".join(b["text"] for b in linhas[10:] + linhas[:10])
+    assert hibrido.order_agreement(linhas, bagunca) < hibrido.ORDER_LIMIT
+    assert hibrido.order_agreement(linhas[:3], "") == 1.0          # página quase sem texto: não decide nada
