@@ -71,8 +71,8 @@ tests/     pytest (fixtures/)        SEGURANCA.md  registro das verificações d
 - Mudança cirúrgica: toque só no necessário; não reformate, não renomeie nem “melhore” código vizinho.
 - Leia só o trecho necessário: procure o nome (`grep -n`) e abra as linhas em volta; `gui.py` e
   `gui_tools.py` são grandes demais para ler inteiros. `HISTORICO.md` e `IDEIAS.md`: só quando o assunto aparecer.
-- **Mapa do código (Graphify, opcional)**: se o comando `graphify` existir (`pip install graphifyy`), rode
-  `graphify update .` (≈7 s, local, sem IA; gera `graphify-out/`, fora do Git) e pergunte ao mapa antes de abrir
+- **Mapa do código (Graphify, opcional)**: quando for procurar onde algo é usado, instale se faltar
+  (`pip install -q graphifyy`, licença Apache-2.0, só ferramenta de desenvolvimento), rode `graphify update .` (≈7 s, local, sem IA; gera `graphify-out/`, fora do Git) e pergunte ao mapa antes de abrir
   arquivos: `graphify explain "nome_da_funcao"` (quem chama/usa) ou `graphify query "pergunta"`. Não use o
   `/graphify` completo nem `graphify label`: eles mandam documentos ao modelo e gastam tokens.
 - Testes: rode primeiro só os do arquivo mexido (`pytest -q tests/test_x.py`); a suíte inteira, uma vez no fim.
