@@ -1,0 +1,136 @@
+# Ideias para depois da 1ª versão (Markinho)
+
+Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for trabalhar.
+
+- [ ] **Aparência e acessibilidade — o que falta** (a parte principal foi feita em 06/12/2026: modelos Central e
+      Clássico, tamanho e espaço das letras, fontes livres, nomes para leitor de tela no modelo Central):
+      1. **Testar com o NVDA/Narrador num Windows de verdade** (só o dono consegue) e conferir o uso só pelo teclado.
+      2. Nomes para leitor de tela também nos botões só com ícone do modelo **Clássico** e nas janelas antigas.
+      3. **Tema alto contraste** (revisar cores próprias: faixa vermelha do alerta, marca amarela, selos).
+      Divulgar como “tem opções de acessibilidade”, nunca “é acessível” sem confirmação de quem usa leitor de tela.
+- [ ] **Depois da 1ª versão — ideias da análise dos concorrentes (06/12/2026)**, nesta ordem (custo em trabalho;
+      nenhum custa dinheiro). Referência medida/publicada: Marker 2 só processador 24 pág/s com 44%; Docling ~50%;
+      LiteParse 1.700 pág/s com ~22%; líderes 76–86% com placa de vídeo. Markinho PADRÃO 53%, ~2 pág/s.
+      1. **Posição de cada trecho** (só com o que temos, ~1–2 dias): página + caixa de cada bloco no JSON para IA
+         (chunker) e no MCP/docnav, para a IA citar “pág. 3, 2º parágrafo”. O motor do PDF já tem a posição das palavras.
+      2. **Página difícil vai para o motor pesado** (COMPLETA, ~2–3 dias + benchmark): converte rápido e manda ao
+         Docling só as páginas com cobertura baixa, tabela ou escaneadas (usa `review_pages`/cobertura). Medir no olmOCR-bench.
+      3. **Pacote “Leitura por IA”** (agregar, junto com o 2): Granite-Docling 258M (IBM, Apache 2.0; o Docling já
+         sabe usar) só nas páginas difíceis. Pacote de ~0,5–1 GB nas Releases, com SHA-256; só COMPLETA (na PADRÃO
+         traria o PyTorch). **Antes**: conferir licença da árvore e medir s/página num PC comum. PaddleOCR-VL
+         (Apache) descartado: traz outro motor de IA (PaddlePaddle).
+      4. **Modelos de extração para documentos padronizados** (só com o que temos, ~1–2 semanas): marcar uma vez
+         “Processo nº:”, “Valor:”… e tirar os campos de todos os documentos iguais para planilha; sem IA quando o
+         documento é sempre igual, Ollama opcional para os diferentes. Junta com a lista padrão da anonimização.
+         A parte difícil é a janela para montar o modelo de forma simples.
+      5. **Transcrição de áudio/vídeo** (item próprio logo abaixo).
+      6. **DocLang** (formato “para IA” de IBM/ABBYY/Linux Foundation, 2026): só acompanhar; exportar se pegar.
+      Fora: OCRia-nano (licença com restrição comercial), gráficos → tabela (IA grande), LiteParse (lê pior).
+- [ ] **opendataloader-bench** (teste público de qualidade, Apache-2.0, 200 PDFs; 08/12/2026): notas publicadas de
+      Docling 0,882, OpenDataLoader 0,831, PyMuPDF4LLM 0,732, MarkItDown 0,589 (ordem de leitura, tabelas, títulos).
+      **Markinho PADRÃO (motor nativo, configuração padrão), medido em 08/12/2026: 0,835** — ordem de leitura 0,907
+      (melhor que Docling 0,898 e OpenDataLoader 0,902), tabelas 0,634, títulos 0,699; 200 páginas em ~54 s
+      (~0,27 s/página) neste computador. Acima do OpenDataLoader rápido (0,831) e do PyMuPDF4LLM (0,732).
+      Onde perde: tabelas sem linhas de grade (7 de 42 com nota 0) e títulos em negrito do tamanho do texto, inclusive
+      “B.3 Título” no começo do parágrafo; o “# nome do arquivo” no topo também conta contra (escolha do dono).
+      **Títulos melhorados (08/12/2026)**: negrito “-Medi” das fontes Nimbus, rótulo curto em negrito com “:”,
+      título numerado colado no parágrafo; linha de algoritmo (“6: end while”) não vira título. Nota **0,851**
+      (títulos 0,699 → 0,768; 13 documentos melhores, nenhum pior). olmOCR-bench igual (51,0% antes e depois).
+      **Tabelas “de artigo” (08/12/2026)**: só réguas horizontais (estilo booktabs) viram tabela; rótulos de
+      gráfico não. Nota **0,857** (tabelas 0,634 → 0,704; 4 documentos melhores, nenhum pior); olmOCR-bench 51,0% →
+      51,1% (tabelas 46,3% → 47,0%). Faltam: slide com células de várias linhas, tabela numérica grande lida como
+      duas colunas de texto, molduras desenhadas de outro jeito, e as 5 tabelas achadas mas montadas errado.
+      **Arrumação das tabelas desenhadas + “μ” dobrado do Word (08/12/2026)**: nota **0,860** (tabelas 0,704 →
+      0,727; 12 documentos melhores, nenhum pior); olmOCR-bench 51,1% → 51,4% (tabelas 47,0% → 49,1%). Das tabelas
+      perdidas, 2 são imagens dentro do PDF (nem o Docling lê): ideia = OCR da imagem quando ela parecer tabela.
+      Publicar no README só se o dono quiser.
+- [ ] **Protocolo de conferência (ideia do dono, 08/12/2026)**: original × resultado, como o “ACK” das transmissões.
+      Conteúdo tem conferência exata (palavras, números e códigos por página, contagem de linhas/colunas de tabela);
+      estrutura só por indícios (numeração de títulos em sequência, legenda sem tabela, ordem de leitura). Redundância
+      = dois leitores/dois OCRs que discordam; “retransmissão” = reconverter só a página que falhou (outro leitor, outro
+      OCR ou o Docling na COMPLETA); recibo de conversão (o que passou em cada página; nunca “garantia”).
+      **Passo 1 feito (só medição, fora do programa; opendataloader-bench, 200 PDFs):**
+      - títulos perdidos (negrito/numerado/maior que o texto, inclusive colado no parágrafo): acerta ~50% dos
+        documentos com nota baixa de títulos (o acaso daria 33%) e encontra ~50% deles;
+      - **legenda “Table/Tabela N” sem tabela por perto**: pega 4 das 7 tabelas perdidas, só 3 alarmes em 158
+        documentos sem tabela (sinal forte e barato); vãos largos entre palavras não serviram;
+      - ordem das palavras (original × resultado) < 0,9: encontra 60% dos documentos com ordem ruim (precisão 32%;
+        acaso 17%); números fora de ordem: parecido; dois leitores discordando: fraco aqui (PDFs digitais limpos).
+      - Simulação do híbrido (mandar ao Docling só o que as conferências apontam): 104 de 200 documentos → 0,883
+        (Docling sozinho 0,882; Markinho 0,835). Ganho modesto por documento inteiro; o próximo passo é por página
+        e depois das melhorias de títulos/tabelas. Cuidado: limites escolhidos olhando este mesmo teste — conferir no
+        olmOCR-bench antes de confiar.
+      Ideias do OpenDataLoader (Apache-2.0; só ideias): usar as marcações de estrutura de PDFs “acessíveis”
+      (StructTreeRoot: títulos e ordem de leitura que o próprio arquivo traz); ordem de leitura XY-Cut++.
+- [ ] **Depois da 1ª versão — Áudio e vídeo → Markdown (pacote extra “Transcrição”)** (o dono achou que tem a ver,
+      06/12/2026). Gravação também é documento: reunião, audiência, aula, entrevista, mensagem de voz → Markdown com
+      marcas de tempo (`**[04:32]**`), títulos a cada trecho (Sumário), pronto para anonimizar/dividir/Para IA.
+      Sem internet: Whisper (modelos MIT) via faster-whisper/CTranslate2 (MIT) ou whisper.cpp (MIT).
+      **Antes de começar, conferir**: licença de toda a árvore (o decodificador de áudio/vídeo — PyAV/FFmpeg — tem de
+      ser build LGPL, sem partes GPL); nunca deixar a biblioteca baixar modelo sozinha (regra do RapidOCR vale aqui:
+      modelo só pelo pacote conferido com SHA-256). Pacote nas Releases como Idiomas/Fórmulas, instalado pelo
+      instalador ou pela janela. Escolha do modelo: medir em PC comum (pequeno ~500 MB × turbo ~800 MB) velocidade e
+      erros em pt/en/es com gravações próprias (nunca de terceiros no repositório). Mostrar tempo estimado e
+      permitir parar. Falas de várias pessoas (quem falou) fica para depois. Divulgar: “transcreve sem enviar o
+      áudio para site nenhum”; sempre dizer que a transcrição pode ter erros e precisa de revisão.
+- [ ] **Depois da 1ª versão — Pandoc como pacote extra “Exportação extra”** (aprovado pelo dono em 06/12/2026;
+      não fazer antes da 1ª versão, para não refazer o teste no Windows). Tira ~150 MB da PADRÃO; não melhora a
+      qualidade do PDF → Markdown (isso é do motor próprio). **Sem o pacote continuam:** exportar Word (inclusive
+      ABNT), PDF, HTML, TXT, Excel/CSV das tabelas e pedaços para RAG; ler PDF, Office (novo e antigo),
+      LibreOffice (.odt/.ods/.odp, pelo AnyDoc), RTF, EPUB, HTML, imagens, CSV/JSON/XML/ZIP. **Passam ao pacote:**
+      exportar ODT, EPUB, LaTeX, RTF etc. (~13 formatos) e ler LaTeX, AsciiDoc, Org, MediaWiki, DocBook, Typst…
+      Planejado:
+      - Pacote no mesmo sistema dos outros (`packs.py`, .zip nas Releases conferido por SHA-256); no instalador do
+        Windows, mais uma caixinha (que baixa sozinha com barra de progresso, como hoje), **desmarcada** por padrão.
+        O programa acha o Pandoc pelo arquivo (`engines.bundled_pandoc`), sem reiniciar. Pandoc (GPL) segue
+        programa separado; licença no pacote.
+      - **O programa continua sem acessar a internet** (decisão mantida): formato que precisa do pacote → aviso
+        claro + botão “Baixar o pacote” que abre o **navegador no link direto do .zip** + “Instalar o pacote
+        baixado…” já na pasta Downloads. No Windows, também dá para rodar o instalador de novo e marcar o pacote.
+      - **Leitores próprios fáceis:** Jupyter (.ipynb: células Markdown + código) e talvez FB2 (XML de e-book).
+        LaTeX e o resto ficam no Pandoc (fazer bem seria muito trabalho).
+      - Sem o pacote, formatos de texto técnicos (.tex, .adoc, .org…) abrem como **texto puro** com aviso
+        (“para converter direito, instale o pacote Exportação extra”), em vez de recusar.
+      - Atualizar README, guia ×3, site e notas da versão com o que vem junto e o que é do pacote; testes.
+- [ ] **Velocidade, próximos passos (medidos, ainda não feitos):** (2) ~~OCR automático sem ler a página limpa duas
+      vezes~~ (feito 04/12/2026: o Tesseract lê só a faixa do meio para decidir; letra miúda 50,6 → 36,1 s em 12 págs,
+      escaneados antigos 105 → 101 s; olmOCR-bench igual, 48,9%); (4) lotes de PDFs
+      digitais em processos separados (4 threads 9,7 s → 4 processos 4,9 s; mexe no progresso/Parar e no
+      PyInstaller); (5) leitor de PDF digital mais rápido (pypdfium2), mudança grande. Não medido: Máxima qualidade.
+- [ ] **CLI-Hub** (catálogo do CLI-Anything, muito visitado por quem usa assistentes de IA): divulgar o
+      Markinho lá **depois** da primeira versão publicada e de ele ser instalável por um comando (ex.: `pip`).
+      Junto com a vitrine do GitHub.
+- [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
+      (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
+- [ ] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026, **em análise** pelo GitHub; conta
+      bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). `.github/FUNDING.yml` criado em 04/12/2026 só com o Pix (botão Sponsor → seção
+      “Apoie o Markinho”); quando aprovado: acrescentar `github: dontstopbelieve` nele, seção “Apoie o Markinho” no README (opcional, sem
+      obrigação de suporte ou atualização) e, se o dono quiser, Ajuda > Apoie o Markinho. **Pix** (chave aleatória)
+      publicado no README em 27/11/2026, com QR Code em `markinho/resources/apoie-pix.png` (nome no código: MARKINHO).
+- [ ] **Testes de regressão com réplicas falsas** (plano de 16/11): ~~tabela que quebra entre páginas~~ (feito 27/11: `tests/test_tabela_paginas.py`),
+      DOCX com caixas de texto/notas/comentários, XLSX com várias abas e células mescladas, PPTX com
+      tabelas, página escaneada torta/invertida gerada no teste. Regra: defeito corrigido = teste novo
+      com uma réplica do arquivo (nunca o documento real de terceiros).
+- [ ] **README**: casos de uso (advocacia/PJe + anonimização, pesquisa + RAG, Obsidian, IA/JSONL),
+      screenshots e GIFs (depois do ícone).
+- [ ] **Assinatura digital gratuita** para código aberto (ex.: SignPath Foundation; tem requisitos),
+      depois de o repositório ficar público.
+- [ ] **Anonimização — nomes sem pista (COMPLETA)**: hoje (16/11/2026) a anonimização acha nomes só
+      por pistas (Sr., réu, paciente, assinatura…) e pela lista do usuário. Detectar qualquer nome exige
+      um modelo de IA de reconhecimento de nomes; antes, conferir a licença do modelo (venda permitida).
+- [~] **Idiomas** (decidido em 27/11/2026): **inglês feito em 27/11/2026** (interface, terminal, servidor MCP,
+      relatório do lote, Privacidade; ~960 textos em `locale/en.json`); **espanhol feito em 27/11/2026**
+      (`locale/es.json`, Privacidade em espanhol, sistema em espanhol → interface em espanhol). Falta revisão de
+      nativos (inglês e espanhol) antes de divulgar fora do Brasil; outros idiomas saem do mesmo jeito.
+      - Ficam em português de propósito: relatório de erro (é para o dono ler), marcadores do texto anonimizado
+        ([PESSOA 1], CPF…), marcas dentro do Markdown (`<!-- página N -->`), nomes das opções do terminal.
+      - Testes (`tests/test_i18n.py`): todo `tr()` tem tradução, mesmos `{0}`, sem sobras, `tr()` só com texto
+        literal e nunca em códigos internos (“auto”, “padrao”…). Decisões não podem depender do texto traduzido
+        (ver `core._NO_RETRY` e `report.STATES`).
+      - Estrutura: `markinho/i18n.py` (`tr()`, chave = texto em português) + `markinho/locale/<idioma>.json`;
+        idioma automático pelo sistema ou escolhido em Configurações > Aparência (reiniciar para aplicar).
+      - ~950 textos (~12 mil palavras) no programa + ~6 mil na documentação (README/PRIVACIDADE em inglês: depois).
+      - **Adaptar ao idioma/país** (etapa seguinte): anonimização com documentos de cada país (EUA: SSN/EIN;
+        Reino Unido: NI number; Espanha: DNI/NIE; México: CURP/RFC…), idioma do OCR (eng, spa — hoje só por+eng), exemplos e dicas.
+        PJe, SEI e ABNT continuam (são do Brasil).
+      - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.

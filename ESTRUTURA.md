@@ -1,0 +1,110 @@
+# Estrutura do Markinho — arquivo por arquivo
+
+Consulte só a linha do arquivo que vai mexer (`grep -n "nome.py" ESTRUTURA.md`). Ao criar ou mudar
+responsabilidade de um arquivo, atualize a linha dele aqui.
+
+```
+markinho/
+  core.py          convert(): motor → imagens → descrição → correção → perfil/metadados;
+                   tentativa automática com outro motor no modo "auto"
+  engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown, PyMuPDF4LLM
+  converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
+  pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
+  pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
+                   enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
+  omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat
+  anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
+  perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
+                   padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
+                   (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)
+  ocr.py           Tesseract (principal) / PP-OCR latino (RapidOCR, modelos locais em ppocr/; letra miúda limpa no
+                   modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas) · nunca deixar o RapidOCR baixar nada
+  assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML
+  postprocess.py   frontmatter YAML, perfis (gfm, mdformat, obsidian, llm)
+  textfix.py       correção de caracteres (mojibake, acentos, ligaduras…) com relatório
+  chunker.py       pedaços para RAG (JSON/JSONL)
+  batch.py         retomar lotes (terminal, botão direito, pasta monitorada, janela): registro em <dados>/lotes/
+                   (nunca na pasta do usuário), apagado no fim do lote (Manifest.close; a pasta monitorada guarda o
+                   dela); SHA-256 do conteúdo e do caminho (sem nomes de origem) + configuração; gravação atômica
+  naming.py        padrões de nome de saída ({nome} {n} {titulo} {data}…)
+  presets.py       modos Rápido / Equilibrado / Máxima qualidade
+  exporter.py      Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
+  mcp_server.py    servidor MCP local (pastas autorizadas); "sempre anonimizar" (mcp.json anonymize: o assistente não desliga)
+  mcp_clients.py   ligar/desligar o MCP com um clique: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex
+                   (TOML), LM Studio; mexe só na entrada "markinho", .bak e gravação atômica; comando do Claude Code
+  docnav.py        economia de tokens no MCP: document_outline / read_section / search_document; converte uma vez
+                   (Cache por caminho+data+tamanho+motor+anon); páginas pelas marcas <!-- Página N -->
+  describe.py      texto alternativo via Ollama local
+  models.py        modelos de IA offline (pasta do usuário / embutidos na COMPLETA)
+  packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e
+                   instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece
+  edition.py       edições PADRÃO / COMPLETA (marca gravada no build)
+  credits.py       créditos e textos de licença (Ajuda > Sobre)
+  gui.py           interface: fila, comparar com original, configurações, exportar, MCP…
+  quick.py         botão direito “Converter para Markdown aqui” (sem a janela; configurações salvas)
+  single.py        instância única: vários arquivos do botão direito → uma janela/um lote
+  safety.py        proteções: ZIP-bomba, partes grandes, páginas de PDF gigantes
+  paste.py         colar e converter (HTML/texto/imagem da área de transferência)
+  aitools.py       Copiar para IA: tokens e divisão em partes
+  agent_skill.py   skill “markinho” para Claude Code & cia. usarem o CLI (--instalar-skill/--mostrar-skill; botão no MCP);
+                   bloco AGENTS.md/GEMINI.md entre marcas (--mostrar-instrucoes/--instalar-instrucoes; Codex e Gemini
+                   globais). CLI econômico: --sumario / --secao ID [--parte N] / --buscar TEXTO (docnav)
+  ai_manual.py     manual para a IA (--manual-ia; botão no MCP): comando exato, formatos de configuração, ferramentas
+                   lidas do próprio servidor (list_tools), conferir com markinho_info, plano B pelo terminal; em inglês
+  skillpack.py     Exportar como skill para IA (SKILL.md + chapters/; pasta, .zip ou ~/.claude/skills; --skill)
+  tables.py        só as tabelas → Excel/CSV (formatos "xlsx"/"csv" do exportador; números, mesclagens, sem fórmulas)
+  abnt.py          modelo de Word ABNT (exportação DOCX, nativo e Pandoc)
+  splitter.py      dividir Markdown por títulos
+  report.py        relatório do lote (CSV/HTML)
+  diagnostics.py   relatório de erro: sistema, recursos (MCP sem caminhos, pacotes, decisões), configurações
+                   (_SAFE_PREFIXES; nunca anon/words), resumo dos documentos abertos (set_documents; só números e
+                   tipos: nunca texto, avisos por extenso nem trechos de alertas), erros com a configuração usada
+  anonymize.py     anonimizar: CPF/CNPJ/PIS… (dígito verificador), e-mail, telefone, endereço, nascimento (só o ano),
+                   nomes com pista, lista, metadados, EXIF; residual_risks (o que ainda identifica → aviso);
+                   write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
+  injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
+                   fora de formas coloridas/minúsculo/fora da página/atrás de imagem opaca longe da borda; Word vanish/branco/minúsculo;
+                   PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;
+                   HTML display:none…; curto só conta se falar com a IA; WEAK_HOWS = slide/aba/linha/coluna ocultos só
+                   se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert no --json e no
+                   MCP; strip_hidden/--tirar-escondido. PDF: _PageRender (PDFium) desenha e confere se cada palavra
+                   aparece (≤ 8 s por documento; desalinhado/girado → regras). Disfarces: unmask (embaralhadas,
+                   outros alfabetos, números), letras separadas, base64; links com espaço para dados (_EXFIL, kind
+                   "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos.
+                   **Com alerta, só segue se o usuário autorizar** (decidido em 05/12/2026): needs_decision → nada
+                   gravado/copiado/entregue; decide(KEEP/STRIP), ignore_alert por alerta (finding_key,
+                   alert_groups, remaining), review; decisão lembrada só pela janela em alertas.json
+                   (selo HMAC com mcp.key, por SHA-256); faixa vermelha InjectionPanel (gui_tools); lote segue com os
+                   outros e o fim mostra prontos × esperando; CLI --com-alerta (sem terminal: para, código 3); MCP e
+                   docnav devolvem status needs_decision. Ler o alerta: locate() acha o trecho
+                   (MainWindow.show_alert marca em amarelo), “ver tudo”, página de cada alerta. Testes em tests/test_alerta_decisao.py
+  outline.py       títulos do Markdown (painel Sumário)
+  coverage.py      nota de cobertura: palavras do original (pdfplumber/XML) × resultado; tira da conta o que sai de
+                   propósito se a limpeza estiver ligada (nº de página, repetidos, carimbos, texto girado); alerta < 97%
+  compare.py       comparar duas versões (parágrafos e palavras; relatório HTML)
+  updates.py       lembrete de atualização sem internet (a cada 60 dias; data do build em resources/build-date.txt)
+  feedback.py      Críticas e sugestões: links do GitHub (formulário + versão) e e-mail markinhoconverter@gmail.com
+  support.py       Apoie o Markinho: Pix e agradecimento único aos 100/1.000 documentos
+  privacy.py       texto de privacidade (Ajuda > Privacidade); PRIVACIDADE.md é cópia (teste confere)
+  watch.py         pasta monitorada (QFileSystemWatcher + varredura)
+  icons.py         ícones Lucide (ISC/MIT; resources/icons/ + LICENSE) na cor do tema: icon(nome), pixmap(); sem emojis na janela
+  appearance.py    aparência: modelo (ui/template central|classico), tema, fonte (resources/fonts, OFL), tamanho
+                   (ui/font_scale 80–200) e espaço entre letras (ui/letter_spacing); apply() = paleta + fonte + estilo
+  gui_central.py   modelo Central (padrão): NavRail (barra à esquerda), TopStrip, ResultCard, LotStrip (CentralParts) e
+                   AppearanceDialog; nomes acessíveis em tudo (tests/test_aparencia.py)
+  gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro)
+  gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
+                   texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)
+  guide_search.py  busca no guia sem IA (“como escondo o CPF?” → Anonimizar): raízes, sinônimos, peso por raridade
+  winshell.py      liga/desliga o menu do botão direito do Windows pelo programa (HKCU; igual ao instalador)
+  pagesync.py      “Ver original ao lado”: posição no texto ↔ página do PDF
+  i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
+  sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
+  __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
+  cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2/3 (3 = esperando decisão do alerta)
+packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
+                   windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
+packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do GitHub Pages em docs/); divulgacao.md
+tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste
+SEGURANCA.md       registro das verificações de segurança: acrescente uma entrada a cada nova verificação
+```

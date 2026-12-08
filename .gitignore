@@ -17,3 +17,6 @@ htmlcov/
 # backup do histórico (nunca enviar ao GitHub)
 *.bundle
 packaging/vitrine/saida/
+
+# mapa do código gerado pelo Graphify (ferramenta de desenvolvimento)
+graphify-out/
