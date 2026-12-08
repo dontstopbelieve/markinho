@@ -337,6 +337,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       **Títulos melhorados (08/12/2026)**: negrito “-Medi” das fontes Nimbus, rótulo curto em negrito com “:”,
       título numerado colado no parágrafo; linha de algoritmo (“6: end while”) não vira título. Nota **0,851**
       (títulos 0,699 → 0,768; 13 documentos melhores, nenhum pior). olmOCR-bench igual (51,0% antes e depois).
+      **Tabelas “de artigo” (08/12/2026)**: só réguas horizontais (estilo booktabs) viram tabela; rótulos de
+      gráfico não. Nota **0,857** (tabelas 0,634 → 0,704; 4 documentos melhores, nenhum pior); olmOCR-bench 51,0% →
+      51,1% (tabelas 46,3% → 47,0%). Faltam: slide com células de várias linhas, tabela numérica grande lida como
+      duas colunas de texto, molduras desenhadas de outro jeito, e as 5 tabelas achadas mas montadas errado.
       Publicar no README só se o dono quiser.
 - [ ] **Protocolo de conferência (ideia do dono, 08/12/2026)**: original × resultado, como o “ACK” das transmissões.
       Conteúdo tem conferência exata (palavras, números e códigos por página, contagem de linhas/colunas de tabela);
