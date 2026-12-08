@@ -63,11 +63,23 @@ def orphan_caption(md: str) -> bool:
     return False
 
 
+def is_toc(blocks: list[dict]) -> bool:
+    """Página de sumário (“3. Capítulo ....... 26”): o nativo já faz lista, melhor que a tabela que a IA faria."""
+    from .pdf import _TOC_RE
+
+    lines = [b["text"].strip() for b in blocks if b.get("kind") == "line"]
+    if any(_TOC_RE.match(t) for t in lines):
+        return True                               # título “Sumário” / “Table of contents” na página
+    return sum(1 for t in lines if re.search(r"(?:\.{3,}|…{2,}|\s{2,})\s*\d{1,4}$", t)) >= 5   # “Capítulo .... 26”
+
+
 def suspects(pages: list[tuple[int, list[dict]]], page_md: dict[int, str]) -> list[int]:
     """Páginas (a partir de 1) que a conferência aponta como difíceis."""
     out = []
     for n, blocks in pages:
         num = n + 1
+        if is_toc(blocks):
+            continue
         if table_like(blocks) or orphan_caption(page_md.get(num, "")):
             out.append(num)
     return out
@@ -167,6 +179,7 @@ def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], k
     from .core import check_cancel, warn
     from .i18n import tr
 
+    improve.replaced_headings = False
     head, by_page, order = split_pages(parts)
     page_md = {n: "\n\n".join(by_page.get(n, [])) for n in order}
     wanted = suspects(pages, page_md)
@@ -196,6 +209,8 @@ def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], k
 
         warn(tr("Página(s) {0} refeita(s) com a IA de layout (Docling): tabelas e estrutura mais precisas.")
              .format(_pages_text(done)), info=True)
+    if done and any(ln.lstrip().startswith("#") for n in done for p in by_page[n] for ln in p.splitlines()):
+        improve.replaced_headings = True     # a página refeita trouxe títulos: sem o título de reserva (nome do arquivo)
     out = list(head)
     for n in order:
         if keep_markers:

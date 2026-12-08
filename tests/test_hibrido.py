@@ -15,6 +15,10 @@ def test_conferencia_por_pagina():
     md = {3: "Table 2. Resultados por região\n\nTexto que segue sem tabela nenhuma.", 4: "Só texto."}
     assert hibrido.suspects(pages, md) == [1, 2, 3]            # tabela achada, cara de tabela, legenda sem tabela
     assert not hibrido.orphan_caption("Table 2. Resultados\n\n| a | b |\n|---|---|\n| 1 | 2 |")
+    sumario = [{"kind": "line", "top": t, "text": x} for t, x in ((10, "Table of contents"), (30, "1. Intro"),
+                                                                   (30, "7"), (30, "x"), (50, "2. Fim"), (50, "9"),
+                                                                   (50, "y"), (70, "a"), (70, "b"), (70, "c"))]
+    assert hibrido.suspects([(0, sumario)], {}) == []          # sumário fica com o nativo (lista)
 
 
 def test_resposta_do_docling_so_entra_se_passar_na_conferencia():

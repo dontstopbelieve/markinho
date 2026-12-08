@@ -1334,7 +1334,9 @@ def _layout_pdf(path: Path) -> str:
     record_page_starts(starts)
     if not parts:
         return f"# {_title(meta_title, path)}\n\n{NO_TEXT}"
-    if not any(p.startswith("# ") for p in parts):
+    keep_title = not (hybrid and getattr(hibrido.improve, "replaced_headings", False)
+                      and any(p.lstrip().startswith("#") for p in parts))
+    if keep_title and not any(p.startswith("# ") for p in parts):
         parts.insert(0, f"# {_title(meta_title, path)}")
     if ocr_pages:
         parts.append(f"<!-- Markinho: {ocr_pages} página(s) reconhecida(s) por OCR ({backend}) -->")
