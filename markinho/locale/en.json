@@ -442,7 +442,6 @@
 "ISC · MIT (Feather)": "ISC · MIT (Feather)",
 "Idade": "Age",
 "Ideia do resumo em JSON no terminal (--json) para assistentes de IA, com códigos de saída fixos (nada do código deles)": "Idea of the JSON summary in the terminal (--json) for AI assistants, with fixed exit codes (none of their code)",
-"Ideias de uso: selo de “nada saiu do computador”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Usability ideas: “nothing left your computer” badge, clickable outline, text appearing while converting, reading an image as a table/code and comparing versions (none of their code or model)",
 "Ideias para a anonimização: avisar o que ainda identifica a pessoa, generalizar a data de nascimento e guardar a tabela da pseudonimização à parte (nada do código ou dos textos deles)": "Ideas for anonymization: warning about what still identifies the person, generalizing the date of birth and keeping the pseudonymization table apart (none of their code or texts)",
 "Ideias: escolher o reconhecimento por escrita da linha (idioma automático do OCR) e usar o PP-OCR em vez do Tesseract onde ele lê melhor (nada do código ou dos modelos deles)": "Ideas: choosing the recognizer by the script of the text (automatic OCR language) and using PP-OCR instead of Tesseract where it reads better (none of their code or models)",
 "Idioma:": "Language:",
@@ -1473,5 +1472,6 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (font)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Same-width letters of the Central layout and optional font, unmodified",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)",
+"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Usage ideas: “works without internet” seal, clickable outline, text appearing while converting, reading images as table/code and comparing versions (none of their code or model)"
 }

@@ -102,7 +102,7 @@ INSPIRED_BY: tuple[Credit, ...] = (
            tr("Auditoria do “visual de IA” das janelas: ícones no lugar de emojis, um selo só, menos negrito, texto "
               "como folha de papel (só as ideias; nada do código ou dos textos deles)")),
     Credit(tr("SoMark / OXR"), tr("SoMark (Shanghai Shoukou Technology)"), "—", "https://github.com/SoMarkAI",
-           tr("Ideias de uso: selo de “nada saiu do computador”, sumário clicável, texto aparecendo enquanto "
+           tr("Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto "
            "converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)")),
     Credit("OSIRIS", "carbon-evolution", "MIT", "https://github.com/carbon-evolution/osiris",
            tr("Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de "

@@ -63,7 +63,7 @@ def body() -> str:
 
     return f"""# Markinho (local document converter)
 
-Markinho {version} is installed on this computer. It converts documents **locally**: nothing is uploaded.
+Markinho {version} is installed on this computer. It converts documents **locally** and does not need internet access.
 Reply to the user in their own language.
 
 **Command:** `{cmd}` {note}

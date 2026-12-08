@@ -442,7 +442,6 @@
 "ISC · MIT (Feather)": "ISC · MIT (Feather)",
 "Idade": "Edad",
 "Ideia do resumo em JSON no terminal (--json) para assistentes de IA, com códigos de saída fixos (nada do código deles)": "Idea del resumen en JSON en la terminal (--json) para asistentes de IA, con códigos de salida fijos (nada de su código)",
-"Ideias de uso: selo de “nada saiu do computador”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Ideas de uso: sello de “nada salió del equipo”, índice clicable, texto que aparece mientras convierte, leer imagen como tabla/código y comparar versiones (nada de su código ni de su modelo)",
 "Ideias para a anonimização: avisar o que ainda identifica a pessoa, generalizar a data de nascimento e guardar a tabela da pseudonimização à parte (nada do código ou dos textos deles)": "Ideas para la anonimización: avisar lo que todavía identifica a la persona, generalizar la fecha de nacimiento y guardar aparte la tabla de la seudonimización (nada de su código ni de sus textos)",
 "Ideias: escolher o reconhecimento por escrita da linha (idioma automático do OCR) e usar o PP-OCR em vez do Tesseract onde ele lê melhor (nada do código ou dos modelos deles)": "Ideas: elegir el reconocimiento según la escritura del texto (idioma automático del OCR) y usar PP-OCR en lugar de Tesseract donde lee mejor (nada de su código ni de sus modelos)",
 "Idioma:": "Idioma:",
@@ -1473,5 +1472,6 @@
 "JetBrains Mono (fonte)": "JetBrains Mono (fuente)",
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Letras del mismo ancho del diseño Central y fuente opcional, sin modificar",
-"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)"
+"Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)",
+"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Ideas de uso: sello de “funciona sin internet”, índice clicable, texto que aparece mientras convierte, leer imagen como tabla/código y comparar versiones (nada de su código ni de su modelo)"
 }
