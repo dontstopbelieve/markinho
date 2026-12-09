@@ -452,3 +452,18 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 - Correção em `single._new_token`: temporário próprio de cada processo (pid + sorteio), criado com `O_EXCL` e
   permissão só do usuário (0600), troca atômica; falha ao gravar só é registrada (a instância converte o seu
   arquivo, sem receber os das outras). A senha continua exigida em toda mensagem do canal (regra 3).
+
+### 09/12/2026 — Skill, pacote de skill e manual do MCP no SkillSpector (`tests/test_ai_manual.py`)
+
+- Verificador: **SkillSpector 2.13.9** (NVIDIA, Apache-2.0), só no computador de desenvolvimento, sem IA
+  (`--no-llm`); não entra no Markinho nem no repositório. Alvos: a skill do Markinho (`--instalar-skill`), uma skill
+  exportada (`--skill`) e o servidor MCP (`mcp_server.py`, `docnav.py`, `--manual-ia`, `--mcp-config`).
+- Antes: skill “segura” com 1 alerta médio; skill exportada sem alertas; manual do MCP com 3 alertas altos
+  (“Agent Snooping”: a tabela de caminhos de configuração de outros assistentes, como `~/.codex/config.toml` e
+  `~/.gemini/settings.json`, que podem guardar chaves) e 2 médios (a regra “Never overwrite… without asking” lida
+  como “agir sem perguntar”). Código Python do servidor MCP: nenhum alerta.
+- Correção: o manual não lista mais esses caminhos (diz quais assistentes a janela liga com um clique e que a IA
+  nunca precisa abrir esses arquivos); a regra virou “Always ask the user before overwriting any of their files”.
+- Depois: skill **0 alertas (seguro)**; manual do MCP **0 alertas**. Fica “cuidado” só porque o verificador não
+  conseguiu ler um exemplo de JSON do manual (análise parcial, não um achado). Teste de guarda em
+  `tests/test_ai_manual.py`.

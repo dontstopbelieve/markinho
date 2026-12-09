@@ -79,3 +79,14 @@ def test_janela_copia_manual_e_sugere_plano_b(cfg, tmp_path, monkeypatch):
     monkeypatch.setattr("markinho.gui.QMessageBox.critical", lambda *a: erros.append(a[2]))
     dlg._connect(True)
     assert "quebrado" in erros[0] and "Copiar manual para a IA" in erros[0]
+
+
+def test_manual_e_skill_sem_caminhos_de_configuracao_dos_assistentes(cfg):
+    """SkillSpector (09/12/2026): o manual não aponta pastas de configuração de outros assistentes (.codex, .gemini,
+    .claude…), que podem guardar chaves; e as regras dizem “pergunte antes”, não “sem perguntar”."""
+    from markinho import agent_skill
+
+    texts = [ai_manual.manual_text(), agent_skill.skill_text()]
+    for t in texts:
+        for bad in (".codex/", ".gemini/", ".cursor/", "claude_desktop_config", "without asking"):
+            assert bad not in t, bad
