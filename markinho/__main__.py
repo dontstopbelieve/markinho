@@ -177,6 +177,16 @@ def _navigate(ap, args, opts: dict, output) -> int:
     return 0
 
 
+def _print_error(exc: BaseException) -> None:
+    """Erro no terminal: a mensagem, o código fixo e o que fazer."""
+    from .errors import code_of, hint
+
+    code = code_of(exc)
+    print(tr('erro: {0}').format(exc) + f" [{code}]", file=sys.stderr)
+    if code != "cancelado":
+        print("  " + tr("O que fazer:") + " " + hint(code), file=sys.stderr)
+
+
 def cli(argv: list[str]) -> int:
     from . import __version__
     from .assets import write_assets
@@ -428,11 +438,11 @@ def cli(argv: list[str]) -> int:
             try:
                 sha = file_hash(f)
             except OSError as exc:
-                print(tr('erro: {0}').format(exc), file=sys.stderr)
+                _print_error(exc)
                 status = 1
                 counts["erro"] += 1
                 if report is not None:
-                    report.error(f, str(exc))
+                    report.error(f, exc)
                 continue
             if manifest.is_done(f, sha, cfg):
                 print(tr("{0}: já convertido e sem mudanças — pulado").format(f), file=sys.stderr)
@@ -453,9 +463,9 @@ def cli(argv: list[str]) -> int:
         try:
             res = convert(f, engine, eng_opts, fix, output, fallback=args.engine == "auto")
         except ConversionError as exc:
-            print(tr('erro: {0}').format(exc), file=sys.stderr)
+            _print_error(exc)
             if report is not None:
-                report.error(f, str(exc))
+                report.error(f, exc)
             if manifest is not None:
                 manifest.fail(f, sha, cfg, str(exc))
                 counts["erro"] += 1
@@ -538,10 +548,13 @@ def cli(argv: list[str]) -> int:
                 os.replace(partial, target)
             except Exception as exc:  # noqa: BLE001
                 partial.unlink(missing_ok=True)
-                print(tr('erro ao exportar {0}: {1}').format(f, exc), file=sys.stderr)
+                from .errors import CodedError, classify
+
+                coded = CodedError(classify(exc, "falha_na_exportacao"), tr('erro ao exportar {0}: {1}').format(f, exc))
+                _print_error(coded)
                 status = 1
                 if report is not None:
-                    report.error(f, str(exc))
+                    report.error(f, coded)
                 if manifest is not None:
                     manifest.finish(f, False, str(exc))
                     counts["erro"] += 1

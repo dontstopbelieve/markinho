@@ -14,6 +14,7 @@ que pode ser usado.
 """
 from __future__ import annotations
 
+from .errors import CodedError
 from .i18n import tr
 
 import importlib.util
@@ -246,7 +247,7 @@ def pandoc_version() -> str:
 def run_pandoc(args: list[str], input_text: str | None = None, timeout: int = 300) -> str:
     exe = pandoc_path()
     if not exe:
-        raise RuntimeError(tr("Pandoc não encontrado."))
+        raise CodedError("motor_nao_instalado", tr("Pandoc não encontrado."))
     proc = subprocess.run([exe, *args], input=input_text, capture_output=True, text=True,
                           encoding="utf-8", timeout=timeout, **_subprocess_flags())
     if proc.returncode != 0:
@@ -658,10 +659,10 @@ class AnyDocEngine(Engine):
             return convert(path, opts, current_sink())
         except Exception as exc:  # noqa: BLE001
             if type(exc).__name__ == "NeedsOcrError":
-                raise RuntimeError(tr("o PDF não tem texto (é escaneado). Use o motor Nativo, que faz OCR local, "
-                                   "ou o Docling.")) from exc
+                raise CodedError("pdf_escaneado", tr("o PDF não tem texto (é escaneado). Use o motor Nativo, que faz "
+                                                     "OCR local, ou o Docling.")) from exc
             if type(exc).__name__ == "EncryptedError":
-                raise RuntimeError(tr("o arquivo está protegido por senha.")) from exc
+                raise CodedError("pdf_com_senha", tr("o arquivo está protegido por senha.")) from exc
             raise
 
 
@@ -694,9 +695,9 @@ def pick_engine(path: Path, engine_id: str = AUTO) -> Engine:
         eng = ENGINES[engine_id]
         ok, why = eng.available()
         if not ok:
-            raise RuntimeError(tr('{0}: {1} Instale com: {2}').format(eng.name, why, eng.install_hint))
+            raise CodedError("motor_nao_instalado", tr('{0}: {1} Instale com: {2}').format(eng.name, why, eng.install_hint))
         if not eng.supports(path):
-            raise RuntimeError(tr("O motor {0} não aceita arquivos '{1}'.").format(eng.name, ext))
+            raise CodedError("formato_nao_suportado", tr("O motor {0} não aceita arquivos '{1}'.").format(eng.name, ext))
         return eng
     order = list(_AUTO_ORDER)
     pref = _AUTO_PREFER.get(ext)
@@ -712,7 +713,8 @@ def pick_engine(path: Path, engine_id: str = AUTO) -> Engine:
         eng = ENGINES[eid]
         if eng.available()[0] and eng.supports(path):
             return eng
-    raise RuntimeError(tr("Nenhum motor disponível converte arquivos '{0}'.").format(ext or path.name))
+    raise CodedError("formato_nao_suportado",
+                     tr("Nenhum motor disponível converte arquivos '{0}'.").format(ext or path.name))
 
 
 def all_input_extensions() -> list[str]:

@@ -59,8 +59,14 @@ class JsonReport:
         self.files.append(entry)
         return entry
 
-    def error(self, source: str, message: str) -> None:
-        self.files.append({"source": str(source), "status": "error", "error": str(message)})
+    def error(self, source: str, exc: BaseException | str) -> None:
+        """Arquivo com erro: ``error`` (texto, como antes) + ``error_code`` (fixo, ver errors.py) e ``hint``."""
+        from .errors import UNKNOWN, hint, to_json
+
+        info = to_json(exc) if isinstance(exc, BaseException) else {"code": UNKNOWN, "message": str(exc),
+                                                                     "hint": hint(UNKNOWN)}
+        self.files.append({"source": str(source), "status": "error", "error": info["message"],
+                           "error_code": info["code"], "hint": info["hint"]})
 
     def waiting(self, source: str, res) -> None:
         """Alerta de manipulação da IA sem decisão do usuário: nada gravado, nenhum texto entregue."""

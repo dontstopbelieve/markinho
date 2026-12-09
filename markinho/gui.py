@@ -97,14 +97,19 @@ class _ConvertTask(QRunnable):
         except ConversionError as exc:
             from .core import CANCELLED
 
+            from .errors import user_text
+
             if str(exc) != CANCELLED:
-                self._record(str(exc))
-            self.signals.failed.emit(self.path, self.gen, str(exc))
+                self._record(f"[{exc.code}] {exc}")
+            self.signals.failed.emit(self.path, self.gen, user_text(exc))
         except Exception as exc:  # noqa: BLE001
             import traceback
 
             self._record(tr('Erro inesperado: {0}').format(exc), traceback.format_exc())
-            self.signals.failed.emit(self.path, self.gen, tr('Erro inesperado: {0}').format(exc))
+            from .errors import code_of, hint
+
+            self.signals.failed.emit(self.path, self.gen, tr('Erro inesperado: {0}').format(exc) + "\n"
+                                     + tr("O que fazer:") + " " + hint(code_of(exc)))
 
     def _record(self, message: str, tb: str = "") -> None:
         """Guarda o erro com a configuração usada nesta conversão (para o relatório de erro)."""
@@ -3479,7 +3484,7 @@ class MainWindow(QMainWindow):
             self.info.setText(tr('Convertendo {0}… (prévia: o texto final aparece ao terminar)').format(Path(e.path).name))
         elif e.error:
             self.editor.clear()
-            self.info.setText(f"<span style='color:#c0392b'>⚠ {html.escape(e.error)}</span>")
+            self.info.setText("<span style='color:#c0392b'>⚠ " + html.escape(e.error).replace("\n", "<br>") + "</span>")
         else:
             self.editor.setPlainText(e.text)
             if e.result.engine != "editor" and self.tabs.currentWidget() is self.fixes:

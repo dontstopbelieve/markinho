@@ -53,7 +53,7 @@ def parse_pages(spec: str, total: int) -> list[int]:
             else:
                 pages.append(int(part) - 1)
         except ValueError as exc:
-            raise ConversionError(tr("Intervalo de páginas inválido: '{0}'").format(spec)) from exc
+            raise ConversionError(tr("Intervalo de páginas inválido: '{0}'").format(spec), "paginas_invalidas") from exc
     return [p for p in dict.fromkeys(pages) if 0 <= p < total]
 
 
@@ -1150,7 +1150,7 @@ def _layout_pdf(path: Path) -> str:
         text = f"{type(exc).__name__} {exc!r} {exc.__context__!r} {exc.__cause__!r}".lower()
         if "password" in text or "encrypt" in text:
             raise ConversionError(tr("PDF protegido por senha: abra-o com a senha e salve uma cópia sem "
-                                  "proteção para converter.")) from exc
+                                  "proteção para converter."), "pdf_com_senha") from exc
         raise
     with pdf:
         idx = parse_pages(option("pages", ""), len(pdf.pages))
@@ -1433,7 +1433,7 @@ def _basic_pdf(path: Path) -> str:
         try:
             reader.decrypt("")
         except Exception as exc:  # noqa: BLE001
-            raise ConversionError(tr("PDF protegido por senha.")) from exc
+            raise ConversionError(tr("PDF protegido por senha."), "pdf_com_senha") from exc
     idx = parse_pages(option("pages", ""), len(reader.pages))
     texts = [(i, (reader.pages[i].extract_text() or "").strip()) for i in idx]
     rep = repeated_lines([t.splitlines() for _, t in texts]) if option("pdf_strip_headers", False) else set()

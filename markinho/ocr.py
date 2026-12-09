@@ -65,6 +65,8 @@ TESS_TIMEOUT = 180       # segundos por página: uma imagem patológica não tra
 class OcrTimeout(RuntimeError):
     """O Tesseract passou do tempo numa imagem (a página fica sem texto, com aviso)."""
 
+    code = "tempo_esgotado"
+
 
 
 # PP-OCR (PaddleOCR, Apache-2.0) pelo RapidOCR: detector do próprio RapidOCR + reconhecedor de escrita latina

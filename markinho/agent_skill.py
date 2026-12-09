@@ -115,11 +115,14 @@ decision on a prompt-injection alert (nothing written for it).
             "pages": 12, "tokens_estimate": 5400, "review_pages": [7], "warnings": ["…"],
             "coverage": {{"percent": 99.2, "words": 4100, "found": 4067, "unit": "page",
                           "missing": [{{"page": 7, "text": "…"}}], "set_aside": {{"repeated": 24}}}}}},
-           {{"source": "b.pdf", "status": "error", "error": "…"}}]}}
+           {{"source": "b.pdf", "status": "error", "error": "…", "error_code": "pdf_com_senha",
+            "hint": "…"}}]}}
 ```
 
-Decide by the fields (`status`, `review_pages`, `error`), not by the wording of `warnings` (it follows the
-program language). If `review_pages` is not empty, tell the user which pages to check (weak OCR, no text…).
+Decide by the fields (`status`, `review_pages`, `error_code`), not by the wording of `warnings` or `error`
+(they follow the program language). `error_code` is fixed (e.g. `pdf_com_senha`, `arquivo_danificado`,
+`formato_nao_suportado`, `motor_nao_instalado`); tell the user the `hint` (what to do). Retrying the same
+command only helps for `tempo_esgotado` or `memoria_insuficiente`. MCP tool errors start with `[error_code]`. If `review_pages` is not empty, tell the user which pages to check (weak OCR, no text…).
 `coverage.percent` = how much of the original's text reached the Markdown (below 97 → show `coverage.missing`).
 By default nothing is removed (headers, footers, page numbers and stamps stay). With `--limpar` they are removed
 and, when missing, not counted (`set_aside`). The score does not

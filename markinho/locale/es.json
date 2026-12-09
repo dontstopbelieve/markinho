@@ -1542,5 +1542,21 @@
 "1 glifo “(cid:N)” sem mapeamento foi removido — o PDF não informa o caractere real; um motor com OCR pode recuperá-lo.": "1 glifo “(cid:N)” sin correspondencia fue quitado — el PDF no indica el carácter real; un motor con OCR puede recuperarlo.",
 "{0} glifos “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.": "{0} glifos “(cid:N)” sin correspondencia fueron quitados — el PDF no indica el carácter real; un motor con OCR puede recuperarlos.",
 "**1 correção aplicada**": "**1 corrección aplicada**",
-"**{0} correções aplicadas**": "**{0} correcciones aplicadas**"
+"**{0} correções aplicadas**": "**{0} correcciones aplicadas**",
+"O que fazer:": "Qué hacer:",
+"Nada a fazer: a conversão foi interrompida por você.": "Nada que hacer: usted interrumpió la conversión.",
+"Confira se o arquivo não foi movido, renomeado ou apagado e adicione-o de novo.": "Compruebe que el archivo no se movió, renombró ni borró y vuelva a añadirlo.",
+"Confira a lista de formatos no guia (F1) ou escolha outro motor em Configurações › Motor.": "Consulte la lista de formatos en la guía (F1) o elija otro motor en Configuración › Motor.",
+"O arquivo parece malicioso ou grande demais para abrir com segurança. Se você confia nele, extraia o conteúdo e converta as partes.": "El archivo parece malicioso o demasiado grande para abrirlo con seguridad. Si confía en él, extraiga el contenido y convierta las partes.",
+"Use o motor Automático ou instale o componente indicado na mensagem.": "Use el motor Automático o instale el componente indicado en el mensaje.",
+"Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); depois converta a cópia.": "Abra el PDF con la contraseña y guarde una copia sin protección (Imprimir › Guardar como PDF); luego convierta la copia.",
+"Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR.": "Use el motor Automático o el Nativo, que leen páginas escaneadas con OCR.",
+"Abra o arquivo no programa de origem, use “Salvar como” e converta a cópia; ou tente outro motor em Configurações › Motor.": "Abra el archivo en el programa de origen, use “Guardar como” y convierta la copia; o pruebe otro motor en Configuración › Motor.",
+"Escreva páginas e intervalos assim: 1-3,5,8.": "Escriba páginas e intervalos así: 1-3,5,8.",
+"Converta menos páginas por vez ou use o modo Rápido.": "Convierta menos páginas a la vez o use el modo Rápido.",
+"Feche outros programas, converta menos páginas por vez ou escolha “Econômico” em Uso do computador.": "Cierre otros programas, convierta menos páginas a la vez o elija “Económico” en Uso del equipo.",
+"Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa.": "Elija otra carpeta de salida o cierre el archivo si está abierto en otro programa.",
+"Tente outro formato ou escolha “Exportador: Nativo (sem Pandoc)” na janela de exportação.": "Pruebe otro formato o elija “Exportador: Nativo (sin Pandoc)” en la ventana de exportación.",
+"Tente outro motor em Configurações › Motor. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Pruebe otro motor en Configuración › Motor. Si continúa, envíe el informe de error (Ayuda › Informe de error).",
+"Tente de novo. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Inténtelo de nuevo. Si continúa, envíe el informe de error (Ayuda › Informe de error)."
 }

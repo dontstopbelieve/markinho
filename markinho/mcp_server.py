@@ -214,7 +214,10 @@ def _tool_errors(func):
         except _ToolError:
             raise
         except (ConversionError, ValueError, OSError, RuntimeError) as exc:
-            raise _ToolError(str(exc)) from exc
+            from .errors import code_of, hint
+
+            code = code_of(exc)
+            raise _ToolError(f"[{code}] {exc} — {tr('O que fazer:')} {hint(code)}") from exc
     return wrapper
 
 

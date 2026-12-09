@@ -230,7 +230,7 @@ def export_one(path: str | Path, fmt_id: str, target: str | Path, options: dict 
     src = Path(path)
     try:
         if cancel is not None and cancel.is_set():
-            raise ConversionError(CANCELLED)
+            raise ConversionError(CANCELLED, "cancelado")
         if not src.is_file():
             return QuickResult(src, error=tr("arquivo não encontrado"))
         md = src.read_text(encoding="utf-8", errors="replace")

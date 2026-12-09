@@ -1542,5 +1542,21 @@
 "1 glifo “(cid:N)” sem mapeamento foi removido — o PDF não informa o caractere real; um motor com OCR pode recuperá-lo.": "1 unmapped “(cid:N)” glyph was removed — the PDF does not give the real character; an engine with OCR can recover it.",
 "{0} glifos “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.": "{0} unmapped “(cid:N)” glyphs were removed — the PDF does not give the real character; an engine with OCR can recover them.",
 "**1 correção aplicada**": "**1 fix applied**",
-"**{0} correções aplicadas**": "**{0} fixes applied**"
+"**{0} correções aplicadas**": "**{0} fixes applied**",
+"O que fazer:": "What to do:",
+"Nada a fazer: a conversão foi interrompida por você.": "Nothing to do: you stopped the conversion.",
+"Confira se o arquivo não foi movido, renomeado ou apagado e adicione-o de novo.": "Check that the file was not moved, renamed or deleted, and add it again.",
+"Confira a lista de formatos no guia (F1) ou escolha outro motor em Configurações › Motor.": "See the list of formats in the guide (F1) or choose another engine in Settings › Engine.",
+"O arquivo parece malicioso ou grande demais para abrir com segurança. Se você confia nele, extraia o conteúdo e converta as partes.": "The file looks malicious or too large to open safely. If you trust it, extract its contents and convert the parts.",
+"Use o motor Automático ou instale o componente indicado na mensagem.": "Use the Automatic engine or install the component named in the message.",
+"Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); depois converta a cópia.": "Open the PDF with its password and save an unprotected copy (Print › Save as PDF); then convert the copy.",
+"Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR.": "Use the Automatic or Native engine, which read scanned pages with OCR.",
+"Abra o arquivo no programa de origem, use “Salvar como” e converta a cópia; ou tente outro motor em Configurações › Motor.": "Open the file in the program that created it, use “Save as” and convert the copy; or try another engine in Settings › Engine.",
+"Escreva páginas e intervalos assim: 1-3,5,8.": "Write pages and ranges like this: 1-3,5,8.",
+"Converta menos páginas por vez ou use o modo Rápido.": "Convert fewer pages at a time or use the Fast mode.",
+"Feche outros programas, converta menos páginas por vez ou escolha “Econômico” em Uso do computador.": "Close other programs, convert fewer pages at a time or choose “Light” in Computer usage.",
+"Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa.": "Choose another output folder, or close the file if it is open in another program.",
+"Tente outro formato ou escolha “Exportador: Nativo (sem Pandoc)” na janela de exportação.": "Try another format or choose “Exporter: Native (without Pandoc)” in the export window.",
+"Tente outro motor em Configurações › Motor. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Try another engine in Settings › Engine. If it keeps happening, send the error report (Help › Error report).",
+"Tente de novo. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Try again. If it keeps happening, send the error report (Help › Error report)."
 }

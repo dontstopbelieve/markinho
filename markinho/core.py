@@ -92,11 +92,27 @@ def check_cancel() -> None:
     """Interrompe a conversão se o usuário pediu para parar."""
     ev = _CANCEL.get()
     if ev is not None and ev.is_set():
-        raise ConversionError(CANCELLED)
+        raise ConversionError(CANCELLED, "cancelado")
 
 
 class ConversionError(Exception):
-    """Erro ao converter um arquivo."""
+    """Erro ao converter um arquivo. ``code``: código fixo do erro (errors.py), para a janela, o terminal e a IA."""
+
+    def __init__(self, message: str = "", code: str | None = None) -> None:
+        super().__init__(message)
+        self._code = code
+
+    @property
+    def code(self) -> str:
+        """O código dado ao criar; senão, deduzido da causa (``raise … from exc``) ou do próprio texto."""
+        from .errors import UNKNOWN, code_of, guess
+
+        if self._code:
+            return self._code
+        if str(self) == CANCELLED:
+            return "cancelado"
+        cause = code_of(self.__cause__) if self.__cause__ is not None else UNKNOWN
+        return cause if cause != UNKNOWN else guess(self)
 
 
 @dataclass
@@ -182,7 +198,8 @@ def convert_native(path: Path, opts: dict[str, Any] | None = None) -> str:
     _ensure_loaded()
     conv = _REGISTRY.get(path.suffix.lower())
     if conv is None:
-        raise ConversionError(tr("Formato não suportado pelo motor nativo: '{0}'").format(path.suffix or path.name))
+        raise ConversionError(tr("Formato não suportado pelo motor nativo: '{0}'").format(path.suffix or path.name),
+                              "formato_nao_suportado")
     token = _OPTIONS.set(dict(opts or {}))
     try:
         return conv.func(path)
@@ -272,17 +289,20 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
     path = Path(path)
     out = output or OutputOptions()
     if not path.is_file():
-        raise ConversionError(tr('Arquivo não encontrado: {0}').format(path))
+        raise ConversionError(tr('Arquivo não encontrado: {0}').format(path), "arquivo_nao_encontrado")
     from .safety import UnsafeFileError, check_zip
 
     try:
         check_zip(path)
     except UnsafeFileError as exc:
-        raise ConversionError(tr('Arquivo recusado por segurança: {0}. Ele não foi aberto.').format(exc)) from None
+        raise ConversionError(tr('Arquivo recusado por segurança: {0}. Ele não foi aberto.').format(exc),
+                              "arquivo_recusado_seguranca") from None
     try:
         eng = pick_engine(path, engine)
     except RuntimeError as exc:
-        raise ConversionError(str(exc)) from exc
+        from .errors import classify
+
+        raise ConversionError(str(exc), classify(exc, "formato_nao_suportado")) from exc
     opts = eng.defaults()
     opts.update(engine_options or {})
     sink = AssetSink(path.stem, enabled=out.images != "none")
@@ -300,7 +320,8 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
             raw = eng.convert(path, opts)
         except ImportError as exc:
             raise ConversionError(tr("Dependência ausente para o motor {0}: {1}. Instale com: {2}").format(
-                eng.name, exc.name, eng.install_hint or "pip install -r requirements.txt")) from exc
+                eng.name, exc.name, eng.install_hint or "pip install -r requirements.txt"),
+                "motor_nao_instalado") from exc
         except ConversionError:
             raise
         except Exception as exc:  # noqa: BLE001
@@ -308,7 +329,9 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
             if eng.heavy and any(k in f"{type(exc).__name__} {exc}" for k in
                                  ("403", "Proxy", "Connect", "Timeout", "resolve", "HfHub", "LocalEntryNotFound")):
                 msg += (tr(' — Não foi possível baixar os modelos de IA. Na primeira execução o {0} precisa de internet para baixá-los (ou use “Baixar modelos” em Motores, num computador com internet, e copie a pasta de modelos).').format(eng.name))
-            raise ConversionError(msg) from exc
+            from .errors import classify
+
+            raise ConversionError(msg, classify(exc)) from exc
         finally:
             _SINK.reset(token)
             _NOTES.reset(t_notes)
