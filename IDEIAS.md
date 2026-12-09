@@ -2,6 +2,12 @@
 
 Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for trabalhar.
 
+- [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
+      programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
+      treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
+      páginas de treino a partir de textos e fontes, treinar/ajustar um modelo (ex.: documentos jurídicos, PJe/SEI),
+      medir antes × depois no olmOCR-bench e numa amostra nossa, e **atualizar o treinador** quando o Tesseract mudar
+      (mesmo roteiro do VERSAO.md). Só para o dono; o resultado (um `.traineddata`) entraria como pacote extra.
 - [ ] **Reescritas avaliadas e adiadas (medido em 09/12/2026; não refazer os testes, só se o cenário mudar)**:
       1. **COMPLETA sem PyTorch**: o modelo de layout do Docling (heron, ONNX 164 MB, RT-DETR com atenção deformável,
          18 GridSample) **trava o OpenCV 5 ao carregar** (falha de memória, nos dois motores). Exigiria reescrever o

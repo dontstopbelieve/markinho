@@ -418,6 +418,11 @@ def build_tessdata() -> Path:
         url = f"https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"
         print("baixando", url, flush=True)
         urllib.request.urlretrieve(url, dest)
+    osd = tessdata / "osd.traineddata"      # orientação da página (o Tesseract do Markinho vem sem idiomas)
+    if not osd.exists():
+        url = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/osd.traineddata"
+        print("baixando", url, flush=True)
+        urllib.request.urlretrieve(url, osd)
     # remove idiomas que não pertencem à edição (mantém osd, usado para detectar orientação)
     keep = set(OCR_LANGS[EDITION]) | {"osd"}
     for f in tessdata.glob("*.traineddata"):

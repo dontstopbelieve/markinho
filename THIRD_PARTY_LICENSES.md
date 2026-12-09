@@ -49,7 +49,9 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 |---|---|---|
 | **Pandoc** | **GPL-2.0 ou posterior** | Incluído como **programa separado** (executável próprio, chamado pelo Markinho), o que a GPL permite como “agregação”. Exigência: oferecer o código-fonte do Pandoc. Ele está em https://github.com/jgm/pandoc (a versão incluída aparece em *Motores*) |
 | pypandoc | MIT | https://github.com/JessicaTegner/pypandoc |
-| Tesseract OCR | Apache-2.0 | https://github.com/tesseract-ocr/tesseract (incluído no instalador do Windows) |
+| Tesseract OCR | Apache-2.0 | https://github.com/tesseract-ocr/tesseract (no instalador do Windows, montado pelo Markinho a partir do código oficial, sem libcurl nem visualizador de depuração: packaging/tesseract/VERSAO.md) |
+| Leptonica (imagens do Tesseract) | BSD-2-Clause | https://github.com/DanBloomberg/leptonica |
+| zlib, libpng, libjpeg-turbo, libtiff, libwebp, giflib, openjpeg (imagens do Tesseract no Windows, pelo vcpkg) | zlib / libpng / IJG·BSD-3·zlib / libtiff (BSD) / BSD-3 / MIT / BSD-2 | licenças em `tesseract/doc/` dentro do programa |
 | Dados de idioma do Tesseract (tessdata_fast e tessdata_best) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast · https://github.com/tesseract-ocr/tessdata_best |
 | Modelos PP-OCR: detector `PP-OCRv6_small_det` e reconhecedor latino `latin_PP-OCRv5_mobile_rec` (rodam no OpenCV pelo código do próprio Markinho, `markinho/ppocr.py`) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx · https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
 | Modelo SLANet-plus (estrutura de tabelas; só a área da tabela; embutido nas duas edições; roda no OpenCV + NumPy pelo código do próprio Markinho) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/SLANet_plus_onnx |

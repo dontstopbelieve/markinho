@@ -87,20 +87,29 @@ jobs:
         run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - name: Dependências da edição
         run: pip install -r requirements-${{ matrix.edition }}.txt pyinstaller "onnx>=1.17" "pyelftools>=0.31" "pefile>=2023.2"
+      # Tesseract do Markinho: código oficial montado por nós (packaging/tesseract), sem libcurl, sem o visualizador
+      # que usa a rede e sem ferramentas de treino. A montagem (~30 min) fica guardada; muda só se versao.json mudar
+      - name: Tesseract do Markinho (guardado)
+        id: tess-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: build/tesseract-markinho
+          key: tesseract-win-${{ hashFiles('packaging/tesseract/versao.json', 'packaging/tesseract/montar.py') }}
+      - name: Tesseract do Markinho (montar)
+        if: steps.tess-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: python packaging/tesseract/montar.py D:\tess-work build\tesseract-markinho
       - name: Tesseract (OCR) embutido, com os idiomas da edição
         shell: pwsh
         run: |
-          choco install tesseract -y --no-progress
           New-Item -ItemType Directory -Force packaging\vendor | Out-Null
-          Copy-Item "C:\Program Files\Tesseract-OCR" packaging\vendor\tesseract -Recurse
+          Copy-Item build\tesseract-markinho packaging\vendor\tesseract -Recurse
           python packaging/build.py --edition ${{ matrix.edition }} tessdata
-      # Nada que fale para fora: o Tesseract do Windows vem com libcurl (abre imagens por endereço da internet) e as
-      # ferramentas de treino; troca o libcurl por um nosso que não faz nada, deixa só o que o tesseract.exe carrega
-      # e confere com um OCR de verdade (packaging/windows/tesseract_sem_rede.py)
+      # Conferência: nenhuma DLL que fica importa as bibliotecas de rede do Windows; só fica o que o tesseract.exe
+      # carrega; e um OCR de verdade (packaging/windows/tesseract_sem_rede.py)
       - name: Tesseract sem acesso à rede
         shell: pwsh
         run: |
-          if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) { choco install mingw -y --no-progress; $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;$env:PATH" }
           python packaging/windows/tesseract_sem_rede.py packaging\vendor\tesseract
           python -c "from PIL import Image, ImageDraw, ImageFont; im = Image.new('RGB', (900, 160), 'white'); ImageDraw.Draw(im).text((20, 40), 'Contrato de teste', fill='black', font=ImageFont.truetype('arial.ttf', 60)); im.save('ocr_teste.png')"
           $txt = & packaging\vendor\tesseract\tesseract.exe ocr_teste.png stdout --tessdata-dir packaging\vendor\tesseract\tessdata -l por

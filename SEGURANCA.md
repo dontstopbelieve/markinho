@@ -470,6 +470,12 @@ reescrito por nós ou removido. Desligar a telemetria por variável não basta.
   (`packaging/windows/tesseract_sem_rede.py`): o libcurl é trocado na montagem por uma DLL nossa com as mesmas
   funções que o `tesseract.exe` importa, todas sem fazer nada; ficam só as DLLs que ele carrega; a montagem confere que
   nenhuma importa as bibliotecas de rede do Windows e faz um OCR de verdade antes de seguir.
+- **Tesseract do Markinho (Windows)**: decidido pelo dono montar o nosso, do código oficial sem alterações
+  (`packaging/tesseract/montar.py`, versões fixas e commits conferidos em `versao.json`), com `DISABLE_CURL`,
+  `GRAPHICS_DISABLED` (o único código com Winsock é o visualizador `src/viewer/svutil.cpp`, todo dentro de
+  `#ifndef GRAPHICS_DISABLED`), sem ferramentas de treino e sem libarchive. Assim sai também a exceção do visualizador
+  e a DLL vazia no lugar do libcurl deixa de ser necessária (o script dela fica só como conferência). A Leptonica não
+  tem código de rede. Roteiro de atualização em `packaging/tesseract/VERSAO.md`.
 - **Programa montado (PADRÃO, Linux) sob o monitor:** conversão de DOCX, PDF escaneado (Tesseract e PP-OCR) e tabela:
   zero tentativas de rede.
 - **OCR reescrito, qualidade conferida** (olmOCR-bench, 40 PDFs de cada, mesmo avaliador): letra miúda 69,1% → 69,5%;

@@ -1,0 +1,15 @@
+{
+  "tesseract": {"repo": "https://github.com/tesseract-ocr/tesseract", "tag": "5.5.5",
+                "commit": "4292f6890aa86ef64eba32090358f40f69dd6d28", "licenca": "Apache-2.0"},
+  "leptonica": {"repo": "https://github.com/DanBloomberg/leptonica", "tag": "1.87.0",
+                "commit": "13275a278eb55b5746e33f95fbf5a2c8f604b3ab", "licenca": "BSD-2-Clause"},
+  "vcpkg": {"repo": "https://github.com/microsoft/vcpkg", "tag": "2026.10.16",
+            "commit": "5d4a3dc90c0b3773f3bac81bf41297b54328f471", "licenca": "MIT"},
+  "bibliotecas_de_imagem": ["zlib", "libpng", "libjpeg-turbo", "tiff", "libwebp", "giflib", "openjpeg"],
+  "opcoes_tesseract": {
+    "DISABLE_CURL": "ON", "GRAPHICS_DISABLED": "ON", "BUILD_TRAINING_TOOLS": "OFF", "DISABLE_ARCHIVE": "ON",
+    "BUILD_TESTS": "OFF", "OPENMP_BUILD": "OFF", "ENABLE_NATIVE": "OFF", "FAST_FLOAT": "ON",
+    "BUILD_SHARED_LIBS": "ON", "ENABLE_CCACHE": "OFF"
+  },
+  "opcoes_leptonica": {"BUILD_PROG": "OFF", "SW_BUILD": "OFF", "BUILD_SHARED_LIBS": "ON"}
+}

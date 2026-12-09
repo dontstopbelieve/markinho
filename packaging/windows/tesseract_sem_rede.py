@@ -2,7 +2,8 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Tesseract do Windows sem nada que acesse a rede (montagem do instalador).
 
-A distribuição do Tesseract para Windows vem compilada com o libcurl, que deixa o programa abrir imagens por endereço
+Hoje o Tesseract é montado por nós sem libcurl (packaging/tesseract): aqui fica a conferência. Se um dia a pasta vier
+de uma distribuição pronta, como antes: a distribuição do Tesseract para Windows vem compilada com o libcurl, que deixa o programa abrir imagens por endereço
 da internet, e traz as ferramentas de treino (glib, pango…). O Markinho só passa arquivos locais, mas a regra é
 inegociável: nada que se comunique para fora. Então, na pasta copiada para o instalador:
 
@@ -24,9 +25,8 @@ from pathlib import Path
 NET_DLLS = {"ws2_32.dll", "wsock32.dll", "winhttp.dll", "wininet.dll", "dnsapi.dll", "urlmon.dll", "webio.dll",
             "iphlpapi.dll", "mswsock.dll", "httpapi.dll"}
 _KEEP_DIRS = {"tessdata", "tessdata_best", "doc"}
-# o próprio Tesseract importa o Winsock só para o visualizador de depuração (ScrollView), que conversa com um programa
-# Java neste computador e só liga com opções de depuração que o Markinho nunca usa (ver rede_permitida.txt)
-ALLOWED = ("libtesseract",)
+# nenhuma exceção: o Tesseract do Markinho é montado sem o visualizador de depuração (GRAPHICS_DISABLED)
+ALLOWED: tuple[str, ...] = ()
 
 
 def imports(path: Path) -> dict[str, list[str]]:

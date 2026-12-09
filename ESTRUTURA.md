@@ -128,6 +128,8 @@ packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do G
 tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste; monitor_rede.py (strace: acusa conexão, DNS ou
                    proxy de qualquer processo, inclusive código nativo) + cenario_uso.py (janela, conversões, OCR,
                    tabelas, Pandoc, MCP, Docling) — rodam no CI
+packaging/tesseract/ Tesseract do Markinho no Windows: montar.py (código oficial, versões fixas em versao.json, sem
+                   libcurl/visualizador/treino) e VERSAO.md (o que montamos, o que usamos dele, roteiro de atualização)
 packaging/sem_telemetria.py  trava da montagem: procura endereços de telemetria em todos os arquivos do programa e lista,
                    pelas importações (pyelftools/pefile/nm, só na montagem), quem é capaz de acessar a rede; cada um
                    precisa de motivo em packaging/rede_permitida.txt, senão a montagem para (--inventario só lista)
