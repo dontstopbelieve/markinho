@@ -123,3 +123,29 @@ def ooxml_source(path: str | Path):
         _STRICT_CACHE.clear()                      # guarda só o último (vários passos leem o mesmo arquivo)
         _STRICT_CACHE[key] = data
     return io.BytesIO(data)
+
+
+_QUIET = False
+
+
+def onnx_no_telemetry() -> bool:
+    """Desliga os eventos de telemetria do ONNX Runtime (as versões novas trazem um envio para a Microsoft).
+    O principal é ORT_DISABLE_TELEMETRY=1, posto em markinho/__init__.py antes de qualquer importação; isto é a
+    segunda trava, chamada antes de qualquer modelo rodar (PP-OCR, tabelas, Docling). Sem o pacote, não faz nada."""
+    global _QUIET
+    import os
+
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+    if _QUIET:
+        return True
+    import importlib.util
+
+    if importlib.util.find_spec("onnxruntime") is None:
+        return False
+    import onnxruntime as ort
+
+    off = getattr(ort, "disable_telemetry_events", None)
+    if off is not None:
+        off()
+    _QUIET = True
+    return True

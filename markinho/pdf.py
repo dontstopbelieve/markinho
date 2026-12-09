@@ -1137,6 +1137,12 @@ def _layout_pdf(path: Path) -> str:
     strip_stamps = option("pdf_strip_stamps", False)
     strip_blank = option("pdf_strip_blank", False)
     blank_pages: list[int] = []
+    table_fixed: list[int] = []
+    table_model = False
+    if option("pdf_tables", True) and option("pdf_table_model", True):
+        from . import tablemodel
+
+        table_model = tablemodel.available()
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
     empty_pages: list[int] = []
@@ -1234,6 +1240,16 @@ def _layout_pdf(path: Path) -> str:
                                                                                 rivers=rivers), words)
                     blocks += found
                 blocks += segs
+                if table_model:
+                    st["tables"] = []
+                    all_words = None
+                    for b in blocks:
+                        if b.get("kind") != "table":
+                            continue
+                        if all_words is None:
+                            all_words = page.extract_words(keep_blank_chars=False, **WORD_GAP)
+                        img, tws = tablemodel.crop_job(page, (b["x0"], b["top"], b["x1"], b["bottom"]), all_words)
+                        st["tables"].append((b, perf.submit(tablemodel.read_table, img, tws, len(b.get("rows") or []))))
                 if want_images:
                     rendered: dict = {}                   # página desenhada uma vez por resolução, recortada por figura
                     for im in page.images:
@@ -1278,6 +1294,16 @@ def _layout_pdf(path: Path) -> str:
                     weak_ocr.append((i + 1, conf))
                 elif conf is None:
                     empty_pages.append(i + 1)
+            for b, fut in st.get("tables") or []:
+                try:
+                    rows = fut.result()
+                except Exception:  # noqa: BLE001  - fica a tabela do leitor próprio
+                    rows = None
+                if rows:
+                    from .tablemodel import flat_rows, to_markdown
+
+                    b["text"], b["rows"] = to_markdown(rows), flat_rows(rows)
+                    table_fixed.append(i + 1)
             for b in blocks:
                 b["margin"] = b["top"] < H * 0.08 or b["bottom"] > H * 0.92
             if option("pdf_strip_headers", False):

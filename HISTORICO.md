@@ -219,6 +219,31 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
   assistentes do manual. Detalhes em SEGURANCA.md.
 
+## Feito em 09/12/2026 — gráficos, sumário e tabelas (para encostar no opendataloader-hybrid)
+
+- **Texto dos gráficos** (`figtext.py`, COMPLETA/Docling, opção `pdf_chart_text`): o Docling troca a figura por uma
+  imagem e perde números, datas e rótulos que o PDF tem como texto. Agora só a área de cada figura é lida (sem OCR,
+  sem modelo) e o texto vai logo depois da imagem; texto vertical dos eixos é desvirado (“9102/10” → “01/2019”).
+- **Sumário em tabela** (`toc_as_text`): sumário que o Docling monta como tabela volta a ser linhas; tabela de
+  dados (anos × valores) continua tabela.
+- **Modelo de estrutura de tabelas** (`tablemodel.py`, PADRÃO e COMPLETA no leitor nativo, opção
+  `pdf_table_model`): SLANet-plus da PaddlePaddle (Apache-2.0, ONNX, ~7,8 MB), sem pacote novo (usa o ONNX Runtime
+  que já vem). Recorta só a tabela, roda em paralelo no grupo de trabalhadores (`perf.submit`) e só troca a tabela
+  quando confia: palavras dentro das células, células com texto, nenhuma linha de texto da página partida entre
+  linhas da tabela e sem inventar muito mais linhas que o leitor próprio. RapidTable descartado (pede
+  `opencv_python`, que briga com o headless, e baixa modelos do modelscope).
+- **Medições** (opendataloader-bench; avaliador deles, fora do repositório):
+  - COMPLETA, 40 primeiros PDFs (sem tabelas): 0,933 → **0,944** (texto 0,934 → 0,948; títulos 0,927 → 0,947);
+    nenhum piorou. Nos mesmos 40, o opendataloader-hybrid tem 0,936.
+  - PADRÃO, amostra de 40 (20 com tabela): 0,865 → 0,871 (tabelas 0,792 → 0,820); conferido nos 21 PDFs com
+    tabela que ficaram fora da amostra: 0,745 → 0,755 (tabelas 0,662 → 0,685).
+  - PADRÃO, 200 PDFs: 0,860 → **0,863** (tabelas 0,727 → 0,752).
+  - olmOCR-bench, leitor nativo, 40 PDFs: tabelas 48,0% → **52,0%**; várias colunas igual (53,0%).
+  - olmOCR-bench, COMPLETA (Docling), 40 PDFs de várias colunas: 74,5% → 75,2%.
+  - **Telemetria do ONNX Runtime 1.29** (envio à Microsoft ao importar) descoberta e desligada com
+    `ORT_DISABLE_TELEMETRY=1` em `markinho/__init__.py` (ver SEGURANCA.md, 09/12/2026).
+  - Ainda perde: tabela de texto muito comprido em que o modelo erra a divisa das linhas (doc. 88).
+
 ## Feito em 09/12/2026 — revisão da janela pelas regras de design da Apple
 
 Revisão com o apple-design-skill (dickwu, MIT; usado só como revisor aqui, nada dele entra no repositório: as páginas

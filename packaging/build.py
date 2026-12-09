@@ -19,6 +19,7 @@ Alvos:
   models     baixa os modelos do Docling (usado pela edição completa)
   pacotes    gera os pacotes extras (.zip com modelos opcionais, ex.: Fórmulas)
   ppocr      baixa o OCR PP-OCR latino (embutido nas duas edições)
+  slanet     baixa o modelo de estrutura de tabelas SLANet-plus (embutido nas duas edições)
   wheel      pacote Python (pip/pipx; a edição é escolhida pelos extras)
   all        tudo o que dá para gerar neste sistema para a edição
 """
@@ -196,6 +197,8 @@ def build_app(onefile: bool = False) -> Path:
     write_official_packs()
     if not (PKG / "vendor" / "ppocr").is_dir():         # OCR PP-OCR latino (as duas edições)
         build_ppocr()
+    if not (PKG / "vendor" / "slanet_plus" / "inference.onnx").is_file():    # tabelas (as duas edições)
+        build_slanet()
     env = dict(os.environ, MARKINHO_VERSION=VERSION, MARKINHO_EDITION=EDITION)
     if onefile:
         env["MARKINHO_ONEFILE"] = "1"
@@ -259,6 +262,15 @@ def build_ppocr() -> Path:
     target = PKG / "vendor" / "ppocr"
     download_ppocr(target)
     print("PP-OCR latino:", sorted(f.name for f in target.iterdir()))
+    return target
+
+
+def build_slanet() -> Path:
+    """Estrutura de tabelas SLANet-plus (Apache-2.0, ~7,8 MB): versão fixa do Hugging Face, conferida por SHA-256."""
+    from markinho.tablemodel import MODEL_DIRNAME, download
+
+    target = download(PKG / "vendor" / MODEL_DIRNAME)
+    print("SLANet-plus:", sorted(f.name for f in target.iterdir()))
     return target
 
 
@@ -565,7 +577,7 @@ def build_wheel() -> list[Path]:
 TARGETS = {
     "app": build_app, "onefile": build_onefile, "zip": build_zip, "inno": build_inno, "msi": build_msi,
     "dmg": build_dmg, "deb": build_deb, "appimage": build_appimage, "wheel": build_wheel,
-    "tessdata": build_tessdata, "models": build_models, "pacotes": build_packs, "ppocr": build_ppocr,
+    "tessdata": build_tessdata, "models": build_models, "pacotes": build_packs, "ppocr": build_ppocr, "slanet": build_slanet,
 }
 
 

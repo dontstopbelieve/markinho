@@ -405,6 +405,24 @@ Experiência no ramo `experimento-pdfium`; o leitor padrão continua o pdfminer.
 - **Medido**: leitor padrão com resultado idêntico letra por letra (35 documentos do acervo, mesmos avisos,
   cobertura e alertas) e 809 testes passando com cada leitor.
 
+### 09/12/2026 — Telemetria do ONNX Runtime e modelo de tabelas
+
+- **O que apareceu:** durante os testes, o filtro de rede do ambiente de desenvolvimento bloqueou tentativas de
+  conexão com `mobile.events.data.microsoft.com`. Rastreando (strace) a origem: o **ONNX Runtime 1.29**, motor
+  que roda o PP-OCR, o modelo de tabelas, o Magika do MarkItDown e partes do Docling, envia telemetria para a
+  Microsoft **já ao ser importado** e grava um identificador em `~/.cache/Microsoft/DeveloperTools/.onnxruntime`.
+  A função `onnxruntime.disable_telemetry_events()` **não** impede (o envio sai antes de ela poder ser chamada).
+- **Correção:** `markinho/__init__.py` põe `ORT_DISABLE_TELEMETRY=1` antes de qualquer importação (não pode ser
+  desligada por fora); `safety.onnx_no_telemetry()` repete a trava antes de cada modelo rodar. Conferido com
+  strace: zero tentativas na bateria inteira de testes. Testes em `tests/test_safety.py`, incluindo um que
+  importa o ONNX Runtime numa pasta pessoal vazia e confere que o identificador não foi gravado (sem o
+  Markinho, ele é gravado).
+- **Consequência para os instaladores já gerados:** as versões montadas antes desta correção, com ONNX Runtime
+  1.29, podem fazer essa tentativa ao usar o OCR PP-OCR. Precisa gerar os instaladores de novo.
+- **Modelo de tabelas SLANet-plus:** baixado só na montagem dos instaladores (`build.py slanet`), de uma versão
+  fixa do Hugging Face (commit 7dbe640e), e conferido byte a byte por SHA-256; um arquivo diferente é apagado e a
+  montagem para. O programa nunca baixa o modelo.
+
 ## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
 
 Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,

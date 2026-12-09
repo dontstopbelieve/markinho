@@ -129,6 +129,10 @@ class NativeEngine(Engine):
         Option("pdf_merge_tables", tr("PDF: juntar tabelas que continuam na página seguinte"), "bool", True,
                help=tr("Uma tabela longa que quebra entre páginas vira uma tabela só (sem repetir o cabeçalho), "
                        "inteira também nos pedaços para IA.")),
+        Option("pdf_table_model", tr("PDF: ler a estrutura das tabelas com modelo"), "bool", True,
+               help=tr("Um modelo pequeno, que roda no computador, olha só a área de cada tabela e acerta linhas, "
+                       "colunas e células mescladas; o texto vem do próprio PDF. Se o resultado não for confiável, "
+                       "fica a tabela lida sem o modelo.")),
         Option("tables_html", tr("Tabelas mescladas viram HTML"), "bool", True,
                help=tr("Tabelas com células mescladas (rowspan/colspan) são gravadas em HTML, que o "
                     "Markdown aceita; sem isso, as células são repetidas numa tabela simples.")),
@@ -326,6 +330,12 @@ class DoclingEngine(Engine):
         Option("table_accurate", tr("Tabelas: modo preciso"), "bool", True),
         Option("formulas", tr("Reconhecer fórmulas (LaTeX)"), "bool", False),
         Option("code", tr("Reconhecer blocos de código"), "bool", False),
+        Option("pdf_chart_text", tr("PDF: texto dos gráficos"), "bool", True,
+               help=tr("Números, datas e rótulos que o PDF guarda dentro de gráficos e diagramas entram logo depois "
+                       "da imagem. Só a área da figura é lida, sem OCR.")),
+        Option("toc_as_text", tr("Sumário em linhas, não em tabela"), "bool", True,
+               help=tr("Quando o sumário do documento vira tabela, ele volta a ser linhas de texto, como no "
+                       "original.")),
         Option("pdf_strip_headers", tr("PDF: remover cabeçalhos/rodapés repetidos"), "bool", False,
                help=tr("Desligado (padrão), o arquivo sai completo. Ligado, tira cabeçalhos, rodapés e números de "
                     "página que se repetem — bom para levar o texto para IA ou para leitura corrida.")),
@@ -370,6 +380,9 @@ class DoclingEngine(Engine):
         from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
         from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
 
+        from .safety import onnx_no_telemetry
+
+        onnx_no_telemetry()                        # o Docling pode usar o ONNX Runtime (OCR, modelos)
         key = tuple(sorted((k, str(v)) for k, v in opts.items() if not k.startswith("_tmp")))
         with self._lock:
             if key in self._cache:
@@ -453,6 +466,23 @@ class DoclingEngine(Engine):
             md = doc.export_to_markdown(image_mode=mode, **docling_layers(opts))
         except Exception:  # noqa: BLE001
             md = doc.export_to_markdown()
+        if path.suffix.lower() == ".pdf" and opts.get("pdf_chart_text", True):
+            # gráficos e diagramas: o texto que o PDF guarda dentro da figura (eixos, valores, rótulos) vem logo
+            # depois da imagem; só a área da figura é lida, sem OCR nem modelo novo
+            try:
+                from .figtext import insert_after_images, picture_texts
+
+                md = insert_after_images(md, picture_texts(doc, path, docling_layers(opts).get(
+                    "included_content_layers")))
+            except Exception:  # noqa: BLE001  - fica o resultado do Docling
+                pass
+        if opts.get("toc_as_text", True):
+            try:
+                from .figtext import toc_tables_to_lines
+
+                md = toc_tables_to_lines(md)
+            except Exception:  # noqa: BLE001  - fica o resultado do Docling
+                pass
         if math:
             from .pdfmath import unescape_math
 

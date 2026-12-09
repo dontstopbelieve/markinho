@@ -308,6 +308,9 @@ def ppocr_ready() -> bool:
 def _rapid():
     """RapidOCR pronto para usar. Com o modelo latino, mantém acentos; os modelos sempre vêm de arquivos locais
     (nada é baixado da internet)."""
+    from .safety import onnx_no_telemetry
+
+    onnx_no_telemetry()
     if ppocr_ready():
         import logging
 

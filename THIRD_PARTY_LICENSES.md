@@ -53,6 +53,7 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 | Dados de idioma do Tesseract (tessdata_fast e tessdata_best) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast · https://github.com/tesseract-ocr/tessdata_best |
 | RapidOCR (OCR PP-OCR; usa só modelos locais) | Apache-2.0 | https://github.com/RapidAI/RapidOCR |
 | Modelos PP-OCR: detector `PP-OCRv6_det_small` e reconhecedor latino `latin_PP-OCRv5_mobile_rec` | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
+| Modelo SLANet-plus (estrutura de tabelas, ONNX; só a área da tabela; embutido nas duas edições) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/SLANet_plus_onnx |
 | ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime |
 | OpenCV (`opencv-python-headless`; inclui FFmpeg, LGPL, como biblioteca separada) | Apache-2.0 | https://opencv.org |
 | NumPy | BSD-3-Clause | https://numpy.org |

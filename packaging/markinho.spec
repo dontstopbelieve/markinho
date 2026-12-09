@@ -71,6 +71,10 @@ AI_STACK = ["torch", "torchvision", "transformers", "docling", "docling_core", "
 ppocr = ROOT / "packaging" / "vendor" / "ppocr"
 if ppocr.is_dir():
     datas.append((str(ppocr), "ppocr"))
+# estrutura de tabelas SLANet-plus (as duas edições; roda no mesmo ONNX Runtime)
+slanet = ROOT / "packaging" / "vendor" / "slanet_plus"
+if slanet.is_dir():
+    datas.append((str(slanet), "slanet_plus"))
 _d, _b, _h = collect_all("rapidocr")
 # os modelos que vêm no pacote (chinês, ~21 MB) não são usados: o Markinho usa os de packaging/vendor/ppocr
 datas += [d for d in _d if not d[0].endswith((".onnx",))]

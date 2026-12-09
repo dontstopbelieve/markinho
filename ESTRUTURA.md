@@ -104,6 +104,15 @@ markinho/
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
   sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
   __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
+  figtext.py       COMPLETA (Docling): texto que o PDF guarda dentro de gráficos/diagramas (só a área da figura, sem
+                   OCR; texto vertical desvirado por _unrotate) vai depois da imagem (pdf_chart_text); sumário que o
+                   Docling monta como tabela volta a ser linhas (toc_as_text; _is_toc: título de sumário ou páginas
+                   subindo + texto de capítulo; tabela de dados fica)
+  tablemodel.py    estrutura de tabela pelo SLANet-plus (ONNX, Apache-2.0, ~7,8 MB, embutido nas duas edições em
+                   packaging/vendor/slanet_plus; build.py slanet baixa versão fixa conferida por SHA-256). PDF nativo:
+                   crop_job recorta só a tabela, read_table roda em paralelo (perf.submit) e devolve None se não
+                   confia (≥85% das palavras dentro das células, ≥50% células com texto); opção pdf_table_model;
+                   MARKINHO_SLANET aponta outra pasta do modelo
   callouts.py      quadros de nota/aviso → > [!NOTE] (GitHub/Obsidian): estilo do Word, caixa de texto/moldura/
                    parágrafo sombreado com rótulo (“Nota:”, “Atenção:”), caixas de aviso de HTML (admonition, alert…)
   errors.py        erros mapeados: código fixo (pdf_com_senha, arquivo_danificado, formato_nao_suportado…) + mensagem

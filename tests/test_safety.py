@@ -195,3 +195,42 @@ def test_imagem_de_fora_da_pasta_nao_entra_no_resultado(tmp_path):
     r = convert(md, "auto", output=OutputOptions(images="folder"))
     assert len(r.assets) == 1                                   # só a imagem da própria pasta
     assert all(b"senha" not in v for v in r.assets.values())
+
+
+def test_onnx_sem_telemetria(monkeypatch):
+    import sys
+    import types
+
+    from markinho import safety
+
+    chamado = []
+    falso = types.SimpleNamespace(disable_telemetry_events=lambda: chamado.append(1))
+    monkeypatch.setitem(sys.modules, "onnxruntime", falso)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name: object())
+    monkeypatch.setattr(safety, "_QUIET", False)
+    assert safety.onnx_no_telemetry() and chamado == [1]
+    assert safety.onnx_no_telemetry() and chamado == [1]             # uma vez só
+    monkeypatch.setattr(safety, "_QUIET", False)
+    monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
+    assert safety.onnx_no_telemetry() is False
+
+
+def test_onnx_runtime_sem_telemetria_desde_a_importacao(tmp_path):
+    """O ONNX Runtime 1.29 manda telemetria e grava ~/.cache/Microsoft/... já ao ser importado. Com o Markinho
+    importado antes, a variável ORT_DISABLE_TELEMETRY desliga as duas coisas."""
+    import importlib.util
+    import os
+    import subprocess
+    import sys
+
+    import markinho  # noqa: F401
+
+    assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"
+    if importlib.util.find_spec("onnxruntime") is None:
+        pytest.skip("ONNX Runtime não instalado")
+    env = {k: v for k, v in os.environ.items() if k != "ORT_DISABLE_TELEMETRY"}
+    env.update(HOME=str(tmp_path), XDG_CACHE_HOME=str(tmp_path / ".cache"), ORT_DISABLE_TELEMETRY="0")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(markinho.__file__)))
+    subprocess.run([sys.executable, "-c", "import markinho, onnxruntime"], env=env, cwd=root, check=True,
+                   timeout=120)
+    assert not any(p.name == ".onnxruntime" for p in tmp_path.rglob("*")), "o ONNX Runtime gravou o identificador"
