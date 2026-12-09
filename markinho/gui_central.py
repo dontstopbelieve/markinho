@@ -58,34 +58,43 @@ class NavRail(QFrame):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 12, 0, 10)
         lay.setSpacing(1)
-        name = QLabel("MARKINHO")
-        name.setObjectName("railName")
-        name.setAccessibleName("Markinho")
-        name.setContentsMargins(14, 0, 8, 0)
-        sub = _cap(tr("Conversor Markdown"))
-        sub.setContentsMargins(14, 0, 8, 10)
-        lay.addWidget(name)
-        lay.addWidget(sub)
+        # sem o nome do programa aqui: ele já está no cabeçalho (revisão de 09/12/2026, “não repetir o logo”)
         self.buttons: dict[str, QPushButton] = {}
         mw_ = mw
-        items = [
+        acts = [
             ("add", tr("Adicionar"), mw_.act_add, None),
             ("paste", tr("Colar"), mw_.act_paste, None),
             ("convert", tr("Converter"), mw_.act_convert, None),
-            ("queue", tr("Fila"), None, tr("Mostra ou esconde a lista de arquivos")),
+            ("save", tr("Salvar"), mw_.act_save, None),
+            ("export", tr("Exportar"), mw_.act_export, None),
             ("ai", tr("Para IA"), mw_.act_ai, None),
+        ]
+        panels = [
+            ("queue", tr("Fila"), None, tr("Mostra ou esconde a lista de arquivos")),
             ("anon", tr("Anonimizar"), None, tr("Esconde CPF, e-mails, telefones, nomes… do documento aberto ou de "
                                                 "um arquivo Markdown")),
             ("alert", tr("Alerta de IA"), None, tr("Vai para o próximo arquivo que espera sua decisão sobre uma "
                                                    "possível tentativa de manipular a IA")),
             ("mcp", tr("MCP"), None, tr("Deixar assistentes de IA (Claude Desktop, Cursor, VS Code…) converterem "
                                         "arquivos pelo Markinho")),
-            ("export", tr("Exportar"), mw_.act_export, None),
-            ("save", tr("Salvar"), mw_.act_save, None),
+        ]
+        adjust = [
             ("settings", tr("Configurações"), None, tr("Mostra ou esconde o painel de configurações (F9)")),
             ("look", tr("Aparência"), None, tr("Modelo da janela, tema claro ou escuro, fonte, tamanho e espaço "
                                                "entre as letras")),
         ]
+        # ações (fazem algo na hora) separadas do que abre painéis e dos ajustes (revisão de 09/12/2026)
+        groups = [(tr("Ações"), acts), (tr("Painéis"), panels), (tr("Ajustes"), adjust)]
+        for n, (title, items) in enumerate(groups):
+            cap = _cap(title)
+            cap.setObjectName("railGroup")
+            cap.setProperty("first", n == 0)
+            cap.setContentsMargins(14, 8 if n else 0, 8, 4)
+            lay.addWidget(cap)
+            self._add_buttons(lay, items)
+        self._wire(mw)
+
+    def _add_buttons(self, lay, items) -> None:
         for key, text, action, tip in items:
             b = QPushButton(text.upper())
             b.setAccessibleName(text)
@@ -98,8 +107,9 @@ class NavRail(QFrame):
                 b.setAccessibleDescription(tip or "")
             self.buttons[key] = b
             lay.addWidget(b)
-            if key in ("convert", "alert", "save"):
-                lay.addSpacing(8)
+
+    def _wire(self, mw) -> None:
+        lay = self.layout()
         bt = self.buttons
         bt["convert"].setProperty("primary", True)
         bt["queue"].setCheckable(True)
@@ -111,13 +121,7 @@ class NavRail(QFrame):
         bt["alert"].clicked.connect(self._next_alert)
         bt["mcp"].clicked.connect(mw.open_mcp)
         bt["look"].clicked.connect(mw.open_appearance)
-        lay.addStretch(1)
-        foot = QLabel("●  " + tr("Funciona sem internet").upper())
-        foot.setObjectName("railFoot")
-        foot.setAccessibleName(tr("Funciona sem internet"))
-        foot.setWordWrap(True)
-        foot.setContentsMargins(14, 0, 8, 0)
-        lay.addWidget(foot)
+        lay.addStretch(1)                # “Funciona sem internet” fica só no cabeçalho (uma vez)
         self.setMinimumWidth(176)
         self.setMaximumWidth(230)
 
@@ -201,12 +205,10 @@ class _Fields(QFrame):
 class TopStrip(_Fields):
     def __init__(self):
         super().__init__("topStrip", [("doc", tr("Documento")), ("queue", tr("Fila")),
-                                      ("speed", tr("Velocidade")), ("engine", tr("Motor")), ("mcp", tr("MCP")),
-                                      ("net", tr("Sem internet"))])
+                                      ("speed", tr("Velocidade")), ("engine", tr("Motor")), ("mcp", tr("MCP"))])
         self.grid.setColumnStretch(0, 1)
         self.labels["doc"].setMinimumWidth(80)
         self.labels["doc"].setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.set("net", tr("OK"), "ok")
 
 
 class ResultCard(_Fields):

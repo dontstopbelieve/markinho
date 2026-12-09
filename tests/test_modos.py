@@ -152,3 +152,19 @@ def test_area_ocupa_so_a_pagina_a_mostra():
     assert stack.minimumSizeHint().width() < 2000           # a página grande escondida não conta
     stack.setCurrentIndex(1)
     assert big.sizePolicy().horizontalPolicy() != small.sizePolicy().horizontalPolicy()
+
+
+def test_completo_sem_repeticoes_e_menu_agrupado(win):
+    """Revisão de 09/12/2026: nome e “sem internet” só no cabeçalho; menu lateral em Ações / Painéis / Ajustes."""
+    from PySide6.QtWidgets import QLabel
+
+    from markinho.gui_central import NavRail, TopStrip
+
+    app, w = win
+    w.set_mode("complete")
+    app.processEvents()
+    rail = w.findChild(NavRail)
+    groups = [lb.text() for lb in rail.findChildren(QLabel) if lb.objectName() == "railGroup"]
+    assert groups == ["AÇÕES", "PAINÉIS", "AJUSTES"]
+    assert not any("MARKINHO" in lb.text() or "INTERNET" in lb.text() for lb in rail.findChildren(QLabel))
+    assert "net" not in w.findChild(TopStrip).labels

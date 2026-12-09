@@ -1414,7 +1414,6 @@
 "Tamanho das letras: {0}%": "Letter size: {0}%",
 "Menu principal": "Main menu",
 "Alerta de IA": "AI alert",
-"OK": "OK",
 "Lote": "Batch",
 "na fila": "queued",
 "Informações": "Information",
@@ -1445,7 +1444,6 @@
 "&Espaço entre as letras:": "&Space between letters:",
 "Documento": "Document",
 "Velocidade": "Speed",
-"Sem internet": "Offline",
 "Tempo": "Time",
 "Cobertura": "Coverage",
 "Resultado: {0}": "Result: {0}",
@@ -1475,5 +1473,8 @@
 "1 documento pronto": "1 document ready",
 "{0} documentos prontos": "{0} documents ready",
 "1 página em {0} s ({1} páginas/s)": "1 page in {0} s ({1} pages/s)",
-"{0} páginas em {1} s ({2} páginas/s)": "{0} pages in {1} s ({2} pages/s)"
+"{0} páginas em {1} s ({2} páginas/s)": "{0} pages in {1} s ({2} pages/s)",
+"Ações": "Actions",
+"Painéis": "Panels",
+"Ajustes": "Settings"
 }

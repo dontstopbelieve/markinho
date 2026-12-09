@@ -120,7 +120,6 @@ QPushButton[primary="true"], QPushButton#segLeft:checked, QPushButton#segRight:c
 QPushButton#bigAction[primary="true"] {{ color: {c['on_blue']}; }}
 QTabBar::tab {{ font-family: "{mono}"; }}
 *[mono="true"] {{ font-family: "{mono}"; }}
-#railName {{ color: {c['blue']}; font-family: "{mono}"; font-weight: 700; font-size: {px(15)}px; }}
 #rail {{ background: {c['card']}; border-right: 1px solid {c['line']}; }}
 #rail QPushButton {{ text-align: left; border: none; border-left: 2px solid transparent; border-radius: 0;
     padding: 7px 12px; background: transparent; color: {c['text']}; font-family: "{mono}"; }}
@@ -129,9 +128,10 @@ QTabBar::tab {{ font-family: "{mono}"; }}
 #rail QPushButton:checked {{ color: {c['blue']}; border-left: 2px solid {c['blue']}; background: {c['sel']}; }}
 #rail QPushButton[primary="true"] {{ color: {c['blue']}; font-weight: 700; }}
 #rail QPushButton:disabled {{ color: {c['muted']}; }}
-#railFoot {{ color: {c['ok']}; font-family: "{mono}"; font-size: {px(12)}px; }}
 #topStrip, #lotStrip {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 3px; }}
 #topStrip QLabel, #lotStrip QLabel {{ font-family: "{mono}"; }}
+#railGroup {{ font-weight: 700; color: {c['text']}; margin-top: 6px; border-top: 1px solid {c['line']}; }}
+#railGroup[first="true"] {{ margin-top: 0; border-top: none; }}
 QLabel[cap="true"] {{ color: {c['muted']}; font-family: "{mono}"; font-size: {px(12)}px; }}
 QLabel[val="true"] {{ color: {c['text']}; font-family: "{mono}"; font-weight: 700; }}
 QLabel[val="ok"] {{ color: {c['ok']}; font-family: "{mono}"; font-weight: 700; }}

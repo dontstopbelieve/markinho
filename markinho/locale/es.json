@@ -1414,7 +1414,6 @@
 "Tamanho das letras: {0}%": "Tamaño de las letras: {0}%",
 "Menu principal": "Menú principal",
 "Alerta de IA": "Alerta de IA",
-"OK": "OK",
 "Lote": "Lote",
 "na fila": "en la cola",
 "Informações": "Información",
@@ -1445,7 +1444,6 @@
 "&Espaço entre as letras:": "&Espacio entre letras:",
 "Documento": "Documento",
 "Velocidade": "Velocidad",
-"Sem internet": "Sin internet",
 "Tempo": "Tiempo",
 "Cobertura": "Cobertura",
 "Resultado: {0}": "Resultado: {0}",
@@ -1475,5 +1473,8 @@
 "1 documento pronto": "1 documento listo",
 "{0} documentos prontos": "{0} documentos listos",
 "1 página em {0} s ({1} páginas/s)": "1 página en {0} s ({1} páginas/s)",
-"{0} páginas em {1} s ({2} páginas/s)": "{0} páginas en {1} s ({2} páginas/s)"
+"{0} páginas em {1} s ({2} páginas/s)": "{0} páginas en {1} s ({2} páginas/s)",
+"Ações": "Acciones",
+"Painéis": "Paneles",
+"Ajustes": "Ajustes"
 }
