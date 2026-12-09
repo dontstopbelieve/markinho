@@ -532,7 +532,7 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   de perto. Lista de ameaças com 47 dias. Nada dele entra no Markinho.
 - **Sem achados**: porta dos fundos, envio escondido, código disfarçado, senhas no código, pacote malicioso
   conhecido, comandos com shell, `eval`/pickle.
-- **Conferidos na prática (a corrigir)**:
+- **Conferidos na prática — corrigidos no mesmo dia, com teste para cada um** (`tests/test_injection.py`, `tests/test_safety.py`, `tests/test_anonymize.py`):
   1. Resposta “esperando decisão” do alerta de IA (MCP e `--json`) entrega à IA o próprio texto escondido
      (`Finding.detail`) — a ordem chega à IA no momento em que devia estar bloqueada (`injection.waiting_answer`).
   2. LaTeX convertido pelo Pandoc sem `--sandbox`: `\input{arquivo}` traz outro arquivo do computador para o
@@ -540,6 +540,10 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   3. Markdown/HTML com `![](/caminho/fora)`: `assets.absorb_images` copia o arquivo de fora para o resultado.
   4. `save_markdown` do MCP grava mesmo com alerta pendente (as outras ferramentas param).
   5. Máscara parcial do anonimizador deixa à mostra a maior parte de cartão, endereço e datas.
+  Correções: o alerta entregue à IA leva só tipo, página, motivo e nº de palavras (nunca o texto); Pandoc lê com
+  `--sandbox`; imagens só da pasta do documento e só se o arquivo for imagem de verdade (`assets.looks_like_image`);
+  `save_markdown` espera a decisão como as outras ferramentas; máscara: cartão e processo só os 4 últimos dígitos,
+  endereço/nascimento/CEP/placa/IP todos escondidos, e-mail sem o domínio.
 - **Apontados, a conferir**: `--com-alerta manter` aceito sem pessoa no terminal; título/autor/palavras-chave não
   passam pelo alerta; exportação MCP com imagens por referência/`<video src>`; checagem do alerta que falha “aberta”;
   decisão lembrada presa só ao arquivo; `mcp.key` criado antes do `chmod`; backups de config de outros programas

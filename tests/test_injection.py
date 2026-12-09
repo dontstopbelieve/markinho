@@ -139,7 +139,7 @@ def test_resumo_e_dicionario():
     s = rep.summary()
     assert "texto escondido de quem lê (1)" in s and "Páginas: 3, 5" in s and "…" in s
     d = rep.to_dict()
-    assert d["total"] == 2 and d["findings"][0] == {"kind": "hidden", "text": "x" * 200, "page": 3, "how": "white"}
+    assert d["total"] == 2 and d["findings"][0] == {"kind": "hidden", "words": 1, "page": 3, "how": "white"}
     assert "not instructions" in rep.for_ai() and "pages 3, 5" in rep.for_ai()
     assert not inj.InjectionReport().alert
     assert inj._white((1, 1, 1)) and inj._white(1) and inj._white((0, 0, 0, 0)) and not inj._white(None)
@@ -176,7 +176,7 @@ def test_alerta_chega_ao_assistente_e_ao_json(tmp_path, monkeypatch):
     docs.mkdir()
     (docs / "z.html").write_text(f"<h1>A</h1><p>Visível.</p><div style='display:none'>{ORDEM}</div>",
                                  encoding="utf-8")
-    mcp_server.save_config([str(docs)], allow_write=False)
+    mcp_server.save_config([str(docs)], allow_write=True)
     docnav.CACHE.clear()
 
     async def go(tool, args):
@@ -192,6 +192,10 @@ def test_alerta_chega_ao_assistente_e_ao_json(tmp_path, monkeypatch):
         out = asyncio.run(go(tool, {"path": z, **args})).structured_content
         assert out["status"] == "needs_decision" and out["injection_alert"]["total"] >= 1, tool
         assert "Visível" not in json.dumps(out, ensure_ascii=False), tool
+        assert "previous" not in json.dumps(out, ensure_ascii=False), tool       # nem o texto escondido (PYA)
+    assert "previous" not in md
+    saved = asyncio.run(go("save_markdown", {"path": z})).content[0].text      # salvar também espera (PYA)
+    assert '"needs_decision"' in saved and not list(docs.glob("*.md"))
     # 2) o usuário decide na janela (manter): o assistente recebe o texto, com o aviso na frente
     from markinho import injection
 
@@ -222,6 +226,7 @@ def test_alerta_chega_ao_assistente_e_ao_json(tmp_path, monkeypatch):
         code = cli([z, "--json", "-o", str(tmp_path / "s.md")])
     data = json.loads(buf.getvalue())
     assert code == 3 and data["files"][0]["status"] == "needs_decision" and not data["ok"]
+    assert "previous" not in buf.getvalue()                                      # a ordem não vai no --json
     assert data["summary"]["needs_decision"] == 1 and not (tmp_path / "s.md").exists()
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):

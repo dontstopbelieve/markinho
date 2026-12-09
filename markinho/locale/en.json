@@ -575,7 +575,6 @@
 "Motores de conversão": "Conversion engines",
 "Motores de conversão…": "Conversion engines…",
 "Mudanças no motor valem para os próximos arquivos; use “Reconverter” para aplicá-las aos que já estão na lista. Correções, perfil, metadados e o modo das imagens são aplicados na hora.": "Engine changes apply to the next files; use “Reconvert” to apply them to the files already in the list. Fixes, profile, metadata and image mode are applied immediately.",
-"Máscara parcial: ***.456.789-**, j***@exemplo.com, J. S.": "Partial mask: ***.456.789-**, j***@example.com, J. S.",
 "Máxima qualidade": "Maximum quality",
 "Máximo": "Maximum",
 "NOVO": "NEW",
@@ -1502,5 +1501,6 @@
 "{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.": "{0} files not written: waiting for your decision on the AI-manipulation alert.",
 "converte 1 arquivo por vez.": "converts 1 file at a time.",
 "converte {0} arquivos ao mesmo tempo.": "converts {0} files at the same time.",
-"Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Uses up to {0} of {1} cores to read scanned pages and {2}"
+"Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Uses up to {0} of {1} cores to read scanned pages and {2}",
+"Máscara parcial: ***.456.789-**, j***@e***.com, J. S.": "Partial mask: ***.456.789-**, j***@e***.com, J. S."
 }

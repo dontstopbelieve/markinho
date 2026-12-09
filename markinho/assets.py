@@ -81,6 +81,17 @@ def _alt(text: str) -> str:
 # --------------------------------------------------------------------------- #
 # Normalização das imagens produzidas por qualquer motor
 # --------------------------------------------------------------------------- #
+_IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8", b"BM", b"II*\x00", b"MM\x00*", b"RIFF", b"\x00\x00\x01\x00")
+
+
+def looks_like_image(data: bytes) -> bool:
+    """Começo de arquivo de imagem (PNG, JPEG, GIF, BMP, TIFF, WebP, ICO) ou SVG."""
+    if data.startswith(_IMAGE_MAGIC):
+        return not data.startswith(b"RIFF") or data[8:12] == b"WEBP"
+    head = data[:512].lstrip().lower()
+    return head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head)
+
+
 def absorb_images(md: str, sink: AssetSink, base_dirs: Sequence[Path] = ()) -> str:
     """Transforma imagens embutidas (data URI) e arquivos locais em ativos do `sink`.
 
@@ -101,14 +112,28 @@ def absorb_images(md: str, sink: AssetSink, base_dirs: Sequence[Path] = ()) -> s
             return sink.add(data, ext, alt) or m.group(0)
         if re.match(r"^[a-z]+://", src, re.I):
             return m.group(0)
-        for base in [Path("."), *base_dirs]:
-            p = Path(src) if Path(src).is_absolute() else Path(base) / src
+        for base in roots:
+            p = Path(src) if Path(src).is_absolute() else base / src
             try:
-                if p.is_file() and p.stat().st_size < 50_000_000:
-                    return sink.add(p.read_bytes(), p.suffix or ".png", alt) or m.group(0)
-            except OSError:
+                real = p.resolve()
+                # só imagens da pasta do documento (ou da pasta temporária do motor): um link no texto não traz
+                # outro arquivo do computador para o resultado (auditoria PYA, 09/12/2026)
+                if not any(real.is_relative_to(r) for r in roots):
+                    continue
+                if real.is_file() and real.stat().st_size < 50_000_000:
+                    data = real.read_bytes()
+                    if looks_like_image(data):
+                        return sink.add(data, real.suffix or ".png", alt) or m.group(0)
+            except (OSError, ValueError):
                 continue
         return m.group(0)
+
+    roots = []
+    for b in base_dirs:
+        try:
+            roots.append(Path(b).resolve())
+        except (OSError, ValueError):
+            continue
 
     return _IMG_RE.sub(repl, md)
 

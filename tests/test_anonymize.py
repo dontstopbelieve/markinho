@@ -42,7 +42,7 @@ def test_modes_and_word_list():
         mode="marcador", words="acme ltda\nsao paulo = [CIDADE]"))
     assert out == "Contrato com a [NOME] em [CIDADE]."
     assert mask("cpf", "529.982.247-25") == "***.982.247-**"
-    assert mask("email", "joao@x.com") == "j***@x.com"
+    assert mask("email", "joao@x.com") == "j***@x***.com"
     assert mask("nomes", "João da Silva") == "J. S."
 
 
@@ -182,3 +182,14 @@ def test_cli_word_list_with_bom(tmp_path, monkeypatch, capsys):
     lista.write_bytes("﻿Relatório\n".encode("utf-8"))
     assert cli([str(src), "-o", str(tmp_path / "a.md"), "--anonimizar-lista", str(lista)]) == 0
     assert "relatório" not in (tmp_path / "a.md").read_text(encoding="utf-8").lower()
+
+
+def test_mascara_parcial_nao_deixa_o_dado_reconhecivel():
+    """Auditoria PYA: a máscara mostrava 11 dígitos do cartão e quase todo o endereço."""
+    assert mask("cartao", "4111 1111 1111 1234") == "**** **** **** 1234"
+    assert mask("endereco", "Avenida Paulista, 1000, apto 12") == "Avenida ***"
+    assert mask("nascimento", "12/03/1985") == "**/**/****"
+    assert mask("cep", "01310-100") == "*****-***"
+    assert mask("processo", "0001234-55.2023.8.26.0100").endswith("0100")
+    assert mask("processo", "0001234-55.2023.8.26.0100").count("*") == 16
+    assert mask("email", "maria.souza@empresa.com.br") == "m***@e***.br"

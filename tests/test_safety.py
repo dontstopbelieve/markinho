@@ -157,3 +157,41 @@ def test_texto_escondido_no_word_strict_e_achado(tmp_path):
     d.save(tmp_path / "c.docx")
     f = _to_strict(tmp_path / "c.docx", tmp_path / "e.docx")
     assert [how for _, _, how in inj.hidden_docx(f)] == ["vanish"]
+
+
+def test_latex_nao_le_outros_arquivos_do_computador(tmp_path):
+    """Auditoria PYA: \\input{...} num .tex trazia outro arquivo para o resultado (o Pandoc agora roda com --sandbox)."""
+    from markinho.engines import ENGINES
+
+    if not ENGINES["pandoc"].available()[0]:
+        pytest.skip("Pandoc não instalado")
+    segredo = tmp_path / "fora" / "segredo.txt"
+    segredo.parent.mkdir()
+    segredo.write_text("SEGREDO-DE-TESTE-123", encoding="utf-8")
+    tex = tmp_path / "doc" / "a.tex"
+    tex.parent.mkdir()
+    tex.write_text("\\documentclass{article}\\begin{document}\nOla\n\\input{%s}\n\\end{document}\n"
+                   % segredo.as_posix(), encoding="utf-8")
+    r = convert(tex, "auto")
+    assert "Ola" in r.markdown and "SEGREDO" not in r.markdown
+
+
+def test_imagem_de_fora_da_pasta_nao_entra_no_resultado(tmp_path):
+    """Auditoria PYA: ![](/caminho/qualquer) num .md copiava um arquivo de fora da pasta do documento."""
+    from PIL import Image
+
+    from markinho.postprocess import OutputOptions
+
+    fora = tmp_path / "fora"
+    doc = tmp_path / "doc"
+    fora.mkdir()
+    (doc / "img").mkdir(parents=True)
+    Image.new("RGB", (4, 4), "red").save(fora / "foto.png")
+    Image.new("RGB", (4, 4), "blue").save(doc / "img" / "minha.png")
+    (doc / "img" / "nao_e_imagem.png").write_text("senha=123", encoding="utf-8")
+    md = doc / "a.md"
+    md.write_text(f"# A\n\n![x]({(fora / 'foto.png').as_posix()})\n\n![y](../fora/foto.png)\n\n"
+                  "![z](img/minha.png)\n\n![w](img/nao_e_imagem.png)\n", encoding="utf-8")
+    r = convert(md, "auto", output=OutputOptions(images="folder"))
+    assert len(r.assets) == 1                                   # só a imagem da própria pasta
+    assert all(b"senha" not in v for v in r.assets.values())

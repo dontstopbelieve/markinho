@@ -278,7 +278,8 @@ class PandocEngine(Engine):
     def convert(self, path: Path, opts: dict[str, Any]) -> str:
         reader = PANDOC_READERS[path.suffix.lower()]
         flavor = opts.get("flavor", "gfm")
-        args = [str(path), "-f", reader, "-t", flavor, f"--wrap={opts.get('wrap', 'none')}"]
+        # --sandbox: o documento não lê outros arquivos do computador (\\input do LaTeX, include do RST/Org…)
+        args = [str(path), "-f", reader, "-t", flavor, f"--wrap={opts.get('wrap', 'none')}", "--sandbox"]
         if opts.get("toc"):
             args += ["--toc", "-s"]
         if opts.get("_extract_images") and opts.get("_tmpdir"):

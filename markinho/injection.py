@@ -260,7 +260,9 @@ class Finding:
     how: str = ""                     # como estava escondido (ex.: "white", "tiny", "vanish", "display:none")
 
     def to_dict(self) -> dict[str, Any]:
-        d: dict[str, Any] = {"kind": self.kind, "text": self.detail}
+        """Para o assistente de IA e o --json: o tipo, a página e o motivo, nunca o texto suspeito (é justamente a
+        ordem que se quer bloquear; o trecho aparece só na janela ou no terminal da pessoa)."""
+        d: dict[str, Any] = {"kind": self.kind, "words": len(self.detail.split())}
         if self.page:
             d["page"] = self.page
         if self.how:

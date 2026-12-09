@@ -575,7 +575,6 @@
 "Motores de conversão": "Motores de conversión",
 "Motores de conversão…": "Motores de conversión…",
 "Mudanças no motor valem para os próximos arquivos; use “Reconverter” para aplicá-las aos que já estão na lista. Correções, perfil, metadados e o modo das imagens são aplicados na hora.": "Los cambios en el motor valen para los próximos archivos; use “Reconvertir” para aplicarlos a los que ya están en la lista. Las correcciones, el perfil, los metadatos y el modo de las imágenes se aplican al instante.",
-"Máscara parcial: ***.456.789-**, j***@exemplo.com, J. S.": "Máscara parcial: ***.456.789-**, j***@ejemplo.com, J. P.",
 "Máxima qualidade": "Máxima calidad",
 "Máximo": "Máximo",
 "NOVO": "NUEVO",
@@ -1502,5 +1501,6 @@
 "{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.": "{0} archivos no guardados: esperando tu decisión sobre la alerta de manipulación de la IA.",
 "converte 1 arquivo por vez.": "convierte 1 archivo a la vez.",
 "converte {0} arquivos ao mesmo tempo.": "convierte {0} archivos al mismo tiempo.",
-"Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y {2}"
+"Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y {2}",
+"Máscara parcial: ***.456.789-**, j***@e***.com, J. S.": "Máscara parcial: ***.456.789-**, j***@e***.com, J. P."
 }

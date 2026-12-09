@@ -529,6 +529,10 @@ def build_server():
         with _quiet():
             r = convert(src, engine, None, FixOptions(), OutputOptions(images="folder", frontmatter=frontmatter,
                                                                        anon=anon_options()))
+        from .injection import needs_decision, waiting_answer
+
+        if needs_decision(r):           # com alerta, nada é gravado até a pessoa decidir na janela (auditoria PYA)
+            return json.dumps(waiting_answer(r.injection), ensure_ascii=False, indent=1)
         ctx = NameContext.from_result(src, title=r.metadata.get("title") or r.title, engine=r.engine)
         target = check_path(str(folder / (render(ctx, 0, NamingOptions(name_template, safe=safe_names)) + ".md")),
                             write=True, must_exist=False)

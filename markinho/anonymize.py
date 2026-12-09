@@ -83,7 +83,7 @@ DEFAULT_KINDS = [k for k, _, _, on in KINDS if on]
 MODES = [
     ("marcador", tr("Marcador: [CPF], [E-MAIL], [PESSOA]")),
     ("pseudonimo", tr("Pseudônimo numerado: [PESSOA 1], [CPF 2] (o mesmo dado recebe sempre o mesmo número)")),
-    ("mascara", tr("Máscara parcial: ***.456.789-**, j***@exemplo.com, J. S.")),
+    ("mascara", tr("Máscara parcial: ***.456.789-**, j***@e***.com, J. S.")),
 ]
 
 
@@ -373,16 +373,31 @@ class _Replacer:
         return f"[{shown}]"
 
 
+# máscara parcial (auditoria PYA, 09/12/2026): o que já identifica sozinho fica todo escondido
+_MASK_ALL = ("endereco", "nascimento", "cep", "placa", "ip")
+_MASK_LAST4 = ("cartao", "processo")
+
+
 def mask(kind: str, value: str) -> str:
-    """Máscara parcial: mostra só parte do dado."""
+    """Máscara parcial: mostra só parte do dado (nunca o bastante para reconhecer a pessoa sozinho)."""
     if kind == "email":
         user, _, dom = value.partition("@")
+        host, dot, tld = dom.rpartition(".")
+        dom = (host[:1] + "***" + dot + tld) if host else "***"
         return (user[:1] + "***@" + dom) if user else "***@" + dom
     if kind in ("nomes", "assinatura", "lista"):
         parts = [p for p in re.split(r"\s+", value) if p and p.lower() not in _STOP]
         return " ".join(p[0].upper() + "." for p in parts) or "***"
+    if kind == "endereco":
+        first = value.split(maxsplit=1)[0] if value.split() else ""
+        return (first + " ***") if first.rstrip(".").isalpha() else "***"
     out, digits = [], [i for i, ch in enumerate(value) if ch.isalnum()]
-    keep = set(digits[3:-2]) if len(digits) > 6 else set()
+    if kind in _MASK_ALL:
+        keep: set[int] = set()
+    elif kind in _MASK_LAST4:
+        keep = set(digits[-4:]) if len(digits) > 8 else set()
+    else:
+        keep = set(digits[3:-2]) if len(digits) > 6 else set()
     for i, ch in enumerate(value):
         out.append(ch if (not ch.isalnum() or i in keep) else "*")
     return "".join(out)
