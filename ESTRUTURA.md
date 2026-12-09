@@ -104,6 +104,8 @@ markinho/
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
   sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
   __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
+  errors.py        erros mapeados: código fixo (pdf_com_senha, arquivo_danificado, formato_nao_suportado…) + mensagem
+                   + “o que fazer”; ConversionError.code / CodedError; janela, --json (error_code, hint), MCP ([código])
   cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2/3 (3 = esperando decisão do alerta)
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
                    windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
