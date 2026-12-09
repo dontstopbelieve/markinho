@@ -230,6 +230,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   montado e para a montagem se algum não tiver motivo em `rede_permitida.txt`; saíram plugins TLS e de informação de
   rede do Qt e a `vcamp140.dll`.
 - **Modelo de tabelas**: duas conferências a mais (colunas grudadas numa célula; menos colunas que o leitor próprio).
+- **COMPLETA nos 200 PDFs do opendataloader-bench** (4 lotes de 50; avaliador deles, fora do repositório):
+  **0,9185** (texto 0,935; tabelas 0,922; títulos 0,864) contra **0,9066 do opendataloader-hybrid**, o 1º do ranking
+  publicado (docling puro 0,882). Sem as mudanças de 09/12 (texto dos gráficos, sumário em linhas): 0,9055.
+  Por documento: 27 melhoraram, 3 pioraram (o maior, −0,013), 170 iguais; contra o hybrid, ganhamos em 94 e perdemos
+  em 86. Medido por nós com o avaliador público deles; não é uma entrada no ranking oficial.
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
