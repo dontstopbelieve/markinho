@@ -104,6 +104,8 @@ markinho/
   i18n.py          idiomas: tr(), num() (1.000 / 1,000); locale/en.json e es.json; idioma: MARKINHO_LANG > ui/lang > sistema
   sanitize.py      limpeza antes de exportar: sem downloads, sem scripts, imagens só das pastas do MCP
   __main__.py      `markinho` sem argumentos abre a interface; com arquivos roda no terminal
+  callouts.py      quadros de nota/aviso → > [!NOTE] (GitHub/Obsidian): estilo do Word, caixa de texto/moldura/
+                   parágrafo sombreado com rótulo (“Nota:”, “Atenção:”), caixas de aviso de HTML (admonition, alert…)
   errors.py        erros mapeados: código fixo (pdf_com_senha, arquivo_danificado, formato_nao_suportado…) + mensagem
                    + “o que fazer”; ConversionError.code / CodedError; janela, --json (error_code, hint), MCP ([código])
   cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2/3 (3 = esperando decisão do alerta)

@@ -199,6 +199,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - LiteDoc 3.5.0 (MIT; PDF → Markdown no navegador, motor rodado num Chromium invisível, sem OCR e sem IA, como vem):
   geral 0,658 (texto 0,804, tabelas 0,305, títulos 0,384), 392 s para os 200 PDFs, 3 travaram (> 2 min); sem as
   marcas “## Page N” 0,662. Só medição.
+- **Callouts** (`callouts.py`): quadros de nota, dica e aviso do Word (estilo “Nota/Aviso/Dica…”, caixa de texto,
+  moldura ou parágrafo destacado que começa por “Nota:”, “Atenção:”…) e caixas de aviso de páginas da web viram
+  `> [!NOTE]`/`[!TIP]`/`[!WARNING]`… (GitHub e Obsidian). Parágrafo comum fica como está. Dor vista num tópico
+  do r/Markdown sobre ferramentas.
 - Ideias do GetMarkdown (serviço pago; nada do código): **erros mapeados** (`errors.py`: código fixo + mensagem +
   “o que fazer”, na janela, no `--json` com `error_code`/`hint` e no MCP com `[código]`); **métricas** (palavras,
   tabelas, imagens, páginas lidas por texto/OCR/em branco tiradas); **RAG**: cada pedaço leva `source_sha256`,

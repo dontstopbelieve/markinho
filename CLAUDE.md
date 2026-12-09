@@ -52,7 +52,7 @@ Antes de mexer num arquivo, leia a linha dele em `ESTRUTURA.md` (`grep -n "nome.
 markinho/  conversão: core (convert) · engines (motores) · converters (DOCX/XLSX/PPTX/HTML/EPUB…) · pdf · pdfmath ·
              omml · anydoc_engine · ocr · perf · assets · postprocess · textfix
            saída e IA: exporter · tables · abnt · chunker · splitter · aitools · skillpack · agent_skill · ai_manual ·
-             mcp_server · mcp_clients · docnav · describe · models · cli_json · errors
+             mcp_server · mcp_clients · docnav · describe · models · cli_json · errors · callouts
            proteção: safety · sanitize · anonymize · injection · coverage · diagnostics
            interface: gui (gigante: ~5 mil linhas) · gui_tools · gui_central · gui_simple · appearance · icons · i18n ·
              quick · single · paste · watch · winshell · pagesync · outline · compare · guide_search

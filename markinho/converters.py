@@ -126,6 +126,39 @@ def convert_csv(path: Path) -> str:
 # --------------------------------------------------------------------------- #
 # HTML
 # --------------------------------------------------------------------------- #
+_CALLOUT_HINT = ("admonition", "callout", "alert", "note", "warning", "tip", "important", "caution", "danger",
+                 "info", "notice", "aviso", "nota", "dica", "atencao", "cuidado")
+
+
+def _html_callouts(body, to_md) -> dict[str, str]:
+    """Caixas de aviso de páginas da web (Sphinx/MkDocs “admonition”, Bootstrap “alert”, alertas do GitHub,
+    role="note"…) viram ``> [!TIPO]``. Troca cada caixa por uma marca que volta como callout depois."""
+    from .callouts import kind_from_name, render, split_label
+
+    out: dict[str, str] = {}
+    for el in list(body.find_all(["div", "aside", "section", "p", "blockquote"])):
+        if el.parent is None or el.find_parent(lambda t: t.get("data-mk-callout")):
+            continue
+        cls = " ".join(el.get("class") or []) + " " + (el.get("role") or "")
+        low = cls.lower()
+        if not any(h in re.split(r"[\s_\-]+", low) for h in _CALLOUT_HINT):
+            continue
+        kind = kind_from_name(low) or ("NOTE" if el.get("role") == "note" or "admonition" in low
+                                       or "callout" in low else None)
+        if kind is None:
+            continue
+        title = el.find(class_=re.compile(r"(admonition|callout|alert)[-_]?(title|heading)"))
+        if title is not None:
+            kind = kind_from_name(title.get_text(" ")) or kind
+            title.decompose()
+        text = to_md(el.decode_contents()).strip()
+        kind2, rest = split_label(text)
+        token = f"MKCALLOUT{len(out)}X"
+        out[token] = render(kind2 or kind, rest if kind2 else text)
+        el.replace_with(body.new_string(token) if hasattr(body, "new_string") else token)
+    return out
+
+
 def html_to_markdown(html: str) -> str:
     from bs4 import BeautifulSoup
     from markdownify import markdownify
@@ -134,7 +167,10 @@ def html_to_markdown(html: str) -> str:
     for tag in soup(["script", "style", "noscript", "iframe", "svg", "head"]):
         tag.decompose()
     body = soup.body or soup
+    boxes = _html_callouts(body, lambda h: markdownify(h, heading_style="ATX", bullets="-"))
     md = markdownify(str(body), heading_style="ATX", bullets="-")
+    for token, block in boxes.items():
+        md = md.replace(token, "\n\n" + block + "\n\n")
     title = soup.title.string.strip() if soup.title and soup.title.string else ""
     if title and not md.lstrip().startswith("#"):
         md = f"# {title}\n\n{md}"
@@ -295,11 +331,32 @@ def _docx_paragraph(p, part) -> str:
         return "   " * indent + f"1. {text}"
     if "list" in low or "lista" in low or numbered:
         return "  " * indent + f"- {text}"
+    from .callouts import kind_from_name, render, split_label
+
+    kind = kind_from_name(style)
+    if kind:                                        # estilo de nota/aviso do Word (“Note”, “Aviso”, “Dica”…)
+        return render(kind, split_label(text)[1] or text)
+    if _boxed(p):                                   # parágrafo sombreado ou com borda que começa por “Nota:”…
+        kind, rest = split_label(text)
+        if kind:
+            return render(kind, rest)
     if low in ("quote", "intense quote", "citação", "citação intensa"):
         return f"> {text}"
     if "code" in low or "código" in low or "html preformatted" in low:
         return f"```\n{p.text}\n```"
     return text
+
+
+def _boxed(p) -> bool:
+    """Parágrafo destacado no Word: com fundo colorido ou com borda."""
+    ppr = p._p.pPr
+    if ppr is None:
+        return False
+    if ppr.find(f"{_W}pBdr") is not None:
+        return True
+    shd = ppr.find(f"{_W}shd")
+    fill = (shd.get(f"{_W}fill") or "").lower() if shd is not None else ""
+    return fill not in ("", "auto", "ffffff", "none")
 
 
 _MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
@@ -340,6 +397,14 @@ def _textboxes(p_el):
         yield box
 
 
+def _as_callout(blocks: list[str]) -> list[str]:
+    """Caixa de texto ou moldura que começa por um rótulo de nota/aviso vira um bloco ``> [!TIPO]``."""
+    from .callouts import from_blocks
+
+    one = from_blocks(blocks)
+    return [one] if one else blocks
+
+
 def _docx_blocks(container, document, part, in_cell: bool = False) -> list[str]:
     """Percorre parágrafos, tabelas, controles de conteúdo e caixas de texto, na ordem do documento."""
     from docx.text.paragraph import Paragraph
@@ -352,13 +417,15 @@ def _docx_blocks(container, document, part, in_cell: bool = False) -> list[str]:
             if md:
                 blocks.append(md)
             for box in _textboxes(child):
-                blocks += _docx_blocks(box, document, part, in_cell)
+                inner = _docx_blocks(box, document, part, in_cell)
+                blocks += _as_callout(inner)
         elif name == "tbl":
             rows = list(_table_rows(child))
             cells = [list(_row_cells(tr)) for tr in rows]
             if len(rows) == 1 and len(cells[0]) == 1:
-                # tabela de uma célula só = moldura de layout: o conteúdo vira texto normal
-                blocks += _docx_blocks(cells[0][0], document, part, in_cell)
+                # tabela de uma célula só = moldura de layout: o conteúdo vira texto normal (ou callout,
+                # se a moldura começa por “Nota:”, “Atenção:”…)
+                blocks += _as_callout(_docx_blocks(cells[0][0], document, part, in_cell))
             else:
                 blocks.append(_docx_table(child, document, part))
         elif name == "sdt":
