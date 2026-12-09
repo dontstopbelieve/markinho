@@ -112,7 +112,8 @@ decision on a prompt-injection alert (nothing written for it).
 {cmd} docs/*.pdf -o out/ --json
 {{"schema": 1, "ok": false, "summary": {{"ok": 2, "error": 1, "skipped": 0}},
  "files": [{{"source": "a.pdf", "status": "ok", "output": "out/a.md", "engine": "native",
-            "pages": 12, "tokens_estimate": 5400, "review_pages": [7], "warnings": ["…"],
+            "pages": 12, "tokens_estimate": 5400, "words": 4060, "tables": 3, "images": 2,
+            "pages_text": 10, "pages_ocr": 2, "review_pages": [7], "warnings": ["…"],
             "coverage": {{"percent": 99.2, "words": 4100, "found": 4067, "unit": "page",
                           "missing": [{{"page": 7, "text": "…"}}], "set_aside": {{"repeated": 24}}}}}},
            {{"source": "b.pdf", "status": "error", "error": "…", "error_code": "pdf_com_senha",

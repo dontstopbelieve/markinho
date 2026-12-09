@@ -33,6 +33,7 @@ _PROGRESS: contextvars.ContextVar[Any] = contextvars.ContextVar("markinho_progre
 _PARTIAL: contextvars.ContextVar[Any] = contextvars.ContextVar("markinho_partial", default=None)
 _CANCEL: contextvars.ContextVar[Any] = contextvars.ContextVar("markinho_cancel", default=None)
 _PAGES: contextvars.ContextVar[Any] = contextvars.ContextVar("markinho_pages", default=None)
+_STATS: contextvars.ContextVar[Any] = contextvars.ContextVar("markinho_stats", default=None)
 
 CANCELLED = tr("Conversão interrompida pelo usuário.")
 # erros em que outro motor não ajudaria (senha, arquivo ausente, formato recusado, segurança);
@@ -66,6 +67,13 @@ def record_page_starts(starts: list[tuple[int, str]]) -> None:
     box = _PAGES.get()
     if box is not None:
         box[:] = starts
+
+
+def record_stats(**values: Any) -> None:
+    """Números que só o motor sabe (páginas lidas pelo texto do arquivo, por OCR, em branco tiradas…)."""
+    box = _STATS.get()
+    if box is not None:
+        box.update(values)
 
 
 def report_partial(page: int, text: str) -> None:
@@ -136,6 +144,7 @@ class ConversionResult:
     injection: Any = None         # injection.InjectionReport (possível manipulação da IA) ou None
     injection_decision: str | None = None   # "keep"/"strip" (o usuário autorizou) ou None (falta decidir)
     injection_ignored: set = field(default_factory=set)   # alertas que o usuário ignorou (injection.finding_key)
+    stats: dict[str, Any] = field(default_factory=dict)      # do motor: pages_text, pages_ocr, pages_blank_removed
 
     @property
     def title(self) -> str:
@@ -316,6 +325,8 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         token = _SINK.set(sink)
         t_notes = _NOTES.set(notes)
         t_pages = _PAGES.set(pages)
+        stats: dict[str, Any] = {}
+        t_stats = _STATS.set(stats)
         try:
             raw = eng.convert(path, opts)
         except ImportError as exc:
@@ -336,6 +347,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
             _SINK.reset(token)
             _NOTES.reset(t_notes)
             _PAGES.reset(t_pages)
+            _STATS.reset(t_stats)
         raw = html_images_to_markdown(raw)
         if sink.enabled:
             raw = absorb_images(raw, sink, [path.parent, Path(tmp)])
@@ -381,7 +393,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata=extract_metadata(path), warnings=warnings, review_pages=review,
                               page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision,
-                              injection_ignored=ignored)
+                              injection_ignored=ignored, stats=dict(stats))
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     from .pdfreader import forget

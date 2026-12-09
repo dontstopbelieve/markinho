@@ -3082,6 +3082,15 @@ class MainWindow(QMainWindow):
                 tip += plural(rep.total, tr("\n1 correção de caracteres"), tr("\n{0} correções de caracteres"))
                 if warn:
                     tip += "\n⚠ " + "\n⚠ ".join(rep.warnings())
+            from .report import metrics
+
+            m = metrics(e.result)
+            tip += "\n" + plural(m["words"], tr("1 palavra"), tr("{0} palavras"))
+            if m["tables"]:
+                tip += " · " + plural(m["tables"], tr("1 tabela"), tr("{0} tabelas"))
+            if m.get("pages_ocr"):
+                tip += "\n" + plural(m["pages_ocr"], tr("1 página lida por OCR (era imagem)"),
+                                      tr("{0} páginas lidas por OCR (eram imagens)"))
             if e.result.assets:
                 tip += plural(len(e.result.assets), tr("\n1 imagem extraída"), tr("\n{0} imagens extraídas"))
             if e.result.anon_report is not None:

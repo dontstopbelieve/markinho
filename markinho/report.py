@@ -3,6 +3,8 @@
 """Relatório do lote: o que foi convertido, avisos e erros, em planilha (CSV) ou página (HTML)."""
 from __future__ import annotations
 
+import re
+
 from .i18n import language, plural, tr
 
 import csv
@@ -56,6 +58,29 @@ def page_count(result) -> int | None:
     meta = getattr(result, "metadata", None) or {}
     n = meta.get("pages") or meta.get("slides")
     return int(n) if isinstance(n, int) and n > 0 else None
+
+
+_FRONT = re.compile(r"\A---\n.*?\n---\n", re.S)
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$", re.M)
+_WORD = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*")
+
+
+def metrics(result) -> dict:
+    """Números do resultado: palavras, tabelas, imagens e, quando o motor informa, como as páginas foram lidas."""
+    md = getattr(result, "markdown", "") or ""
+    body = _COMMENT.sub(" ", _FRONT.sub("", md, count=1))
+    body = re.sub(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+", " ", body)
+    words = len(_WORD.findall(_IMAGE.sub(" ", body)))
+    tables = len(_TABLE_RULE.findall(body)) + len(re.findall(r"<table\b", body, re.I))
+    images = len(getattr(result, "assets", None) or {}) or len(_IMAGE.findall(body))
+    out = {"words": words, "tables": tables, "images": images}
+    for k in ("pages_text", "pages_ocr", "pages_blank_removed"):
+        v = (getattr(result, "stats", None) or {}).get(k)
+        if v:
+            out[k] = v
+    return out
 
 
 def speed(pages: int | None, seconds: float) -> float | None:

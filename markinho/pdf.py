@@ -1360,8 +1360,12 @@ def _layout_pdf(path: Path) -> str:
         return f"# {_title(meta_title, path)}\n\n{NO_TEXT}"
     if not any(p.startswith("# ") for p in parts):
         parts.insert(0, f"# {_title(meta_title, path)}")
+    from .core import record_stats
+
+    record_stats(pages_ocr=ocr_pages, pages_text=len(pages) - ocr_pages, pages_blank_removed=len(blank_pages))
     if ocr_pages:
-        parts.append(f"<!-- Markinho: {ocr_pages} página(s) reconhecida(s) por OCR ({backend}) -->")
+        word = "página reconhecida" if ocr_pages == 1 else "páginas reconhecidas"
+        parts.append(f"<!-- Markinho: {ocr_pages} {word} por OCR ({backend}) -->")
     return "\n\n".join(parts)
 
 

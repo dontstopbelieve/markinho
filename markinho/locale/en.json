@@ -1558,5 +1558,11 @@
 "Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa.": "Choose another output folder, or close the file if it is open in another program.",
 "Tente outro formato ou escolha “Exportador: Nativo (sem Pandoc)” na janela de exportação.": "Try another format or choose “Exporter: Native (without Pandoc)” in the export window.",
 "Tente outro motor em Configurações › Motor. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Try another engine in Settings › Engine. If it keeps happening, send the error report (Help › Error report).",
-"Tente de novo. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Try again. If it keeps happening, send the error report (Help › Error report)."
+"Tente de novo. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro).": "Try again. If it keeps happening, send the error report (Help › Error report).",
+"1 palavra": "1 word",
+"{0} palavras": "{0} words",
+"1 tabela": "1 table",
+"{0} tabelas": "{0} tables",
+"1 página lida por OCR (era imagem)": "1 page read by OCR (it was an image)",
+"{0} páginas lidas por OCR (eram imagens)": "{0} pages read by OCR (they were images)"
 }

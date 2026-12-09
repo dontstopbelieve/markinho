@@ -40,6 +40,9 @@ class JsonReport:
             "warnings": list(res.warnings), "review_pages": sorted(set(res.review_pages)),
             "fixes": res.fix_report.total if res.fix_report is not None else 0,
         }
+        from .report import metrics
+
+        entry.update(metrics(res))       # words, tables, images; pages_text / pages_ocr / pages_blank_removed
         pages = page_count(res)
         if pages:
             entry["pages_converted"] = pages

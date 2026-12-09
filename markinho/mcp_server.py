@@ -438,7 +438,9 @@ def build_server():
         if needs_decision(r):
             return waiting_answer(r.injection)
         chunks = chunk_markdown(r.markdown, chunk_size, overlap, strategy, source=p.name)
-        out = {"document": {**r.metadata, "source": p.name, "converter": r.converter},
+        from .report import metrics
+
+        out = {"document": {**r.metadata, "source": p.name, "converter": r.converter, **metrics(r)},
                "total": len(chunks), "chunks": [c.to_dict() for c in chunks[:max(1, max_chunks)]]}
         if r.injection is not None and r.injection.alert:
             out = {"injection_alert": r.injection.to_dict(), **out}
