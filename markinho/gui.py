@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, QPointF, QRunnable, QSettings, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRunnable, QSettings, QSize, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import (QAction, QColor, QFont, QGuiApplication, QIcon, QImage, QKeySequence, QPainter,
                            QPalette, QTextDocument)
 from PySide6.QtWidgets import (
@@ -504,6 +504,29 @@ def migrate_clean_default(settings: QSettings) -> None:
     for key in CLEAN_OPTIONS:
         settings.remove(f"opt/native/{key}")
     settings.setValue("migr/arquivo_completo", True)
+
+
+class FitScrollArea(QScrollArea):
+    """Rolagem só na vertical: a largura mínima acompanha o conteúdo, qualquer que seja a fonte do sistema."""
+
+    MIN_WIDTH = 240
+
+    def setWidget(self, widget: QWidget) -> None:  # noqa: N802 (nome do Qt)
+        super().setWidget(widget)
+        widget.installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if obj is self.widget() and event.type() == QEvent.LayoutRequest:
+            self.updateGeometry()               # o conteúdo mudou (seção aberta, outro motor): recalcula
+        return super().eventFilter(obj, event)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        base = super().minimumSizeHint()
+        w = self.widget()
+        if w is None:
+            return base
+        need = w.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2 * self.frameWidth()
+        return QSize(max(self.MIN_WIDTH, need), base.height())
 
 
 class SettingsPanel(QWidget):
@@ -2660,10 +2683,9 @@ class MainWindow(QMainWindow):
         self.pool.setMaxThreadCount(self.panel.threads.value())     # segue o “Uso do computador”
         self.panel.reconvert.connect(self.reconvert)
         self.panel.reconvert_needed.connect(self._settings_changed)
-        scroll = QScrollArea()
+        scroll = FitScrollArea()                 # a coluna nunca fica mais estreita que o painel (nada cortado)
         scroll.setWidget(self.panel)
         scroll.setWidgetResizable(True)
-        scroll.setMinimumWidth(240)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)   # o painel acompanha a largura da coluna
         for combo in self.panel.findChildren(QComboBox):             # listas encolhem em vez de alargar o painel
             combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
