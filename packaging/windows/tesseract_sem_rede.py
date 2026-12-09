@@ -24,6 +24,9 @@ from pathlib import Path
 NET_DLLS = {"ws2_32.dll", "wsock32.dll", "winhttp.dll", "wininet.dll", "dnsapi.dll", "urlmon.dll", "webio.dll",
             "iphlpapi.dll", "mswsock.dll", "httpapi.dll"}
 _KEEP_DIRS = {"tessdata", "tessdata_best", "doc"}
+# o próprio Tesseract importa o Winsock só para o visualizador de depuração (ScrollView), que conversa com um programa
+# Java neste computador e só liga com opções de depuração que o Markinho nunca usa (ver rede_permitida.txt)
+ALLOWED = ("libtesseract",)
 
 
 def imports(path: Path) -> dict[str, list[str]]:
@@ -77,11 +80,16 @@ def clean(folder: Path, cc: str = "gcc") -> list[str]:
     exe = folder / "tesseract.exe"
     if not exe.is_file():
         raise SystemExit(f"tesseract.exe não encontrado em {folder}")
-    for dll, funcs in imports(exe).items():
-        if dll.startswith("libcurl"):
-            build_stub(funcs, folder / dll, cc)
-            print(f"tesseract_sem_rede: {dll} trocado por um sem rede ({len(set(funcs))} funções)")
     keep = closure(folder, exe)
+    wanted: dict[str, list[str]] = {}            # funções do libcurl usadas por QUALQUER binário que fica
+    for user in [exe] + [folder / d for d in keep]:
+        for dll, funcs in imports(user).items():
+            if dll.startswith("libcurl"):
+                wanted.setdefault(dll, []).extend(funcs)
+    for dll, funcs in wanted.items():
+        build_stub(funcs, folder / dll, cc)
+        print(f"tesseract_sem_rede: {dll} trocado por um sem rede ({len(set(funcs))} funções)")
+    keep = closure(folder, exe)                  # o nosso não carrega libssh2, libpsl…: saem
     removed = []
     for p in sorted(folder.iterdir()):
         name = p.name.lower()
@@ -93,7 +101,7 @@ def clean(folder: Path, cc: str = "gcc") -> list[str]:
             p.unlink()
             removed.append(p.name)
     bad = {dll: sorted(set(imports(folder / dll)) & NET_DLLS) for dll in keep}
-    bad = {k: v for k, v in bad.items() if v}
+    bad = {k: v for k, v in bad.items() if v and not any(k.startswith(a) for a in ALLOWED)}
     exe_net = sorted(set(imports(exe)) & NET_DLLS)
     if exe_net:
         bad["tesseract.exe"] = exe_net

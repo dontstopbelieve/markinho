@@ -42,6 +42,7 @@ libgpg-error.so* | Linux: puxada pela libgcrypt (sistema); sem uso de rede
 libkrb5*.so* | Linux: Kerberos, puxado pelo QtNetwork (autenticação HTTP); o Markinho não faz HTTP pelo Qt
 
 # --- Conversão
+libtesseract*.dll | Tesseract (Windows): o Winsock só serve ao visualizador de depuração (ScrollView), que conversa com um programa Java neste computador e só liga com opções de depuração que o Markinho nunca passa; o libcurl dele é trocado por um sem rede (tesseract_sem_rede.py)
 libavutil*.so* | FFmpeg do OpenCV (funções comuns do FFmpeg): só para vídeo; o Markinho não usa vídeo
 libavutil*.dylib | FFmpeg do OpenCV no macOS (mesmo motivo)
 libavformat*.so* | FFmpeg do OpenCV: só abre vídeo; o Markinho usa do OpenCV só a leitura de modelos e imagens
