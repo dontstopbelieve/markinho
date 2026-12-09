@@ -550,3 +550,9 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   sem as permissões originais; relatório de erro com mensagens de bibliotecas; registro de lote antigo na pasta
   do usuário; downloads de modelos (PP-OCR, tessdata, appimagetool) sem SHA-256 nem versão fixa; dependências
   sem trava de versão nos instaladores; `persist-credentials: false` nas automações do GitHub.
+
+### 09/12/2026 — Metadados nos pedaços para RAG com a anonimização ligada (`tests/test_chunker.py`)
+
+- Com “anonimizar metadados”, o frontmatter saía limpo, mas `result.metadata` (usado nos pedaços JSON/JSONL, no
+  `--json` e no MCP) ainda levava autor, assunto, palavras-chave e datas do arquivo. Agora sai limpo também; ficam só
+  páginas, a impressão digital do original (SHA-256, não identifica ninguém) e a data da conversão.

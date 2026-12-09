@@ -199,6 +199,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - LiteDoc 3.5.0 (MIT; PDF → Markdown no navegador, motor rodado num Chromium invisível, sem OCR e sem IA, como vem):
   geral 0,658 (texto 0,804, tabelas 0,305, títulos 0,384), 392 s para os 200 PDFs, 3 travaram (> 2 min); sem as
   marcas “## Page N” 0,662. Só medição.
+- Ideias do GetMarkdown (serviço pago; nada do código): **erros mapeados** (`errors.py`: código fixo + mensagem +
+  “o que fazer”, na janela, no `--json` com `error_code`/`hint` e no MCP com `[código]`); **métricas** (palavras,
+  tabelas, imagens, páginas lidas por texto/OCR/em branco tiradas); **RAG**: cada pedaço leva `source_sha256`,
+  `source_modified` e `converted_at`; teste garante que tabela grande repete o cabeçalho e não corta linhas.
+  Achado no caminho: com “anonimizar metadados”, autor e datas ainda iam nos pedaços/`--json` — corrigido.
 - Fotos **HEIC/HEIF** (iPhone) com OCR, pelo pi-heif (BSD; libheif/libde265 LGPL, bibliotecas separadas; sem o x265,
   GPL) e opção **PDF: tirar páginas em branco** (`pdf_strip_blank`, desligada por padrão; entra no `--limpar` e no
   botão de limpeza): página sem texto e quase toda branca sai; com foto ou desenho fica. Ideias vistas no BentoPDF

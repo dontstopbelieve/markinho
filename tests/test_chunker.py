@@ -92,3 +92,62 @@ def test_json_outputs(tmp_path):
     assert export(MD, out, "chunks_jsonl", {"chunk_size": 600, "source": "manual.pdf"}) == "native"
     rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
     assert rows[0]["id"] == "manual-0000" and rows[0]["source"] == "manual.pdf"
+
+
+def test_tabela_grande_nunca_perde_o_cabecalho_nem_parte_linhas():
+    """Guia de RAG: não separar o cabeçalho da tabela das linhas; cada parte repete o cabeçalho."""
+    from markinho.chunker import chunk_markdown
+
+    rows = "\n".join(f"| item {i} | valor {i * 10} | descrição longa do item número {i} |" for i in range(80))
+    md = f"# Relatório\n\nIntro.\n\n## Tabela\n\n| Item | Valor | Descrição |\n|---|---|---|\n{rows}\n\nDepois.\n"
+    parts = [c for c in chunk_markdown(md, max_chars=1200, overlap=150) if "table" in c.kinds]
+    assert len(parts) > 1
+    seen = []
+    for c in parts:
+        tbl = [ln for ln in c.text.splitlines() if ln.startswith("|")]
+        assert tbl[0] == "| Item | Valor | Descrição |" and tbl[1].startswith("|---")
+        assert all(ln.endswith("|") and ln.count("|") == 4 for ln in tbl)      # nenhuma linha cortada
+        seen += [ln for ln in tbl[2:]]
+    assert {f"| item {i} | valor {i * 10} | descrição longa do item número {i} |" for i in range(80)} <= set(seen)
+
+
+def test_pedacos_trazem_a_versao_do_original(tmp_path):
+    """Cada pedaço leva a impressão digital do original e as datas: dá para trocar os pedaços quando ele muda."""
+    import contextlib
+    import hashlib
+    import io
+    import json
+    from pathlib import Path
+
+    from markinho.__main__ import cli
+
+    src = Path(__file__).resolve().parent.parent / "exemplos" / "relatorio.docx"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+        cli([str(src), "--chunks", "jsonl"])
+    first = json.loads(buf.getvalue().splitlines()[0])
+    doc = first["document"]
+    assert doc["source_sha256"] == hashlib.sha256(src.read_bytes()).hexdigest()
+    assert doc["converted_at"][:4].isdigit() and "source_modified" in doc
+
+
+def test_anonimizar_metadados_limpa_tambem_os_pedacos(tmp_path):
+    import docx
+
+    from markinho import convert
+    from markinho.anonymize import AnonOptions
+    from markinho.postprocess import OutputOptions
+
+    d = docx.Document()
+    d.core_properties.author = "Fulana de Tal"
+    d.add_paragraph("Texto qualquer.")
+    d.save(tmp_path / "a.docx")
+    r = convert(tmp_path / "a.docx", "native", output=OutputOptions(anon=AnonOptions(metadata=True)))
+    assert "author" not in r.metadata and "source_modified" not in r.metadata and "source_sha256" in r.metadata
+    assert "Fulana" not in json_dump(r.metadata)
+
+
+def json_dump(d):
+    import json
+
+    return json.dumps(d, ensure_ascii=False, default=str)

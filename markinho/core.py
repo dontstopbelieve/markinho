@@ -391,7 +391,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
     else:
         ignored = set()
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
-                              metadata=extract_metadata(path), warnings=warnings, review_pages=review,
+                              metadata={**extract_metadata(path), **provenance(path)}, warnings=warnings, review_pages=review,
                               page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision,
                               injection_ignored=ignored, stats=dict(stats))
     finalize_result(result, fix, out)
@@ -483,9 +483,26 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
             out = dataclasses.replace(out, images="none")
         if anon.metadata:
             meta, hide = clean_metadata(meta), True
+            result.metadata = clean_metadata(result.metadata)   # pedaços para RAG e --json também sem autor/datas
     result.markdown = finalize(normalize(text), out, result.assets, meta,
                                result.source, result.converter, hide_source=hide)
     return result
+
+
+def provenance(path: Path) -> dict[str, Any]:
+    """De onde veio o texto (para RAG): impressão digital do original, data dele e da conversão. Com isso dá para
+    trocar os pedaços antigos quando o documento muda, em vez de misturar versões."""
+    import datetime as dt
+
+    from .batch import file_hash
+
+    out: dict[str, Any] = {"converted_at": dt.datetime.now().replace(microsecond=0).isoformat()}
+    try:
+        out["source_sha256"] = file_hash(path)
+        out["source_modified"] = dt.datetime.fromtimestamp(path.stat().st_mtime).replace(microsecond=0).isoformat()
+    except OSError:
+        pass
+    return out
 
 
 def normalize(md: str) -> str:

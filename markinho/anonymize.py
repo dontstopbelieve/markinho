@@ -760,8 +760,10 @@ def _strip_webp(data: bytes) -> bytes:
 
 
 def clean_metadata(meta: dict) -> dict:
-    """Só o que não identifica ninguém: número de páginas/slides/planilhas."""
-    return {k: v for k, v in (meta or {}).items() if k in ("pages", "slides", "sheets")}
+    """Só o que não identifica ninguém: número de páginas/slides/planilhas, a impressão digital do original e a data
+    da conversão (a data do arquivo sai: pode dizer quando a pessoa o criou)."""
+    return {k: v for k, v in (meta or {}).items() if k in ("pages", "slides", "sheets", "source_sha256",
+                                                             "converted_at")}
 
 
 _PRIVATE_KEYS = {"author", "autor", "authors", "creator", "subject", "keywords", "created", "modified",
