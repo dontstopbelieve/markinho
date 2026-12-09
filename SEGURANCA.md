@@ -523,3 +523,26 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   essa cópia. Teste confere texto escondido (“vanish”) num Word Strict.
 - Avisos de troca de motor não mostram mais o erro técnico na tela; o detalhe vai só para o registro, sem o nome do
   arquivo.
+
+### 09/12/2026 — Auditoria com o PYA 2.0.0 (“Protect Your Ass”, MIT; só no ambiente de desenvolvimento)
+
+- **Como rodou**: código do PYA lido antes de executar; medições (inventário, lista de ameaças, indicadores) rodadas
+  sem rede sobre uma cópia do main (862c873); atualização da lista KEV e modo online não usados; 9 revisores só
+  leitura em paralelo. Nota do roteiro dele: **89/100 (B)**, limitada a C porque só ~1/3 dos arquivos foi lido
+  de perto. Lista de ameaças com 47 dias. Nada dele entra no Markinho.
+- **Sem achados**: porta dos fundos, envio escondido, código disfarçado, senhas no código, pacote malicioso
+  conhecido, comandos com shell, `eval`/pickle.
+- **Conferidos na prática (a corrigir)**:
+  1. Resposta “esperando decisão” do alerta de IA (MCP e `--json`) entrega à IA o próprio texto escondido
+     (`Finding.detail`) — a ordem chega à IA no momento em que devia estar bloqueada (`injection.waiting_answer`).
+  2. LaTeX convertido pelo Pandoc sem `--sandbox`: `\input{arquivo}` traz outro arquivo do computador para o
+     resultado (pelo MCP, fora das pastas autorizadas). Provado com um arquivo de teste.
+  3. Markdown/HTML com `![](/caminho/fora)`: `assets.absorb_images` copia o arquivo de fora para o resultado.
+  4. `save_markdown` do MCP grava mesmo com alerta pendente (as outras ferramentas param).
+  5. Máscara parcial do anonimizador deixa à mostra a maior parte de cartão, endereço e datas.
+- **Apontados, a conferir**: `--com-alerta manter` aceito sem pessoa no terminal; título/autor/palavras-chave não
+  passam pelo alerta; exportação MCP com imagens por referência/`<video src>`; checagem do alerta que falha “aberta”;
+  decisão lembrada presa só ao arquivo; `mcp.key` criado antes do `chmod`; backups de config de outros programas
+  sem as permissões originais; relatório de erro com mensagens de bibliotecas; registro de lote antigo na pasta
+  do usuário; downloads de modelos (PP-OCR, tessdata, appimagetool) sem SHA-256 nem versão fixa; dependências
+  sem trava de versão nos instaladores; `persist-credentials: false` nas automações do GitHub.
