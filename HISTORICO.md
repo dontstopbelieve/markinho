@@ -189,6 +189,20 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 09/12/2026 — revisão da janela pelas regras de design da Apple
+
+Revisão com o apple-design-skill (dickwu, MIT; usado só como revisor aqui, nada dele entra no repositório: as páginas
+de regras são texto da Apple). Corrigido, nesta ordem:
+- **Contraste**: azul, verde e cinza ≥ 4,5:1 sobre todos os fundos, contorno da área de soltar ≥ 3:1, nos dois modelos
+  e temas (no Clássico escuro o botão de destaque passou a azul claro com texto/ícone escuro). Teste em test_aparencia.
+- **Tela pequena**: largura mínima 1.084 → 846 px (Completo) e 896 → 730 px (Simples). `gui_simple.fit_to_page`: área
+  com páginas ocupa só a página à mostra; no Simples estreito (< 1.000 px) os botões de ação viram ícones.
+- Faixa de avisos amarela só com algo a revisar (`gui.review_tone`); neutra quando é só informação.
+- Rótulos em maiúsculas de 7,5 → 9 pt; “1 documento pronto”, “1 página em…” (sem “(s)”).
+- Sem repetições no Completo: nome e “Funciona sem internet” só no cabeçalho; menu lateral em Ações / Painéis / Ajustes.
+- No Mac a barra de menus fica também no Simples (`gui.menu_bar_visible`); caixas de marcar com 22 px de altura.
+- Mantido de propósito: escolha de tema claro/escuro dentro do programa (Windows/Linux), com “Automático” como padrão.
+
 ## Feito em 06/12/2026
 
 - [x] **Aparência e acessibilidade** (juntado ao `main` em 06/12/2026, aprovado pelo dono):

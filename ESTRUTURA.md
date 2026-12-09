@@ -92,7 +92,8 @@ markinho/
                    (ui/font_scale 80–200) e espaço entre letras (ui/letter_spacing); apply() = paleta + fonte + estilo
   gui_central.py   modelo Central (padrão): NavRail (barra à esquerda), TopStrip, ResultCard, LotStrip (CentralParts) e
                    AppearanceDialog; nomes acessíveis em tudo (tests/test_aparencia.py)
-  gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro)
+  gui_simple.py    modos Simples/Completo (cabeçalho com a troca, SimpleView) e a folha de estilo comum (claro/escuro);
+                   fit_to_page (área com páginas = tamanho da página à mostra); Simples estreito: botões só com ícone
   gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
                    texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)
   guide_search.py  busca no guia sem IA (“como escondo o CPF?” → Anonimizar): raízes, sinônimos, peso por raridade
