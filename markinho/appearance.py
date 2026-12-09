@@ -35,13 +35,13 @@ SCALE_MIN, SCALE_MAX = 80, 200
 SPACING_MAX = 30
 
 # Cores do modelo Central (mesmas chaves das cores do Clássico em gui_simple.LIGHT/DARK).
-CENTRAL_DARK = {"bg": "#0a0e13", "card": "#10161d", "line": "#1d2731", "text": "#d6dee6", "muted": "#8494a3",
+CENTRAL_DARK = {"bg": "#0a0e13", "card": "#10161d", "line": "#1d2731", "text": "#d6dee6", "muted": "#909fae",
                 "blue": "#4fc3f7", "blue2": "#29a8e0", "sel": "#16303f", "ok": "#3ddc84", "hover": "#152029",
-                "warn_bg": "#2a2110", "warn_line": "#ffb020", "warn_text": "#ffe2a8", "drop": "#2b3a47",
+                "warn_bg": "#2a2110", "warn_line": "#ffb020", "warn_text": "#ffe2a8", "drop": "#52677a",
                 "on_blue": "#06121a", "panel": "#121a22"}
 CENTRAL_LIGHT = {"bg": "#f3f5f7", "card": "#ffffff", "line": "#dde3e9", "text": "#1b2530", "muted": "#566370",
-                 "blue": "#0277bd", "blue2": "#01579b", "sel": "#e1f0fa", "ok": "#1e7d47", "hover": "#eef4f8",
-                 "warn_bg": "#fff4dc", "warn_line": "#c77700", "warn_text": "#3d2a00", "drop": "#a9b8c6",
+                 "blue": "#0269a8", "blue2": "#01579b", "sel": "#e1f0fa", "ok": "#1a7040", "hover": "#eef4f8",
+                 "warn_bg": "#fff4dc", "warn_line": "#c77700", "warn_text": "#3d2a00", "drop": "#7d8b98",
                  "on_blue": "#ffffff", "panel": "#f8fafb"}
 
 
@@ -173,13 +173,16 @@ def palette(template: str, dark: bool, app):
             p.setColor(QPalette.Mid, QColor(70, 70, 70))
             p.setColor(QPalette.Link, QColor(21, 101, 192))
             return p
+        from .gui_simple import DARK
+
+        DARK_BLUE, DARK_ON_BLUE = DARK["blue"], DARK["on_blue"]
         p = QPalette()
         bg, base, text, mid = QColor(37, 37, 38), QColor(30, 30, 30), QColor(225, 225, 225), QColor(128, 128, 128)
         roles = [(QPalette.Window, bg), (QPalette.WindowText, text), (QPalette.Base, base),
                  (QPalette.AlternateBase, QColor(45, 45, 48)), (QPalette.ToolTipBase, bg),
                  (QPalette.ToolTipText, text), (QPalette.Text, text), (QPalette.Button, QColor(50, 50, 52)),
                  (QPalette.ButtonText, text), (QPalette.BrightText, QColor(255, 80, 80)),
-                 (QPalette.Highlight, QColor(42, 130, 218)), (QPalette.HighlightedText, QColor(255, 255, 255)),
+                 (QPalette.Highlight, QColor(DARK_BLUE)), (QPalette.HighlightedText, QColor(DARK_ON_BLUE)),
                  (QPalette.Link, QColor(110, 168, 255)), (QPalette.PlaceholderText, mid), (QPalette.Mid, mid)]
         disabled = QColor(110, 110, 110)
     else:

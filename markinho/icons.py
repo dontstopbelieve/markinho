@@ -77,6 +77,14 @@ def pixmap(name: str, size: int = 18, color: str | None = None):
     return _pixmap(name, size, color or text_color(), max(1.0, ratio))
 
 
+def on_accent_color() -> str:
+    """Cor do texto/ícone sobre o botão de destaque (azul) no tema em uso: branco ou quase preto."""
+    from PySide6.QtGui import QGuiApplication, QPalette
+
+    app = QGuiApplication.instance()
+    return app.palette().color(QPalette.HighlightedText).name() if app else "#ffffff"
+
+
 def muted_color() -> str:
     """Cor de texto apagado (ícones de botões desabilitados, ícone grande da área de soltar)."""
     return "#7d838c" if is_dark() else "#9aa0a8"

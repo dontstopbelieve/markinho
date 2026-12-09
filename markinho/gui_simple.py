@@ -24,11 +24,11 @@ from PySide6.QtWidgets import (
 from .i18n import num, tr
 
 LIGHT = {"bg": "#f3f4f6", "card": "#ffffff", "line": "#d0d4da", "text": "#1f2328", "muted": "#5f6670",
-         "blue": "#1565c0", "blue2": "#0d47a1", "sel": "#e8f0fe", "ok": "#2e7d32", "hover": "#eef3fb",
-         "warn_bg": "#fff3cd", "warn_line": "#e0b100", "warn_text": "#3d2e00", "drop": "#9fb3c8"}
+         "blue": "#1565c0", "blue2": "#0d47a1", "sel": "#e8f0fe", "ok": "#2a7230", "hover": "#eef3fb",
+         "warn_bg": "#fff3cd", "warn_line": "#e0b100", "warn_text": "#3d2e00", "drop": "#7a8ea3"}
 DARK = {"bg": "#1e1f22", "card": "#2a2b2f", "line": "#3d4046", "text": "#e4e6ea", "muted": "#a3a8b0",
-        "blue": "#2f80e0", "blue2": "#1d6cc9", "sel": "#26384f", "ok": "#66bb6a", "hover": "#30343b",
-        "warn_bg": "#3a3214", "warn_line": "#a8861a", "warn_text": "#f5e6b3", "drop": "#56657a"}
+        "blue": "#6aa8f4", "blue2": "#8bbcf7", "sel": "#26384f", "ok": "#66bb6a", "hover": "#30343b",
+        "warn_bg": "#3a3214", "warn_line": "#a8861a", "warn_text": "#f5e6b3", "drop": "#73859c", "on_blue": "#0b1520"}
 
 
 def stylesheet(dark: bool = False, template: str = "classico", scale: int = 100, mono: str | None = None) -> str:
@@ -59,7 +59,7 @@ QPushButton {{ background: {c['card']}; border: 1px solid {c['line']}; border-ra
 QPushButton:hover {{ border-color: {c['blue']}; }}
 QPushButton:pressed, QPushButton:checked {{ background: {c['sel']}; }}
 QPushButton:disabled {{ color: {c['muted']}; }}
-QPushButton[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white; font-weight: 600; }}
+QPushButton[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: {c['on_blue']}; font-weight: 600; }}
 QPushButton[primary="true"]:hover {{ background: {c['blue2']}; }}
 QLineEdit, QComboBox, QSpinBox {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 6px; padding: 4px 6px; }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {c['blue']}; }}
@@ -79,7 +79,7 @@ QScrollArea {{ border: none; background: transparent; }}
 QPushButton#zoomBtn {{ padding: 3px 0; }}
 QPushButton#segLeft, QPushButton#segRight {{ padding: 6px 18px; font-weight: 600; color: {c['muted']};
     background: {c['bg']}; border: 1px solid {c['line']}; border-radius: 15px; min-height: 18px; }}
-QPushButton#segLeft:checked, QPushButton#segRight:checked {{ background: {c['blue']}; color: white; border-color: {c['blue2']}; }}
+QPushButton#segLeft:checked, QPushButton#segRight:checked {{ background: {c['blue']}; color: {c['on_blue']}; border-color: {c['blue2']}; }}
 #dropZone {{ border: 2px dashed {c['drop']}; border-radius: 16px; background: {c['card']}; }}
 #dropTitle {{ font-size: {px(24)}px; font-weight: 600; }}
 #card {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 12px; }}
@@ -88,7 +88,7 @@ QPushButton#bigAction, QToolButton#bigAction {{ font-size: {px(15)}px; font-weig
     background: {c['card']}; border: 1px solid {c['line']}; }}
 QToolButton#bigAction:hover {{ border-color: {c['blue']}; }}
 QToolButton#bigAction::menu-indicator {{ subcontrol-position: right center; right: 8px; }}
-QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: white;
+QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: {c['on_blue']};
     font-weight: 600; }}
 QPushButton#bigAction[primary="true"]:hover {{ background: {c['blue2']}; }}
 QPushButton#bigAction:disabled, QToolButton#bigAction:disabled {{ background: {c['bg']}; border-color: {c['line']};
@@ -363,7 +363,7 @@ class SimpleView(QWidget):
         acts = QHBoxLayout()
         acts.setSpacing(10)
         self.save_btn = _primary(QPushButton(tr("Salvar")))
-        self.save_btn.setIcon(icons.icon("save", "#ffffff"))
+        self.save_btn.setIcon(icons.icon("save", icons.on_accent_color()))
         self.save_btn.setToolTip(tr("Salvar o documento aberto como .md (Ctrl+S)"))
         self.save_btn.clicked.connect(self.mw.save_current)
         self.copy_btn = QPushButton(tr("Copiar"))

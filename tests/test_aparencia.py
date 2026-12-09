@@ -232,3 +232,34 @@ def test_janela_aparencia(settings, app_state):
     d.scale.setValue(170)
     d.reject()                                                             # Cancelar volta ao que era
     assert seen[-1] == appearance.DEFAULT and appearance.Look.load(settings) == appearance.DEFAULT
+
+
+def _contraste(a: str, b: str) -> float:
+    def lum(h):
+        r, g, b_ = (int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4  # noqa: E731
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b_)
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+
+@pytest.mark.parametrize("template", ["central", "classico"])
+@pytest.mark.parametrize("dark", [False, True])
+def test_cores_com_contraste_suficiente(template, dark):
+    """Texto pequeno ≥ 4,5:1 sobre todos os fundos; contorno da área de soltar ≥ 3:1 (revisão de 09/12/2026)."""
+    c = appearance.colors(template, dark)
+    for fg in ("text", "muted", "blue", "ok"):
+        for bg in ("bg", "card", "sel", "panel", "hover"):
+            assert _contraste(c[fg], c[bg]) >= 4.5, (fg, bg)
+    assert _contraste(c["on_blue"], c["blue"]) >= 4.5
+    assert _contraste(c["drop"], c["card"]) >= 3
+
+
+def test_icone_do_botao_de_destaque_segue_o_tema(app_state):
+    from markinho import icons
+
+    app = QtWidgets.QApplication.instance()
+    app.setPalette(appearance.palette("classico", True, app))
+    assert icons.on_accent_color() == "#0b1520"           # azul claro no escuro: ícone quase preto
+    app.setPalette(appearance.palette("central", False, app))
+    assert icons.on_accent_color() == "#ffffff"
