@@ -72,11 +72,13 @@ def decimal(x: float, places: int = 1) -> str:
 
 
 def speed_text(pages: int | None, seconds: float) -> str:
-    """“12 página(s) em 6,1 s (2,0 páginas/s)”; vazio quando não se aplica."""
+    """“12 páginas em 6,1 s (2,0 páginas/s)”; vazio quando não se aplica."""
     v = speed(pages, seconds)
     if v is None:
         return ""
-    return tr("{0} página(s) em {1} s ({2} páginas/s)").format(pages, decimal(seconds), decimal(v))
+    if pages == 1:
+        return tr("1 página em {0} s ({1} páginas/s)").format(decimal(seconds), decimal(v))
+    return tr("{0} páginas em {1} s ({2} páginas/s)").format(pages, decimal(seconds), decimal(v))
 
 
 def batch_speed_text(results, seconds: float) -> str:

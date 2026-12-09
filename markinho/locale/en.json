@@ -1131,7 +1131,6 @@
 "{0} de {1} correções ligadas": "{0} of {1} fixes on",
 "{0} documento(s) combinados em {1}": "{0} document(s) combined into {1}",
 "{0} documento(s) foram editados. Reconverter descarta as edições. Continuar?": "{0} document(s) were edited. Reconverting discards the edits. Continue?",
-"{0} documento(s) prontos": "{0} document(s) ready",
 "{0} documentos": "{0} documents",
 "{0} exportado(s), {1} com erro:\n\n": "{0} exported, {1} with errors:\n\n",
 "{0} falhou ao converter {1}: {2}": "{0} failed to convert {1}: {2}",
@@ -1395,7 +1394,6 @@
 "Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Last folders used (open, save, export, compare, right-click…) and the output folder",
 "Páginas": "Pages",
 "Páginas por segundo": "Pages per second",
-"{0} página(s) em {1} s ({2} páginas/s)": "{0} page(s) in {1} s ({2} pages/s)",
 "Central (padrão)": "Central (default)",
 "Clássico": "Classic",
 "Atkinson Hyperlegible (letras fáceis de distinguir)": "Atkinson Hyperlegible (easy-to-tell-apart letters)",
@@ -1473,5 +1471,9 @@
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Same-width letters of the Central layout and optional font, unmodified",
 "Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea for the Central window layout: side menu, information strip at the top and labels in same-width letters (only the visual idea; none of their code)",
-"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Usage ideas: “works without internet” seal, clickable outline, text appearing while converting, reading images as table/code and comparing versions (none of their code or model)"
+"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Usage ideas: “works without internet” seal, clickable outline, text appearing while converting, reading images as table/code and comparing versions (none of their code or model)",
+"1 documento pronto": "1 document ready",
+"{0} documentos prontos": "{0} documents ready",
+"1 página em {0} s ({1} páginas/s)": "1 page in {0} s ({1} pages/s)",
+"{0} páginas em {1} s ({2} páginas/s)": "{0} pages in {1} s ({2} pages/s)"
 }

@@ -129,10 +129,10 @@ QTabBar::tab {{ font-family: "{mono}"; }}
 #rail QPushButton:checked {{ color: {c['blue']}; border-left: 2px solid {c['blue']}; background: {c['sel']}; }}
 #rail QPushButton[primary="true"] {{ color: {c['blue']}; font-weight: 700; }}
 #rail QPushButton:disabled {{ color: {c['muted']}; }}
-#railFoot {{ color: {c['ok']}; font-family: "{mono}"; font-size: {px(10)}px; }}
+#railFoot {{ color: {c['ok']}; font-family: "{mono}"; font-size: {px(12)}px; }}
 #topStrip, #lotStrip {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 3px; }}
 #topStrip QLabel, #lotStrip QLabel {{ font-family: "{mono}"; }}
-QLabel[cap="true"] {{ color: {c['muted']}; font-family: "{mono}"; font-size: {px(10)}px; }}
+QLabel[cap="true"] {{ color: {c['muted']}; font-family: "{mono}"; font-size: {px(12)}px; }}
 QLabel[val="true"] {{ color: {c['text']}; font-family: "{mono}"; font-weight: 700; }}
 QLabel[val="ok"] {{ color: {c['ok']}; font-family: "{mono}"; font-weight: 700; }}
 QLabel[val="warn"] {{ color: {c['warn_line']}; font-family: "{mono}"; font-weight: 700; }}

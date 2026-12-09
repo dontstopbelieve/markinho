@@ -3,7 +3,7 @@
 """Interface gráfica do Markinho (PySide6)."""
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import num, tr
 
 import difflib
 import html
@@ -3207,7 +3207,8 @@ class MainWindow(QMainWindow):
             fixes = sum(e.result.fix_report.total for e in self.entries.values()
                         if e.result and e.result.fix_report)
             waiting = sum(1 for e in self.entries.values() if waiting_decision(e))
-            msg = tr('{0} documento(s) prontos').format(total - errors - waiting)
+            ready = total - errors - waiting
+            msg = tr("1 documento pronto") if ready == 1 else tr("{0} documentos prontos").format(num(ready))
             if waiting:
                 msg += tr(', {0} esperando sua decisão (alerta de manipulação da IA)').format(waiting)
             if errors:
@@ -3225,7 +3226,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(msg if total else tr("Pronto"))
 
     def _speed_of_batch(self) -> str:
-        """“12 página(s) em 6,1 s (2,0 páginas/s)” do lote que acabou: páginas ÷ tempo de relógio (em paralelo
+        """“12 páginas em 6,1 s (2,0 páginas/s)” do lote que acabou: páginas ÷ tempo de relógio (em paralelo
         conta uma vez). Vazio se não houve páginas (Word, planilha…) ou se não deu para medir."""
         import time
 
@@ -4721,8 +4722,6 @@ def _visible(s: str) -> str:
 
 def num_br(n: int) -> str:
     """1023 → “1.023” em português, “1,023” em inglês (ver i18n.num)."""
-    from .i18n import num
-
     return num(n)
 
 

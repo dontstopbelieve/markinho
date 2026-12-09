@@ -1131,7 +1131,6 @@
 "{0} de {1} correções ligadas": "{0} de {1} correcciones activadas",
 "{0} documento(s) combinados em {1}": "{0} documento(s) combinados en {1}",
 "{0} documento(s) foram editados. Reconverter descarta as edições. Continuar?": "{0} documento(s) se editaron. Reconvertir descarta las ediciones. ¿Continuar?",
-"{0} documento(s) prontos": "{0} documento(s) listos",
 "{0} documentos": "{0} documentos",
 "{0} exportado(s), {1} com erro:\n\n": "{0} exportado(s), {1} con error:\n\n",
 "{0} falhou ao converter {1}: {2}": "{0} falló al convertir {1}: {2}",
@@ -1395,7 +1394,6 @@
 "Últimas pastas usadas (abrir, salvar, exportar, comparar, botão direito…) e a pasta de saída": "Últimas carpetas usadas (abrir, guardar, exportar, comparar, clic derecho…) y la carpeta de salida",
 "Páginas": "Páginas",
 "Páginas por segundo": "Páginas por segundo",
-"{0} página(s) em {1} s ({2} páginas/s)": "{0} página(s) en {1} s ({2} páginas/s)",
 "Central (padrão)": "Central (predeterminado)",
 "Clássico": "Clásico",
 "Atkinson Hyperlegible (letras fáceis de distinguir)": "Atkinson Hyperlegible (letras fáciles de distinguir)",
@@ -1473,5 +1471,9 @@
 "The JetBrains Mono Project Authors": "The JetBrains Mono Project Authors",
 "Letras de mesma largura do modelo Central e fonte opcional, sem alteração": "Letras del mismo ancho del diseño Central y fuente opcional, sin modificar",
 "Ideia do modelo Central da janela: menu lateral, faixa de informações no alto e rótulos em letras de mesma largura (só a ideia visual; nada do código deles)": "Idea del diseño Central de la ventana: menú lateral, franja de información arriba y etiquetas en letras del mismo ancho (solo la idea visual; nada de su código)",
-"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Ideas de uso: sello de “funciona sin internet”, índice clicable, texto que aparece mientras convierte, leer imagen como tabla/código y comparar versiones (nada de su código ni de su modelo)"
+"Ideias de uso: selo de “funciona sem internet”, sumário clicável, texto aparecendo enquanto converte, ler imagem como tabela/código e comparar versões (nada do código ou do modelo deles)": "Ideas de uso: sello de “funciona sin internet”, índice clicable, texto que aparece mientras convierte, leer imagen como tabla/código y comparar versiones (nada de su código ni de su modelo)",
+"1 documento pronto": "1 documento listo",
+"{0} documentos prontos": "{0} documentos listos",
+"1 página em {0} s ({1} páginas/s)": "1 página en {0} s ({1} páginas/s)",
+"{0} páginas em {1} s ({2} páginas/s)": "{0} páginas en {1} s ({2} páginas/s)"
 }

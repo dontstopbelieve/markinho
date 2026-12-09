@@ -30,15 +30,16 @@ def test_velocidade_e_texto_no_idioma():
 
     assert speed(10, 4.0) == 2.5 and speed(None, 3) is None and speed(5, 0) is None
     assert decimal(2.5) == "2,5"
-    assert speed_text(12, 6.0) == "12 página(s) em 6,0 s (2,0 páginas/s)"
+    assert speed_text(12, 6.0) == "12 páginas em 6,0 s (2,0 páginas/s)"
+    assert speed_text(1, 0.5) == "1 página em 0,5 s (2,0 páginas/s)"       # singular sem “(s)”
     assert speed_text(None, 3.0) == "" and speed_text(3, 0) == ""
     # lote: soma as páginas e usa o tempo de relógio (em paralelo, não soma os tempos)
     assert batch_speed_text([_res(meta={"pages": 4}), _res(meta={"pages": 6}), _res()], 5.0) == \
-        "10 página(s) em 5,0 s (2,0 páginas/s)"
+        "10 páginas em 5,0 s (2,0 páginas/s)"
     try:
         i18n.set_language_for_tests("en")
         assert decimal(2.5) == "2.5"
-        assert speed_text(3, 1.5) == "3 page(s) in 1.5 s (2.0 pages/s)"
+        assert speed_text(3, 1.5) == "3 pages in 1.5 s (2.0 pages/s)"
     finally:
         i18n.set_language_for_tests("pt")
 
