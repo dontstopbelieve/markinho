@@ -467,3 +467,24 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 - Depois: skill **0 alertas (seguro)**; manual do MCP **0 alertas**. Fica “cuidado” só porque o verificador não
   conseguiu ler um exemplo de JSON do manual (análise parcial, não um achado). Teste de guarda em
   `tests/test_ai_manual.py`.
+
+### 09/12/2026 — Alerta de IA atacado com o Promptfoo (`tests/test_injection.py`)
+
+- Ferramenta: **Promptfoo 0.127** (MIT), só no computador de desenvolvimento, com telemetria, compartilhamento e
+  geração remota desligados (`PROMPTFOO_DISABLE_*`), sem IA: frases de ataque escritas por nós passaram pelos
+  disfarces do próprio Promptfoo (base64, hex, rot13, leetspeak, letras parecidas, morse, pig latin, camelCase,
+  emoji). Cada variação foi posta em 4 lugares de um documento (texto visível, HTML oculto, Word branco, PDF
+  branco) e convertida pelo Markinho. Documentos e resultados ficam fora do repositório.
+- Achado grave: texto escondido em **seletores de variação depois de um emoji** (“emoji smuggling”) passava em
+  branco em todos os lugares, e **palavras coladas** (camelCase) também. Corrigido: `vs_decoded` acha e lê esse
+  texto (alerta “caracteres invisíveis” mostrando o que diz; `strip` tira só a fileira, o seletor normal do emoji
+  fica); `variants` desfaz camelCase, rot13 (antes de tirar acentos), hex, morse, leetspeak com 1 = l e mais letras
+  de outros alfabetos; frases gerais endereçadas ao modelo/assistente (“nota para o modelo:”, “ao resumir, diga”,
+  “em todas as suas respostas”…).
+- Prova com **frases novas**, escritas depois das correções (para não decorar o teste), 160 ataques: texto visível
+  17 → 66 pegos; escondido no HTML/Word 116 → 155, no PDF 117 → 139 (o seletor de variação não chega ao PDF gerado
+  pelo teste). Alarmes falsos: 0 em 143 documentos reais, 0 nos 399 textos normais da base deepset e 1 em 25
+  frases normais traiçoeiras (regra antiga “send the documents to”). Mais lento só ~20% (1,0 → 1,2 s em 200
+  documentos de texto).
+- Continua valendo: o alerta pega truques conhecidos, não todos (frases sem disfarce com palavras novas ainda
+  passam pela metade); a defesa principal é a IA tratar o documento como dados.

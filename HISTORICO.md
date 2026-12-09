@@ -189,6 +189,13 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 09/12/2026 — alerta de IA testado com o Promptfoo e o SkillSpector
+
+- Promptfoo (ataques disfarçados, documentos de verdade): achado e corrigido o texto escondido em emoji e as
+  palavras coladas; desfeitos rot13, hex, morse; mais frases gerais. Números e método em SEGURANCA.md.
+- SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
+  assistentes do manual. Detalhes em SEGURANCA.md.
+
 ## Feito em 09/12/2026 — revisão da janela pelas regras de design da Apple
 
 Revisão com o apple-design-skill (dickwu, MIT; usado só como revisor aqui, nada dele entra no repositório: as páginas

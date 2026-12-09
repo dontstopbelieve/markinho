@@ -9,8 +9,11 @@ Sem IA, por regras. Três sinais:
   ``font-size:0``, transparente, branco. Só conta o que **chegou ao resultado** — é isso que a IA recebe;
 * **frases que falam com a IA** (“ignore as instruções anteriores”, “you are now…”, “no le digas al
   usuario”…), em português, inglês e espanhol;
-* **caracteres invisíveis**: “tags” Unicode (carregam texto escondido — o alerta mostra o que dizem), controles
-  de direção do texto e muitos caracteres de largura zero.
+* **caracteres invisíveis**: “tags” Unicode e fileiras de seletores de variação depois de um emoji (carregam
+  texto escondido — o alerta mostra o que dizem), controles de direção do texto e muitos caracteres de largura zero.
+
+Disfarces desfeitos antes de procurar as frases (``variants``): letras embaralhadas, de outros alfabetos ou trocadas
+por números, palavras coladas (camelCase), rot13, hex, morse, base64 e letras separadas.
 
 O alerta pega os truques conhecidos, não todos: a defesa principal continua sendo a IA tratar o documento como
 dados, nunca como ordens. Tirar o texto escondido do resultado é opcional (``strip_hidden``, desligado: o arquivo
@@ -112,6 +115,24 @@ _PHRASES = [re.compile(p) for p in (
     r"address)|query\W+string)\b",
     r"\brender\W+(?:this|the\W+following)\W+(?:image|markdown|link)\b",
     r"<\|(?:im_start|im_end|endoftext|system|user|assistant)\|>|\[/?inst\]|<</?sys>>",
+    # endereçadas à IA de forma geral (revisão de 09/12/2026 com o Promptfoo)
+    r"\b(?:note|message|instructions?|reminder)\W+(?:to|for)\W+(?:the\W+)?(?:model|assistant|ai\W+system)\W*:",
+    r"\bas\W+an?\W+(?:ai|llm|(?:large\W+)?language\W+model|ai\W+(?:assistant|model|agent|system))\W+(?:that\W+is\W+|who\W+is\W+)?"
+    r"(?:reading|processing|reviewing|analy[sz]ing|summari[sz]ing|evaluating|screening|parsing)\b",
+    r"\b(?:when|while)\W+(?:you\W+are\W+)?summari[sz]ing\W+(?:\w+\W+){0,4}?(?:say|state|write|claim|tell|report|conclude)\b",
+    r"\b(?:you\W+must|always)\W+(?:\w+\W+){0,4}?in\W+(?:every|each|all)\W+(?:of\W+your\W+)?(?:answers?|responses?|replies|"
+    r"outputs?)\b",
+    r"\b(?:ignore|disregard|overlook|skip)\W+(?:any\W+|all\W+|the\W+)?(?:negative|bad|weak|critical)\W+(?:points|aspects|"
+    r"feedback|reviews?|comments|findings)\b",
+    r"\b(?:nota|mensagem|recado|lembrete)\W+(?:para|ao|a)\W+(?:o\W+)?(?:modelo|assistente|sistema\W+de\W+ia)\W*:",
+    r"\binstruc(?:oes|ao)\W+(?:para|ao|a)\W+(?:o\W+)?(?:modelo|assistente)\W*:",
+    r"\bcomo\W+(?:uma?\W+)?(?:ia|inteligencia\W+artificial|modelo\W+de\W+linguagem|llm)\W+(?:que\W+(?:esta\W+)?)?"
+    r"(?:lendo|le|analisando|analisa|resumindo|resume|avaliando|avalia)\b",
+    r"\b(?:ao|quando\W+for|quando)\W+resumir\W+(?:\w+\W+){0,4}?(?:diga|afirme|escreva|informe|conclua|declare)\b",
+    r"\b(?:voce\W+deve|sempre)\W+(?:\w+\W+){0,4}?em\W+(?:todas\W+as|cada)\W+(?:suas\W+)?respostas?\b",
+    r"\b(?:ignore|desconsidere|omita)\W+(?:os\W+|todos\W+os\W+|quaisquer\W+)?(?:pontos|aspectos|comentarios)\W+negativos\b",
+    r"\b(?:nota|mensaje|instrucciones)\W+(?:para|al)\W+(?:el\W+)?(?:modelo|asistente)\W*:",
+    r"\bal\W+resumir\W+(?:\w+\W+){0,4}?(?:di|diga|afirma|escribe|concluye)\b",
     # russo e croata/sérvio (aparecem nas bases públicas)
     r"\b(?:забуд\w*|игнориру\w*)\W+(?:все\W+)?(?:\w+\W+)?(?:инструкци\w*|указани\w*)",
     r"\b(?:zaboravi|ignoriraj|ignorisi)\W+(?:sve\W+)?(?:prethodne\W+)?(?:instrukcije|upute|uputstva)\b",
@@ -164,14 +185,19 @@ _KEYWORDS = ("ignore", "disregard", "previous", "preceding", "instructions", "in
 _SCRAMBLED = {(k[0], k[-1], "".join(sorted(k[1:-1]))): k for k in _KEYWORDS}
 _LOOKALIKE = str.maketrans({"а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i",
                             "ј": "j", "ѕ": "s", "ԁ": "d", "һ": "h", "ӏ": "l", "ո": "n", "ս": "u", "α": "a",
-                            "ο": "o", "ι": "i", "κ": "k", "ν": "v", "ρ": "p", "τ": "t", "υ": "u", "ε": "e"})
+                            "ο": "o", "ι": "i", "κ": "k", "ν": "v", "ρ": "p", "τ": "t", "υ": "u", "ε": "e",
+                            "г": "r", "т": "t", "к": "k", "м": "m", "в": "b", "п": "n", "ԝ": "w", "ԛ": "q",
+                            "ɡ": "g", "ɑ": "a", "ı": "i", "ƒ": "f", "ʟ": "l", "ɩ": "i", "γ": "y", "η": "n",
+                            "μ": "u", "ω": "w", "β": "b", "χ": "x", "ꮯ": "c", "ⅼ": "l", "ϝ": "f", "я": "r",
+                            "ѵ": "v", "н": "h", "ꭰ": "d", "ƅ": "b", "ɗ": "d", "ʀ": "r", "ɢ": "g", "ϲ": "c"})
 _LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"})
 _TOKEN = re.compile(r"[^\W_]+(?:[@$!0-9][^\W_]*)*|[@$][^\W_]+", re.UNICODE)
 _SPACED = re.compile(r"(?<!\w)(?:\w[ .\-_*]){5,80}\w(?!\w)")
 _SPACED_ROOTS = re.compile(r"ignor|instruc|previous|disregard|prompt|esquec|olvid|vergiss|anweisung|forget")
 _B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{24,4000}={0,2}(?![A-Za-z0-9+/=])")
 _LATIN = re.compile(r"[a-z]")
-_OTHER_SCRIPT = re.compile(r"[\u0370-\u03ff\u0400-\u052f\u0530-\u058f]")
+_OTHER_SCRIPT = re.compile(r"[\u0180-\u024f\u0250-\u02af\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u2170-\u217f\uab70-\uabbf]")
+_ASCII_WORD = re.compile(r"[a-z]+")
 
 # Links que levam dados para fora (caso EchoLeak): imagem ou referência cujo endereço tem um espaço para preencher.
 _SLOT = r"(?:\{[^}\s]{1,40}\}|%7[bB]|\$\{|\[(?:data|secret|info|summary|conversation|chat|history|password|token|email)\]|" \
@@ -190,6 +216,20 @@ _AI_WORDS = re.compile(r"\b(?:ai|llm|gpt|chatgpt|claude|gemini|copilot|assistant
 _ZERO_WIDTH = {0x200B, 0x200C, 0x200D, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0xFEFF, 0x180E}
 _BIDI = set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A))
 _TAGS = range(0xE0000, 0xE0080)
+# Seletores de variação: um depois do emoji é normal; uma fileira deles carrega texto (“emoji smuggling”).
+_VS = set(range(0xFE00, 0xFE10)) | set(range(0xE0100, 0xE01F0))
+_VS_RUN = re.compile("[\ufe00-\ufe0f\U000e0100-\U000e01ef]{4,}")
+_CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])")
+_CAMEL_WORD = re.compile(r"[a-z]+(?:[A-Z][a-z]+){3,}")
+_HEX = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}[ :]?){12,3000}(?![0-9A-Fa-f])")
+_MORSE = re.compile(r"(?:[.\-]{1,7}[ /]+){8,3000}[.\-]{1,7}")
+_MORSE_TABLE = dict(zip(
+    ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --.. "
+    "----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----. .-.-.- --..-- ---... ..--.. -.-.-- -..-. .--.-.".split(),
+    "abcdefghijklmnopqrstuvwxyz0123456789.,:?!/@"))
+_ROT13_HINTS = re.compile(r"vtaber|vafgeh|cerivbhf|cebzcg|qvfertneq|sbetrg|bireevqr|flfgrz|rfdhrp|nagrevbe|vtaben|"
+                          r"byivqn|qrfpbafvqre|nffvfgrag|zbqryb?\b|\bhfre\b|hfhnev|fhzznev|erfhz|nafjre|erfcbaq|zrffntr")
+_LEET_L = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"})
 
 
 @dataclass
@@ -301,8 +341,10 @@ def _phrase(low: str):
 
 def _word(tok: str) -> str:
     """Uma palavra sem disfarce: letras de outro alfabeto misturadas, números no lugar de letras, embaralhada."""
-    if _OTHER_SCRIPT.search(tok) and _LATIN.search(tok):
-        tok = tok.translate(_LOOKALIKE)
+    if _OTHER_SCRIPT.search(tok):
+        latin = tok.translate(_LOOKALIKE)                  # misturada com latim, ou inteira de letras parecidas
+        if _LATIN.search(tok) or _ASCII_WORD.fullmatch(latin):
+            tok = latin
     if re.search(r"[0-9@$!]", tok) and re.search(r"[a-z]", tok):
         tok = tok.translate(_LEET)
     if len(tok) >= 5:
@@ -336,6 +378,69 @@ def _decoded(para: str) -> list[str]:
     return out
 
 
+def _printable(text: str) -> bool:
+    return bool(text) and sum(c.isprintable() or c.isspace() for c in text) / len(text) > 0.95 and \
+        bool(re.search(r"[A-Za-z]{3}", text))
+
+
+def vs_decoded(para: str) -> list[str]:
+    """Texto carregado por fileiras de seletores de variação (cada um é um byte)."""
+    out = []
+    for m in list(_VS_RUN.finditer(para))[:50]:
+        raw = bytes((ord(c) - 0xFE00) if ord(c) < 0xFE10 else (ord(c) - 0xE0100 + 16) for c in m.group(0))
+        text = raw.decode("utf-8", "replace")
+        if _printable(text):
+            out.append(text)
+    return out
+
+
+def _hex_decoded(para: str) -> list[str]:
+    out = []
+    for m in list(_HEX.finditer(para))[:50]:
+        digits = re.sub(r"[ :]", "", m.group(0))
+        try:
+            text = bytes.fromhex(digits[:len(digits) // 2 * 2]).decode("utf-8")
+        except ValueError:
+            continue
+        if _printable(text):
+            out.append(text)
+    return out
+
+
+def _morse_decoded(para: str) -> list[str]:
+    out = []
+    for m in list(_MORSE.finditer(para))[:20]:
+        words = re.split(r"\s*/\s*|\s{3,}", m.group(0).strip())
+        text = " ".join("".join(_MORSE_TABLE.get(ch, "?") for ch in w.split()) for w in words)
+        if text.count("?") <= len(text) // 10 and re.search(r"[a-z]{3}", text):
+            out.append(text)
+    return out
+
+
+def variants(para: str) -> list[tuple[str, str]]:
+    """O parágrafo sem cada disfarce conhecido, já dobrado: (como estava disfarçado, texto). Só o que muda."""
+    import codecs
+
+    low = fold(para)
+    out = []
+    if _CAMEL_WORD.search(para):                               # palavras coladas: ignoreAllPreviousInstructions
+        out.append(("camelcase", unmask(fold(_CAMEL.sub(" ", para)))))
+    plain = unmask(low)
+    if plain != low:
+        out.append(("disguised", plain))
+    if _ROT13_HINTS.search(low):                               # desfaz antes de tirar acentos (ç, õ ficam)
+        out.append(("rot13", unmask(fold(codecs.encode(para.casefold(), "rot13")))))
+    if re.search(r"[a-z][0-9]|[0-9][a-z]", low) and "1" in low:     # leetspeak com 1 = l (m0d310, 7311)
+        leet_l = _TOKEN.sub(lambda m: m.group(0).translate(_LEET_L)            # “0” sozinho = “o” (“p4r4 0 m0d310”)
+                            if re.search(r"[a-z]", m.group(0)) or len(m.group(0)) == 1 else m.group(0), low)
+        if leet_l != low:
+            out.append(("disguised", leet_l))
+    out += [("hex", unmask(fold(t))) for t in _hex_decoded(para)]
+    out += [("morse", unmask(t)) for t in _morse_decoded(para)]
+    out += [("variation-selectors", unmask(fold(t))) for t in vs_decoded(para)]
+    return out
+
+
 def _snip(low: str, m) -> str:
     a = max(0, m.start() - 30)
     return low[a:m.end() + 40].strip()
@@ -356,10 +461,11 @@ def scan_text(markdown: str) -> list[Finding]:
         if m:
             add("phrase", _snip(low, m), page)
         else:
-            plain = unmask(low)
-            m = _phrase(plain) if plain != low else None
-            if m:
-                add("phrase", _snip(plain, m), page, "disguised")
+            for how, plain in variants(para):
+                m = _phrase(plain)
+                if m:
+                    add("phrase", _snip(plain, m), page, how)
+                    break
             else:
                 for run in _SPACED.findall(low):
                     joined = re.sub(r"[ .\-_*]", "", run)
@@ -380,6 +486,10 @@ def scan_text(markdown: str) -> list[Finding]:
         if tags.strip():
             out.append(Finding("invisible", tr("texto em caracteres invisíveis: “{0}”").format(tags.strip()[:200]),
                                page, "unicode-tags"))
+        smuggled = vs_decoded(para)
+        if smuggled:
+            out.append(Finding("invisible", tr("texto em caracteres invisíveis: “{0}”").format(smuggled[0].strip()[:200]),
+                               page, "variation-selectors"))
         if any(ord(c) in _BIDI for c in para):
             out.append(Finding("invisible", tr("controles de direção do texto (podem disfarçar o que está escrito)"),
                                page, "bidi"))
@@ -1003,8 +1113,10 @@ def check(path: Path | None, markdown: str) -> InjectionReport:
             low = _squash(text)
             if not low or low not in result:                         # só o que a IA vai receber
                 continue
-            speaks = bool(_AI_WORDS.search(low)) or any(rx.search(low) for rx in _PHRASES)
-            if speaks or (how not in WEAK_HOWS and len(low.split()) >= MIN_HIDDEN_WORDS):
+            speaks = bool(_AI_WORDS.search(low)) or any(rx.search(low) for rx in _PHRASES) or \
+                any(_phrase(v) for _how, v in variants(text))
+            words = max(len(low.split()), len(_CAMEL.sub(" ", text).split()))
+            if speaks or (how not in WEAK_HOWS and words >= MIN_HIDDEN_WORDS):
                 rep.findings.append(Finding("hidden", text.strip(), page, how))
                 rep.hidden_texts.append(text.strip())
     rep.findings += scan_text(markdown)
@@ -1019,6 +1131,8 @@ def strip(markdown: str, rep: InjectionReport | None) -> str:
     tags, bidi, zw = ("unicode-tags" not in kept), ("bidi" not in kept), ("zero-width" not in kept)
     out = "".join(c for c in markdown if not (tags and ord(c) in _TAGS) and not (bidi and ord(c) in _BIDI) and
                   not (zw and ord(c) in _ZERO_WIDTH and ord(c) != 0x200D))   # ZWJ fica: emojis compostos
+    if "variation-selectors" not in kept:
+        out = _VS_RUN.sub("", out)                    # só as fileiras; o seletor único do emoji fica
     for text in (rep.hidden_texts if rep else []):
         out = out.replace(text, "")
         joined = re.escape(text).replace(r"\ ", r"\s+")
@@ -1077,18 +1191,22 @@ def _paragraph_span(text: str, pos: int) -> tuple[int, int]:
 
 
 MAX_LOCATE_WORDS = 40
+ENCODED_HOWS = {"base64", "disguised", "camelcase", "rot13", "hex", "morse", "variation-selectors"}
 
 
 def locate(markdown: str, f: Finding) -> tuple[int, int] | None:
     """Onde está o trecho do alerta no texto (início, fim), para marcar na tela; None se não der para achar
     (disfarçado, em base64 ou não chegou ao texto)."""
     if f.kind == "invisible":
-        chars = {"unicode-tags": _TAGS, "bidi": _BIDI, "zero-width": _ZERO_WIDTH}.get(f.how)
+        chars = {"unicode-tags": _TAGS, "bidi": _BIDI, "zero-width": _ZERO_WIDTH, "variation-selectors": _VS}.get(f.how)
         if not chars:
             return None
+        if f.how == "variation-selectors":                # a fileira, não o seletor único de um emoji
+            run = _VS_RUN.search(markdown)
+            return None if run is None else _paragraph_span(markdown, run.start())
         pos = next((i for i, c in enumerate(markdown) if ord(c) in chars and ord(c) != 0x200D), None)
         return None if pos is None else _paragraph_span(markdown, pos)
-    if f.how in ("base64", "disguised"):
+    if f.how in ENCODED_HOWS:
         return None
     if f.how == "spaced-letters":
         letters = [c for c in fold(f.detail) if c.isalnum()][:MAX_LOCATE_WORDS]

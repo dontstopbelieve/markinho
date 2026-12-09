@@ -68,9 +68,11 @@ markinho/
                    HTML display:none…; curto só conta se falar com a IA; WEAK_HOWS = slide/aba/linha/coluna ocultos só
                    se falar com a IA), frases pt/en/es, caracteres invisíveis; aviso ⚠, injection_alert no --json e no
                    MCP; strip_hidden/--tirar-escondido. PDF: _PageRender (PDFium) desenha e confere se cada palavra
-                   aparece (≤ 8 s por documento; desalinhado/girado → regras). Disfarces: unmask (embaralhadas,
-                   outros alfabetos, números), letras separadas, base64; links com espaço para dados (_EXFIL, kind
-                   "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem falsos.
+                   aparece (≤ 8 s por documento; desalinhado/girado → regras). Disfarces: variants() = unmask
+                   (embaralhadas, outros alfabetos, números), camelCase, rot13, hex, morse, texto em seletores de
+                   variação (vs_decoded: “emoji smuggling”), letras separadas, base64; links com espaço para dados
+                   (_EXFIL, kind "link"). Medido: 0 alarmes falsos em 143 documentos reais; base deepset 82/160 sem
+                   falsos; Promptfoo (09/12/2026, frases novas): texto visível 17 → 66/160, escondido 116 → 155/160.
                    **Com alerta, só segue se o usuário autorizar** (decidido em 05/12/2026): needs_decision → nada
                    gravado/copiado/entregue; decide(KEEP/STRIP), ignore_alert por alerta (finding_key,
                    alert_groups, remaining), review; decisão lembrada só pela janela em alertas.json
