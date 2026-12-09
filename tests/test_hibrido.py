@@ -24,11 +24,27 @@ def test_conferencia_por_pagina():
 
 
 def test_resposta_do_docling_so_entra_se_passar_na_conferencia():
-    original = Counter({"receita": 2, "total": 1, "julho": 1, "agosto": 1})
-    nativo = "receita julho agosto receita"
-    assert hibrido.accept(original, nativo, "| receita | julho |\n| receita | agosto |\n| total | |")
-    assert not hibrido.accept(original, nativo, "receita")      # perdeu palavras: fica a do nativo
+    corpo = " ".join(f"palavra{i}" for i in range(20))
+    original = Counter({"receita": 2, "total": 1, "julho": 1, "agosto": 1}) + Counter(corpo.split())
+    nativo = corpo + " receita julho agosto receita"
+    assert hibrido.accept(original, nativo, corpo + "\n| receita | julho |\n| receita | agosto |\n| total | |")
+    assert not hibrido.accept(original, nativo, corpo + " receita")      # perdeu palavras: fica a do nativo
     assert not hibrido.accept(original, nativo, "   ")
+
+
+def test_escaneada_confere_com_o_ocr_do_nativo():
+    ocr = " ".join(f"palavra{i}" for i in range(40))
+    assert not hibrido.accept(Counter(), ocr, "ee\n\n|\n\nscan\n\nalanine")   # lixo não passa mais
+    assert hibrido.accept(Counter(), ocr, "# Título\n\n" + ocr)
+    assert hibrido.accept(Counter(), "", "texto que o nativo não achou")       # o nativo não leu nada
+
+
+def test_linhas_tiradas_pelo_nativo_saem_da_pagina_do_ajudante():
+    md = "Page 6 of 11\n\n# Resultados\n\nTexto do corpo.\n\n| 6 | 11 |\n\nhttp://www.ojrd.com/content/5/1/10"
+    out = hibrido.without_dropped(md, ["Page 6 of 11", "http://www.ojrd.com/content/5/1/10"])
+    assert "Page 6" not in out and "ojrd" not in out
+    assert "# Resultados" in out and "Texto do corpo." in out and "| 6 | 11 |" in out   # tabela fica
+    assert hibrido.without_dropped(md, []) == md
 
 
 def test_troca_so_as_paginas_aceitas(monkeypatch):

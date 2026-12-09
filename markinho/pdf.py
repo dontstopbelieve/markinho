@@ -1139,6 +1139,7 @@ def _layout_pdf(path: Path) -> str:
     with pdf:
         idx = parse_pages(option("pages", ""), len(pdf.pages))
         pages: list[tuple[int, list[dict]]] = []
+        dropped: dict[int, list[str]] = {}       # linhas tiradas de propósito (cabeçalho, carimbo…), por página
         from collections import deque
 
         from . import perf
@@ -1256,6 +1257,7 @@ def _layout_pdf(path: Path) -> str:
                     empty_pages.append(i + 1)
             for b in blocks:
                 b["margin"] = b["top"] < H * 0.08 or b["bottom"] > H * 0.92
+            lines_before = [b for b in blocks if b["kind"] == "line"]
             if option("pdf_strip_headers", False):
                 blocks = strip_page_furniture(blocks, H)
             if strip_stamps:
@@ -1268,6 +1270,8 @@ def _layout_pdf(path: Path) -> str:
                 empty_pages.append(i + 1)
             if m_top or m_bot:
                 blocks = [b for b in blocks if b["top"] >= H * m_top and b["bottom"] <= H * (1 - m_bot)]
+            kept_ids = {id(b) for b in blocks}
+            dropped[i] = [b["text"] for b in lines_before if id(b) not in kept_ids]
             # com corredores achados pelas palavras (2, 3 ou mais colunas), a ordem segue os corredores
             ordered = (river_order(blocks, W, rivers) if columns and rivers
                        else reading_order(blocks, W, columns, page_gutter))
@@ -1311,6 +1315,9 @@ def _layout_pdf(path: Path) -> str:
         rep = repeated_lines([[b["text"] for b in bl if b["kind"] == "line" and b["margin"]] for _, bl in pages],
                              edge=10)
         if rep:
+            for n, bl in pages:
+                dropped.setdefault(n, []).extend(b["text"] for b in bl if b["kind"] == "line" and b["margin"]
+                                                 and _key(b["text"]) in rep)
             pages = [(n, [b for b in bl if not (b["kind"] == "line" and b["margin"] and _key(b["text"]) in rep)])
                      for n, bl in pages]
 
@@ -1328,7 +1335,8 @@ def _layout_pdf(path: Path) -> str:
         hybrid = hibrido.available()
     parts = blocks_to_markdown(pages, page_markers=markers or hybrid, page_starts=starts)
     if hybrid:                           # COMPLETA: páginas difíceis refeitas pelo Docling (ver hibrido.py)
-        parts = hibrido.improve(path, pages, parts, keep_markers=markers, starts=starts)
+        parts = hibrido.improve(path, pages, parts, keep_markers=markers, starts=starts,
+                                dropped=dropped)
     from .core import record_page_starts
 
     record_page_starts(starts)

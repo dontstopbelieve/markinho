@@ -165,11 +165,33 @@ def coverage(original: Counter, md: str) -> float:
     return sum((original & _words(md)).values()) / total if total else 1.0
 
 
+SCAN_WORDS = 20          # menos palavras que isso no original = página escaneada
+SCAN_AGREEMENT = 0.9     # na escaneada, o ajudante precisa trazer 90% das palavras que o OCR do nativo leu
+
+
 def accept(original: Counter, native_md: str, docling_md: str) -> bool:
     """A página do Docling entra se trouxer as palavras do original pelo menos tão bem quanto a do nativo."""
     if not docling_md.strip():
         return False
+    if sum(original.values()) < SCAN_WORDS:   # escaneada (o original não tem texto): confere com o OCR do nativo
+        reference = _words(native_md)
+        return sum(reference.values()) < SCAN_WORDS or coverage(reference, docling_md) >= SCAN_AGREEMENT
     return coverage(original, docling_md) >= coverage(original, native_md) - 0.02
+
+
+def without_dropped(md: str, dropped: list[str]) -> str:
+    """Tira da página do ajudante as linhas que o nativo tirou de propósito (cabeçalho, rodapé, nº de página,
+    carimbo): uma linha sai se todas as palavras dela estão entre as tiradas. Tabelas ficam."""
+    gone = _words(" ".join(dropped))
+    if not gone:
+        return md
+    out = []
+    for ln in md.splitlines():
+        w = _words(ln)
+        if w and not ln.lstrip().startswith("|") and not (w - gone):
+            continue
+        out.append(ln)
+    return "\n".join(out).strip()
 
 
 def original_words(path: Path, pages: list[int]) -> dict[int, Counter]:
@@ -247,9 +269,10 @@ def anydoc_pages(path: Path, pages: list[int]) -> dict[int, str]:
 
 
 def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], keep_markers: bool,
-            starts: list | None = None) -> list[str]:
+            starts: list | None = None, dropped: dict[int, list[str]] | None = None) -> list[str]:
     """Troca as páginas difíceis pela versão do Docling (quando ela passa na conferência). Devolve as partes do
-    resultado; sem as marcas de página se o usuário não as pediu."""
+    resultado; sem as marcas de página se o usuário não as pediu. `dropped`: linhas que o nativo tirou de propósito
+    em cada página (a partir de 0); saem também da página do ajudante."""
     from .core import check_cancel, warn
     from .i18n import tr
 
@@ -271,7 +294,7 @@ def improve(path: Path, pages: list[tuple[int, list[dict]]], parts: list[str], k
         except Exception:  # noqa: BLE001  - a ajuda falhou: fica tudo como o nativo fez
             helped, originals = {}, {}
         for num in wanted:
-            new = helped.get(num, "")
+            new = without_dropped(helped.get(num, ""), (dropped or {}).get(num - 1, []))
             if num in by_page and accept(originals.get(num, Counter()), page_md.get(num, ""), new):
                 images = [p for p in by_page[num] if p.lstrip().startswith("![")]   # imagens extraídas pelo nativo
                 by_page[num] = [new] + images
