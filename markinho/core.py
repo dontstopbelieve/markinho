@@ -252,7 +252,13 @@ def _convert_with_fallback(path, engine, engine_options, fix, output, fallback) 
                 r = _convert_once(path, alt.id, None, fix, output)
             except ConversionError:
                 continue
-            r.warnings.insert(0, tr('{0} não conseguiu ler o arquivo ({1}); convertido com {2}.').format(ENGINES[first].name, exc, alt.name))
+            import logging
+
+            # o detalhe técnico fica no registro (relatório de erro), não na tela
+            logging.getLogger(__name__).info("%s falhou em %s: %s", first, Path(path).suffix, exc)
+            r.warnings.insert(0, tr("{0} não conseguiu abrir este arquivo (talvez esteja danificado ou num formato "
+                                    "pouco comum); ele foi convertido com {1}. Confira o resultado.")
+                              .format(ENGINES[first].name, alt.name))
             return r
         raise
 

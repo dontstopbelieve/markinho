@@ -70,20 +70,22 @@ def extract_metadata(path: Path) -> dict[str, Any]:
                     "keywords": info.get("/Keywords"), "created": _iso(info.get("/CreationDate")),
                     "modified": _iso(info.get("/ModDate")), "pages": len(r.pages)}
         elif ext in (".docx", ".pptx", ".xlsx", ".xlsm"):
+            from .safety import ooxml_source
+
             if ext == ".docx":
                 import docx
 
-                cp = docx.Document(str(path)).core_properties
+                cp = docx.Document(ooxml_source(path)).core_properties
             elif ext == ".pptx":
                 from pptx import Presentation
 
-                prs = Presentation(str(path))
+                prs = Presentation(ooxml_source(path))
                 cp = prs.core_properties
                 meta["slides"] = len(prs.slides)
             else:
                 from openpyxl import load_workbook
 
-                wb = load_workbook(str(path), read_only=True)
+                wb = load_workbook(ooxml_source(path), read_only=True)
                 cp = wb.properties
                 meta["sheets"] = len(wb.sheetnames)
                 wb.close()

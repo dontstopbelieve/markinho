@@ -433,7 +433,9 @@ def _docx_table(tbl, document, part) -> str:
 def convert_docx(path: Path) -> str:
     import docx
 
-    document = docx.Document(str(path))
+    from .safety import ooxml_source
+
+    document = docx.Document(ooxml_source(path))
     blocks = _merge_lists(_docx_blocks(document.element.body, document, document.part))
     if not blocks:
         return f"# {path.stem}\n"
@@ -453,7 +455,9 @@ def convert_xlsx(path: Path) -> str:
 
     # o modo completo (não read-only) é necessário para ler células mescladas
     full = path.stat().st_size < 15_000_000 and option("tables_html", True)
-    wb = load_workbook(str(path), read_only=not full, data_only=True)
+    from .safety import ooxml_source
+
+    wb = load_workbook(ooxml_source(path), read_only=not full, data_only=True)
     parts = [f"# {path.stem}"]
     for ws in wb.worksheets:
         if getattr(ws, "sheet_state", "visible") != "visible":
@@ -577,7 +581,9 @@ def convert_pptx(path: Path) -> str:
     from .core import current_sink
 
     sink = current_sink()
-    prs = Presentation(str(path))
+    from .safety import ooxml_source
+
+    prs = Presentation(ooxml_source(path))
     parts = [f"# {prs.core_properties.title or path.stem}"]
 
     def shape_md(shape) -> Iterable[str]:

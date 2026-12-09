@@ -115,6 +115,7 @@ def test_auto_fallback_to_other_engine(tmp_path, monkeypatch):
 
     monkeypatch.setattr(ENGINES["native"], "convert", boom)
     r = convert(tmp_path / "x.docx")
-    assert "conteúdo de teste" in r.markdown and r.engine != "native" and "falha simulada" in r.warnings[0]
+    assert "conteúdo de teste" in r.markdown and r.engine != "native"
+    assert "não conseguiu abrir este arquivo" in r.warnings[0] and "falha simulada" not in r.warnings[0]   # sem jargão
     with pytest.raises(ConversionError):
         convert(tmp_path / "x.docx", "native")              # motor escolhido à mão: sem tentativa extra

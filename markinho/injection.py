@@ -738,10 +738,10 @@ def hidden_docx(path: Path) -> list[tuple[int | None, str, str]]:
     import xml.etree.ElementTree as ET
     import zipfile
 
-    from .safety import read_zip_member
+    from .safety import ooxml_source, read_zip_member
 
     out: list[tuple[int | None, str, str]] = []
-    with zipfile.ZipFile(path) as zf:
+    with zipfile.ZipFile(ooxml_source(path)) as zf:
         names = [n for n in zf.namelist() if re.fullmatch(r"word/(document|header\d*|footer\d*|footnotes|endnotes)"
                                                           r"\.xml", n)]
         for name in names:
@@ -865,10 +865,10 @@ def hidden_pptx(path: Path) -> list[tuple[int | None, str, str]]:
     import xml.etree.ElementTree as ET
     import zipfile
 
-    from .safety import read_zip_member
+    from .safety import ooxml_source, read_zip_member
 
     out: list[tuple[int | None, str, str]] = []
-    with zipfile.ZipFile(path) as zf:
+    with zipfile.ZipFile(ooxml_source(path)) as zf:
         names = zf.namelist()
         width = height = None
         if "ppt/presentation.xml" in names:
@@ -945,8 +945,10 @@ def hidden_xlsx(path: Path) -> list[tuple[int | None, str, str]]:
         return []
     import openpyxl
 
+    from .safety import ooxml_source
+
     out: list[tuple[int | None, str, str]] = []
-    wb = openpyxl.load_workbook(path, data_only=True)
+    wb = openpyxl.load_workbook(ooxml_source(path), data_only=True)
     try:
         for ws in wb.worksheets:
             sheet_how = {"veryHidden": "very-hidden-sheet", "hidden": "hidden-sheet"}.get(ws.sheet_state, "")

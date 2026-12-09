@@ -1140,7 +1140,7 @@
 "{0} já convertido(s) antes e sem mudanças": "{0} already converted before and unchanged",
 "{0} já existe. Substituir os arquivos da skill?": "{0} already exists. Replace the skill files?",
 "{0} já tinha sido convertido e não mudou: {1}": "{0} had already been converted and has not changed: {1}",
-"{0} não conseguiu ler o arquivo ({1}); convertido com {2}.": "{0} could not read the file ({1}); converted with {2}.",
+"{0} não conseguiu abrir este arquivo (talvez esteja danificado ou num formato pouco comum); ele foi convertido com {1}. Confira o resultado.": "{0} could not open this file (it may be damaged or in an unusual format); it was converted with {1}. Check the result.",
 "{0} pulado(s) (já existiam)": "{0} skipped (already existed)",
 "{0} tabela(s) que continuavam na página seguinte foram juntadas.": "{0} table(s) that continued on the next page were joined.",
 "{0} trecho(s) alterado(s)": "{0} passage(s) changed",

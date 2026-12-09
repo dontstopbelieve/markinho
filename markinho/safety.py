@@ -68,3 +68,58 @@ def safe_resolution(width_pt: float, height_pt: float, wanted: float) -> float:
     area = max(width_pt, 1.0) * max(height_pt, 1.0) / (72.0 * 72.0)      # polegadas²
     limit = math.sqrt(MAX_PAGE_PIXELS / area)
     return max(10.0, min(float(wanted), limit))
+
+
+# Word/Excel/PowerPoint “Strict” (ISO 29500 estrito): mesmas peças, outros endereços de nome (namespaces).
+# As bibliotecas só conhecem o formato comum; traduzimos os endereços na memória, sem mexer no arquivo.
+_STRICT_NS = [(b"http://purl.oclc.org/ooxml/" + a, b"http://schemas.openxmlformats.org/" + b) for a, b in (
+    (b"officeDocument/relationships/extendedProperties", b"officeDocument/2006/relationships/extended-properties"),
+    (b"officeDocument/relationships/customProperties", b"officeDocument/2006/relationships/custom-properties"),
+    (b"officeDocument/relationships", b"officeDocument/2006/relationships"),
+    (b"officeDocument/extendedProperties", b"officeDocument/2006/extended-properties"),
+    (b"officeDocument/customProperties", b"officeDocument/2006/custom-properties"),
+    (b"officeDocument/", b"officeDocument/2006/"),
+    (b"wordprocessingml/main", b"wordprocessingml/2006/main"),
+    (b"spreadsheetml/main", b"spreadsheetml/2006/main"),
+    (b"presentationml/main", b"presentationml/2006/main"),
+    (b"drawingml/", b"drawingml/2006/"),
+)]
+_STRICT_CACHE: dict = {}
+
+
+def is_strict_ooxml(path: str | Path) -> bool:
+    """Arquivo do Office salvo como “Strict Open XML”."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            return b"purl.oclc.org/ooxml" in read_zip_member(zf, "_rels/.rels", 1024 * 1024)
+    except (OSError, KeyError, zipfile.BadZipFile, UnsafeFileError):
+        return False
+
+
+def ooxml_source(path: str | Path):
+    """O caminho de sempre, ou (Strict) uma cópia na memória com os endereços do formato comum.
+
+    Serve para python-docx, openpyxl, python-pptx e zipfile, que aceitam caminho ou arquivo na memória.
+    """
+    import io
+
+    path = Path(path)
+    if not is_strict_ooxml(path):
+        return str(path)
+    st = path.stat()
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
+    data = _STRICT_CACHE.get(key)
+    if data is None:
+        check_zip(path)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(path) as src, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as dst:
+            for info in src.infolist():
+                part = read_zip_member(src, info)
+                if info.filename.lower().endswith((".xml", ".rels")):
+                    for old, new in _STRICT_NS:
+                        part = part.replace(old, new)
+                dst.writestr(info.filename, part)
+        data = buf.getvalue()
+        _STRICT_CACHE.clear()                      # guarda só o último (vários passos leem o mesmo arquivo)
+        _STRICT_CACHE[key] = data
+    return io.BytesIO(data)

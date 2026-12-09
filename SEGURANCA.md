@@ -513,3 +513,13 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   desligar o alerta. Limite que fica: no terminal sem pessoa, `--com-alerta manter` continua aceito (é como a
   pessoa autoriza depois de conferir); a proteção ali é a skill/manual mandarem a IA usá-lo só com a escolha da
   pessoa.
+
+### 09/12/2026 — Word/Excel/PowerPoint “Strict” passavam sem conferência (`tests/test_safety.py`)
+
+- Arquivos salvos como “Strict Open XML” usam outros endereços de nome; o leitor próprio não os abria (outro motor
+  convertia) e **o alerta de IA não achava texto escondido neles** (procurava só os endereços do formato comum).
+- Agora `safety.ooxml_source` traduz os endereços na memória (o arquivo do usuário não muda), lendo cada parte com
+  os mesmos limites contra ZIP-bomba. O leitor próprio, os metadados e o alerta (Word, PowerPoint e planilhas) usam
+  essa cópia. Teste confere texto escondido (“vanish”) num Word Strict.
+- Avisos de troca de motor não mostram mais o erro técnico na tela; o detalhe vai só para o registro, sem o nome do
+  arquivo.

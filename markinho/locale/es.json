@@ -1140,7 +1140,7 @@
 "{0} já convertido(s) antes e sem mudanças": "{0} ya convertido(s) antes y sin cambios",
 "{0} já existe. Substituir os arquivos da skill?": "{0} ya existe. ¿Reemplazar los archivos de la skill?",
 "{0} já tinha sido convertido e não mudou: {1}": "{0} ya se había convertido y no cambió: {1}",
-"{0} não conseguiu ler o arquivo ({1}); convertido com {2}.": "{0} no pudo leer el archivo ({1}); convertido con {2}.",
+"{0} não conseguiu abrir este arquivo (talvez esteja danificado ou num formato pouco comum); ele foi convertido com {1}. Confira o resultado.": "{0} no pudo abrir este archivo (quizá esté dañado o en un formato poco común); se convirtió con {1}. Revise el resultado.",
 "{0} pulado(s) (já existiam)": "{0} omitido(s) (ya existían)",
 "{0} tabela(s) que continuavam na página seguinte foram juntadas.": "Se unieron {0} tabla(s) que continuaban en la página siguiente.",
 "{0} trecho(s) alterado(s)": "{0} fragmento(s) modificado(s)",

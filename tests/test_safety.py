@@ -93,3 +93,67 @@ def test_describe_only_local_ollama():
 
     with pytest.raises(ValueError):
         _request("http://exemplo.com:11434/api/tags")
+
+
+def _to_strict(src, dst):
+    """Salva uma cópia como o Office faz no “Strict Open XML” (só os endereços de nome mudam)."""
+    from markinho.safety import _STRICT_NS
+
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info)
+            if info.filename.endswith((".xml", ".rels")):
+                for strict, common in _STRICT_NS:
+                    data = data.replace(common, strict)
+            zout.writestr(info.filename, data)
+    return dst
+
+
+def test_word_strict_abre_no_nativo(tmp_path):
+    import docx
+
+    from markinho.safety import is_strict_ooxml, ooxml_source
+
+    d = docx.Document()
+    d.add_heading("Relatório anual", 1)
+    d.add_paragraph("Primeiro parágrafo com acentuação.")
+    d.save(tmp_path / "comum.docx")
+    f = _to_strict(tmp_path / "comum.docx", tmp_path / "estrito.docx")
+    assert b"purl.oclc.org" in zipfile.ZipFile(f).read("word/document.xml")
+    assert is_strict_ooxml(f) and not is_strict_ooxml(tmp_path / "comum.docx")
+    assert ooxml_source(tmp_path / "comum.docx") == str(tmp_path / "comum.docx")    # comum: sem cópia
+    r = convert(f, "native")
+    assert "# Relatório anual" in r.markdown and "Primeiro parágrafo com acentuação." in r.markdown
+    assert not r.warnings
+
+
+def test_planilha_e_apresentacao_strict(tmp_path):
+    from openpyxl import Workbook
+    from pptx import Presentation
+
+    wb = Workbook()
+    wb.active.append(["Produto", "Preço"])
+    wb.active.append(["Café", 12])
+    wb.save(tmp_path / "c.xlsx")
+    prs = Presentation()
+    s = prs.slides.add_slide(prs.slide_layouts[1])
+    s.shapes.title.text = "Resultados"
+    s.placeholders[1].text = "Vendas subiram"
+    prs.save(tmp_path / "c.pptx")
+    x = convert(_to_strict(tmp_path / "c.xlsx", tmp_path / "e.xlsx"), "native").markdown
+    p = convert(_to_strict(tmp_path / "c.pptx", tmp_path / "e.pptx"), "native").markdown
+    assert "Café" in x and "12" in x
+    assert "Resultados" in p and "Vendas subiram" in p
+
+
+def test_texto_escondido_no_word_strict_e_achado(tmp_path):
+    import docx
+
+    from markinho import injection as inj
+
+    d = docx.Document()
+    d.add_paragraph("Texto normal.")
+    d.add_paragraph().add_run("conteudo oculto marcado como vanish para a IA ler escondido").font.hidden = True
+    d.save(tmp_path / "c.docx")
+    f = _to_strict(tmp_path / "c.docx", tmp_path / "e.docx")
+    assert [how for _, _, how in inj.hidden_docx(f)] == ["vanish"]
