@@ -488,3 +488,11 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   documentos de texto).
 - Continua valendo: o alerta pega truques conhecidos, não todos (frases sem disfarce com palavras novas ainda
   passam pela metade); a defesa principal é a IA tratar o documento como dados.
+
+### 09/12/2026 — Ligar/desligar o alerta de IA (`tests/test_alerta_decisao.py`)
+
+- Antes não havia como desligar o alerta. Agora: **Configurações › Avisar quando o documento tenta manipular a IA
+  (recomendado)**, **ligado por padrão** (`out/injection`), vale para a janela, o botão direito e a pasta
+  monitorada; no terminal, `--sem-alerta-ia`. Desligado, nada é conferido (o arquivo sai como veio).
+- **O MCP confere sempre**, qualquer que seja a escolha na janela: a IA não pode desligar uma proteção que existe
+  justamente contra ela (regra 3, “nada entra”). Teste confere que o servidor MCP não mexe nessa opção.

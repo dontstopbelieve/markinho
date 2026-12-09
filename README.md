@@ -613,7 +613,8 @@ remembers your decision for that file (same content). In the terminal, it asks; 
 when an AI runs the command) or with `--json`, it writes nothing and exits with code 3 — use `--com-alerta manter`
 (keep) or `--com-alerta tirar` (remove) after checking. Through MCP the assistant only gets the alert and is told
 to ask you. **Remove hidden text** in Settings (or `--tirar-escondido`) means “always remove”, deciding in
-advance. **Markinho does not guarantee it catches every attempt, and it may also raise false alarms: you check
+advance. The alert comes on by default; to turn it off, uncheck **Warn when the document tries to manipulate
+the AI** in Settings (or `--sem-alerta-ia`); through MCP it is always on. **Markinho does not guarantee it catches every attempt, and it may also raise false alarms: you check
 the passage and decide.** Tested on 143 real documents and 11 MB of ordinary text with no false alarm; on a public set of attacks (deepset, Apache-2.0) it went from 10 to 82 of 160 caught, with none of the 399 ordinary messages flagged. It catches the known tricks, not
 all of them: the AI treating documents as data remains the main defense.
 
@@ -1525,7 +1526,8 @@ Markinho lembra a sua decisão para aquele arquivo (mesmo conteúdo). No termina
 exemplo, quando uma IA roda o comando) ou com `--json`, não grava nada e sai com código 3 — use `--com-alerta
 manter` ou `--com-alerta tirar` depois de conferir. Pelo MCP o assistente recebe só o alerta e a orientação de
 perguntar a você. **Tirar texto escondido** nas Configurações (ou `--tirar-escondido`) vale como “tirar sempre”,
-decidido de antemão. **O Markinho não garante pegar todas as tentativas e também pode dar alarme falso: você
+decidido de antemão. O alerta vem ligado; para desligar, desmarque **Avisar quando o documento tenta manipular
+a IA** nas Configurações (ou `--sem-alerta-ia`); pelo MCP ele fica sempre ligado. **O Markinho não garante pegar todas as tentativas e também pode dar alarme falso: você
 confere o trecho e decide.** Testado em 143
 documentos reais e 11 MB de texto comum sem nenhum alarme falso; numa base pública de ataques (deepset, Apache-2.0)
 passou de 10 para 82 de 160 pegos, sem marcar nenhuma das 399 mensagens comuns. Pega os truques conhecidos, não todos: a IA tratar documentos como

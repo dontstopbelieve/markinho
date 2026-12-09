@@ -654,3 +654,41 @@ def test_relatorio_recursos_com_problemas(monkeypatch):
     monkeypatch.setattr(inj, "_read_decisions", boom)
     out = "\n".join(diagnostics.resources_info())
     assert out.count("não foi possível ler") == 3
+
+
+# --------------------------------------------------------------------------- #
+# Ligar/desligar o alerta (09/12/2026): ligado por padrão; o MCP sempre confere
+# --------------------------------------------------------------------------- #
+def test_alerta_ligado_por_padrao_e_desligavel_na_janela(win):
+    _app, w = win
+    assert w.panel.alert_ai.isChecked() and w.panel.output_options().injection
+    w.panel.alert_ai.setChecked(False)
+    assert w.panel.output_options().injection is False
+    assert w.settings.value("out/injection", True, type=bool) is False
+    w.panel.alert_ai.setChecked(True)                    # não deixa desligado para os próximos testes
+
+
+def test_botao_direito_e_terminal_seguem_a_escolha(tmp_path):
+    from PySide6.QtCore import QSettings
+
+    from markinho import quick
+    from markinho.__main__ import build_parser
+
+    s = QSettings(str(tmp_path / "q.ini"), QSettings.IniFormat)
+    f = tmp_path / "a.md"
+    f.write_text("oi", encoding="utf-8")
+    assert quick.saved_job(s, f)[3].injection is True                 # padrão: ligado
+    s.setValue("out/injection", False)
+    assert quick.saved_job(s, f)[3].injection is False
+    assert build_parser().parse_args(["x.pdf"]).sem_alerta_ia is False
+    assert build_parser().parse_args(["x.pdf", "--sem-alerta-ia"]).sem_alerta_ia is True
+
+
+def test_mcp_sempre_confere_mesmo_com_o_alerta_desligado_na_janela():
+    import inspect
+
+    from markinho import mcp_server
+
+    assert "injection=" not in inspect.getsource(mcp_server)      # usa o padrão de OutputOptions (ligado)
+    from markinho.postprocess import OutputOptions
+    assert OutputOptions().injection is True

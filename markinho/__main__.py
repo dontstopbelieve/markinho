@@ -62,7 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-fix", action="store_true", help=tr("não corrigir caracteres"))
     ap.add_argument("--tirar-escondido", action="store_true",
                     help=tr("tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os "
-                            "caracteres invisíveis — possíveis ordens para IA (o alerta aparece sempre)"))
+                            "caracteres invisíveis — possíveis ordens para IA"))
+    ap.add_argument("--sem-alerta-ia", action="store_true",
+                    help=tr("não procura tentativas de manipular a IA (texto escondido, frases, caracteres "
+                            "invisíveis); o alerta fica ligado se você não usar esta opção"))
     ap.add_argument("--com-alerta", choices=["perguntar", "parar", "manter", "tirar"], default=None,
                     help=tr("o que fazer com arquivo que tem alerta de manipulação da IA (a conversão só segue com a "
                             "sua autorização): perguntar (padrão no terminal), parar (padrão sem terminal e com "
@@ -359,7 +362,8 @@ def cli(argv: list[str]) -> int:
         preset_engine, preset_opts, preset_images = resolve(args.modo)
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
-                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido)
+                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
+                           injection=not args.sem_alerta_ia)
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 

@@ -1275,12 +1275,10 @@
 "Exemplo: “{0}”.": "Ejemplo: “{0}”.",
 "Revise antes de entregar o texto a um assistente.": "Revíselo antes de entregar el texto a un asistente.",
 "Tirar texto escondido (possíveis ordens para IA)": "Quitar texto oculto (posibles órdenes para la IA)",
-"O Markinho sempre avisa quando o documento tem texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis. Marque para tirar o texto escondido e os caracteres invisíveis do resultado. Desligado: o arquivo sai completo.": "Markinho siempre avisa cuando el documento tiene texto que quien lee no ve (letra blanca, oculta o diminuta), frases que dan órdenes a la IA o caracteres invisibles. Márquelo para quitar el texto oculto y los caracteres invisibles del resultado. Desactivado: el archivo sale completo.",
 "caracteres invisíveis ({0})": "caracteres invisibles ({0})",
 "controles de direção do texto (podem disfarçar o que está escrito)": "controles de dirección del texto (pueden disfrazar lo que está escrito)",
 "frases que dão ordens à IA ({0})": "frases que dan órdenes a la IA ({0})",
 "texto escondido de quem lê ({0})": "texto oculto para quien lee ({0})",
-"tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os caracteres invisíveis — possíveis ordens para IA (o alerta aparece sempre)": "quita del resultado el texto oculto para quien lee (letra blanca, oculta, diminuta) y los caracteres invisibles — posibles órdenes para la IA (el aviso aparece siempre)",
 "⚠ Possível tentativa de manipular a IA que ler este texto: {0}.": "⚠ Posible intento de manipular a la IA que lea este texto: {0}.",
 "Páginas: {0}.": "Páginas: {0}.",
 "texto em caracteres invisíveis: “{0}”": "texto en caracteres invisibles: “{0}”",
@@ -1476,5 +1474,10 @@
 "{0} páginas em {1} s ({2} páginas/s)": "{0} páginas en {1} s ({2} páginas/s)",
 "Ações": "Acciones",
 "Painéis": "Paneles",
-"Ajustes": "Ajustes"
+"Ajustes": "Ajustes",
+"Avisar quando o documento tenta manipular a IA (recomendado)": "Avisar cuando el documento intenta manipular la IA (recomendado)",
+"Procura texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA e caracteres invisíveis. Com aviso, o arquivo só é salvo depois da sua decisão. Desligado, nada é conferido: use só se você confia nos documentos. Os assistentes de IA (MCP) recebem o aviso sempre.": "Busca texto que el lector no ve (letra blanca, oculta o diminuta), frases que dan órdenes a la IA y caracteres invisibles. Con aviso, el archivo solo se guarda después de su decisión. Desactivado, no se revisa nada: úselo solo si confía en los documentos. Los asistentes de IA (MCP) reciben el aviso siempre.",
+"Com o aviso ligado, o Markinho avisa quando o documento tem texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis. Marque para tirar o texto escondido e os caracteres invisíveis do resultado. Desligado: o arquivo sai completo.": "Con el aviso activado, Markinho avisa cuando el documento tiene texto que el lector no ve (letra blanca, oculta o diminuta), frases que dan órdenes a la IA o caracteres invisibles. Marque para quitar del resultado el texto oculto y los caracteres invisibles. Desactivado: el archivo sale completo.",
+"tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os caracteres invisíveis — possíveis ordens para IA": "quita del resultado el texto oculto al lector (letra blanca, oculta, diminuta) y los caracteres invisibles — posibles órdenes para la IA",
+"não procura tentativas de manipular a IA (texto escondido, frases, caracteres invisíveis); o alerta fica ligado se você não usar esta opção": "no busca intentos de manipular la IA (texto oculto, frases, caracteres invisibles); la alerta sigue activa si no usa esta opción"
 }

@@ -1275,12 +1275,10 @@
 "Exemplo: “{0}”.": "Example: “{0}”.",
 "Revise antes de entregar o texto a um assistente.": "Review it before giving the text to an assistant.",
 "Tirar texto escondido (possíveis ordens para IA)": "Remove hidden text (possible orders to an AI)",
-"O Markinho sempre avisa quando o documento tem texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis. Marque para tirar o texto escondido e os caracteres invisíveis do resultado. Desligado: o arquivo sai completo.": "Markinho always warns when a document has text readers cannot see (white, hidden or tiny letters), phrases giving orders to an AI or invisible characters. Check to remove the hidden text and the invisible characters from the result. Off: the file comes out complete.",
 "caracteres invisíveis ({0})": "invisible characters ({0})",
 "controles de direção do texto (podem disfarçar o que está escrito)": "text direction controls (they can disguise what is written)",
 "frases que dão ordens à IA ({0})": "phrases giving orders to the AI ({0})",
 "texto escondido de quem lê ({0})": "text hidden from readers ({0})",
-"tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os caracteres invisíveis — possíveis ordens para IA (o alerta aparece sempre)": "removes from the result the text hidden from readers (white, hidden, tiny letters) and invisible characters — possible orders to an AI (the warning always appears)",
 "⚠ Possível tentativa de manipular a IA que ler este texto: {0}.": "⚠ Possible attempt to manipulate the AI that reads this text: {0}.",
 "Páginas: {0}.": "Pages: {0}.",
 "texto em caracteres invisíveis: “{0}”": "text in invisible characters: “{0}”",
@@ -1476,5 +1474,10 @@
 "{0} páginas em {1} s ({2} páginas/s)": "{0} pages in {1} s ({2} pages/s)",
 "Ações": "Actions",
 "Painéis": "Panels",
-"Ajustes": "Settings"
+"Ajustes": "Settings",
+"Avisar quando o documento tenta manipular a IA (recomendado)": "Warn when the document tries to manipulate the AI (recommended)",
+"Procura texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA e caracteres invisíveis. Com aviso, o arquivo só é salvo depois da sua decisão. Desligado, nada é conferido: use só se você confia nos documentos. Os assistentes de IA (MCP) recebem o aviso sempre.": "Looks for text readers cannot see (white, hidden or tiny), sentences that give orders to the AI and invisible characters. With a warning, the file is only saved after your decision. When off, nothing is checked: use it only if you trust the documents. AI assistants (MCP) always get the warning.",
+"Com o aviso ligado, o Markinho avisa quando o documento tem texto que quem lê não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou caracteres invisíveis. Marque para tirar o texto escondido e os caracteres invisíveis do resultado. Desligado: o arquivo sai completo.": "With the warning on, Markinho warns when the document has text readers cannot see (white, hidden or tiny), sentences that give orders to the AI or invisible characters. Check to remove the hidden text and invisible characters from the result. Off: the file comes out complete.",
+"tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os caracteres invisíveis — possíveis ordens para IA": "removes from the result the text hidden from readers (white, hidden, tiny) and invisible characters — possible orders for AI",
+"não procura tentativas de manipular a IA (texto escondido, frases, caracteres invisíveis); o alerta fica ligado se você não usar esta opção": "does not look for attempts to manipulate the AI (hidden text, sentences, invisible characters); the alert stays on unless you use this option"
 }
