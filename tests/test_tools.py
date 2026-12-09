@@ -68,7 +68,7 @@ def test_batch_report(tmp_path):
     csv_text = (tmp_path / "r.csv").read_text(encoding="utf-8-sig")
     assert csv_text.startswith("Arquivo;Pasta;Situação") and "quebrado.pdf" in csv_text and "Na fila" in csv_text
     assert "<script" not in (tmp_path / "r.html").read_text(encoding="utf-8")
-    assert report.summary(rows).startswith("3 arquivo(s): 1 convertido(s)")
+    assert report.summary(rows).startswith("3 arquivos: 1 convertido (")
 
 
 def test_abnt_docx_native(tmp_path):

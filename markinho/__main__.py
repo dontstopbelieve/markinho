@@ -8,7 +8,7 @@
 """
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import plural, tr
 
 import argparse
 import sys
@@ -585,8 +585,9 @@ def cli(argv: list[str]) -> int:
         if report is not None:
             report.extra["skill"] = str(skill_path) if skill_path else None
     if waiting:
-        print(tr("{0} arquivo(s) não gravado(s): esperando sua decisão sobre o alerta de manipulação da IA.").format(
-            waiting), file=sys.stderr)
+        print(plural(waiting, tr("1 arquivo não gravado: esperando sua decisão sobre o alerta de manipulação da IA."),
+                     tr("{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.")),
+              file=sys.stderr)
         if status == 0:
             status = 3
     if report is not None:

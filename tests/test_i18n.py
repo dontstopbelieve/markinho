@@ -127,3 +127,13 @@ def test_situacao_do_relatorio_nao_depende_do_idioma():
     rows = [report.row("/x/a.pdf", error="falhou"), report.row("/x/b.pdf", queued=True)]
     assert [r["estado"] for r in rows] == ["erro", "fila"]
     assert report.summary(rows).startswith("2 ")
+
+
+def test_singular_e_plural_sem_parenteses():
+    """“1 arquivo convertido” / “2 arquivos convertidos”, nunca “arquivo(s)” (revisão de usabilidade)."""
+    from markinho import i18n, report
+
+    assert i18n.plural(1, i18n.tr("1 arquivo convertido"), i18n.tr("{0} arquivos convertidos")) == "1 arquivo convertido"
+    assert i18n.plural(1500, i18n.tr("1 arquivo convertido"), i18n.tr("{0} arquivos convertidos")) == \
+        "1.500 arquivos convertidos"
+    assert report.summary([{"estado": "ok"}]) == "1 arquivo: 1 convertido (0 com avisos), 0 com erro."

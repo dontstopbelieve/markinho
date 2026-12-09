@@ -60,6 +60,11 @@ def num(n: int) -> str:
     return s.replace(",", ".") if LANG in ("pt", "es") else s
 
 
+def plural(n: int, one: str, many: str) -> str:
+    """Escolhe a frase do singular ou do plural (as duas já passaram por tr()); o {0} recebe o número."""
+    return (one if n == 1 else many).replace("{0}", num(n))
+
+
 def language() -> str:
     return LANG
 

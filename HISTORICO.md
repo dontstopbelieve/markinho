@@ -199,6 +199,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - LiteDoc 3.5.0 (MIT; PDF → Markdown no navegador, motor rodado num Chromium invisível, sem OCR e sem IA, como vem):
   geral 0,658 (texto 0,804, tabelas 0,305, títulos 0,384), 392 s para os 200 PDFs, 3 travaram (> 2 min); sem as
   marcas “## Page N” 0,662. Só medição.
+- Teste de usabilidade (pessoa comum e experiente, 09/12/2026), correções 1 a 5: sem erro ao fechar a janela;
+  painel de Configurações cabe na coluna (textos curtos, rótulo sobe quando estreito) e aparece na 1ª troca para o
+  Completo; Word/Excel/PowerPoint “Strict” abrem no leitor próprio (e o alerta de IA os confere); aviso de troca de
+  motor sem jargão; singular/plural nas mensagens mais vistas (`i18n.plural`).
 - SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
   assistentes do manual. Detalhes em SEGURANCA.md.
 

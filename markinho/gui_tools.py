@@ -4,7 +4,7 @@
 Relatório de erro e Primeira abertura."""
 from __future__ import annotations
 
-from .i18n import num, tr
+from .i18n import num, plural, tr
 
 import html
 from pathlib import Path
@@ -712,7 +712,9 @@ class SplitDialog(QDialog):
         except OSError as exc:
             QMessageBox.critical(self, tr("Dividir por títulos"), tr('Não foi possível salvar:\n{0}').format(exc))
             return
-        QMessageBox.information(self, tr("Dividir por títulos"), tr('{0} arquivo(s) salvo(s) em:\n{1}').format(written, folder))
+        QMessageBox.information(self, tr("Dividir por títulos"),
+                                plural(written, tr("1 arquivo salvo em:\n{1}"), tr("{0} arquivos salvos em:\n{1}"))
+                                .replace("{1}", str(folder)))
         self.accept()
 
 

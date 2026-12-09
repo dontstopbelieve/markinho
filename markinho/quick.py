@@ -8,7 +8,7 @@ explica o motivo. Vários arquivos selecionados viram um lote só (veja `single.
 """
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import plural, tr
 
 import os
 import sys
@@ -277,11 +277,12 @@ def summary(results: list[QuickResult]) -> tuple[str, str]:
             unchanged[0].source.name, unchanged[0].output)
     if len(results) == 1 and ok:
         return tr("Markinho: concluído"), tr('{0} foi salvo em {1}').format(ok[0].output.name, ok[0].output.parent)
-    parts = [tr('{0} arquivo(s) convertido(s)').format(len(ok))]
+    parts = [plural(len(ok), tr("1 arquivo convertido"), tr("{0} arquivos convertidos"))]
     if unchanged:
-        parts.append(tr("{0} já convertido(s) antes e sem mudanças").format(len(unchanged)))
+        parts.append(plural(len(unchanged), tr("1 já convertido antes e sem mudanças"),
+                            tr("{0} já convertidos antes e sem mudanças")))
     if skipped:
-        parts.append(tr('{0} pulado(s) (já existiam)').format(len(skipped)))
+        parts.append(plural(len(skipped), tr("1 pulado (já existia)"), tr("{0} pulados (já existiam)")))
     if waiting:
         parts.append(tr("{0} esperando sua decisão (possível tentativa de manipular a IA; nada gravado até você "
                         "autorizar)").format(len(waiting)))

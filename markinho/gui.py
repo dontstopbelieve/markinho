@@ -3,7 +3,7 @@
 """Interface gráfica do Markinho (PySide6)."""
 from __future__ import annotations
 
-from .i18n import num, tr
+from .i18n import num, plural, tr
 
 import difflib
 import html
@@ -915,8 +915,10 @@ class SettingsPanel(QWidget):
             self.settings.setValue("perf/workers", self.perf_workers.value())
             self.settings.setValue("queue/threads", self.threads.value())
         n = _perf.apply_settings(self.settings)
-        self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e converte {2} arquivo(s) "
-                                  "ao mesmo tempo.").format(n, _perf.cpu_count(), self.threads.value()))
+        files = plural(self.threads.value(), tr("converte 1 arquivo por vez."),
+                       tr("converte {0} arquivos ao mesmo tempo."))
+        self.perf_info.setText(tr("Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}")
+                               .format(n, _perf.cpu_count(), files))
 
     def sync_look(self, look) -> None:
         """Deixa as listas de modelo e tema iguais ao que foi escolhido em outro lugar (menu, janela)."""
@@ -2928,14 +2930,15 @@ class MainWindow(QMainWindow):
                     if not it.data(ROLE_PATH).startswith("<") and self.entries[it.data(ROLE_PATH)].result is not None]
             if done:
                 self.reconvert(False)
-                self.statusBar().showMessage(tr('Convertendo de novo {0} arquivo(s)…').format(len(done)), 3000)
+                self.statusBar().showMessage(plural(len(done), tr("Convertendo de novo 1 arquivo…"),
+                                                    tr("Convertendo de novo {0} arquivos…")), 3000)
                 return
             self.statusBar().showMessage(tr("Nada na fila para converter. Adicione arquivos ou selecione um já "
                                          "convertido para converter de novo."), 4000)
             return
         for k in keys:
             self._start(k)
-        self.statusBar().showMessage(tr('Convertendo {0} arquivo(s)…').format(len(keys)))
+        self.statusBar().showMessage(plural(len(keys), tr("Convertendo 1 arquivo…"), tr("Convertendo {0} arquivos…")))
 
     def cancel_conversions(self) -> None:
         """Tira da fila do processador as conversões que ainda não começaram; elas voltam a aguardar.
@@ -3190,8 +3193,9 @@ class MainWindow(QMainWindow):
         if queued and not pending:
             self.progress.setVisible(False)
             done = sum(1 for e in self.entries.values() if e.result is not None and not e.busy)
-            self.statusBar().showMessage(tr('{0} arquivo(s) na fila — clique em “Converter” (F5)').format(queued)
-                                         + (tr(' • {0} pronto(s)').format(done) if done else ""))
+            self.statusBar().showMessage(plural(queued, tr("1 arquivo na fila — clique em “Converter”"),
+                                                tr("{0} arquivos na fila — clique em “Converter”"))
+                                         + (plural(done, tr(" • 1 pronto"), tr(" • {0} prontos")) if done else ""))
             return
         if not pending and getattr(self, "_support_due", None):
             due, self._support_due = self._support_due, None
@@ -3212,7 +3216,7 @@ class MainWindow(QMainWindow):
             self.progress.setVisible(True)
             self.progress.setRange(0, max(total, 1))
             self.progress.setValue(total - pending)
-            self.statusBar().showMessage(tr('Convertendo… ({0} restante(s))').format(pending))
+            self.statusBar().showMessage(plural(pending, tr("Convertendo… (falta 1)"), tr("Convertendo… (faltam {0})")))
         else:
             self.progress.setVisible(False)
             errors = sum(1 for e in self.entries.values() if e.error)
@@ -3226,11 +3230,12 @@ class MainWindow(QMainWindow):
             if errors:
                 msg += tr(', {0} com erro').format(errors)
             if fixes:
-                msg += tr(' • {0} caractere(s) corrigido(s)').format(fixes)
+                msg += plural(fixes, tr(" • 1 caractere corrigido"), tr(" • {0} caracteres corrigidos"))
             anon = sum(e.result.anon_report.total for e in self.entries.values()
                        if e.result and e.result.anon_report)
             if any(e.result and e.result.anon_report is not None for e in self.entries.values()):
-                msg += (tr(' • anonimizado: {0} dado(s) trocado(s) — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)').format(anon))
+                msg += plural(anon, tr(" • anonimizado: 1 dado trocado — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)"),
+                              tr(" • anonimizado: {0} dados trocados — revise o arquivo antes de qualquer uso (o Markinho não se responsabiliza por falhas)"))
             if getattr(self, "_batch_speed", ""):
                 msg += " • " + self._batch_speed
             if total == 1 and getattr(self, "_sample_key", None) in self.entries and not errors:
@@ -3941,9 +3946,9 @@ class MainWindow(QMainWindow):
                     manifest.finish(src, True)
         if manifest is not None:
             manifest.close()                       # terminou: não fica registro nenhum
-        msg = tr('{0} arquivo(s) salvo(s) em:\n{1}').format(written, folder)
+        msg = plural(written, tr("1 arquivo salvo em:\n{1}"), tr("{0} arquivos salvos em:\n{1}")).replace("{1}", str(folder))
         if skipped:
-            msg += tr('\n\n{0} pulado(s) porque já existiam.').format(skipped)
+            msg += plural(skipped, tr("\n\n1 pulado porque já existia."), tr("\n\n{0} pulados porque já existiam."))
         QMessageBox.information(self, tr("Markinho"), msg)
 
     @staticmethod
@@ -3965,7 +3970,7 @@ class MainWindow(QMainWindow):
         if target:
             remember_dir(self.settings, target, "save")
         if target and self._write(Path(target), self._merged_text(entries), self._all_assets(entries), rename=False):
-            self.statusBar().showMessage(tr('{0} documento(s) combinados em {1}').format(len(entries), target), 5000)
+            self.statusBar().showMessage(tr("{0} documentos combinados em {1}").format(num(len(entries)), target), 5000)
 
     def export_dialog(self) -> None:
         cur = self._current()
@@ -4034,11 +4039,15 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr("Exportar"), tr('{0} exportado(s), {1} com erro:\n\n').format(ok, len(errors)) + "\n".join(errors[:10]))
         else:
             via = "Pandoc" if used == "pandoc" else tr("exportador nativo")
-            self.statusBar().showMessage(tr('{0} arquivo(s) exportado(s) como {1} via {2} → {3}').format(ok, fmt.label, via, jobs[0][1] if ok == 1 else jobs[0][1].parent), 8000)
+            self.statusBar().showMessage(plural(ok, tr("1 arquivo exportado como {1} via {2} → {3}"),
+                                                tr("{0} arquivos exportados como {1} via {2} → {3}"))
+                                         .replace("{1}", fmt.label).replace("{2}", via)
+                                         .replace("{3}", str(jobs[0][1] if ok == 1 else jobs[0][1].parent)), 8000)
             if ok >= 1:
                 box = QMessageBox(self)
                 box.setWindowTitle(tr("Exportado"))
-                box.setText(tr('{0} arquivo(s) exportado(s) como {1}.').format(ok, fmt.label))
+                box.setText(plural(ok, tr("1 arquivo exportado como {1}."), tr("{0} arquivos exportados como {1}."))
+                            .replace("{1}", fmt.label))
                 b_here = box.addButton(tr("Ver aqui"), QMessageBox.AcceptRole)
                 b_app = box.addButton(tr("Abrir no aplicativo padrão"), QMessageBox.ActionRole)
                 box.addButton(tr("Fechar"), QMessageBox.RejectRole)

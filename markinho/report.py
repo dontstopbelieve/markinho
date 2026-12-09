@@ -3,7 +3,7 @@
 """Relatório do lote: o que foi convertido, avisos e erros, em planilha (CSV) ou página (HTML)."""
 from __future__ import annotations
 
-from .i18n import language, tr
+from .i18n import language, plural, tr
 
 import csv
 import datetime as dt
@@ -91,7 +91,9 @@ def summary(rows: list[dict]) -> str:
     ok = sum(r.get("estado") in ("ok", "aviso") for r in rows)
     warn = sum(r.get("estado") == "aviso" for r in rows)
     bad = sum(r.get("estado") == "erro" for r in rows)
-    return tr('{0} arquivo(s): {1} convertido(s) ({2} com avisos), {3} com erro.').format(len(rows), ok, warn, bad)
+    files = plural(len(rows), tr("1 arquivo"), tr("{0} arquivos"))
+    done = plural(ok, tr("1 convertido"), tr("{0} convertidos"))
+    return tr("{0}: {1} ({2} com avisos), {3} com erro.").format(files, done, warn, bad)
 
 
 def to_csv(rows: list[dict], path: Path) -> None:

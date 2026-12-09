@@ -42,7 +42,7 @@ def test_convert_here_writes_next_to_original(tmp_path):
     s.setValue("batch/resume", False)
     r4 = convert_here(src, s)
     assert r4.output.name == "Relatório Final_2.md"
-    assert summary([r, r4])[1].startswith("2 arquivo(s) convertido(s)")
+    assert summary([r, r4])[1].startswith("2 arquivos convertidos")
 
 
 def test_convert_here_retoma_o_que_ficou_pela_metade(tmp_path, monkeypatch):

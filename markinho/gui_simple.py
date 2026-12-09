@@ -532,7 +532,9 @@ class SimpleView(QWidget):
         notes = [w for w in e.result.warnings if w and is_alert(w) and not is_injection_warning(e.result, w)]
         if e.result.review_pages:
             pages = ", ".join(str(p) for p in e.result.review_pages[:12]) + ("…" if len(e.result.review_pages) > 12 else "")
-            notes.insert(0, tr("Revise a(s) página(s) {0}: podem ter erros de leitura.").format(pages))
+            one = len(e.result.review_pages) == 1
+            notes.insert(0, (tr("Revise a página {0}: pode ter erros de leitura.") if one
+                             else tr("Revise as páginas {0}: podem ter erros de leitura.")).format(pages))
         if notes:
             more = tr(" (e mais {0})").format(len(notes) - 1) if len(notes) > 1 else ""
             self.warn.setText("⚠ " + html.escape(notes[0]) + more
