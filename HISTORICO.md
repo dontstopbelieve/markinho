@@ -219,6 +219,17 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
   assistentes do manual. Detalhes em SEGURANCA.md.
 
+## Feito em 09/12/2026 — mapa de atualização e Tesseract próprio
+
+- **Mapa de atualização** (`packaging/atualizar/`, pedido do dono): inventário de ~50 itens (pacotes, modelos,
+  programas, ações, e nossas ferramentas ajustáveis), buscador semanal (issue no GitHub), portão com veredito
+  (APROVADO só se melhora algo sem piorar nada; segurança pode entrar sem ganho) e trava de versões (`restricoes.txt`,
+  168 pacotes) usada em todas as instalações do GitHub. Achado: as dependências só tinham versão mínima — foi assim que
+  o ONNX Runtime 1.29 entrou. Primeira rodada real do portão (nativo, 200 PDFs): “SEM GANHO”, como esperado.
+- **Tesseract do Markinho no Windows** (`packaging/tesseract/`): Tesseract 5.5.5 + Leptonica 1.87.0 do código oficial,
+  sem libcurl, sem visualizador de depuração (único código com Winsock) e sem ferramentas de treino; roteiro de
+  atualização em VERSAO.md. Módulo de treino próprio registrado em IDEIAS.md.
+
 ## Feito em 09/12/2026 — sem nada que fale para fora (ONNX Runtime fora) e amostra de tabelas e gráficos
 
 - **Regra inegociável** (dono, 09/12/2026): nada que se comunique para fora. ONNX Runtime, RapidOCR, MarkItDown/Magika e

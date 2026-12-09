@@ -36,6 +36,10 @@ para poder oferecer licença comercial no futuro).
    Conferir com `tests/monitor_rede.py -- comando` (strace: pega código nativo); a montagem para se
    `packaging/sem_telemetria.py` achar endereço de telemetria ou binário capaz de acessar a rede sem motivo em
    `packaging/rede_permitida.txt`. Dependência nova = rodar os dois.
+   **Atualizações (09/12/2026)**: nada entra sozinho — mapa → busca → portão → aprovação do dono → trava
+   (`packaging/atualizar/`: mapa.json, verificar.py, portao.py, travar.py, restricoes.txt; LEIA-ME.md). O GitHub instala
+   sempre com `-c packaging/atualizar/restricoes.txt`. Ajuste/treino nosso passa pelo mesmo portão (`--treino`: nada
+   dos benchmarks nos dados de treino).
 3. **Nada entra no Markinho, só sai** (decidido em 05/12/2026): a IA usa, nunca muda. mcp.json selado pela janela
    (HMAC com `mcp.key`; mexido por fora = nenhuma pasta); `MARKINHO_MCP_*` só restringem; pastas do próprio
    Markinho bloqueadas (`protected_dirs`); terminal só instala pacote oficial (`packs.is_official`). **Nenhuma ordem de fora**: o MCP nunca

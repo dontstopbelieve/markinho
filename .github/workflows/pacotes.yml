@@ -29,8 +29,8 @@ jobs:
           cache: pip
       - name: PyTorch para processador e Docling (só para baixar o modelo de fórmulas)
         run: |
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-completa.txt
+          pip install -c packaging/atualizar/restricoes.txt torch torchvision --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          pip install -c packaging/atualizar/restricoes.txt -r requirements-completa.txt
       - name: Gerar os pacotes
         run: python packaging/build.py --edition completa pacotes
       - name: Número da página de pacotes

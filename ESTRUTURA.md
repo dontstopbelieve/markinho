@@ -128,6 +128,9 @@ packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do G
 tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste; monitor_rede.py (strace: acusa conexão, DNS ou
                    proxy de qualquer processo, inclusive código nativo) + cenario_uso.py (janela, conversões, OCR,
                    tabelas, Pandoc, MCP, Docling) — rodam no CI
+packaging/atualizar/ mapa de atualização: mapa.json (tudo de fora + nossas ferramentas ajustáveis, com portões),
+                   verificar.py (busca versões novas; toda segunda no GitHub, issue), portao.py (testes, rede, telemetria,
+                   licença, qualidade nos benchmarks locais, sem viés de treino → veredito), travar.py → restricoes.txt
 packaging/tesseract/ Tesseract do Markinho no Windows: montar.py (código oficial, versões fixas em versao.json, sem
                    libcurl/visualizador/treino) e VERSAO.md (o que montamos, o que usamos dele, roteiro de atualização)
 packaging/sem_telemetria.py  trava da montagem: procura endereços de telemetria em todos os arquivos do programa e lista,

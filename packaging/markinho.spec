@@ -65,6 +65,7 @@ excludes = ["marker", "surya", "pymupdf", "fitz", "pymupdf4llm", "tkinter", "IPy
             "onnxruntime", "magika", "markitdown", "rapidocr", "rapidocr_onnxruntime", "easyocr",
             "onnx",   # só na montagem (divide o modelo de tabelas); o programa não usa
             "hf_xet",  # do Hugging Face, só baixa modelos (a montagem baixa fora do programa)
+            "opentelemetry.sdk", "opentelemetry.exporter",   # o MCP usa só a interface (não envia nada sem estes)
             "pytest", "matplotlib", "mcp.cli", "typer",
             "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtQml", "PySide6.QtQuick",
             # (QtPdf/QtPdfWidgets ficam: são o visualizador de PDF do "Comparar com o original")

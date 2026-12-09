@@ -1,0 +1,620 @@
+{
+ "_leia": "Mapa de atualização do Markinho: tudo o que vem de fora e tudo o que é nosso e pode ser ajustado/treinado. Cada item diz de onde vem, como achar versão nova (busca), onde o Markinho o usa e quais portões a versão nova precisa passar. Roteiro em packaging/atualizar/LEIA-ME.md.",
+ "portoes": {
+  "testes": "bateria inteira (pytest)",
+  "rede": "monitor de rede na bateria e no uso real (tests/monitor_rede.py + tests/cenario_uso.py): zero tentativas",
+  "telemetria": "programa montado: sem endereço de telemetria e sem binário com rede fora de rede_permitida.txt (packaging/sem_telemetria.py)",
+  "licenca": "pacotes novos ou trocados com licença permissiva (regra 1 do CLAUDE.md)",
+  "qualidade_pdf": "opendataloader-bench (amostras fixas) nas duas edições: nenhuma nota cai além da tolerância",
+  "qualidade_ocr": "olmOCR-bench (letra miúda, escaneados, tabelas, várias colunas): nenhuma categoria cai além da tolerância",
+  "velocidade": "tempo das amostras não piora mais que a tolerância",
+  "sem_vies": "treino/ajuste interno: nenhum arquivo dos testes de qualidade nos dados de treino (proibido treinar nos benchmarks)"
+ },
+ "itens": [
+  {
+   "id": "pypi:PySide6",
+   "tipo": "pypi",
+   "pacote": "PySide6",
+   "usado_em": "janela inteira; QtNetwork só no canal local (single.py)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "licenca"
+   ],
+   "risco": "Qt traz plugins novos (rede, TLS): conferir a trava"
+  },
+  {
+   "id": "pypi:pypdf",
+   "tipo": "pypi",
+   "pacote": "pypdf",
+   "usado_em": "PDF: senha, metadados, páginas",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca",
+    "qualidade_pdf"
+   ],
+   "risco": "segurança: lê arquivos de fora"
+  },
+  {
+   "id": "pypi:pdfplumber",
+   "tipo": "pypi",
+   "pacote": "pdfplumber",
+   "usado_em": "leitor nativo de PDF (pdf.py), figtext, cobertura",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca",
+    "qualidade_pdf",
+    "qualidade_ocr",
+    "velocidade"
+   ],
+   "risco": "muda posição de palavras: mexe em todas as notas"
+  },
+  {
+   "id": "pypi:pdfminer.six",
+   "tipo": "pypi",
+   "pacote": "pdfminer.six",
+   "usado_em": "base do pdfplumber",
+   "portoes": [
+    "testes",
+    "qualidade_pdf",
+    "velocidade"
+   ],
+   "risco": "idem pdfplumber"
+  },
+  {
+   "id": "pypi:pypdfium2",
+   "tipo": "pypi",
+   "pacote": "pypdfium2",
+   "usado_em": "desenhar páginas (OCR, alerta de IA, comparar)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "qualidade_ocr"
+   ],
+   "risco": "binário nativo (PDFium)"
+  },
+  {
+   "id": "pypi:python-docx",
+   "tipo": "pypi",
+   "pacote": "python-docx",
+   "usado_em": "Word (converters.py, exporter, abnt)",
+   "portoes": [
+    "testes",
+    "licenca"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:openpyxl",
+   "tipo": "pypi",
+   "pacote": "openpyxl",
+   "usado_em": "Excel (converters.py, tables.py)",
+   "portoes": [
+    "testes",
+    "licenca"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:python-pptx",
+   "tipo": "pypi",
+   "pacote": "python-pptx",
+   "usado_em": "PowerPoint",
+   "portoes": [
+    "testes",
+    "licenca"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:lxml",
+   "tipo": "pypi",
+   "pacote": "lxml",
+   "usado_em": "XML do Office (via python-docx/pptx)",
+   "portoes": [
+    "testes",
+    "telemetria",
+    "licenca"
+   ],
+   "risco": "segurança: XML de fora; rede desligada de fábrica"
+  },
+  {
+   "id": "pypi:beautifulsoup4",
+   "tipo": "pypi",
+   "pacote": "beautifulsoup4",
+   "usado_em": "HTML, EPUB, colar",
+   "portoes": [
+    "testes",
+    "licenca"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:Pillow",
+   "tipo": "pypi",
+   "pacote": "Pillow",
+   "usado_em": "imagens, OCR",
+   "portoes": [
+    "testes",
+    "telemetria",
+    "licenca",
+    "qualidade_ocr"
+   ],
+   "risco": "segurança: imagens de fora"
+  },
+  {
+   "id": "pypi:pi-heif",
+   "tipo": "pypi",
+   "pacote": "pi-heif",
+   "usado_em": "fotos HEIC",
+   "portoes": [
+    "testes",
+    "telemetria",
+    "licenca"
+   ],
+   "risco": "binário nativo (libheif LGPL)"
+  },
+  {
+   "id": "pypi:opencv-python-headless",
+   "tipo": "pypi",
+   "pacote": "opencv-python-headless",
+   "usado_em": "PP-OCR (ppocr.py) e tabelas (tablemodel.py) pelo cv2.dnn",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "licenca",
+    "qualidade_ocr",
+    "qualidade_pdf",
+    "velocidade"
+   ],
+   "risco": "motor que roda nossos modelos: conferir resultado idêntico; traz FFmpeg"
+  },
+  {
+   "id": "pypi:numpy",
+   "tipo": "pypi",
+   "pacote": "numpy",
+   "usado_em": "modelos, imagens",
+   "portoes": [
+    "testes",
+    "qualidade_ocr"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:PyYAML",
+   "tipo": "pypi",
+   "pacote": "PyYAML",
+   "usado_em": "parâmetros dos modelos",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:markdownify",
+   "tipo": "pypi",
+   "pacote": "markdownify",
+   "usado_em": "HTML → Markdown",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:markdown",
+   "tipo": "pypi",
+   "pacote": "markdown",
+   "usado_em": "exportação nativa",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:pygments",
+   "tipo": "pypi",
+   "pacote": "pygments",
+   "usado_em": "código colorido",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:xlrd",
+   "tipo": "pypi",
+   "pacote": "xlrd",
+   "usado_em": "Excel antigo (.xls)",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:ftfy",
+   "tipo": "pypi",
+   "pacote": "ftfy",
+   "usado_em": "correção de caracteres (textfix.py)",
+   "portoes": [
+    "testes",
+    "qualidade_pdf"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:mdformat",
+   "tipo": "pypi",
+   "pacote": "mdformat",
+   "usado_em": "perfis de saída (postprocess.py)",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:firecrawl-anydoc",
+   "tipo": "pypi",
+   "pacote": "firecrawl-anydoc",
+   "usado_em": "motor AnyDoc (só _anydoc, sem rede)",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca",
+    "qualidade_pdf"
+   ],
+   "risco": "tem OCR hospedado: conferir que o caminho local continua sem rede"
+  },
+  {
+   "id": "pypi:mcp",
+   "tipo": "pypi",
+   "pacote": "mcp",
+   "usado_em": "servidor MCP (mcp_server.py)",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca"
+   ],
+   "risco": "segurança: testes de acesso negado (test_nada_entra)"
+  },
+  {
+   "id": "pypi:pypandoc_binary",
+   "tipo": "pypi",
+   "pacote": "pypandoc_binary",
+   "usado_em": "Pandoc embutido (exportação)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria"
+   ],
+   "risco": "Pandoc é GPL (programa separado); baixa imagens remotas se não sanitizado"
+  },
+  {
+   "id": "pypi:pytesseract",
+   "tipo": "pypi",
+   "pacote": "pytesseract",
+   "usado_em": "chama o Tesseract",
+   "portoes": [
+    "testes",
+    "qualidade_ocr"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:soupsieve",
+   "tipo": "pypi",
+   "pacote": "soupsieve",
+   "usado_em": "seletores do Beautiful Soup",
+   "portoes": [
+    "testes",
+    "licenca"
+   ],
+   "risco": "segurança: versões antigas com falhas"
+  },
+  {
+   "id": "pypi:mdformat-gfm",
+   "tipo": "pypi",
+   "pacote": "mdformat-gfm",
+   "usado_em": "perfil GFM (tabelas)",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "baixo"
+  },
+  {
+   "id": "pypi:opentelemetry-api",
+   "tipo": "pypi",
+   "pacote": "opentelemetry-api",
+   "usado_em": "exigido pelo MCP (só a interface, sem exportador)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "licenca"
+   ],
+   "risco": "é biblioteca de telemetria: conferir que nenhum exportador/SDK entra"
+  },
+  {
+   "id": "pypi:docling",
+   "tipo": "pypi",
+   "pacote": "docling",
+   "usado_em": "COMPLETA (engines.DoclingEngine, figtext)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "licenca",
+    "qualidade_pdf",
+    "velocidade"
+   ],
+   "risco": "extras novos podem trazer RapidOCR/ONNX Runtime/EasyOCR; serviços remotos"
+  },
+  {
+   "id": "pypi:torch",
+   "tipo": "pypi",
+   "pacote": "torch",
+   "usado_em": "COMPLETA (modelos do Docling)",
+   "portoes": [
+    "testes",
+    "telemetria",
+    "qualidade_pdf",
+    "velocidade"
+   ],
+   "risco": "binários grandes; testes internos excluídos no spec"
+  },
+  {
+   "id": "pypi:transformers",
+   "tipo": "pypi",
+   "pacote": "transformers",
+   "usado_em": "COMPLETA",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria",
+    "qualidade_pdf"
+   ],
+   "risco": "procura modelos online: HF_HUB_OFFLINE"
+  },
+  {
+   "id": "pypi:huggingface_hub",
+   "tipo": "pypi",
+   "pacote": "huggingface_hub",
+   "usado_em": "COMPLETA (carregar modelos)",
+   "portoes": [
+    "testes",
+    "rede",
+    "telemetria"
+   ],
+   "risco": "telemetria e downloads: desligados em markinho/__init__.py"
+  },
+  {
+   "id": "pypi:pyinstaller",
+   "tipo": "pypi",
+   "pacote": "pyinstaller",
+   "usado_em": "montagem dos instaladores",
+   "portoes": [
+    "telemetria"
+   ],
+   "risco": "muda o que entra no instalador"
+  },
+  {
+   "id": "modelo:ppocr-det",
+   "tipo": "hf",
+   "repo": "PaddlePaddle/PP-OCRv6_small_det_onnx",
+   "fixado_em": "markinho/ocr.py (PPOCR_FILES)",
+   "usado_em": "ppocr.py",
+   "portoes": [
+    "testes",
+    "qualidade_ocr",
+    "velocidade"
+   ],
+   "risco": "parâmetros vêm do .yml do modelo"
+  },
+  {
+   "id": "modelo:ppocr-rec",
+   "tipo": "hf",
+   "repo": "PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx",
+   "fixado_em": "markinho/ocr.py (PPOCR_FILES)",
+   "usado_em": "ppocr.py",
+   "portoes": [
+    "testes",
+    "qualidade_ocr",
+    "velocidade"
+   ],
+   "risco": "acentos: test_le_com_acentos_de_verdade"
+  },
+  {
+   "id": "modelo:slanet",
+   "tipo": "hf",
+   "repo": "PaddlePaddle/SLANet_plus_onnx",
+   "fixado_em": "markinho/tablemodel.py (MODEL_URL)",
+   "usado_em": "tablemodel.py (dividido: encoder + decoder)",
+   "portoes": [
+    "testes",
+    "qualidade_pdf",
+    "qualidade_ocr"
+   ],
+   "risco": "decodificador nosso depende dos nomes dos pesos"
+  },
+  {
+   "id": "modelo:docling-layout",
+   "tipo": "hf",
+   "repo": "docling-project/docling-layout-heron",
+   "fixado_em": "NÃO FIXADO (packaging/build.py baixa a mais nova)",
+   "usado_em": "COMPLETA",
+   "portoes": [
+    "qualidade_pdf",
+    "velocidade"
+   ],
+   "risco": "pendente: fixar revisão"
+  },
+  {
+   "id": "modelo:docling-tableformer",
+   "tipo": "hf",
+   "repo": "docling-project/docling-models",
+   "fixado_em": "NÃO FIXADO (packaging/build.py)",
+   "usado_em": "COMPLETA",
+   "portoes": [
+    "qualidade_pdf"
+   ],
+   "risco": "pendente: fixar revisão"
+  },
+  {
+   "id": "modelo:tessdata_fast",
+   "tipo": "git",
+   "repo": "https://github.com/tesseract-ocr/tessdata_fast",
+   "fixado_em": "NÃO FIXADO (packaging/build.py usa raw/main)",
+   "usado_em": "OCR padrão (por, eng, osd)",
+   "portoes": [
+    "qualidade_ocr"
+   ],
+   "risco": "pendente: fixar commit"
+  },
+  {
+   "id": "modelo:tessdata_best",
+   "tipo": "git",
+   "repo": "https://github.com/tesseract-ocr/tessdata_best",
+   "fixado_em": "NÃO FIXADO (packaging/build.py usa raw/main)",
+   "usado_em": "modo Máxima qualidade",
+   "portoes": [
+    "qualidade_ocr"
+   ],
+   "risco": "pendente: fixar commit"
+  },
+  {
+   "id": "programa:tesseract",
+   "tipo": "git",
+   "repo": "https://github.com/tesseract-ocr/tesseract",
+   "fixado_em": "packaging/tesseract/versao.json",
+   "usado_em": "OCR principal (Windows: montado por nós)",
+   "portoes": [
+    "testes",
+    "telemetria",
+    "qualidade_ocr",
+    "velocidade"
+   ],
+   "risco": "roteiro próprio: packaging/tesseract/VERSAO.md"
+  },
+  {
+   "id": "programa:leptonica",
+   "tipo": "git",
+   "repo": "https://github.com/DanBloomberg/leptonica",
+   "fixado_em": "packaging/tesseract/versao.json",
+   "usado_em": "imagens do Tesseract",
+   "portoes": [
+    "telemetria",
+    "qualidade_ocr"
+   ],
+   "risco": "segurança: lê imagens de fora"
+  },
+  {
+   "id": "programa:vcpkg",
+   "tipo": "git",
+   "repo": "https://github.com/microsoft/vcpkg",
+   "fixado_em": "packaging/tesseract/versao.json",
+   "usado_em": "bibliotecas de imagem do Tesseract (libpng, libtiff, libjpeg, libwebp…)",
+   "portoes": [
+    "telemetria",
+    "qualidade_ocr"
+   ],
+   "risco": "segurança: correções das bibliotecas de imagem chegam por aqui"
+  },
+  {
+   "id": "ci:actions",
+   "tipo": "actions",
+   "fixado_em": ".github/workflows/*.yml (por SHA)",
+   "usado_em": "montagem e testes no GitHub",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "atualizar só por SHA de versão marcada"
+  },
+  {
+   "id": "interno:ocr-auto",
+   "tipo": "interno",
+   "onde": "markinho/ocr.py (prefer_ppocr, SAMPLE_BAND)",
+   "o_que_ajusta": "quando trocar do Tesseract para o PP-OCR",
+   "portoes": [
+    "testes",
+    "qualidade_ocr",
+    "sem_vies"
+   ],
+   "risco": "medir em letra miúda E escaneados"
+  },
+  {
+   "id": "interno:tabelas-modelo",
+   "tipo": "interno",
+   "onde": "markinho/tablemodel.py (read_table: conferências)",
+   "o_que_ajusta": "quando aceitar a tabela do modelo",
+   "portoes": [
+    "testes",
+    "qualidade_pdf",
+    "qualidade_ocr",
+    "sem_vies"
+   ],
+   "risco": "conferir nos PDFs fora da amostra (fora22)"
+  },
+  {
+   "id": "interno:hibrido",
+   "tipo": "interno",
+   "onde": "markinho/hibrido.py (ACK)",
+   "o_que_ajusta": "quando o ajudante substitui a página",
+   "portoes": [
+    "testes",
+    "qualidade_pdf",
+    "qualidade_ocr",
+    "sem_vies"
+   ],
+   "risco": "medir nos dois benchmarks"
+  },
+  {
+   "id": "interno:figtext",
+   "tipo": "interno",
+   "onde": "markinho/figtext.py",
+   "o_que_ajusta": "texto de gráficos e sumário em linhas",
+   "portoes": [
+    "testes",
+    "qualidade_pdf",
+    "sem_vies"
+   ],
+   "risco": "tabela de dados não pode virar sumário"
+  },
+  {
+   "id": "interno:alerta-ia",
+   "tipo": "interno",
+   "onde": "markinho/injection.py",
+   "o_que_ajusta": "frases, disfarces e limites do alerta de prompt injection",
+   "portoes": [
+    "testes",
+    "sem_vies"
+   ],
+   "risco": "zero alarmes falsos no acervo real (143 documentos)"
+  },
+  {
+   "id": "interno:anonimizar",
+   "tipo": "interno",
+   "onde": "markinho/anonymize.py",
+   "o_que_ajusta": "padrões de dados pessoais",
+   "portoes": [
+    "testes"
+   ],
+   "risco": "nunca prometer 100%"
+  },
+  {
+   "id": "interno:tesseract-treino",
+   "tipo": "interno",
+   "onde": "(futuro) módulo de treino do Tesseract",
+   "o_que_ajusta": ".traineddata próprio (ex.: documentos jurídicos)",
+   "portoes": [
+    "qualidade_ocr",
+    "velocidade",
+    "sem_vies"
+   ],
+   "risco": "dados de treino nunca dos benchmarks"
+  }
+ ]
+}
