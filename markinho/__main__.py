@@ -499,7 +499,8 @@ def cli(argv: list[str]) -> int:
             if res.assets and output.images == "folder":
                 n = write_assets(res.markdown, res.assets, Path.cwd())
                 if n:
-                    print(tr('{0} imagem(ns) salva(s) em ./{1}/').format(n, next(iter(res.assets)).split('/')[0]), file=sys.stderr)
+                    print(plural(n, tr("1 imagem salva em ./{1}/"), tr("{0} imagens salvas em ./{1}/"))
+                          .replace("{1}", next(iter(res.assets)).split('/')[0]), file=sys.stderr)
             if report is not None:
                 report.ok(f, res, markdown=res.markdown, images=n or None)
             continue
@@ -562,7 +563,7 @@ def cli(argv: list[str]) -> int:
                 if table:
                     print(tr("tabela de correspondência: {0} (guarde em local seguro, separada do documento)")
                           .format(table), file=sys.stderr)
-            extra = tr(', {0} imagem(ns)').format(n) if n else ""
+            extra = plural(n, tr(", 1 imagem"), tr(", {0} imagens")) if n else ""
             from .report import page_count, speed_text
 
             spd = speed_text(page_count(res), res.seconds)
@@ -574,8 +575,10 @@ def cli(argv: list[str]) -> int:
             manifest.finish(f, True)
             counts["ok"] += 1
     if manifest is not None:
-        print(tr("lote: {0} convertido(s), {1} pulado(s) sem mudanças, {2} com erro").format(
-            counts["ok"], counts["pulados"], counts["erro"]), file=sys.stderr)
+        print(tr("lote: {0}, {1}, {2} com erro").format(
+            plural(counts["ok"], tr("1 convertido"), tr("{0} convertidos")),
+            plural(counts["pulados"], tr("1 pulado sem mudanças"), tr("{0} pulados sem mudanças")),
+            counts["erro"]), file=sys.stderr)
         if not manifest.close():                  # terminou sem erro: o registro é apagado
             print(tr("o registro do lote ficou guardado para retomar: rode o mesmo comando de novo"),
                   file=sys.stderr)

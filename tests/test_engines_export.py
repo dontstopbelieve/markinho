@@ -93,3 +93,32 @@ def test_pandoc_export_all(tmp_path):
         assert target.stat().st_size > 0, fmt.id
     with zipfile.ZipFile(tmp_path / "docx.docx") as z:
         assert "Título" in z.read("word/document.xml").decode()
+
+
+def test_word_pelo_pandoc_traz_as_imagens(tmp_path):
+    """As imagens com tamanho saíam como <img src="/tmp/..."> e se perdiam (pasta temporária apagada)."""
+    import docx
+    from PIL import Image
+
+    from markinho.engines import ENGINES
+    from markinho.postprocess import OutputOptions
+
+    if not ENGINES["pandoc"].available()[0]:
+        pytest.skip("Pandoc não instalado")
+    Image.new("RGB", (20, 20), "red").save(tmp_path / "p.png")
+    d = docx.Document()
+    d.add_paragraph("com imagem")
+    d.add_picture(str(tmp_path / "p.png"))
+    d.save(tmp_path / "b.docx")
+    r = convert(tmp_path / "b.docx", "pandoc", output=OutputOptions(images="folder"))
+    assert len(r.assets) == 1 and "b_assets/imagem_001.png" in r.markdown and "<img" not in r.markdown
+    r = convert(tmp_path / "b.docx", "pandoc", output=OutputOptions(images="none"))
+    assert "<img" not in r.markdown and "/tmp/" not in r.markdown
+
+
+def test_img_html_vira_markdown_so_quando_local():
+    from markinho.assets import html_images_to_markdown as h
+
+    assert h('<img src="https://x.com/a.png">') == '<img src="https://x.com/a.png">'      # web: fica
+    assert h('<img alt="Logo" src="/tmp/a.png" style="width:3in" />') == "![Logo](/tmp/a.png)"
+    assert h("<img src='m/b c.png'>") == "![](<m/b c.png>)"

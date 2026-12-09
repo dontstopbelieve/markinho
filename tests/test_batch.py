@@ -34,7 +34,7 @@ def test_lote_completo_apaga_o_registro(lote, capsys):
     assert _run(src, out) == 0
     assert sorted(p.name for p in out.iterdir()) == ["doc0.md", "doc1.md", "doc2.md"]   # nada a mais na pasta
     assert not _registro(out).exists()                            # terminou sem erro: registro apagado
-    assert "3 convertido(s), 0 pulado(s)" in capsys.readouterr().err
+    assert "3 convertidos, 0 pulados" in capsys.readouterr().err
 
 
 def test_queda_no_meio_do_lote(lote, capsys, monkeypatch):
@@ -57,7 +57,7 @@ def test_queda_no_meio_do_lote(lote, capsys, monkeypatch):
     monkeypatch.setattr(m, "convert", real)
     capsys.readouterr()
     assert _run(src, out) == 0
-    assert "2 convertido(s), 1 pulado(s)" in capsys.readouterr().err
+    assert "2 convertidos, 1 pulado" in capsys.readouterr().err
     assert not list(out.glob(".~*"))                            # nenhum temporário largado
     assert sorted(p.name for p in out.glob("*.md")) == ["doc0.md", "doc1.md", "doc2.md"]
     assert not _registro(out).exists()                          # retomou e terminou: apagado
@@ -74,7 +74,7 @@ def test_erro_fica_registrado_e_e_refeito(lote, capsys):
     capsys.readouterr()
     _run(src, out, "-e", "native")
     err = capsys.readouterr().err
-    assert "0 convertido(s), 3 pulado(s)" in err and "1 com erro" in err   # tenta de novo o que falhou
+    assert "0 convertidos, 3 pulados" in err and "1 com erro" in err   # tenta de novo o que falhou
 
 
 def test_registro_mexido_nao_grava_fora_da_pasta(lote, tmp_path):

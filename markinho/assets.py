@@ -26,6 +26,8 @@ IMAGE_MODES = [("folder", tr("Numa pasta ao lado do .md")),
                ("none", tr("Não incluir imagens"))]
 
 _IMG_RE = re.compile(r"!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+_HTML_IMG_RE = re.compile(r"<img\b[^>]*>", re.I)
+_ATTR_RE = re.compile(r"""\b(src|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
 _DATA_RE = re.compile(r"^data:(image/[\w.+-]+);base64,(.+)$", re.S)
 
 
@@ -90,6 +92,21 @@ def looks_like_image(data: bytes) -> bool:
         return not data.startswith(b"RIFF") or data[8:12] == b"WEBP"
     head = data[:512].lstrip().lower()
     return head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head)
+
+
+def html_images_to_markdown(md: str) -> str:
+    """<img src="arquivo local"> (o Pandoc escreve assim as imagens com tamanho) vira ![alt](arquivo), para o
+    Markinho tratar como as outras: copiar para a pasta de imagens, embutir ou tirar. Endereços da web ficam."""
+    def repl(m: re.Match) -> str:
+        attrs = {a.group(1).lower(): a.group(2) if a.group(2) is not None else a.group(3)
+                 for a in _ATTR_RE.finditer(m.group(0))}
+        src = (attrs.get("src") or "").strip()
+        if not src or re.match(r"^[a-z][a-z0-9+.-]*:(?!\\)", src, re.I) and not src.lower().startswith("data:"):
+            return m.group(0)
+        alt = (attrs.get("alt") or "").replace("]", "").replace("[", "")
+        return f"![{alt}]({src})" if " " not in src else f"![{alt}](<{src}>)"
+
+    return _HTML_IMG_RE.sub(repl, md)
 
 
 def absorb_images(md: str, sink: AssetSink, base_dirs: Sequence[Path] = ()) -> str:

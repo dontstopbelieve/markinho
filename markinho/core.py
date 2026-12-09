@@ -265,7 +265,7 @@ def _convert_with_fallback(path, engine, engine_options, fix, output, fallback) 
 
 def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[str, Any] | None = None,
                   fix: Any = None, output: Any = None) -> ConversionResult:
-    from .assets import AssetSink, absorb_images, set_alt_texts
+    from .assets import AssetSink, absorb_images, html_images_to_markdown, set_alt_texts
     from .engines import pick_engine
     from .postprocess import OutputOptions, extract_metadata
 
@@ -313,6 +313,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
             _SINK.reset(token)
             _NOTES.reset(t_notes)
             _PAGES.reset(t_pages)
+        raw = html_images_to_markdown(raw)
         if sink.enabled:
             raw = absorb_images(raw, sink, [path.parent, Path(tmp)])
     raw = normalize(raw)

@@ -14,7 +14,7 @@ Resolve, com heurísticas geométricas, os problemas mais comuns de PDF → Mark
 """
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import plural, tr
 
 import re
 import statistics
@@ -1323,18 +1323,19 @@ def _layout_pdf(path: Path) -> str:
     if weak_ocr:
         pg = [p for p, _ in weak_ocr]
         avg = sum(c for _, c in weak_ocr) / len(weak_ocr)
-        warn(tr('OCR com baixa confiança ({0:.0f}%) na(s) página(s) {1}: revise o texto.').format(avg, _pages_text(pg)), pg)
+        warn((tr("OCR com baixa confiança ({0:.0f}%) na página {1}: revise o texto.") if len(pg) == 1 else
+          tr("OCR com baixa confiança ({0:.0f}%) nas páginas {1}: revise o texto.")).format(avg, _pages_text(pg)), pg)
     if empty_pages:
         hint = "" if backend else tr(" Escaneada? O OCR está desligado ou indisponível.")
-        warn(tr('Nenhum texto reconhecido na(s) página(s) {0}.{1}').format(_pages_text(empty_pages), hint), empty_pages)
+        warn((tr("Nenhum texto reconhecido na página {0}.{1}") if len(empty_pages) == 1 else
+              tr("Nenhum texto reconhecido nas páginas {0}.{1}")).format(_pages_text(empty_pages), hint), empty_pages)
     if blank_pages:
-        from .i18n import plural
-
         warn(plural(len(blank_pages), tr("1 página em branco tirada (página {1})."),
                     tr("{0} páginas em branco tiradas (páginas {1}).")).replace("{1}", _pages_text(blank_pages)),
              info=True)
     if stamps:
-        warn(tr('Carimbos/assinaturas eletrônicas repetidos (PJe, SEI…) removidos em {0} página(s).').format(len(stamps)),
+        warn(plural(len(stamps), tr("Carimbos/assinaturas eletrônicas repetidos (PJe, SEI…) removidos em 1 página."),
+                tr("Carimbos/assinaturas eletrônicas repetidos (PJe, SEI…) removidos em {0} páginas.")),
              info=True)
 
     if option("pdf_strip_headers", False):
@@ -1347,7 +1348,8 @@ def _layout_pdf(path: Path) -> str:
     if option("pdf_merge_tables", True):
         pages, merged = merge_split_tables(pages)
         if merged:
-            warn(tr("{0} tabela(s) que continuavam na página seguinte foram juntadas.").format(merged), info=True)
+            warn(plural(merged, tr("1 tabela que continuava na página seguinte foi juntada."),
+                        tr("{0} tabelas que continuavam na página seguinte foram juntadas.")), info=True)
 
     starts: list = []
     parts = blocks_to_markdown(pages, page_markers=option("pdf_page_markers", False), page_starts=starts)

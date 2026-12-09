@@ -687,7 +687,7 @@ class SplitDialog(QDialog):
 
         self.parts = split_by_headings(self.md, self.level.currentData())
         names = ", ".join(t for t, _ in self.parts[:6]) + ("…" if len(self.parts) > 6 else "")
-        self.preview.setText(tr('{0} arquivo(s): {1}').format(len(self.parts), names))
+        self.preview.setText(plural(len(self.parts), tr("1 arquivo: {1}"), tr("{0} arquivos: {1}")).replace("{1}", names))
 
     def _save(self) -> None:
         from .assets import write_assets
@@ -1067,7 +1067,8 @@ class DoneDialog(QDialog):
         title, text = summary(results) if results else (tr("Markinho"), tr("Nenhum arquivo convertido."))
         if stopped:
             title = tr("Markinho: conversão interrompida")
-            text += tr(' {0} arquivo(s) não foram convertidos.').format(skipped) if skipped > 0 else ""
+            text += plural(skipped, tr(" 1 arquivo não foi convertido."), tr(" {0} arquivos não foram convertidos.")) \
+                if skipped > 0 else ""
         self.setWindowTitle(title.replace("Markinho: ", "Markinho — "))
         lay = QVBoxLayout(self)
         head = QHBoxLayout()
@@ -1372,9 +1373,11 @@ class AnonDialog(QDialog):
                                       "apagado?). Escolha de novo ou clique em “Não usar”.").format(
                                           html.escape(Path(self.list_file).name)))
         else:
-            self.list_info.setText(tr("<b>Lista padrão:</b> {0} · {1} termo(s), usados sempre, junto com a "
-                                      "caixa abaixo.").format(html.escape(Path(self.list_file).name),
-                                                              num(count_terms(base))))
+            self.list_info.setText(plural(count_terms(base),
+                                          tr("<b>Lista padrão:</b> {1} · 1 termo, usado sempre, junto com a "
+                                             "caixa abaixo."),
+                                          tr("<b>Lista padrão:</b> {1} · {0} termos, usados sempre, junto com a "
+                                             "caixa abaixo.")).replace("{1}", html.escape(Path(self.list_file).name)))
             self.list_info.setToolTip(self.list_file)
         self.b_nolist.setEnabled(bool(self.list_file))
         self.b_merge.setEnabled(base is not None)
@@ -1447,8 +1450,10 @@ class AnonDialog(QDialog):
             return 0
         if QMessageBox.question(
                 self, tr("Lista padrão"),
-                tr("{0} termo(s) novo(s) entraram na lista padrão (a versão anterior ficou em “{1}”).\n\n"
-                   "Limpar a caixa? Os termos agora vêm do arquivo.").format(num(added), target.name + ".bak")
+                plural(added, tr("1 termo novo entrou na lista padrão (a versão anterior ficou em “{1}”).\n\n"
+                                 "Limpar a caixa? Os termos agora vêm do arquivo."),
+                       tr("{0} termos novos entraram na lista padrão (a versão anterior ficou em “{1}”).\n\n"
+                          "Limpar a caixa? Os termos agora vêm do arquivo.")).replace("{1}", target.name + ".bak")
         ) == QMessageBox.Yes:
             self.words.clear()
         self._show_list()
@@ -1914,8 +1919,11 @@ class CoverageDialog(QDialog):
             lay.addLayout(row)
         if cov.pages_without_text:
             pages = ", ".join(map(str, cov.pages_without_text[:30])) + ("…" if len(cov.pages_without_text) > 30 else "")
-            lay.addWidget(_hint(tr("Página(s) sem texto dentro do arquivo (escaneadas ou só imagem): {0}. Para elas "
-                                   "vale o aviso de confiança do OCR.").format(pages)))
+            one = len(cov.pages_without_text) == 1
+            lay.addWidget(_hint((tr("Página sem texto dentro do arquivo (escaneada ou só imagem): {0}. Para ela "
+                                    "vale o aviso de confiança do OCR.") if one else
+                                 tr("Páginas sem texto dentro do arquivo (escaneadas ou só imagem): {0}. Para elas "
+                                    "vale o aviso de confiança do OCR.")).format(pages)))
         lay.addWidget(QLabel(tr("<b>Trechos do original que não apareceram no resultado</b>")))
         self.missing = QListWidget()
         page_word = {"page": tr("Página {0}"), "slide": tr("Slide {0}")}.get(cov.unit)
@@ -2153,7 +2161,8 @@ class InjectionPanel(QFrame):
                 lines.append(html.escape(tr("… e mais {0} (aparecem conforme você decide os de cima)").format(
                     num(len(groups) - self.MAX_ROWS))))
             if n_ignored:
-                lines.append(html.escape(tr("{0} alerta(s) ignorado(s) por você.").format(num(n_ignored))))
+                lines.append(html.escape(plural(n_ignored, tr("1 alerta ignorado por você."),
+                                                tr("{0} alertas ignorados por você."))))
             lines.append("<i>" + html.escape(tr("O Markinho não garante pegar todas as tentativas e também pode dar "
                                                 "alarme falso. Confira o trecho e decida: ele só vai para o resultado "
                                                 "com a sua autorização.")) + "</i>")
@@ -2168,8 +2177,9 @@ class InjectionPanel(QFrame):
         else:
             choice = getattr(result, "injection_decision", None)
             if choice == STRIP and n_ignored:
-                msg = tr("⚠ Alerta de manipulação da IA: você tirou os trechos suspeitos e ignorou {0} alerta(s)."
-                         ).format(num(n_ignored))
+                msg = plural(n_ignored,
+                             tr("⚠ Alerta de manipulação da IA: você tirou os trechos suspeitos e ignorou 1 alerta."),
+                             tr("⚠ Alerta de manipulação da IA: você tirou os trechos suspeitos e ignorou {0} alertas."))
             elif choice == STRIP:
                 msg = tr("⚠ Alerta de manipulação da IA: você decidiu tirar os trechos suspeitos.")
             else:

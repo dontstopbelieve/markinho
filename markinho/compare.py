@@ -7,7 +7,7 @@ cada parágrafo alterado, palavra por palavra. Tudo local.
 """
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import plural, tr
 
 import difflib
 import html
@@ -37,11 +37,11 @@ class Comparison:
             return tr("As duas versões têm o mesmo texto.")
         parts = []
         if m:
-            parts.append(tr("{0} trecho(s) alterado(s)").format(m))
+            parts.append(plural(m, tr("1 trecho alterado"), tr("{0} trechos alterados")))
         if a:
-            parts.append(tr("{0} trecho(s) novo(s)").format(a))
+            parts.append(plural(a, tr("1 trecho novo"), tr("{0} trechos novos")))
         if r:
-            parts.append(tr("{0} trecho(s) removido(s)").format(r))
+            parts.append(plural(r, tr("1 trecho removido"), tr("{0} trechos removidos")))
         return ", ".join(parts) + "."
 
 

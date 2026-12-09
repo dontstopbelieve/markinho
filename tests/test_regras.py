@@ -32,7 +32,7 @@ def test_textfix_cid_glyphs_warn_and_report():
     out, rep = fix_text("(cid:12)texto (cid:7)")
     assert "(cid" not in out and rep.cid_removed == 2
     md = rep.to_markdown()
-    assert "correção" in md and "⚠" in md and "OCR" in md
+    assert "correç" in md and "⚠" in md and "OCR" in md
 
 
 def test_textfix_options_can_turn_everything_off():

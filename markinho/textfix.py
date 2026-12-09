@@ -17,7 +17,7 @@ o texto corrigido e um `FixReport` com o que foi alterado.
 """
 from __future__ import annotations
 
-from .i18n import tr
+from .i18n import plural, tr
 
 import html
 import re
@@ -83,15 +83,17 @@ class FixReport:
     def warnings(self) -> list[str]:
         out = []
         if self.lost_chars:
-            out.append(tr('{0} caractere(s) “�” irrecuperáveis no texto. O arquivo original perdeu essa informação; tente outro motor (Docling ou Marker com OCR) para recuperar.').format(self.lost_chars))
+            out.append(plural(self.lost_chars, tr("1 caractere “�” irrecuperável no texto. O arquivo original perdeu essa informação; tente outro motor (Docling ou Marker com OCR) para recuperar."),
+                              tr("{0} caracteres “�” irrecuperáveis no texto. O arquivo original perdeu essa informação; tente outro motor (Docling ou Marker com OCR) para recuperar.")))
         if self.cid_removed:
-            out.append(tr('{0} glifo(s) “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.').format(self.cid_removed))
+            out.append(plural(self.cid_removed, tr("1 glifo “(cid:N)” sem mapeamento foi removido — o PDF não informa o caractere real; um motor com OCR pode recuperá-lo."),
+                              tr("{0} glifos “(cid:N)” sem mapeamento foram removidos — o PDF não informa o caractere real; um motor com OCR pode recuperá-los.")))
         return out
 
     def to_markdown(self) -> str:
         if not self.total and not self.warnings():
             return tr("Nenhuma correção foi necessária. ✔")
-        lines = [tr('**{0} correção(ões) aplicada(s)**').format(self.total), ""]
+        lines = [plural(self.total, tr("**1 correção aplicada**"), tr("**{0} correções aplicadas**")), ""]
         for key, n in sorted(self.counts.items(), key=lambda kv: -kv[1]):
             label = FixOptions.LABELS.get(key, (key, ""))[0]
             lines.append(f"- **{label}**: {n}")

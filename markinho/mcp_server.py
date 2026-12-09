@@ -20,7 +20,7 @@ Segurança — **nada entra no Markinho, só sai**:
 """
 from __future__ import annotations
 
-from .i18n import num, tr
+from .i18n import num, plural, tr
 
 import contextlib
 import json
@@ -541,7 +541,8 @@ def build_server():
         md, files = rename_assets(r.markdown, r.assets, target.stem)
         target.write_text(md, encoding="utf-8")
         n = write_assets(md, files, folder)
-        return tr('Salvo: {0}').format(target) + (tr(' e {0} imagem(ns) na pasta {1}_assets').format(n, target.stem) if n else "")
+        return tr('Salvo: {0}').format(target) + (plural(n, tr(" e 1 imagem na pasta {1}_assets"), tr(" e {0} imagens na pasta {1}_assets"))
+                                                    .replace("{1}", target.stem) if n else "")
 
     return server
 

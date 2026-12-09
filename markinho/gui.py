@@ -395,7 +395,7 @@ class FileViewer(QWidget):
                 if pages > 0:
                     self.stack.setCurrentWidget(self.pdf_view)
                     self._update_zoom_label()
-                    self.title.setText(tr('{0} · {1} página(s)').format(label, pages))
+                    self.title.setText(plural(pages, tr("{1} · 1 página"), tr("{1} · {0} páginas")).replace("{1}", label))
                     return
                 self.title.setText(label)
                 self.show_message(tr("Não foi possível abrir este PDF (protegido por senha ou corrompido)."))
@@ -1236,7 +1236,8 @@ class SettingsPanel(QWidget):
         elif not vis:
             self.ollama_status.setText(tr('⚠ O Ollama está aberto, mas não há modelo de visão. No Prompt de Comando: {0} e depois clique em ↻.').format(how))
         else:
-            self.ollama_status.setText(tr('✓ Ollama encontrado: {0} modelo(s) de visão.').format(len(vis)))
+            self.ollama_status.setText(plural(len(vis), tr("✓ Ollama encontrado: 1 modelo de visão."),
+                                              tr("✓ Ollama encontrado: {0} modelos de visão.")))
 
     def _fix_toggled(self, *_):
         self.settings.setValue("fix/enabled", self.fix_box.isChecked())
@@ -2981,7 +2982,7 @@ class MainWindow(QMainWindow):
         self._update_progress()
         self._update_buttons()
         if n:
-            self.statusBar().showMessage(tr('{0} conversão(ões) cancelada(s).').format(n), 4000)
+            self.statusBar().showMessage(plural(n, tr("1 conversão cancelada."), tr("{0} conversões canceladas.")), 4000)
 
     def rename_selected(self) -> None:
         from PySide6.QtWidgets import QInputDialog
@@ -3020,7 +3021,8 @@ class MainWindow(QMainWindow):
         edited = [k for k in keys if self.entries[k].edited]
         if edited and QMessageBox.question(
                 self, tr("Reconverter"),
-                tr('{0} documento(s) foram editados. Reconverter descarta as edições. Continuar?').format(len(edited))) \
+                plural(len(edited), tr("1 documento foi editado. Reconverter descarta as edições. Continuar?"),
+                       tr("{0} documentos foram editados. Reconverter descarta as edições. Continuar?"))) \
                 != QMessageBox.Yes:
             return
         for k in keys:
@@ -3072,11 +3074,11 @@ class MainWindow(QMainWindow):
             if spd:
                 tip += "\n" + spd
             if rep is not None:
-                tip += tr('\n{0} correção(ões) de caracteres').format(rep.total)
+                tip += plural(rep.total, tr("\n1 correção de caracteres"), tr("\n{0} correções de caracteres"))
                 if warn:
                     tip += "\n⚠ " + "\n⚠ ".join(rep.warnings())
             if e.result.assets:
-                tip += tr('\n{0} imagem(ns) extraída(s)').format(len(e.result.assets))
+                tip += plural(len(e.result.assets), tr("\n1 imagem extraída"), tr("\n{0} imagens extraídas"))
             if e.result.anon_report is not None:
                 tip += tr('\nAnonimizado — {0}').format(e.result.anon_report.summary())
                 if e.result.anon_report.residual:
@@ -3195,8 +3197,11 @@ class MainWindow(QMainWindow):
         if not pending or not batch.enabled(self.settings):
             return
         ask = QMessageBox.question(self, tr("Retomar o lote"),
-                                   tr("O último lote não terminou: {0} arquivo(s) ainda não tinham sido convertidos.\n\n"
-                                      "Colocar de volta na fila e continuar?").format(len(pending)))
+                                   plural(len(pending),
+                                          tr("O último lote não terminou: 1 arquivo ainda não tinha sido convertido.\n\n"
+                                             "Colocar de volta na fila e continuar?"),
+                                          tr("O último lote não terminou: {0} arquivos ainda não tinham sido "
+                                             "convertidos.\n\nColocar de volta na fila e continuar?")))
         if ask == QMessageBox.Yes:
             self.add_paths(pending)
             if not self.act_auto.isChecked():
@@ -3328,7 +3333,8 @@ class MainWindow(QMainWindow):
             fix = self.panel.fix_options() or FixOptions()
             text, rep = fix_text(self.editor.toPlainText(), fix)
             self.editor.setPlainText(text)
-            self.statusBar().showMessage(tr('{0} correção(ões) aplicada(s) ao texto editado.').format(rep.total), 5000)
+            self.statusBar().showMessage(plural(rep.total, tr("1 correção aplicada ao texto editado."),
+                                                tr("{0} correções aplicadas ao texto editado.")), 5000)
             self._refresh_views()
 
     # ---------------- exibição ----------------
@@ -4058,7 +4064,7 @@ class MainWindow(QMainWindow):
             QApplication.restoreOverrideCursor()
         ok = len(jobs) - len(errors)
         if errors:
-            QMessageBox.warning(self, tr("Exportar"), tr('{0} exportado(s), {1} com erro:\n\n').format(ok, len(errors)) + "\n".join(errors[:10]))
+            QMessageBox.warning(self, tr("Exportar"), plural(ok, tr("1 exportado, {1} com erro:\n\n"), tr("{0} exportados, {1} com erro:\n\n")).replace("{1}", str(len(errors))) + "\n".join(errors[:10]))
         else:
             via = "Pandoc" if used == "pandoc" else tr("exportador nativo")
             self.statusBar().showMessage(plural(ok, tr("1 arquivo exportado como {1} via {2} → {3}"),
@@ -4434,7 +4440,9 @@ class MainWindow(QMainWindow):
         if e.result.review_pages:
             links = ", ".join(f"<a href='page:{p}'>{p}</a>" for p in e.result.review_pages[:30])
             more = "…" if len(e.result.review_pages) > 30 else ""
-            parts.append(tr('⚠ <b>Revise a(s) página(s)</b> {0}{1} — clique para ver no original.').format(links, more))
+            parts.append((tr("⚠ <b>Revise a página</b> {0}{1} — clique para ver no original.")
+                          if len(e.result.review_pages) == 1 else
+                          tr("⚠ <b>Revise as páginas</b> {0}{1} — clique para ver no original.")).format(links, more))
         shown = [w for w in e.result.warnings if not is_injection_warning(e.result, w)][:4]
         for w in shown:
             parts.append("• " + html.escape(w))

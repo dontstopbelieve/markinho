@@ -269,8 +269,13 @@ def summary(cov: Coverage) -> str:
 
     pct = percent_text(cov.percent)
     if cov.alert:
-        return tr("Cobertura do texto: {0}% das palavras do original estão no resultado — {1} trecho(s) não "
-                  "apareceram. Confira em Ferramentas › Cobertura do texto.").format(pct, len(cov.missing))
+        from .i18n import plural
+
+        return plural(len(cov.missing),
+                      tr("Cobertura do texto: {1}% das palavras do original estão no resultado — 1 trecho não "
+                         "apareceu. Confira em Ferramentas › Cobertura do texto."),
+                      tr("Cobertura do texto: {1}% das palavras do original estão no resultado — {0} trechos não "
+                         "apareceram. Confira em Ferramentas › Cobertura do texto.")).replace("{1}", pct)
     return tr("Cobertura do texto: {0}% das palavras do original estão no resultado.").format(pct)
 
 
