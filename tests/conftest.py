@@ -23,6 +23,7 @@ def _janela_no_modo_completo(monkeypatch):
     monkeypatch.setattr(MainWindow, "DEFAULT_AUTO_CONVERT", False)    # testes da fila contam com ela parada
     QSettings("Markinho", "Markinho").remove("queue/auto")
     QSettings("Markinho", "Markinho").remove("ui/mode")      # o último modo não passa de um teste para outro
+    QSettings("Markinho", "Markinho").remove("ui/panel")     # painel aberto/fechado também não passa
 
 
 @pytest.fixture(autouse=True)

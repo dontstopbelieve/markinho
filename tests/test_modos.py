@@ -175,3 +175,55 @@ def test_barra_de_menus_no_mac_fica_nos_dois_modos():
 
     assert menu_bar_visible(True, "darwin") and menu_bar_visible(False, "darwin")
     assert not menu_bar_visible(True, "win32") and menu_bar_visible(False, "linux")
+
+
+def test_painel_aparece_na_primeira_troca_para_o_completo(tmp_path, monkeypatch):
+    """Antes a janela guardava “painel fechado” por ainda não estar na tela e o Completo abria sem Configurações."""
+    from PySide6.QtCore import QSettings
+
+    from markinho.gui import MainWindow
+
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    monkeypatch.setattr(MainWindow, "DEFAULT_MODE", "simple")
+    st = QSettings("Markinho", "Markinho")
+    st.remove("ui/mode")
+    st.setValue("ui/panel", True)
+    w = MainWindow()
+    try:
+        assert w.mode == "simple"
+        w.set_mode("complete")
+        assert not w._dock.isHidden()
+    finally:
+        w.close()
+
+
+def test_painel_de_configuracoes_cabe_na_coluna(win):
+    app, w = win
+    w.resize(1440, 900)
+    w.show()
+    w.set_mode("complete")
+    w._dock.setVisible(True)
+    w.panel.adv_toggle.setChecked(True)
+    app.processEvents()
+    viewport = w._dock.widget().viewport().width()
+    assert w.panel.minimumSizeHint().width() <= viewport      # nada cortado à direita
+
+
+def test_fechar_a_janela_sem_erro(tmp_path):
+    """O painel avisava a janela já apagada ao fechar o programa (RuntimeError no terminal)."""
+    import subprocess
+    import sys
+
+    code = ("from PySide6.QtWidgets import QApplication\n"
+            "from PySide6.QtCore import QSettings\n"
+            f"QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, {str(tmp_path)!r})\n"
+            "QSettings.setDefaultFormat(QSettings.IniFormat)\n"
+            "QSettings('Markinho', 'Markinho').setValue('ui/panel', True)\n"
+            "app = QApplication([])\n"
+            "from markinho.gui import MainWindow\n"
+            "w = MainWindow(); w.resize(1440, 900); w.show(); w.set_mode('complete'); app.processEvents()\n")
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", MARKINHO_LANG="pt", MARKINHO_QUIET="1")
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert "Traceback" not in r.stderr and "already deleted" not in r.stderr, r.stderr[-2000:]

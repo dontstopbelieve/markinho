@@ -236,7 +236,7 @@ automaticamente.
   você. O Markinho lembra a decisão para aquele arquivo. Para tirar sempre, sem perguntar, marque **Tirar texto
   escondido** nas Configurações. **O Markinho não garante pegar todas as tentativas e também pode dar alarme
   falso** — confira o trecho (botão **Ver no original**) antes de decidir. O alerta vem ligado; para desligar,
-  desmarque **Avisar quando o documento tenta manipular a IA** nas Configurações (ou a opção `--sem-alerta-ia` no
+  desmarque **Alerta de manipulação da IA** nas Configurações (ou a opção `--sem-alerta-ia` no
   terminal). Para os assistentes de IA (MCP) ele fica sempre ligado.
 - **Nada entra no Markinho, só sai:** a IA usa o Markinho, mas não consegue mudá-lo. Se o arquivo de pastas for
   alterado fora do programa (por exemplo, por uma IA), o Markinho ignora e a janela avisa: confira as pastas e

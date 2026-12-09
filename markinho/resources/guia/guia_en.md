@@ -237,7 +237,7 @@ automatically.
   waiting for you. Markinho remembers the decision for that file. To always remove without asking, check **Remove
   hidden text** in Settings. **Markinho does not guarantee it catches every attempt, and it may also raise false
   alarms** — check the passage (**View in the original** button) before deciding. The alert comes on; to turn it
-  off, uncheck **Warn when the document tries to manipulate the AI** in Settings (or the `--sem-alerta-ia` option in the
+  off, uncheck **AI manipulation alert** in Settings (or the `--sem-alerta-ia` option in the
   terminal). For AI assistants (MCP) it is always on.
 - **Nothing goes into Markinho, it only gives out:** the AI uses Markinho but cannot change it. If the folders
   file is changed outside the program (for example, by an AI), Markinho ignores it and the window warns you: check

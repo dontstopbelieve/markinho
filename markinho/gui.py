@@ -744,20 +744,21 @@ class SettingsPanel(QWidget):
         mf.addRow(self.anon_warn)
         self.anon.toggled.connect(self._anon_toggled)
         self.anon.toggled.connect(self._output_toggled)
-        self.coverage = QCheckBox(tr("Medir a cobertura do texto (compara com o original)"))
+        self.coverage = QCheckBox(tr("Medir a cobertura do texto"))
         self.coverage.setToolTip(tr("Mostra quanto das palavras do arquivo original apareceu no resultado e o que "
                                  "faltou (Ferramentas › Cobertura do texto). Vale para PDF digital, Word, "
                                  "PowerPoint e planilhas. Deixa a conversão de PDFs um pouco mais lenta."))
         self.coverage.setChecked(self.settings.value("out/coverage", True, type=bool))
         of.addRow(self.coverage)
-        self.alert_ai = QCheckBox(tr("Avisar quando o documento tenta manipular a IA (recomendado)"))
-        self.alert_ai.setToolTip(tr("Procura texto que quem lê não vê (letra branca, oculta ou minúscula), frases que "
+        self.alert_ai = QCheckBox(tr("Alerta de manipulação da IA"))
+        self.alert_ai.setToolTip(tr("Recomendado: deixe ligado. Avisa quando o documento tenta manipular a IA: "
+                                    "procura texto que quem lê não vê (letra branca, oculta ou minúscula), frases que "
                                     "dão ordens à IA e caracteres invisíveis. Com aviso, o arquivo só é salvo depois "
                                     "da sua decisão. Desligado, nada é conferido: use só se você confia nos "
                                     "documentos. Os assistentes de IA (MCP) recebem o aviso sempre."))
         self.alert_ai.setChecked(self.settings.value("out/injection", True, type=bool))
         of.addRow(self.alert_ai)
-        self.strip_hidden = QCheckBox(tr("Tirar texto escondido (possíveis ordens para IA)"))
+        self.strip_hidden = QCheckBox(tr("Tirar texto escondido"))
         self.strip_hidden.setToolTip(tr("Com o aviso ligado, o Markinho avisa quando o documento tem texto que quem lê "
                                         "não vê (letra branca, oculta ou minúscula), frases que dão ordens à IA ou "
                                         "caracteres invisíveis. Marque para tirar o texto escondido e os caracteres "
@@ -2665,6 +2666,8 @@ class MainWindow(QMainWindow):
         for combo in self.panel.findChildren(QComboBox):             # listas encolhem em vez de alargar o painel
             combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             combo.setMinimumContentsLength(8)
+        for form in self.panel.findChildren(QFormLayout):            # coluna estreita: o rótulo sobe para cima do campo
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         dock = QDockWidget(tr("Configurações"), self)
         self._dock = dock
         dock.setWidget(scroll)
@@ -2711,9 +2714,8 @@ class MainWindow(QMainWindow):
             dock.setVisible(not small)
         else:
             dock.setVisible(saved_panel in (True, "true", "1"))
-        dock.visibilityChanged.connect(lambda v: self.settings.setValue("ui/panel", v)
-                                       if self.isVisible() and getattr(self, "mode", "complete") == "complete" else None)
-        dock.visibilityChanged.connect(lambda _v: self.central.schedule())
+        # método (não lambda): o Qt desliga sozinho quando a janela some, sem erro ao fechar
+        dock.visibilityChanged.connect(self._panel_visibility)
 
         self.progress = QProgressBar()
         self.progress.setMaximumWidth(200)
@@ -4477,7 +4479,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue("ui/mode", mode)
         simple = mode == "simple"
         if simple:
-            self._dock_was = self._dock.isVisible()
+            self._dock_was = not self._dock.isHidden()   # isVisible() dá falso antes de a janela aparecer
         self.mode = mode
         self.menuBar().setVisible(menu_bar_visible(simple))
         self.apply_template(self._template)
@@ -4560,6 +4562,12 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("Tamanho das letras: {0}%").format(look.scale), 2000)
         look.save(self.settings)
         self.apply_look(look)
+
+    def _panel_visibility(self, visible: bool) -> None:
+        """Lembra se o painel ficou aberto (só no modo Completo, com a janela na tela) e reacomoda o centro."""
+        if self.isVisible() and getattr(self, "mode", "complete") == "complete":
+            self.settings.setValue("ui/panel", visible)
+        self.central.schedule()
 
     def reload_look(self) -> None:
         self.apply_look(appearance.Look.load(self.settings))
