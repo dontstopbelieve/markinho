@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from markinho import ConversionError, convert
+from markinho import convert
 from markinho.engines import AUTO, ENGINES, pick_engine
 from markinho.exporter import available_formats, export, format_backends, FORMATS_BY_ID
 from markinho.textfix import FixOptions

@@ -2669,8 +2669,6 @@ class MainWindow(QMainWindow):
         left.setMinimumWidth(120)
         split.setCollapsible(0, True)
         for sp in (split, self.compare_split):           # divisórias visíveis e fáceis de arrastar
-            from . import icons as _ic
-
             line = "#3d4046" if _ic.is_dark() else "#d0d4da"
             sp.setHandleWidth(7)
             sp.setStyleSheet(f"QSplitter::handle {{ background: {line}; margin: 0 3px; }}"

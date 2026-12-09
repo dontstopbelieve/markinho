@@ -456,7 +456,7 @@ def guess_latin_language(text: str) -> str | None:
         return None
     counts = {lang: sum(1 for t in tokens if t in set(words)) for lang, words in _STOPWORDS.items()}
     ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)
-    (best, hits), (_second, hits2) = ranked[0], ranked[1]
+    (best, hits), hits2 = ranked[0], ranked[1][1]
     if hits >= 6 and hits >= 1.5 * max(hits2, 1):
         return best
     return None

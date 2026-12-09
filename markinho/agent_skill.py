@@ -38,9 +38,6 @@ def _quote(path: str) -> str:
 
 
 def skill_text() -> str:
-    cmd, note = cli_command()
-    from . import __version__ as version
-
     return f"""---
 name: {NAME}
 description: "{DESCRIPTION}"

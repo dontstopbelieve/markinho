@@ -62,7 +62,7 @@ def test_never_uses_network(monkeypatch):
 
 
 def test_scanned_pdf_message(tmp_path):
-    reportlab = pytest.importorskip("reportlab")  # noqa: F841
+    pytest.importorskip("reportlab")
     import sys
 
     sys.path.insert(0, str(Path(__file__).parent))
