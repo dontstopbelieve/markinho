@@ -2,6 +2,18 @@
 
 Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for trabalhar.
 
+- [ ] **Reescritas avaliadas e adiadas (medido em 09/12/2026; não refazer os testes, só se o cenário mudar)**:
+      1. **COMPLETA sem PyTorch**: o modelo de layout do Docling (heron, ONNX 164 MB, RT-DETR com atenção deformável,
+         18 GridSample) **trava o OpenCV 5 ao carregar** (falha de memória, nos dois motores). Exigiria reescrever o
+         decodificador em NumPy e trocar o TableFormer; risco alto para a nota 0,905. Rever se o OpenCV passar a ler o
+         modelo ou se aparecer um layout sem atenção deformável.
+      2. **Achar tabelas sem linhas na PADRÃO** com o PP-DocLayoutV3 (PaddlePaddle, Apache-2.0, 130 MB; acha tabela e
+         gráfico): roda no OpenCV **se** o modelo for cortado antes do pós-processamento (nó `p2o.pd_op.slice.92.0` =
+         notas 300×25, `p2o.pd_op.concat.13.0` = caixas; o resto em NumPy), igual à referência (dif. 6e-5), 1,4 s por
+         página. Mas o leitor nativo só deixa de achar a tabela em **3 dos 42** PDFs com tabela: ganho máximo ~+0,004
+         na nota geral, por +130 MB (+40% no instalador) e ~10× mais lento se rodar em toda página. Faria sentido como
+         **pacote extra opcional** (“Tabelas e gráficos avançados”), não embutido.
+      3. **Leitor PDFium**: o nativo já faz os 200 PDFs do opendataloader-bench em 71 s; ganho de velocidade pequeno.
 - [ ] **Aparência e acessibilidade — o que falta** (a parte principal foi feita em 06/12/2026: modelos Central e
       Clássico, tamanho e espaço das letras, fontes livres, nomes para leitor de tela no modelo Central):
       1. **Testar com o NVDA/Narrador num Windows de verdade** (só o dono consegue) e conferir o uso só pelo teclado.
