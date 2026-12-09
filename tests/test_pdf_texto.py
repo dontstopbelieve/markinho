@@ -88,3 +88,31 @@ def test_colunas_bem_juntas_nao_se_misturam(tmp_path):
     assert "Esquerda linha 0" in flat and "Direita linha 0" in flat
     assert flat.index("Esquerda linha 29") < flat.index("Direita linha 0")     # a coluna da esquerda inteira antes
     assert "aqui Direita linha 5 " not in flat and "aqui Esquerda linha 1 " in flat     # linha seguinte da mesma coluna
+
+
+def _pdf_com_branca(target):
+    """3 páginas: texto, folha em branco, desenho sem texto (um retângulo preto grande)."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    c = canvas.Canvas(str(target), pagesize=A4)
+    c.drawString(72, 760, "Primeira pagina com texto")
+    c.showPage()
+    c.showPage()                                             # página 2: em branco
+    c.rect(100, 300, 300, 300, fill=1)                       # página 3: só desenho
+    c.showPage()
+    c.drawString(72, 760, "Quarta pagina com texto")
+    c.save()
+    return target
+
+
+def test_paginas_em_branco_saem_so_se_pedir(tmp_path):
+    from markinho import convert
+
+    f = _pdf_com_branca(tmp_path / "b.pdf")
+    padrao = convert(f, "native", {"pdf_page_markers": True})
+    assert "<!-- Página 2 -->" in padrao.markdown                  # padrão: o arquivo sai completo
+    r = convert(f, "native", {"pdf_strip_blank": True, "pdf_page_markers": True})
+    assert "<!-- Página 2 -->" not in r.markdown and "<!-- Página 3 -->" in r.markdown   # o desenho fica
+    assert "Primeira" in r.markdown and "Quarta" in r.markdown
+    assert any("1 página em branco tirada (página 2)" in w for w in r.warnings)

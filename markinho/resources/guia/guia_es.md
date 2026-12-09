@@ -109,7 +109,7 @@ procesador entero y termina antes los lotes grandes y los escaneados. En **Perso
   sale completo:** encabezados, pies, números de página y sellos se mantienen y cuentan en la nota. Si prefiere
   quitarlos (bueno para lectura corrida o para llevarlo a una IA), haga clic en **Quitar repetidos y convertir de
   nuevo** en la misma ventana o active, en Configuración › Motor, “quitar encabezados/pies de página repetidos” y
-  “quitar sellos de firma electrónica”. Entonces lo quitado **a propósito** queda fuera de la cuenta y aparece
+  “quitar sellos de firma electrónica” (y, si quiere, “quitar páginas en blanco”). Entonces lo quitado **a propósito** queda fuera de la cuenta y aparece
   aparte — la elección no cambia la nota; **Mantener todo y convertir de nuevo** lo recupera todo. Las fórmulas, las
   correcciones de caracteres y las palabras pegadas en el original aún pueden bajar la nota sin un error real, y la
   nota no ve texto desordenado ni tablas desarmadas. **Es una ayuda: siga revisando siempre su documento.** En

@@ -107,7 +107,7 @@ usa o processador inteiro e termina antes lotes grandes e escaneados. Em **Perso
   **98,7%** — e lista os trechos que faltaram, com a página. **Por padrão o arquivo sai completo:** cabeçalhos,
   rodapés, números de página e carimbos ficam e contam na nota. Se você preferir tirá-los (bom para leitura corrida
   ou para levar a uma IA), clique em **Tirar repetidos e converter de novo** na mesma janela ou ligue, em
-  Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos de assinatura eletrônica”. Aí o
+  Configurações › Motor, “remover cabeçalhos/rodapés repetidos” e “remover carimbos de assinatura eletrônica” (e, se quiser, “tirar páginas em branco”). Aí o
   que foi tirado **de propósito** fica fora da conta e aparece à parte — a escolha não mexe na nota; **Manter tudo e
   converter de novo** traz tudo de volta. Fórmulas, correções de caracteres e palavras coladas no original ainda
   podem baixar a nota sem erro real, e a nota não vê ordem trocada nem tabela desmontada. **É uma ajuda: mantenha

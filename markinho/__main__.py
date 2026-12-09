@@ -72,8 +72,8 @@ def build_parser() -> argparse.ArgumentParser:
                             "--json: não grava e sai com código 3), manter os trechos ou tirar os trechos. "
                             "Assistentes de IA: nunca escolham manter/tirar sem perguntar ao usuário"))
     ap.add_argument("--limpar", action="store_true",
-                    help=tr("PDF: tirar cabeçalhos, rodapés, números de página e carimbos que se repetem (o padrão é "
-                         "manter o arquivo completo)"))
+                    help=tr("PDF: tirar cabeçalhos, rodapés, números de página e carimbos que se repetem e páginas em "
+                         "branco (o padrão é manter o arquivo completo)"))
     ap.add_argument("--no-coverage", action="store_true",
                     help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
@@ -347,7 +347,7 @@ def cli(argv: list[str]) -> int:
         v = v.strip()
         opts[k.strip()] = {"true": True, "false": False}.get(v.lower(), int(v) if v.isdigit() else v)
     if args.limpar:
-        opts.update(pdf_strip_headers=True, pdf_strip_stamps=True)
+        opts.update(pdf_strip_headers=True, pdf_strip_stamps=True, pdf_strip_blank=True)
     fix = None
     if not args.no_fix:
         fix = FixOptions()

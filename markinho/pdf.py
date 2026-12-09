@@ -1069,6 +1069,20 @@ def reflow(text: str) -> str:
 # --------------------------------------------------------------------------- #
 # Conversor
 # --------------------------------------------------------------------------- #
+def blank_page(page, W: float, H: float) -> bool:
+    """Página sem texto que, desenhada, é quase toda branca: folha em branco de digitalização, verso vazio.
+    Página com foto, desenho ou carimbo não conta (passa de 0,2% de pontos escuros)."""
+    try:
+        from .safety import safe_resolution
+
+        img = page.to_image(resolution=safe_resolution(W, H, 50)).original.convert("L")
+    except Exception:  # noqa: BLE001
+        return False
+    hist = img.histogram()
+    dark = sum(hist[:160])
+    return dark <= 0.002 * max(1, img.width * img.height)
+
+
 def convert_pdf(path: Path) -> str:
     try:
         import pdfplumber  # noqa: F401
@@ -1121,6 +1135,8 @@ def _layout_pdf(path: Path) -> str:
     m_bot = float(option("pdf_margin_bottom", 0) or 0) / 100
     want_images = sink is not None and sink.enabled
     strip_stamps = option("pdf_strip_stamps", False)
+    strip_blank = option("pdf_strip_blank", False)
+    blank_pages: list[int] = []
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
     empty_pages: list[int] = []
@@ -1195,6 +1211,9 @@ def _layout_pdf(path: Path) -> str:
             # repetia a tabela inteira como texto solto)
             n_chars = sum(len(w["text"]) for w in words) + sum(len(b["text"]) for b in blocks if b["kind"] == "table")
             st["n_chars"] = n_chars
+            if strip_blank and n_chars == 0 and not blocks and blank_page(page, W, H):
+                st["blank"] = True                        # folha em branco: nem OCR, nem imagem
+                return st
             use_ocr = backend is not None and (mode == "force" or (mode == "auto" and n_chars < 25))
             st["use_ocr"] = use_ocr
             if use_ocr:
@@ -1238,6 +1257,11 @@ def _layout_pdf(path: Path) -> str:
             """Junta o resultado do OCR (se houver) e arruma a página — sempre na ordem das páginas."""
             nonlocal done
             i, W, H, blocks = st["i"], st["W"], st["H"], st["blocks"]
+            if st.get("blank"):
+                blank_pages.append(i + 1)
+                done += 1
+                report_progress(done, len(idx))
+                return
             rivers, page_gutter = st["rivers"], st["gutter"]
             if st["future"] is not None:
                 try:
@@ -1303,6 +1327,12 @@ def _layout_pdf(path: Path) -> str:
     if empty_pages:
         hint = "" if backend else tr(" Escaneada? O OCR está desligado ou indisponível.")
         warn(tr('Nenhum texto reconhecido na(s) página(s) {0}.{1}').format(_pages_text(empty_pages), hint), empty_pages)
+    if blank_pages:
+        from .i18n import plural
+
+        warn(plural(len(blank_pages), tr("1 página em branco tirada (página {1})."),
+                    tr("{0} páginas em branco tiradas (páginas {1}).")).replace("{1}", _pages_text(blank_pages)),
+             info=True)
     if stamps:
         warn(tr('Carimbos/assinaturas eletrônicas repetidos (PJe, SEI…) removidos em {0} página(s).').format(len(stamps)),
              info=True)

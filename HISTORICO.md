@@ -199,6 +199,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - LiteDoc 3.5.0 (MIT; PDF → Markdown no navegador, motor rodado num Chromium invisível, sem OCR e sem IA, como vem):
   geral 0,658 (texto 0,804, tabelas 0,305, títulos 0,384), 392 s para os 200 PDFs, 3 travaram (> 2 min); sem as
   marcas “## Page N” 0,662. Só medição.
+- Fotos **HEIC/HEIF** (iPhone) com OCR, pelo pi-heif (BSD; libheif/libde265 LGPL, bibliotecas separadas; sem o x265,
+  GPL) e opção **PDF: tirar páginas em branco** (`pdf_strip_blank`, desligada por padrão; entra no `--limpar` e no
+  botão de limpeza): página sem texto e quase toda branca sai; com foto ou desenho fica. Ideias vistas no BentoPDF
+  (AGPL; nada do código).
 - Teste de usabilidade (pessoa comum e experiente, 09/12/2026), correções 1 a 5: sem erro ao fechar a janela;
   painel de Configurações cabe na coluna (textos curtos, rótulo sobe quando estreito) e aparece na 1ª troca para o
   Completo; Word/Excel/PowerPoint “Strict” abrem no leitor próprio (e o alerta de IA os confere); aviso de troca de

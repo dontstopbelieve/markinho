@@ -494,7 +494,7 @@ class _OllamaSignals(QObject):
 
 
 # opções do PDF que tiram texto de propósito (desligadas por padrão: o arquivo sai completo)
-CLEAN_OPTIONS = ("pdf_strip_headers", "pdf_strip_stamps")
+CLEAN_OPTIONS = ("pdf_strip_headers", "pdf_strip_stamps", "pdf_strip_blank")
 
 
 def migrate_clean_default(settings: QSettings) -> None:

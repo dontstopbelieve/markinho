@@ -118,6 +118,9 @@ class NativeEngine(Engine):
         Option("pdf_strip_stamps", tr("PDF: remover carimbos de assinatura eletrônica (PJe, SEI…)"), "bool", False,
                help=tr("Tira a faixa vertical “Assinado eletronicamente por…”, códigos verificadores e endereços de "
                     "conferência que se repetem nas margens de cada página.")),
+        Option("pdf_strip_blank", tr("PDF: tirar páginas em branco"), "bool", False,
+               help=tr("Tira as páginas sem texto e quase todas brancas (folhas em branco de digitalização, versos "
+                    "vazios). Página com foto ou desenho fica. Desligado (padrão), todas as páginas ficam.")),
         Option("pdf_margin_top", tr("PDF: ignorar topo da página (%)"), "int", 0,
                help=tr("Corta uma faixa fixa no topo de todas as páginas (0 = não cortar).")),
         Option("pdf_margin_bottom", tr("PDF: ignorar rodapé da página (%)"), "int", 0),
