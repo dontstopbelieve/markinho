@@ -77,11 +77,11 @@ def status() -> dict[str, str]:
 def download_models(which: str, progress=print) -> Path:
     """Baixa os modelos de 'docling' ou 'marker' para a pasta local. Único lugar em que o Markinho usa a
     internet, e só porque a pessoa pediu (``--download-models``): a rede é liberada só durante o download."""
-    with _online():
+    with online_for_download():
         return _download(which, progress)
 
 
-class _online:
+class online_for_download:
     """Libera, só durante o download pedido, o acesso que markinho/__init__.py bloqueia (Hugging Face)."""
     KEYS = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
 

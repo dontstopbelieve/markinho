@@ -237,8 +237,11 @@ def build_models() -> Path:
 
     # só o que o Markinho usa: layout e tabelas (~500 MB). Fórmulas (~600 MB) e classificador de figuras ficam
     # de fora — quem quiser fórmulas baixa em Motores > Baixar modelos (pedido pela própria pessoa)
-    download_models(output_dir=target, progress=False, with_layout=True, with_tableformer=True,
-                    with_code_formula=False, with_picture_classifier=False, with_rapidocr=False)
+    from markinho.models import online_for_download
+
+    with online_for_download():     # o Markinho fica sem internet; só a montagem baixa (como --download-models)
+        download_models(output_dir=target, progress=False, with_layout=True, with_tableformer=True,
+                        with_code_formula=False, with_picture_classifier=False, with_rapidocr=False)
     for extra in target.glob("*-onnx"):          # cópia ONNX do modelo de layout (não usada)
         shutil.rmtree(extra, ignore_errors=True)
     return target
@@ -253,8 +256,11 @@ def _pack_sources() -> Path:
         print(f"Baixando o modelo de fórmulas do Docling para {src / 'docling'} …", flush=True)
         from docling.utils.model_downloader import download_models
 
-        download_models(output_dir=src / "docling", progress=False, with_layout=False, with_tableformer=False,
-                        with_code_formula=True, with_picture_classifier=False, with_rapidocr=False)
+        from markinho.models import online_for_download
+
+        with online_for_download():
+            download_models(output_dir=src / "docling", progress=False, with_layout=False, with_tableformer=False,
+                            with_code_formula=True, with_picture_classifier=False, with_rapidocr=False)
     for kind in ("fast", "best"):                     # idiomas do OCR (Apache-2.0)
         folder = src / ("tessdata" if kind == "fast" else "tessdata_best")
         folder.mkdir(parents=True, exist_ok=True)

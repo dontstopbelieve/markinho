@@ -10,6 +10,7 @@ libpython3*.so* | Python: módulo socket. O Markinho só o usa para o Ollama em 
 python3*.dll | Python no Windows: módulo socket (mesmo motivo)
 Python | Python no macOS (mesmo motivo)
 _socket*.pyd | Python no Windows: módulo socket (mesmo motivo)
+_socket*.so | Python no Linux/macOS: módulo socket em arquivo separado (mesmo motivo)
 select*.pyd | Python no Windows: espera em arquivos e no canal local
 _ssl*.pyd | Python no Windows: conexão segura, só no download que a pessoa pede (--download-models)
 _overlapped*.pyd | Python no Windows: entrada e saída assíncrona (servidor MCP por stdin/stdout)
@@ -36,10 +37,13 @@ libdbus-1.so* | Linux: D-Bus, canal local do sistema (acessibilidade, tema), pux
 libsystemd.so* | Linux: puxada pelo D-Bus; canal local do sistema
 libgio-2.0.so* | Linux: GLib, puxada pelo tema GTK do Qt; o Markinho não usa as funções de rede dela
 libselinux.so* | Linux: permissões do sistema, puxada pela GLib; canal local
+libuuid.so* | Linux: gera identificadores únicos; puxada pela sessão gráfica (libSM); não usa a rede
 libgpg-error.so* | Linux: puxada pela libgcrypt (sistema); sem uso de rede
 libkrb5*.so* | Linux: Kerberos, puxado pelo QtNetwork (autenticação HTTP); o Markinho não faz HTTP pelo Qt
 
 # --- Conversão
+libavutil*.so* | FFmpeg do OpenCV (funções comuns do FFmpeg): só para vídeo; o Markinho não usa vídeo
+libavutil*.dylib | FFmpeg do OpenCV no macOS (mesmo motivo)
 libavformat*.so* | FFmpeg do OpenCV: só abre vídeo; o Markinho usa do OpenCV só a leitura de modelos e imagens
 opencv_videoio_ffmpeg*.dll | FFmpeg do OpenCV no Windows (mesmo motivo)
 libavformat*.dylib | FFmpeg do OpenCV no macOS (mesmo motivo)
@@ -49,5 +53,3 @@ etree*.pyd | lxml (Word, Excel, PowerPoint): o leitor de XML vem com a rede desl
 objectify*.pyd | lxml (mesmo motivo)
 etree*.so | lxml no Linux/macOS (mesmo motivo)
 objectify*.so | lxml no Linux/macOS (mesmo motivo)
-tesseract.exe | Tesseract (OCR) no Windows: lê só arquivos locais
-libtesseract*.dll | Tesseract (mesmo motivo)

@@ -332,3 +332,17 @@ def test_lista_de_permitidos_tem_motivo_em_cada_linha():
     rules = mod.allowed(Path(__file__).parent.parent / "packaging" / "rede_permitida.txt")
     assert rules and all(pat and len(why) > 10 for pat, why in rules)
     assert not any(pat in ("*", "*.so", "*.dll") for pat, _ in rules)      # nada de liberar tudo
+
+
+def test_dll_vazia_no_lugar_do_libcurl():
+    """O libcurl do Tesseract (Windows) vira uma DLL nossa: mesmas funções, nenhuma acessa a rede."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "tesseract_sem_rede", Path(__file__).parent.parent / "packaging" / "windows" / "tesseract_sem_rede.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    src = mod.stub_source(["curl_easy_init", "curl_easy_perform", "curl_easy_init"])
+    assert src.count("dllexport") == 2 and "return 0;" in src and "socket" not in src
+    with pytest.raises(ValueError):
+        mod.stub_source(["curl(); system(\"x\")"])

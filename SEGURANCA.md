@@ -442,7 +442,7 @@ reescrito por nós ou removido. Desligar a telemetria por variável não basta.
 - **Docling (COMPLETA):** sem os modelos no computador, agora **recusa** em vez de baixar; sem Tesseract, fica sem
   OCR em vez de cair no RapidOCR/EasyOCR. `markinho/__init__.py` força `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`,
   `HF_HUB_DISABLE_TELEMETRY`, `DO_NOT_TRACK` e `ORT_DISABLE_TELEMETRY`; só o download pedido pela pessoa
-  (`--download-models`) libera a rede, e só durante ele (`models._online`).
+  (`--download-models`) libera a rede, e só durante ele (`models.online_for_download`, usado também pela montagem para embutir os modelos).
 - **Monitor de rede** (`tests/monitor_rede.py`, no papel do Wireshark): roda qualquer comando sob o `strace` e acusa
   toda conexão para fora, consulta de DNS ou pedido a proxy, de qualquer processo — inclusive código nativo, que o
   teste antigo (bloqueio dentro do Python + `unshare -rn`) não enxergava: sem rede, a tentativa só falhava calada.
@@ -463,6 +463,13 @@ reescrito por nós ou removido. Desligar a telemetria por variável não basta.
   protocolo de tela X11/D-Bus, FFmpeg do OpenCV (só vídeo), Pandoc (imagens remotas viram link antes, sanitize.py) e
   lxml (rede desligada de fábrica). Também apareceu o OpenCV **com** tela (Qt5 embutido) misturado ao sem tela no
   ambiente de desenvolvimento; só o sem tela vai para o programa.
+- **Primeira montagem no GitHub com a trava (execução 48426085693):** ela parou o Linux e o Windows, como devia. No
+  Linux, por arquivos de versões mais novas (Python 3.12 com o `_socket` separado, `libavutil` do OpenCV 5.1,
+  `libuuid`), que ganharam motivo na lista. No **Windows, o Tesseract embutido vinha com o libcurl** (abre imagens por
+  endereço da internet) e com as ferramentas de treino (glib/gio, libssh2, libpsl). Correção
+  (`packaging/windows/tesseract_sem_rede.py`): o libcurl é trocado na montagem por uma DLL nossa com as mesmas
+  funções que o `tesseract.exe` importa, todas sem fazer nada; ficam só as DLLs que ele carrega; a montagem confere que
+  nenhuma importa as bibliotecas de rede do Windows e faz um OCR de verdade antes de seguir.
 - **Programa montado (PADRÃO, Linux) sob o monitor:** conversão de DOCX, PDF escaneado (Tesseract e PP-OCR) e tabela:
   zero tentativas de rede.
 - **OCR reescrito, qualidade conferida** (olmOCR-bench, 40 PDFs de cada, mesmo avaliador): letra miúda 69,1% → 69,5%;
