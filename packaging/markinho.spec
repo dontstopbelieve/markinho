@@ -78,6 +78,10 @@ binaries += _b
 hidden += _h + ["onnxruntime", "cv2", "pyclipper", "shapely"]
 
 datas += collect_data_files("pypandoc")          # executável do Pandoc (pypandoc_binary)
+_d, _b, _h = collect_all("pi_heif")                 # fotos HEIC: libheif/libde265 (LGPL) como arquivos separados
+datas += _d
+binaries += _b
+hidden += _h + ["pi_heif"]
 hidden += ["pypandoc", "pytesseract", "PySide6.QtSvg"]     # QtSvg: ícones Lucide (markinho/icons.py)
 tess = ROOT / "packaging" / "vendor" / "tesseract"   # Tesseract embutido (o CI do Windows coloca aqui)
 if tess.is_dir():

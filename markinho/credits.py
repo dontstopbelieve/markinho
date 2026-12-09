@@ -83,6 +83,9 @@ INCLUDED: tuple[Credit, ...] = (
     Credit(tr("RapidOCR, PP-OCR (PaddleOCR), ONNX Runtime e OpenCV"), tr("RapidAI; Baidu PaddlePaddle; Microsoft; OpenCV"),
            tr("Apache-2.0 / Apache-2.0 / MIT / Apache-2.0"), "https://github.com/RapidAI/RapidOCR",
            tr("OCR de letra miúda (PP-OCR latino, mantém acentos)"), "rapidocr"),
+    Credit("pi-heif, libheif, libde265", "Alexander Piskun; Dirk Farin / struktur AG",
+           "BSD-3-Clause / LGPL-3.0 / LGPL-3.0", "https://github.com/bigcat88/pillow_heif",
+           tr("Leitura de fotos HEIC/HEIF (iPhone)"), "pi_heif"),
 )
 
 INSPIRED_BY: tuple[Credit, ...] = (

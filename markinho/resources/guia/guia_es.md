@@ -78,7 +78,7 @@ tiene texto.
 - **Revise siempre**: el OCR puede equivocarse, sobre todo en papel viejo, manchado o torcido. Markinho avisa
   cuando la lectura fue débil y dice qué páginas revisar.
 
-**Ejemplo:** fotografió una página de un libro con el móvil. Arrastre la foto (JPG o PNG) a la ventana: el
+**Ejemplo:** fotografió una página de un libro con el móvil. Arrastre la foto (JPG, PNG o HEIC, la del iPhone) a la ventana: el
 texto aparece listo para copiar.
 
 ## Calidad, velocidad y motores

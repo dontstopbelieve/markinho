@@ -75,7 +75,7 @@ A scanned document is really a **photo** of the text. To turn it into real text,
 - **Always review**: OCR can get letters wrong, especially on old, stained or crooked paper. Markinho warns
   you when the reading was weak and tells you which pages to check.
 
-**Example:** you photographed a book page with your phone. Drag the photo (JPG or PNG) onto the window: the
+**Example:** you photographed a book page with your phone. Drag the photo (JPG, PNG or HEIC, the iPhone format) onto the window: the
 text appears, ready to copy.
 
 ## Quality, speed and engines

@@ -1424,6 +1424,15 @@ def _basic_pdf(path: Path) -> str:
     return "\n\n".join(parts)
 
 
+def heif_opener() -> None:
+    """Fotos HEIC/HEIF (iPhone): o Pillow passa a abri-las pelo pi-heif (BSD; libheif e libde265, LGPL)."""
+    try:
+        import pi_heif
+    except ImportError as exc:
+        raise RuntimeError(tr("Para ler fotos HEIC/HEIF falta o componente pi-heif (pip install pi-heif).")) from exc
+    pi_heif.register_heif_opener()
+
+
 def convert_image(path: Path) -> str:
     """Imagem (PNG, JPG, TIFF…): OCR do texto + a própria imagem como ativo."""
     from PIL import Image, ImageOps
@@ -1432,6 +1441,8 @@ def convert_image(path: Path) -> str:
 
     sink = current_sink()
     mode, backend, lang = _ocr_settings()
+    if path.suffix.lower() in (".heic", ".heif"):
+        heif_opener()
     with Image.open(path) as im:
         frames = []
         try:

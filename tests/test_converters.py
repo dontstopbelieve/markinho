@@ -118,3 +118,31 @@ def test_unsupported(tmp):
     f.write_text("?")
     with pytest.raises(ConversionError):
         convert(f)
+
+
+def test_foto_heic_do_iphone():
+    """HEIC/HEIF (fotos do iPhone) pelo pi-heif: vira imagem + texto do OCR."""
+    pytest.importorskip("pi_heif")
+    from markinho.ocr import pick_backend
+
+    r = convert(Path(__file__).parent / "fixtures" / "foto.heic", "auto")
+    assert r.engine == "native" and "foto_assets/imagem_001.png" in r.markdown and r.assets
+    if pick_backend():
+        assert "4821" in r.markdown
+
+
+def test_heic_sem_pi_heif_explica_o_que_falta(monkeypatch):
+    import builtins
+
+    from markinho import pdf
+
+    real = builtins.__import__
+
+    def fake(name, *a, **k):
+        if name == "pi_heif":
+            raise ImportError(name)
+        return real(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", fake)
+    with pytest.raises(RuntimeError, match="pi-heif"):
+        pdf.heif_opener()

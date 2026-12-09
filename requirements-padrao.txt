@@ -8,6 +8,7 @@ python-pptx>=0.6.23
 beautifulsoup4>=4.12
 soupsieve>=4.0         # usado pelo Beautiful Soup; versões antigas têm falhas conhecidas
 Pillow>=13.0           # imagens: versões antigas têm falhas conhecidas
+pi-heif>=1.0           # fotos HEIC/HEIF do iPhone (BSD-3; libheif e libde265 LGPL, bibliotecas separadas)
 markdownify>=0.12
 markdown>=3.5
 pygments>=2.17          # código colorido na visualização (BSD-2-Clause)

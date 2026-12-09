@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 DOC_EXTS = ["pdf", "docx", "doc", "odt", "rtf", "xlsx", "xlsm", "xls", "ods", "csv", "pptx", "ppt", "odp",
-            "epub", "html", "htm", "txt", "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"]
+            "epub", "html", "htm", "txt", "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp", "heic", "heif"]
 MD_EXTS = ["md", "markdown"]
 BASE = r"Software\Classes\SystemFileAssociations\.{ext}\shell\Markinho"
 

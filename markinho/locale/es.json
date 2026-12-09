@@ -1502,5 +1502,7 @@
 "converte 1 arquivo por vez.": "convierte 1 archivo a la vez.",
 "converte {0} arquivos ao mesmo tempo.": "convierte {0} archivos al mismo tiempo.",
 "Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y {2}",
-"Máscara parcial: ***.456.789-**, j***@e***.com, J. S.": "Máscara parcial: ***.456.789-**, j***@e***.com, J. P."
+"Máscara parcial: ***.456.789-**, j***@e***.com, J. S.": "Máscara parcial: ***.456.789-**, j***@e***.com, J. P.",
+"Para ler fotos HEIC/HEIF falta o componente pi-heif (pip install pi-heif).": "Para leer fotos HEIC/HEIF falta el componente pi-heif (pip install pi-heif).",
+"Leitura de fotos HEIC/HEIF (iPhone)": "Lectura de fotos HEIC/HEIF (iPhone)"
 }

@@ -77,7 +77,7 @@ Um documento escaneado é, na verdade, uma **foto** do texto. Para virar texto d
 - **Revise sempre**: o OCR pode errar letras, principalmente em papel velho, manchado ou torto. O Markinho
   avisa quando a leitura ficou fraca e diz quais páginas conferir.
 
-**Exemplo:** você fotografou uma página de livro com o celular. Arraste a foto (JPG ou PNG) para a janela:
+**Exemplo:** você fotografou uma página de livro com o celular. Arraste a foto (JPG, PNG ou HEIC, a do iPhone) para a janela:
 o texto aparece pronto para copiar.
 
 ## Qualidade, velocidade e motores

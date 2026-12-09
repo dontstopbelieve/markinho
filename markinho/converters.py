@@ -156,7 +156,7 @@ def convert_pdf(path: Path) -> str:
     return _convert(path)
 
 
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif", ".heic", ".heif")
 
 
 @register("Imagem (OCR)", *IMAGE_EXTS)

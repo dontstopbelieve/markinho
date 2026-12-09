@@ -677,7 +677,7 @@ _ANYDOC_FIRST = {".doc", ".docm", ".dot", ".dotx", ".ppt", ".pps", ".pot", ".ppt
                  ".xlsb", ".odt", ".ods", ".odp", ".rtf"}
 _AUTO_PREFER = {".tex": "pandoc", ".latex": "pandoc", ".ipynb": "pandoc", ".msg": "markitdown",
                 **{e: "anydoc" for e in _ANYDOC_FIRST}}
-_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}
+_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif", ".heic", ".heif"}
 
 
 def available_engines() -> list[Engine]:

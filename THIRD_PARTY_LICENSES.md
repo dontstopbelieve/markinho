@@ -58,6 +58,8 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 | NumPy | BSD-3-Clause | https://numpy.org |
 | Shapely, pyclipper, OmegaConf, ANTLR4 runtime, colorlog, PyYAML, six, tqdm | BSD-3 / MIT (Boost no Clipper) / BSD-3 / BSD-3 / MIT / MIT / MIT / MPL-2.0·MIT | dependências do RapidOCR |
 | pytesseract | Apache-2.0 | https://github.com/madmaze/pytesseract |
+| pi-heif (fotos HEIC/HEIF) | BSD-3-Clause | https://github.com/bigcat88/pillow_heif (variante só de leitura, sem o codificador x265, que é GPL) |
+| libheif e libde265 (vêm no pi-heif) | **LGPL-3.0** | Bibliotecas separadas (arquivos próprios na pasta do programa, que podem ser trocados), o que a LGPL permite. Código: https://github.com/strukturag/libheif · https://github.com/strukturag/libde265 |
 
 ## Somente COMPLETA
 
