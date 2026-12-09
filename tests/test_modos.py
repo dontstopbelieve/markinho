@@ -168,3 +168,10 @@ def test_completo_sem_repeticoes_e_menu_agrupado(win):
     assert groups == ["AÇÕES", "PAINÉIS", "AJUSTES"]
     assert not any("MARKINHO" in lb.text() or "INTERNET" in lb.text() for lb in rail.findChildren(QLabel))
     assert "net" not in w.findChild(TopStrip).labels
+
+
+def test_barra_de_menus_no_mac_fica_nos_dois_modos():
+    from markinho.gui import menu_bar_visible
+
+    assert menu_bar_visible(True, "darwin") and menu_bar_visible(False, "darwin")
+    assert not menu_bar_visible(True, "win32") and menu_bar_visible(False, "linux")

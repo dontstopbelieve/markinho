@@ -61,6 +61,7 @@ QPushButton:pressed, QPushButton:checked {{ background: {c['sel']}; }}
 QPushButton:disabled {{ color: {c['muted']}; }}
 QPushButton[primary="true"] {{ background: {c['blue']}; border-color: {c['blue2']}; color: {c['on_blue']}; font-weight: 600; }}
 QPushButton[primary="true"]:hover {{ background: {c['blue2']}; }}
+QCheckBox, QRadioButton {{ min-height: 22px; }}
 QLineEdit, QComboBox, QSpinBox {{ background: {c['card']}; border: 1px solid {c['line']}; border-radius: 6px; padding: 4px 6px; }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {c['blue']}; }}
 QTabWidget::pane {{ border: 1px solid {c['line']}; border-radius: 9px; top: -1px; background: {c['card']}; }}

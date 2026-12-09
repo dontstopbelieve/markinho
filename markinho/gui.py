@@ -4469,7 +4469,7 @@ class MainWindow(QMainWindow):
         if simple:
             self._dock_was = self._dock.isVisible()
         self.mode = mode
-        self.menuBar().setVisible(not simple)
+        self.menuBar().setVisible(menu_bar_visible(simple))
         self.apply_template(self._template)
         self.offline_label.setVisible(False)            # o selo já está no cabeçalho
         if simple:
@@ -4886,6 +4886,14 @@ def install_translations(app) -> None:
         if tr.load(QLocale("pt_BR"), name, "_", folder):
             app.installTranslator(tr)
             app._markinho_tr.append(tr)
+
+
+def menu_bar_visible(simple: bool, platform: str | None = None) -> bool:
+    """No Mac a barra de menus fica sempre (ela é do sistema, no alto da tela; sem ela o programa parece quebrado);
+    no Windows e no Linux o modo Simples a esconde para ficar só o essencial."""
+    import sys
+
+    return not simple or (platform or sys.platform) == "darwin"
 
 
 def review_tone(review_pages, warnings) -> str:

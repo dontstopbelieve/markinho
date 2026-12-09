@@ -274,3 +274,9 @@ def test_faixa_de_avisos_so_fica_amarela_com_algo_a_revisar():
     assert review_tone([3], []) == "warn"
     sheet = stylesheet(False, template="central")
     assert '#reviewBar[tone="info"]' in sheet
+
+
+def test_caixas_de_marcar_com_area_de_clique_de_22px():
+    for template in ("central", "classico"):
+        assert "QCheckBox, QRadioButton {{ min-height: 22px; }}".replace("{{", "{").replace("}}", "}") in \
+            stylesheet(False, template=template)
