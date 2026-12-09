@@ -54,3 +54,14 @@ etree*.pyd | lxml (Word, Excel, PowerPoint): o leitor de XML vem com a rede desl
 objectify*.pyd | lxml (mesmo motivo)
 etree*.so | lxml no Linux/macOS (mesmo motivo)
 objectify*.so | lxml no Linux/macOS (mesmo motivo)
+
+# --- COMPLETA (Docling / PyTorch)
+libtorch_cpu.so* | PyTorch: o acesso à rede é do treino distribuído em várias máquinas (torch.distributed), que o Markinho nunca inicia
+torch_cpu.dll | PyTorch no Windows (mesmo motivo)
+libtorch_cpu.dylib | PyTorch no macOS (mesmo motivo)
+libtorch_python.so* | PyTorch, ponte com o Python (mesmo motivo)
+torch_python.dll | PyTorch no Windows (mesmo motivo)
+libtorch_python.dylib | PyTorch no macOS (mesmo motivo)
+libshm.so* | PyTorch: memória compartilhada entre processos deste computador (canal local)
+shm.dll | PyTorch no Windows (mesmo motivo)
+libshm.dylib | PyTorch no macOS (mesmo motivo)

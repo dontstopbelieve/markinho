@@ -64,6 +64,7 @@ excludes = ["marker", "surya", "pymupdf", "fitz", "pymupdf4llm", "tkinter", "IPy
             # e o EasyOCR baixam modelos da internet (ver SEGURANCA.md, 09/12/2026)
             "onnxruntime", "magika", "markitdown", "rapidocr", "rapidocr_onnxruntime", "easyocr",
             "onnx",   # só na montagem (divide o modelo de tabelas); o programa não usa
+            "hf_xet",  # do Hugging Face, só baixa modelos (a montagem baixa fora do programa)
             "pytest", "matplotlib", "mcp.cli", "typer",
             "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtQml", "PySide6.QtQuick",
             # (QtPdf/QtPdfWidgets ficam: são o visualizador de PDF do "Comparar com o original")
@@ -137,7 +138,7 @@ else:  # completa: IA de layout e motores extras
         walk(root)
     seen = {k for k, _ in seen}
     skip = {"torch", "nvidia", "triton", "PySide6", "shiboken6",
-            "onnxruntime", "magika", "markitdown", "rapidocr", "easyocr"}     # nada que fale para fora
+            "onnxruntime", "magika", "markitdown", "rapidocr", "easyocr", "hf_xet"}   # nada que fale para fora
     for dname in sorted(seen):
         try:
             datas += copy_metadata(dname)
@@ -166,7 +167,9 @@ QT_UNUSED = re.compile(r"Qt6?(Quick|Qml|VirtualKeyboard|3D|Multimedia|ShaderTool
 # Nada que fale para fora (sem_telemetria.py / rede_permitida.txt): plugins do Qt de conexão segura (TLS) e de
 # "informação de rede" (pergunta ao sistema se há internet) não servem ao Markinho, que só usa o canal local do
 # QtNetwork; vcamp140.dll (C++ AMP, registra eventos no Windows) não é usada por nenhuma outra biblioteca
-NO_NETWORK = re.compile(r"plugins/(tls|networkinformation)/|(^|/)vcamp140\.dll$", re.I)
+NO_NETWORK = re.compile(r"plugins/(tls|networkinformation)/|(^|/)vcamp140\.dll$"
+                        # programas de teste internos do PyTorch (COMPLETA): inúteis e com acesso à rede
+                        r"|(^|/)torch/(bin|test)/", re.I)
 
 
 def analysis(script):
@@ -174,7 +177,8 @@ def analysis(script):
                  hiddenimports=hidden, excludes=excludes, noarchive=False)
     a.binaries = [b for b in a.binaries if not QT_UNUSED.search(Path(b[0]).name)
                   and not NO_NETWORK.search(b[0].replace("\\", "/"))]
-    a.datas = [d for d in a.datas if not (d[0].startswith("PySide6") and QT_UNUSED.search(d[0]))]
+    a.datas = [d for d in a.datas if not (d[0].startswith("PySide6") and QT_UNUSED.search(d[0]))
+               and not NO_NETWORK.search(d[0].replace("\\", "/"))]
     return a
 
 
