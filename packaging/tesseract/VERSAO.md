@@ -32,7 +32,9 @@ de licença permissiva; as licenças vão em `doc/` dentro da pasta do Tesseract
 1. Ver as versões novas: `git ls-remote --tags https://github.com/tesseract-ocr/tesseract` (e Leptonica, vcpkg).
 2. Ler as notas da versão e anotar aqui, na tabela abaixo, **só o que toca a lista acima** (CLI, TSV, OSD, idiomas) e
    correções de segurança nas bibliotecas de imagem.
-3. Trocar `tag` e `commit` em `versao.json` (o commit é conferido: uma marca trocada de lugar para a montagem).
+3. Trocar `tag` e `commit` em `versao.json` (o commit é conferido: uma marca trocada de lugar para a montagem). Use o
+   **commit** para onde a marca aponta: `git ls-remote <repo> "refs/tags/<tag>*"` — se aparecer uma linha com `^{}`,
+   é ela (marca “anotada”, como as do vcpkg e do Tesseract); a outra é a da própria marca, não do código.
 4. Disparar os instaladores do Windows: a montagem refaz o Tesseract, a conferência garante que nada acessa a rede e um
    OCR de verdade roda antes de seguir.
 5. Medir no olmOCR-bench (letra miúda e escaneados) contra a versão anterior; só publicar se não piorar.
