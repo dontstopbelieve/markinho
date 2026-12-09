@@ -467,8 +467,13 @@ reescrito por nós ou removido. Desligar a telemetria por variável não basta.
   zero tentativas de rede.
 - **OCR reescrito, qualidade conferida** (olmOCR-bench, 40 PDFs de cada, mesmo avaliador): letra miúda 69,1% → 69,5%;
   escaneados antigos 21,1% → 22,8% (antes = RapidOCR com ONNX Runtime 1.28, a última sem envio; depois = ppocr.py).
-- **REA não executado:** a instalação dele pelo npm foi barrada pelo controle de segurança do ambiente de
-  desenvolvimento; a auditoria `audit_release_exposure` fica pendente de autorização do dono.
+- **Auditoria do REA no programa montado** (PADRÃO, Linux; `rea audit-release-exposure`, rea-agents 7.0.0 do npm,
+  integridade conferida, instalado sem scripts e só no ambiente de desenvolvimento, rodando sob o monitor de rede:
+  zero tentativas de rede do próprio REA). Resultado: **1 exposição, baixa** — o pacote do PyInstaller é extraível
+  (2.943 partes legíveis), o que não importa num programa de código aberto (AGPL). **Nenhuma senha/chave** nos 475
+  arquivos de texto lidos (o REA marca como “não conclusivo” porque lê no máximo 4 MB de texto no total); **nenhum
+  arquivo de depuração** com caminhos da máquina de montagem; checagens de Electron, Go, Rust e mapas de código não
+  se aplicam. O REA avisa: o relatório diz o que a análise estática achou, não que o programa é seguro.
 - **Canais que continuam existindo, todos por ação da pessoa:** `--download-models` (baixa modelos do Hugging Face
   quando pedido), links de Ajuda/Críticas/Pacotes (abrem o navegador; o Markinho não baixa nada) e a descrição de
   imagens pelo Ollama (só aceita `localhost`).
