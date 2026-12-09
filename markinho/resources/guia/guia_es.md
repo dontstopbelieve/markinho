@@ -245,7 +245,7 @@ texto automáticamente.
   quitar siempre, sin preguntar, marque **Quitar texto oculto** en la Configuración. **Markinho no garantiza
   detectar todos los intentos y también puede dar falsas alarmas** — revise el fragmento (botón **Ver en el
   original**) antes de decidir. La alerta viene activada; para desactivarla, desmarque **Avisar cuando el
-  documento intenta manipular la IA** en la Configuración (o use `--sem-alerta-ia` en la terminal). Para los
+  documento intenta manipular la IA** en la Configuración (o la opción `--sem-alerta-ia` en la terminal). Para los
   asistentes de IA (MCP) siempre está activada.
 - **Nada entra en Markinho, solo sale:** la IA usa Markinho, pero no puede cambiarlo. Si el archivo de carpetas
   se modifica fuera del programa (por ejemplo, por una IA), Markinho lo ignora y la ventana avisa: revise las

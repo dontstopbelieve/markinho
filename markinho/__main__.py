@@ -363,7 +363,7 @@ def cli(argv: list[str]) -> int:
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
                            coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
-                           injection=not args.sem_alerta_ia)
+                           injection=not _alert_off(args))
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 
@@ -592,6 +592,18 @@ def cli(argv: list[str]) -> int:
     if report is not None:
         report.dump()
     return status
+
+
+def _alert_off(args) -> bool:
+    """--sem-alerta-ia só vale com uma pessoa no terminal. Sem terminal (uma IA ou um script rodando o comando),
+    o alerta fica ligado: um documento não pode convencer o assistente a desligá-lo (regra 3)."""
+    if not getattr(args, "sem_alerta_ia", False):
+        return False
+    if sys.stdin.isatty() and sys.stderr.isatty() and not getattr(args, "json", False):
+        return True
+    print(tr("--sem-alerta-ia ignorado: sem uma pessoa no terminal o alerta de IA fica ligado. Para desligar, "
+             "use a janela do Markinho (Configurações) ou rode o comando você mesmo."), file=sys.stderr)
+    return False
 
 
 def _alert_choice(args) -> str:
