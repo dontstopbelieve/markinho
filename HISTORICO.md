@@ -196,6 +196,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - Comparação com o pdf2md (motor @opendocsg/pdf2md 0.4.1, MIT; conversor de PDF no navegador) no opendataloader-bench:
   geral 0,687 (texto 0,877, tabelas 0,000 — não faz tabelas, títulos 0,411), em 13 s para os 200 PDFs; Markinho nativo
   0,860, híbrido 0,878, COMPLETA (Docling) 0,905. Só medição: nada dele entra no Markinho.
+- LiteDoc 3.5.0 (MIT; PDF → Markdown no navegador, motor rodado num Chromium invisível, sem OCR e sem IA, como vem):
+  geral 0,658 (texto 0,804, tabelas 0,305, títulos 0,384), 392 s para os 200 PDFs, 3 travaram (> 2 min); sem as
+  marcas “## Page N” 0,662. Só medição.
 - SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
   assistentes do manual. Detalhes em SEGURANCA.md.
 
