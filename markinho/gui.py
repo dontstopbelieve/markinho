@@ -2470,7 +2470,7 @@ class MainWindow(QMainWindow):
         self.review = QLabel()
         self.review.setWordWrap(True)
         self.review.setTextFormat(Qt.RichText)
-        self.review.setStyleSheet("background: rgba(241,196,15,0.18); border-radius: 4px; padding: 4px 8px;")
+        self.review.setObjectName("reviewBar")        # amarela só com algo a revisar; neutra se for só informação
         self.review.linkActivated.connect(self._go_review_page)
         self.review.setVisible(False)
         from .gui_tools import InjectionPanel
@@ -4391,10 +4391,18 @@ class MainWindow(QMainWindow):
             links = ", ".join(f"<a href='page:{p}'>{p}</a>" for p in e.result.review_pages[:30])
             more = "…" if len(e.result.review_pages) > 30 else ""
             parts.append(tr('⚠ <b>Revise a(s) página(s)</b> {0}{1} — clique para ver no original.').format(links, more))
-        for w in [w for w in e.result.warnings if not is_injection_warning(e.result, w)][:4]:
+        shown = [w for w in e.result.warnings if not is_injection_warning(e.result, w)][:4]
+        for w in shown:
             parts.append("• " + html.escape(w))
         self.review.setText("<br>".join(parts))
+        self.set_review_tone(review_tone(e.result.review_pages, shown))
         self.review.setVisible(bool(parts))           # só o alerta de IA: ele já está na faixa vermelha
+
+    def set_review_tone(self, tone: str) -> None:
+        if self.review.property("tone") != tone:
+            self.review.setProperty("tone", tone)
+            self.review.style().unpolish(self.review)
+            self.review.style().polish(self.review)
 
     def _go_review_page(self, link: str) -> None:
         if not link.startswith("page:"):
@@ -4879,6 +4887,14 @@ def install_translations(app) -> None:
         if tr.load(QLocale("pt_BR"), name, "_", folder):
             app.installTranslator(tr)
             app._markinho_tr.append(tr)
+
+
+def review_tone(review_pages, warnings) -> str:
+    """Cor da faixa de avisos: "warn" (amarela) se há página a revisar ou aviso de verdade; "info" (neutra) se só há
+    informação (avisos que começam com ℹ, como “Cobertura do texto: 100%”)."""
+    from .core import INFO
+
+    return "warn" if review_pages or any(not w.startswith(INFO) for w in warnings) else "info"
 
 
 def apply_theme(theme: str | None = None) -> None:

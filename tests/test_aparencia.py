@@ -263,3 +263,14 @@ def test_icone_do_botao_de_destaque_segue_o_tema(app_state):
     assert icons.on_accent_color() == "#0b1520"           # azul claro no escuro: ícone quase preto
     app.setPalette(appearance.palette("central", False, app))
     assert icons.on_accent_color() == "#ffffff"
+
+
+def test_faixa_de_avisos_so_fica_amarela_com_algo_a_revisar():
+    from markinho.core import INFO
+    from markinho.gui import review_tone
+
+    assert review_tone([], [INFO + "Cobertura do texto: 100,0%"]) == "info"      # notícia boa: faixa neutra
+    assert review_tone([], [INFO + "x", "OCR com baixa confiança"]) == "warn"
+    assert review_tone([3], []) == "warn"
+    sheet = stylesheet(False, template="central")
+    assert '#reviewBar[tone="info"]' in sheet
