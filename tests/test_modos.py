@@ -115,3 +115,40 @@ def test_atalhos_de_modo(win):
     assert w.mode == "complete"
     keys["Ctrl+1"].trigger()
     assert w.mode == "simple"
+
+
+def test_janela_estreita_cabe_em_notebook_com_zoom(win):
+    """Revisão de 09/12/2026: 1366 px com zoom de 150% deixam ~910 px; a janela precisa caber nos dois modos."""
+    app, win = win
+    win.show()
+    app.processEvents()
+    assert win.minimumSizeHint().width() <= 900
+    win.set_mode("complete")
+    app.processEvents()
+    assert win.minimumSizeHint().width() <= 900
+
+
+def test_botoes_de_acao_viram_icones_na_janela_estreita(win):
+    sv = win[1].simple
+    labels = dict(sv._action_labels)
+    sv.set_compact(True)
+    assert all(b.text() == "" for b in labels)
+    assert all(b.accessibleName() == t and t for b, t in labels.items())     # o leitor de tela ainda lê o nome
+    assert sv.side.width() == 220 or sv.side.minimumWidth() == 220
+    sv.set_compact(False)
+    assert all(b.text() == t for b, t in labels.items())
+
+
+def test_area_ocupa_so_a_pagina_a_mostra():
+    from PySide6.QtWidgets import QLabel, QStackedWidget
+
+    from markinho.gui_simple import fit_to_page
+
+    stack = QStackedWidget()
+    small, big = QLabel("a"), QLabel("x" * 400)
+    stack.addWidget(small)
+    stack.addWidget(big)
+    fit_to_page(stack)
+    assert stack.minimumSizeHint().width() < 2000           # a página grande escondida não conta
+    stack.setCurrentIndex(1)
+    assert big.sizePolicy().horizontalPolicy() != small.sizePolicy().horizontalPolicy()

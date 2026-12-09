@@ -2601,6 +2601,9 @@ class MainWindow(QMainWindow):
         self.center_stack = QStackedWidget()
         self.center_stack.addWidget(welcome)
         self.center_stack.addWidget(center)
+        from .gui_simple import fit_to_page
+
+        fit_to_page(self.center_stack)
         self.steps = QLabel()
         self.steps.setTextFormat(Qt.RichText)
         self.steps.setAlignment(Qt.AlignCenter)
@@ -4408,7 +4411,7 @@ class MainWindow(QMainWindow):
     def _build_modes(self) -> None:
         from PySide6.QtWidgets import QStackedWidget
 
-        from .gui_simple import ModeHeader, SimpleView
+        from .gui_simple import ModeHeader, SimpleView, fit_to_page
 
         self.header = ModeHeader(self.set_mode, self._help_menu, icon_path())
         hb = QToolBar(tr("Modo"))
@@ -4438,6 +4441,7 @@ class MainWindow(QMainWindow):
         self.takeCentralWidget()
         self.root_stack.addWidget(self._main_split)
         self.root_stack.addWidget(self.simple)
+        fit_to_page(self.root_stack)
         self.setCentralWidget(self.root_stack)
         self._list_home = (self._left.layout(), self._left.layout().indexOf(self.list))
         mode = self.settings.value("ui/mode", None)

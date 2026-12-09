@@ -243,6 +243,19 @@ class ModeHeader(QWidget):
         self.help_btn.setVisible(mode == "simple")          # no Completo, a Ajuda está na barra de menus
 
 
+def fit_to_page(stack: QStackedWidget) -> None:
+    """A área ocupa só o tamanho da página à mostra (por padrão o Qt reserva o da maior página, mesmo escondida,
+    e a janela não encolhe)."""
+    def fit(index: int) -> None:
+        for i in range(stack.count()):
+            pol = QSizePolicy.Preferred if i == index else QSizePolicy.Ignored
+            stack.widget(i).setSizePolicy(pol, pol)
+        stack.updateGeometry()
+
+    stack.currentChanged.connect(fit)
+    fit(stack.currentIndex())
+
+
 class SimpleView(QWidget):
     """O modo Simples. ``mw`` é a janela principal (MainWindow)."""
 
@@ -257,6 +270,28 @@ class SimpleView(QWidget):
         lay.addWidget(self.stack, 1)
         self.stack.addWidget(self._drop_page())
         self.stack.addWidget(self._result_page())
+        fit_to_page(self.stack)
+
+    COMPACT_WIDTH = 1000                         # abaixo disso, botões de ação só com ícone e lista mais estreita
+
+    def minimumSizeHint(self):  # noqa: N802 - nome do Qt
+        """Deixa a janela encolher além da largura dos botões com texto: abaixo de COMPACT_WIDTH eles viram ícones."""
+        hint = super().minimumSizeHint()
+        hint.setWidth(min(hint.width(), 640))
+        return hint
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - nome do Qt
+        super().resizeEvent(event)
+        self.set_compact(self.width() < self.COMPACT_WIDTH)
+
+    def set_compact(self, compact: bool) -> None:
+        """Janela estreita: os botões de ação mostram só o ícone (o nome fica na dica e para o leitor de tela)."""
+        if getattr(self, "_compact", None) == compact:
+            return
+        self._compact = compact
+        self.side.setFixedWidth(220 if compact else 280)
+        for b, label in self._action_labels.items():
+            b.setText("" if compact else label)
 
     # ---- antes: soltar ou escolher arquivos ----
     def _drop_page(self) -> QWidget:
@@ -339,6 +374,7 @@ class SimpleView(QWidget):
         side = QFrame()
         side.setObjectName("card")
         side.setFixedWidth(280)
+        self.side = side
         sv = QVBoxLayout(side)
         sv.setContentsMargins(10, 10, 10, 10)
         self.count = QLabel()
@@ -380,9 +416,13 @@ class SimpleView(QWidget):
         self.export_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.export_btn.setPopupMode(QToolButton.InstantPopup)
         self.export_btn.setMenu(self._export_menu())
+        self._action_labels = {}
         for b in (self.save_btn, self.copy_btn, self.ai_btn, self.export_btn):
             b.setObjectName("bigAction")
             b.setCursor(Qt.PointingHandCursor)
+            if not b.accessibleName():
+                b.setAccessibleName(b.text())
+            self._action_labels[b] = b.text()
             acts.addWidget(b)
         acts.addStretch(1)
         self.words = QLabel()
