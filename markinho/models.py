@@ -75,7 +75,37 @@ def status() -> dict[str, str]:
 
 
 def download_models(which: str, progress=print) -> Path:
-    """Baixa os modelos de 'docling' ou 'marker' para a pasta local."""
+    """Baixa os modelos de 'docling' ou 'marker' para a pasta local. Único lugar em que o Markinho usa a
+    internet, e só porque a pessoa pediu (``--download-models``): a rede é liberada só durante o download."""
+    with _online():
+        return _download(which, progress)
+
+
+class _online:
+    """Libera, só durante o download pedido, o acesso que markinho/__init__.py bloqueia (Hugging Face)."""
+    KEYS = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
+
+    def __enter__(self):
+        self.old = {k: os.environ.get(k) for k in self.KEYS}
+        for k in self.KEYS:
+            os.environ[k] = "0"
+        self._flag(False)
+
+    def __exit__(self, *exc):
+        for k, v in self.old.items():
+            os.environ[k] = v if v is not None else "1"
+        self._flag(True)
+
+    @staticmethod
+    def _flag(value: bool) -> None:
+        import sys
+
+        const = sys.modules.get("huggingface_hub.constants")
+        if const is not None and hasattr(const, "HF_HUB_OFFLINE"):
+            const.HF_HUB_OFFLINE = value
+
+
+def _download(which: str, progress) -> Path:
     setup_environment()
     root = models_dir()
     if which == "docling":

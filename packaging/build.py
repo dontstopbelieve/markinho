@@ -4,7 +4,7 @@ Uso:  python packaging/build.py [--edition padrao|completa] <alvo> [<alvo> ...]
 
 Edições (padrão: padrao):
   padrao     motor nativo, AnyDoc, correção, exportação, MCP, Pandoc e OCR (Tesseract: português e inglês)
-  completa   padrao + Docling (IA de layout, modelos incluídos) + MarkItDown + RapidOCR
+  completa   padrao + Docling (IA de layout, modelos incluídos)
 
 Alvos:
   app        pasta do programa (PyInstaller)            -> build/dist-<edição>/Markinho/
@@ -195,9 +195,11 @@ def write_official_packs() -> Path:
 def build_app(onefile: bool = False) -> Path:
     collect_licenses()
     write_official_packs()
-    if not (PKG / "vendor" / "ppocr").is_dir():         # OCR PP-OCR latino (as duas edições)
+    from markinho.ocr import PPOCR_DET
+
+    if not (PKG / "vendor" / "ppocr" / PPOCR_DET).is_file():       # OCR PP-OCR latino (as duas edições)
         build_ppocr()
-    if not (PKG / "vendor" / "slanet_plus" / "inference.onnx").is_file():    # tabelas (as duas edições)
+    if not (PKG / "vendor" / "slanet_plus" / "decoder.npz").is_file():       # tabelas (as duas edições)
         build_slanet()
     env = dict(os.environ, MARKINHO_VERSION=VERSION, MARKINHO_EDITION=EDITION)
     if onefile:
@@ -210,8 +212,18 @@ def build_app(onefile: bool = False) -> Path:
         out = app_dir()
         if EDITION == "completa":
             embed_models()
+    check_no_telemetry(out)
     print("→", out)
     return out
+
+
+def check_no_telemetry(out: Path) -> None:
+    """Nada que fale para fora: para a montagem se o programa trouxer endereço de telemetria (sem_telemetria.py)."""
+    sys.path.insert(0, str(PKG))
+    from sem_telemetria import main as scan_main
+
+    if scan_main([str(out)]) != 0:
+        raise SystemExit("montagem interrompida: o programa traz código de telemetria (ver acima)")
 
 
 def build_models() -> Path:
@@ -256,7 +268,8 @@ def _pack_sources() -> Path:
 
 
 def build_ppocr() -> Path:
-    """OCR PP-OCR latino (Apache-2.0): reconhecedor do Hugging Face + detector do RapidOCR, embutidos no programa."""
+    """OCR PP-OCR latino (Apache-2.0): detector e reconhecedor oficiais da PaddlePaddle (Hugging Face, versões fixas,
+    SHA-256), embutidos no programa; rodam em markinho/ppocr.py (OpenCV), sem ONNX Runtime."""
     from markinho.ocr import download_ppocr
 
     target = PKG / "vendor" / "ppocr"

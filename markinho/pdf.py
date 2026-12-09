@@ -10,7 +10,7 @@ Resolve, com heurísticas geométricas, os problemas mais comuns de PDF → Mark
 * **cabeçalhos/rodapés**: remove linhas repetidas nas margens e/ou corta margens fixas;
 * **código**: linhas em fonte monoespaçada viram bloco ``` com a indentação preservada;
 * **imagens**: recortadas da página e salvas como ativos;
-* **OCR automático** nas páginas sem texto (escaneadas), com Tesseract ou RapidOCR.
+* **OCR automático** nas páginas sem texto (escaneadas), com Tesseract ou PP-OCR (markinho/ppocr.py).
 """
 from __future__ import annotations
 
@@ -1249,7 +1249,8 @@ def _layout_pdf(path: Path) -> str:
                         if all_words is None:
                             all_words = page.extract_words(keep_blank_chars=False, **WORD_GAP)
                         img, tws = tablemodel.crop_job(page, (b["x0"], b["top"], b["x1"], b["bottom"]), all_words)
-                        st["tables"].append((b, perf.submit(tablemodel.read_table, img, tws, len(b.get("rows") or []))))
+                        st["tables"].append((b, perf.submit(tablemodel.read_table, img, tws, len(b.get("rows") or []),
+                                                               max((len(r) for r in b.get("rows") or []), default=0))))
                 if want_images:
                     rendered: dict = {}                   # página desenhada uma vez por resolução, recortada por figura
                     for im in page.images:

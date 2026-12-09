@@ -36,9 +36,16 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 tesseract-ocr tesseract-ocr-por
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 tesseract-ocr tesseract-ocr-por strace
       - name: Dependências Python
         run: pip install -r requirements-padrao.txt -r requirements-dev.txt
+      # modelos do PP-OCR e de tabelas (versões fixas, conferidas por SHA-256), para os testes usarem os dois
+      - name: Modelos do OCR e de tabelas
+        if: runner.os == 'Linux'
+        run: |
+          python -m markinho --download-models ppocr
+          python packaging/build.py slanet
+          echo "MARKINHO_SLANET=$PWD/packaging/vendor/slanet_plus" >> "$GITHUB_ENV"
       - name: Testes e cobertura
         run: python -m pytest -q --cov --cov-report=term-missing:skip-covered --cov-report=html
       # Sigilo verificado: os testes de conversão rodam numa máquina SEM rede nenhuma (nem o Python nem o
@@ -48,6 +55,14 @@ jobs:
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           unshare -rn python -m pytest -q -p no:cacheprovider tests/test_offline.py
+      # Monitor de rede (strace): vigia todos os processos, inclusive código nativo (C/C++) e programas externos,
+      # e acusa qualquer tentativa de falar com outro computador — conexão, DNS ou pedido a proxy. Foi assim que a
+      # telemetria do ONNX Runtime apareceu (09/12/2026). Qualquer tentativa reprova.
+      - name: Sigilo — monitor de rede na bateria inteira e no uso real
+        if: runner.os == 'Linux'
+        run: |
+          python tests/monitor_rede.py -- python -m pytest -q -p no:cacheprovider -x
+          python tests/monitor_rede.py -- python tests/cenario_uso.py
       # Relatório de cobertura (abrir htmlcov/index.html): verde = testado, vermelho = sem teste
       - name: Guardar relatório de cobertura
         if: always() && runner.os == 'Linux'

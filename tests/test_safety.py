@@ -1,5 +1,6 @@
 """Arquivos maliciosos: bomba de compressão, partes gigantes, páginas enormes, nomes e extensões."""
 import io
+from pathlib import Path
 import zipfile
 
 import pytest
@@ -234,3 +235,100 @@ def test_onnx_runtime_sem_telemetria_desde_a_importacao(tmp_path):
     subprocess.run([sys.executable, "-c", "import markinho, onnxruntime"], env=env, cwd=root, check=True,
                    timeout=120)
     assert not any(p.name == ".onnxruntime" for p in tmp_path.rglob("*")), "o ONNX Runtime gravou o identificador"
+
+
+def test_docling_sem_modelos_recusa_em_vez_de_baixar(monkeypatch):
+    """Sem os modelos no computador o Docling iria baixá-los da internet: o Markinho recusa."""
+    pytest.importorskip("docling")
+    import markinho.models
+    from markinho.engines import ENGINES
+
+    eng = ENGINES["docling"]
+    monkeypatch.setattr(markinho.models, "docling_artifacts", lambda: None)
+    monkeypatch.setattr(eng, "_cache", {})
+    with pytest.raises(RuntimeError, match="download-models"):
+        eng._converter({})
+
+
+def test_bibliotecas_de_ia_sem_internet():
+    import os
+
+    import markinho  # noqa: F401
+
+    for k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY", "DO_NOT_TRACK"):
+        assert os.environ[k] == "1", k
+
+
+def test_download_pedido_libera_a_rede_so_durante(monkeypatch):
+    import os
+
+    from markinho import models
+
+    visto = {}
+    monkeypatch.setattr(models, "_download", lambda which, progress: visto.update(
+        offline=os.environ["HF_HUB_OFFLINE"]) or "ok")
+    assert models.download_models("docling") == "ok"
+    assert visto["offline"] == "0" and os.environ["HF_HUB_OFFLINE"] == "1"
+
+
+def test_trava_de_montagem_acha_telemetria(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("sem_telemetria", Path(__file__).parent.parent / "packaging" /
+                                                  "sem_telemetria.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    (tmp_path / "limpo.so").write_bytes(b"\x00" * 100 + b"nada aqui")
+    assert mod.main([str(tmp_path)]) == 0
+    (tmp_path / "lib" ).mkdir()
+    (tmp_path / "lib" / "libx.so.1").write_bytes(b"\x00" * (9 * 1024 * 1024 - 5) + b"https://mobile.events.data.microsoft.com")
+    found = mod.scan(tmp_path)
+    assert list(found.values()) == [["events.data.microsoft.com"]]                # achado até na emenda dos pedaços
+    assert mod.main([str(tmp_path)]) == 1
+
+
+def _trava():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("sem_telemetria", Path(__file__).parent.parent / "packaging" /
+                                                  "sem_telemetria.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_inventario_acha_quem_acessa_a_rede(tmp_path):
+    """O módulo socket do próprio Python importa connect/getaddrinfo: o inventário tem de apontá-lo."""
+    import shutil
+    import sys
+
+    pytest.importorskip("elftools")
+    if not sys.platform.startswith("linux"):
+        pytest.skip("exemplo com binário ELF")
+    import importlib.util
+
+    origem = None
+    for nome in ("_socket", "cryptography.hazmat.bindings._rust"):        # um que importe connect/getaddrinfo
+        try:
+            spec = importlib.util.find_spec(nome)
+        except ImportError:
+            continue
+        if spec and spec.origin and spec.origin.endswith(".so"):
+            origem = spec.origin
+            break
+    if origem is None:
+        pytest.skip("nenhum binário de exemplo neste Python")
+    mod = _trava()
+    shutil.copy(origem, tmp_path / "_socket.so")
+    (tmp_path / "texto.so").write_bytes(b"nada")                           # não é binário: ignorado
+    caps = mod.capabilities(tmp_path)
+    assert list(caps) == ["_socket.so"] and "rede:connect" in caps["_socket.so"]
+    assert mod.unexplained(caps, [("_socket*", "motivo")]) == {}
+    assert mod.unexplained(caps, [("outro*", "motivo")]) == caps
+
+
+def test_lista_de_permitidos_tem_motivo_em_cada_linha():
+    mod = _trava()
+    rules = mod.allowed(Path(__file__).parent.parent / "packaging" / "rede_permitida.txt")
+    assert rules and all(pat and len(why) > 10 for pat, why in rules)
+    assert not any(pat in ("*", "*.so", "*.dll") for pat, _ in rules)      # nada de liberar tudo

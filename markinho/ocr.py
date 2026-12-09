@@ -73,8 +73,21 @@ class OcrTimeout(RuntimeError):
 # (português, espanhol, francês, alemão… com acentos), baixado do Hugging Face no build (~8 MB)
 PPOCR_REC = "latin_PP-OCRv5_mobile_rec.onnx"
 PPOCR_DICT = "latin_PP-OCRv5_dict.txt"
-PPOCR_DET = "PP-OCRv6_det_small.onnx"
-PPOCR_URL = "https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/main/"
+PPOCR_DET = "PP-OCRv6_small_det.onnx"            # detector oficial da PaddlePaddle (parâmetros no .yml)
+PPOCR_DET_CONF = "PP-OCRv6_small_det.yml"
+PPOCR_DET_OLD = "PP-OCRv6_det_small.onnx"        # o que vinha do RapidOCR (instalações antigas)
+# modelos oficiais (Apache-2.0) em versões fixas, conferidos byte a byte (SHA-256)
+_HF = "https://huggingface.co/PaddlePaddle/"
+PPOCR_FILES = {
+    PPOCR_REC: (_HF + "latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/inference.onnx",
+                "7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498"),
+    "rec.yml": (_HF + "latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/inference.yml",
+                "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84"),
+    PPOCR_DET: (_HF + "PP-OCRv6_small_det_onnx/resolve/28fe5895c24fd108c19eb3e8479f4ab385fbfc62/inference.onnx",
+                "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"),
+    PPOCR_DET_CONF: (_HF + "PP-OCRv6_small_det_onnx/resolve/28fe5895c24fd108c19eb3e8479f4ab385fbfc62/inference.yml",
+                     "193f435274bf9f0b5f71a929bbfbcf148282df7e633b34e7c373e8f44741b516"),
+}
 
 
 def _bundle_dirs() -> list[Path]:
@@ -234,8 +247,8 @@ def available_backends() -> list[str]:
     out = []
     if tesseract_cmd() and _has_module("pytesseract"):
         out.append("tesseract")
-    # PP-OCR só com os modelos no computador (sem eles, o RapidOCR novo tentaria baixar da internet)
-    if ppocr_ready() or _has_module("rapidocr_onnxruntime"):
+    # PP-OCR só com os modelos no computador (nunca baixa nada)
+    if ppocr_ready():
         out.append("rapidocr")
     return out
 
@@ -245,14 +258,13 @@ def describe_status() -> str:
     if not av:
         from .edition import upgrade_hint
 
-        return upgrade_hint("ocr") or (tr("Nenhum OCR instalado. Instale o Tesseract (com o idioma português) ou "
-                                       "`pip install rapidocr_onnxruntime`."))
+        return upgrade_hint("ocr") or tr("Nenhum OCR instalado. Instale o Tesseract (com o idioma português).")
     parts = []
     if "tesseract" in av:
         langs = tesseract_languages()
         parts.append("Tesseract (" + (", ".join(langs) if langs else "idiomas?") + ")")
     if "rapidocr" in av:
-        parts.append("RapidOCR")
+        parts.append("PP-OCR")
     return tr("OCR disponível: ") + "; ".join(parts)
 
 
@@ -287,64 +299,60 @@ def ppocr_dir() -> Path | None:
 
 def _ppocr_det() -> Path | None:
     d = ppocr_dir()
-    if d is not None and (d / PPOCR_DET).is_file():
-        return d / PPOCR_DET
-    try:
-        import rapidocr
-
-        p = Path(rapidocr.__file__).parent / "models" / PPOCR_DET
-        return p if p.is_file() else None
-    except ImportError:
+    if d is None:
         return None
+    for name in (PPOCR_DET, PPOCR_DET_OLD):
+        if (d / name).is_file():
+            return d / name
+    return None
+
+
+def _opencv_ok() -> bool:
+    """O PP-OCR roda no OpenCV 5 ou mais novo (o motor que lê estes modelos)."""
+    try:
+        import cv2
+    except ImportError:
+        return False
+    return int(cv2.__version__.split(".")[0]) >= 5
 
 
 def ppocr_ready() -> bool:
-    """PP-OCR latino pronto: RapidOCR 3 + onnxruntime instalados e os dois modelos no computador."""
-    return _has_module("rapidocr") and _has_module("onnxruntime") and ppocr_dir() is not None \
-        and _ppocr_det() is not None
+    """PP-OCR latino pronto: OpenCV 5 e os modelos no computador (nunca baixa nada)."""
+    return ppocr_dir() is not None and _ppocr_det() is not None and _opencv_ok()
 
 
 @lru_cache(maxsize=1)
 def _rapid():
-    """RapidOCR pronto para usar. Com o modelo latino, mantém acentos; os modelos sempre vêm de arquivos locais
-    (nada é baixado da internet)."""
-    from .safety import onnx_no_telemetry
+    """PP-OCR pronto para usar (markinho.ppocr: OpenCV + NumPy, sem ONNX Runtime e sem RapidOCR)."""
+    from .ppocr import PPOCR
 
-    onnx_no_telemetry()
-    if ppocr_ready():
-        import logging
-
-        from rapidocr import RapidOCR  # type: ignore
-
-        logging.getLogger("RapidOCR").setLevel(logging.ERROR)
-        d = ppocr_dir()
-        return RapidOCR(params={"Det.model_path": str(_ppocr_det()), "Rec.model_path": str(d / PPOCR_REC),
-                                "Rec.rec_keys_path": str(d / PPOCR_DICT), "Global.use_cls": False,
-                                "Global.log_level": "error"})
-    from rapidocr_onnxruntime import RapidOCR      # pacote antigo: modelos dentro dele, sem internet
-
-    return RapidOCR()
+    d = ppocr_dir()
+    det = _ppocr_det()
+    conf = d / PPOCR_DET_CONF if det is not None and det.name == PPOCR_DET else None
+    return PPOCR(det, d / PPOCR_REC, d / PPOCR_DICT, det_conf=conf)
 
 
 def download_ppocr(target: Path) -> Path:
-    """Baixa o reconhecedor latino do PP-OCR (Hugging Face, Apache-2.0) e grava a lista de caracteres."""
+    """Baixa o PP-OCR latino oficial (Hugging Face, Apache-2.0) em versões fixas e confere cada arquivo.
+    Usado só na montagem dos instaladores ou quando a pessoa pede (``--download-models ppocr``)."""
+    import hashlib
     import urllib.request
 
     import yaml
 
     target.mkdir(parents=True, exist_ok=True)
-    rec = target / PPOCR_REC
-    if not rec.is_file():
-        urllib.request.urlretrieve(PPOCR_URL + "inference.onnx", target / (PPOCR_REC + ".part"))
-        os.replace(target / (PPOCR_REC + ".part"), rec)
-    if not (target / PPOCR_DICT).is_file():
-        with urllib.request.urlopen(PPOCR_URL + "inference.yml", timeout=120) as r:
-            conf = yaml.safe_load(r.read().decode("utf-8"))
-        chars = conf["PostProcess"]["character_dict"]
-        (target / PPOCR_DICT).write_text("\n".join(chars), encoding="utf-8")
-    det = _ppocr_det()
-    if det is not None and det.parent != target and not (target / PPOCR_DET).is_file():
-        shutil.copy2(det, target / PPOCR_DET)
+    for name, (url, sha) in PPOCR_FILES.items():
+        dest = target / name
+        if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha:
+            continue
+        part = target / (name + ".part")
+        urllib.request.urlretrieve(url, part)
+        if hashlib.sha256(part.read_bytes()).hexdigest() != sha:
+            part.unlink()
+            raise RuntimeError(f"PP-OCR: {name} não confere (SHA-256)")
+        os.replace(part, dest)
+    conf = yaml.safe_load((target / "rec.yml").read_text(encoding="utf-8"))
+    (target / PPOCR_DICT).write_text("\n".join(conf["PostProcess"]["character_dict"]), encoding="utf-8")
     return target
 
 
@@ -637,11 +645,7 @@ def _rapid_lines(img) -> list[dict]:
     # um PP-OCR por vez: ele já usa todos os núcleos numa página; vários ao mesmo tempo só disputam o processador
     # (medido: 3 juntos ficam mais lentos que um por vez). Os Tesseracts, de um núcleo cada, seguem em paralelo.
     with _RAPID_LOCK:
-        result = _rapid()(np.array(img.convert("RGB")))
-    if isinstance(result, tuple):          # rapidocr_onnxruntime: (resultado, tempos)
-        items = result[0] or []
-    else:                                  # rapidocr >= 2: objeto com boxes/txts/scores
-        items = list(zip(result.boxes, result.txts, result.scores)) if result.txts else []
+        items = [(ln.box, ln.text, ln.score) for ln in _rapid()(np.array(img.convert("RGB")))]
     lines = []
     for box, text, conf in items:
         xs = [p[0] for p in box]

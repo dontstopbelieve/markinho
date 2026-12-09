@@ -62,4 +62,3 @@ possível, num Mac) → publicar a v3.0.0.
   números de glifo na ordem padrão (letra = código + 29: “7KHUH” = “There”); dava para decodificar com cuidado.
 - No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte.
 - RTF convertido pelo AnyDoc pode perder o nível dos títulos.
-- RapidOCR (só na COMPLETA, como reserva do Docling) perde acentos; o Tesseract é o OCR principal.

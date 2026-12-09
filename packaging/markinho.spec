@@ -60,6 +60,10 @@ for sub in ("docx/parts", "docx/oxml", "pptx/parts", "pptx/opc", "pptx/oxml"):
 
 # Nunca incluídos (licenças que impedem a venda sem custo/abrir o código, ou inúteis aqui)
 excludes = ["marker", "surya", "pymupdf", "fitz", "pymupdf4llm", "tkinter", "IPython", "jupyter", "notebook",
+            # nada que fale para fora: o ONNX Runtime manda telemetria; o Magika (MarkItDown) exige ele; o RapidOCR
+            # e o EasyOCR baixam modelos da internet (ver SEGURANCA.md, 09/12/2026)
+            "onnxruntime", "magika", "markitdown", "rapidocr", "rapidocr_onnxruntime", "easyocr",
+            "onnx",   # só na montagem (divide o modelo de tabelas); o programa não usa
             "pytest", "matplotlib", "mcp.cli", "typer",
             "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtQml", "PySide6.QtQuick",
             # (QtPdf/QtPdfWidgets ficam: são o visualizador de PDF do "Comparar com o original")
@@ -67,19 +71,16 @@ excludes = ["marker", "surya", "pymupdf", "fitz", "pymupdf4llm", "tkinter", "IPy
 AI_STACK = ["torch", "torchvision", "transformers", "docling", "docling_core", "docling_ibm_models", "docling_parse",
             "easyocr", "scipy", "pandas", "markitdown", "magika", "rapidocr_onnxruntime",
             "cuda", "accelerate", "safetensors", "tokenizers", "huggingface_hub"]
-# OCR PP-OCR latino (as duas edições): RapidOCR + ONNX Runtime + OpenCV; modelos em packaging/vendor/ppocr
+# OCR PP-OCR latino (as duas edições): markinho/ppocr.py no OpenCV; modelos em packaging/vendor/ppocr
 ppocr = ROOT / "packaging" / "vendor" / "ppocr"
 if ppocr.is_dir():
     datas.append((str(ppocr), "ppocr"))
-# estrutura de tabelas SLANet-plus (as duas edições; roda no mesmo ONNX Runtime)
+# estrutura de tabelas SLANet-plus (as duas edições)
 slanet = ROOT / "packaging" / "vendor" / "slanet_plus"
-if slanet.is_dir():
-    datas.append((str(slanet), "slanet_plus"))
-_d, _b, _h = collect_all("rapidocr")
-# os modelos que vêm no pacote (chinês, ~21 MB) não são usados: o Markinho usa os de packaging/vendor/ppocr
-datas += [d for d in _d if not d[0].endswith((".onnx",))]
-binaries += _b
-hidden += _h + ["onnxruntime", "cv2", "pyclipper", "shapely"]
+for _f in ("encoder.onnx", "decoder.npz", "inference.yml"):      # roda no OpenCV + NumPy (sem ONNX Runtime)
+    if (slanet / _f).is_file():
+        datas.append((str(slanet / _f), "slanet_plus"))
+hidden += ["cv2", "yaml"]
 
 datas += collect_data_files("pypandoc")          # executável do Pandoc (pypandoc_binary)
 _d, _b, _h = collect_all("pi_heif")                 # fotos HEIC: libheif/libde265 (LGPL) como arquivos separados
@@ -93,7 +94,7 @@ if tess.is_dir():
 if EDITION == "padrao":
     excludes += AI_STACK
 else:  # completa: IA de layout e motores extras
-    for pkg in ("docling", "docling_core", "docling_parse", "docling_ibm_models", "markitdown", "magika",
+    for pkg in ("docling", "docling_core", "docling_parse", "docling_ibm_models",
                 "transformers", "tokenizers", "safetensors", "huggingface_hub"):
         try:
             d, b, h = collect_all(pkg)
@@ -132,10 +133,11 @@ else:  # completa: IA de layout e motores extras
             if r.marker is None or any(r.marker.evaluate(env) for env in envs):
                 walk(r.name, frozenset(r.extras))
 
-    for root in ("docling", "markitdown", "rapidocr-onnxruntime"):
+    for root in ("docling",):
         walk(root)
     seen = {k for k, _ in seen}
-    skip = {"torch", "nvidia", "triton", "PySide6", "shiboken6"}
+    skip = {"torch", "nvidia", "triton", "PySide6", "shiboken6",
+            "onnxruntime", "magika", "markitdown", "rapidocr", "easyocr"}     # nada que fale para fora
     for dname in sorted(seen):
         try:
             datas += copy_metadata(dname)
@@ -161,10 +163,17 @@ QT_UNUSED = re.compile(r"Qt6?(Quick|Qml|VirtualKeyboard|3D|Multimedia|ShaderTool
                        r"|virtualkeyboard|qtquick|qml", re.I)
 
 
+# Nada que fale para fora (sem_telemetria.py / rede_permitida.txt): plugins do Qt de conexão segura (TLS) e de
+# "informação de rede" (pergunta ao sistema se há internet) não servem ao Markinho, que só usa o canal local do
+# QtNetwork; vcamp140.dll (C++ AMP, registra eventos no Windows) não é usada por nenhuma outra biblioteca
+NO_NETWORK = re.compile(r"plugins/(tls|networkinformation)/|(^|/)vcamp140\.dll$", re.I)
+
+
 def analysis(script):
     a = Analysis([str(ROOT / "packaging" / script)], pathex=[str(ROOT)], datas=datas, binaries=binaries,
                  hiddenimports=hidden, excludes=excludes, noarchive=False)
-    a.binaries = [b for b in a.binaries if not QT_UNUSED.search(Path(b[0]).name)]
+    a.binaries = [b for b in a.binaries if not QT_UNUSED.search(Path(b[0]).name)
+                  and not NO_NETWORK.search(b[0].replace("\\", "/"))]
     a.datas = [d for d in a.datas if not (d[0].startswith("PySide6") and QT_UNUSED.search(d[0]))]
     return a
 

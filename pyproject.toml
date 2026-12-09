@@ -42,16 +42,15 @@ dependencies = [
     "opentelemetry-api>=1.45.2",
     "pypandoc_binary>=1.13",
     "pytesseract>=0.3.10",
-    "rapidocr>=3.10",          # OCR PP-OCR latino (letra miúda; Apache-2.0); modelos locais, sem internet
-    "onnxruntime>=1.20",       # MIT
+    "PyYAML>=6.0",                   # parâmetros dos modelos (MIT)
+    "opencv-python-headless>=5.0",   # PP-OCR e tabelas (Apache-2.0); sem ONNX Runtime (telemetria)
 ]
 
 [project.optional-dependencies]
 # pip install markinho            -> edição PADRÃO
 # pip install "markinho[completa]"-> edição COMPLETA
 padrao = []                       # mantido para quem já usava "markinho[padrao]"
-completa = ["docling>=2.0",
-            "markitdown[docx,xlsx,pptx,pdf,outlook]>=0.1"]
+completa = ["docling>=2.0"]       # sem MarkItDown: o Magika dele exige o ONNX Runtime (telemetria)
 dev = ["pytest>=8", "reportlab>=4", "build", "pyinstaller>=6.6"]
 
 [project.scripts]

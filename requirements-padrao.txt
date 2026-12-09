@@ -24,6 +24,7 @@ opentelemetry-api>=1.45.2   # dependência do MCP; versão anterior com falha co
 # Pandoc (programa separado, GPL) e OCR com Tesseract
 pypandoc_binary>=1.13
 pytesseract>=0.3.10
-rapidocr>=3.10          # OCR PP-OCR latino: letra miúda, mantém acentos (Apache-2.0)
-onnxruntime>=1.20       # roda os modelos do PP-OCR (MIT)
-opencv-python-headless>=4.10   # usado pelo RapidOCR (Apache-2.0); sem a parte gráfica, que brigaria com o Qt
+PyYAML>=6.0                     # lê os parâmetros publicados dos modelos (MIT)
+opencv-python-headless>=5.0    # roda os modelos do PP-OCR e de tabelas (Apache-2.0); sem a parte gráfica, que brigaria
+                                # com o Qt. Sem ONNX Runtime nem RapidOCR: o primeiro manda telemetria, o segundo baixa
+                                # modelos da internet (ver SEGURANCA.md, 09/12/2026)

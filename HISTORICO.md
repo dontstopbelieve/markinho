@@ -219,6 +219,24 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
 - SkillSpector (NVIDIA): skill e manual do MCP com 0 alertas depois de tirar os caminhos de configuração de outros
   assistentes do manual. Detalhes em SEGURANCA.md.
 
+## Feito em 09/12/2026 — sem nada que fale para fora (ONNX Runtime fora) e amostra de tabelas e gráficos
+
+- **Regra inegociável** (dono, 09/12/2026): nada que se comunique para fora. ONNX Runtime, RapidOCR, MarkItDown/Magika e
+  EasyOCR saíram; PP-OCR (`ppocr.py`) e modelo de tabelas (`tablemodel._decode`) reescritos sobre OpenCV/NumPy;
+  Docling recusa sem modelos; monitor de rede (`tests/monitor_rede.py`) e trava da montagem (`sem_telemetria.py`).
+  Detalhes em SEGURANCA.md.
+- **OCR reescrito sem perda** (olmOCR-bench, 40 PDFs de cada): letra miúda 69,1% → 69,5%; escaneados 21,1% → 22,8%.
+- **Quem é capaz de acessar a rede** (ideia do REA): `sem_telemetria.py` lê as importações dos binários do programa
+  montado e para a montagem se algum não tiver motivo em `rede_permitida.txt`; saíram plugins TLS e de informação de
+  rede do Qt e a `vcamp140.dll`.
+- **Modelo de tabelas**: duas conferências a mais (colunas grudadas numa célula; menos colunas que o leitor próprio).
+- **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
+  dois; categorias tiradas da referência do próprio teste):
+  - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
+    o opendataloader-hybrid (1º do ranking) tem **0,891**.
+  - PADRÃO: 0,778 → **0,790** (tabelas 0,672 → 0,718). Nos 21 PDFs com tabela fora da amostra: 0,745 → 0,758.
+    Nos 200: 0,860 → 0,862 (tabelas 0,727 → 0,755).
+
 ## Feito em 09/12/2026 — gráficos, sumário e tabelas (para encostar no opendataloader-hybrid)
 
 - **Texto dos gráficos** (`figtext.py`, COMPLETA/Docling, opção `pdf_chart_text`): o Docling troca a figura por uma

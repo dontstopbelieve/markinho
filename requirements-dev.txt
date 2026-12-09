@@ -5,3 +5,6 @@ build
 pyinstaller>=6.6
 vulture>=2.16   # procura código sem uso (MIT; só para desenvolvimento)
 pyflakes>=3     # importações e variáveis esquecidas (MIT; só para desenvolvimento)
+onnx>=1.17     # só na montagem: divide o modelo de tabelas em partes para OpenCV/NumPy (Apache-2.0); não vai no programa
+pyelftools>=0.31  # só na montagem: lê as importações dos binários (quem acessa a rede); domínio público
+pefile>=2023.2   # só na montagem: o mesmo para o Windows (MIT)

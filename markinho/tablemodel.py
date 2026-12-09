@@ -3,11 +3,15 @@
 """Estrutura de tabela por um modelo pequeno (SLANet-plus, PaddlePaddle, Apache-2.0; ~7,8 MB em ONNX).
 
 Só a área da tabela é desenhada e lida (nunca a página toda). O modelo diz as linhas, as colunas, as células
-mescladas e onde fica cada célula; o texto de cada célula vem do próprio PDF (sem OCR) ou do OCR, quando a
-página é escaneada. Roda no ONNX Runtime que o Markinho já traz: não precisa de pacote a mais.
+mescladas e onde fica cada célula; o texto de cada célula vem do próprio PDF (sem OCR).
+
+**Sem ONNX Runtime** (ele manda telemetria para a Microsoft): na montagem do instalador, o modelo é dividido em
+duas partes. A que “olha” a imagem (``encoder.onnx``) roda no OpenCV; a que escreve a tabela marca por marca
+(atenção + célula GRU, ``decoder.npz``, só os pesos) é feita aqui em NumPy, ``_decode``. Conferido: mesmas
+marcas e mesmas posições que o modelo original.
 
 Implementação própria a partir da descrição do modelo (``inference.yml``: entrada 488×488, média/desvio do
-ImageNet, dicionário de marcas HTML); nenhum código de terceiros copiado.
+ImageNet, dicionário de marcas HTML) e do artigo do SLANet; nenhum código de terceiros copiado.
 """
 from __future__ import annotations
 
@@ -24,6 +28,12 @@ MODEL_DIRNAME = "slanet_plus"
 MODEL_URL = "https://huggingface.co/PaddlePaddle/SLANet_plus_onnx/resolve/7dbe640e127602bf506815e822c09758de73c482/"
 MODEL_FILES = {"inference.onnx": "7790c0c13ce064782c9d22ebeb16b4da8216f83d3ba576da962c106ef58386da",
                "inference.yml": "8a6372d3269a6f112fe13a2da7952a84da6e112c10a3146cbb43de5bd01d19fa"}
+ENCODER, DECODER, VOCAB = "encoder.onnx", "decoder.npz", "inference.yml"
+_FEATURES = "p2o.pd_op.transpose.0.0"          # saída da parte que olha a imagem (posições × 96)
+_WEIGHTS = ("linear_0.w_0", "linear_1.w_0", "linear_1.b_0", "linear_2.w_0", "Transpose.3", "gru_cell_0.b_0",
+            "Transpose.5", "gru_cell_0.b_1", "linear_3.w_0", "linear_3.b_0", "linear_4.w_0", "linear_4.b_0",
+            "linear_5.w_0", "linear_5.b_0", "linear_6.w_0", "linear_6.b_0")
+MAX_STEPS = 501
 _LOCK = threading.Lock()
 _SESSION: Any = None
 
@@ -56,15 +66,18 @@ def model_dir() -> Path | None:
     env = os.environ.get("MARKINHO_SLANET")
     cands = ([Path(env)] if env else []) + [d / MODEL_DIRNAME for d in _bundle_dirs()] + [models_dir() / MODEL_DIRNAME]
     for d in cands:
-        if (d / "inference.onnx").is_file() and (d / "inference.yml").is_file():
+        if all((d / f).is_file() for f in (ENCODER, DECODER, VOCAB)):
             return d
     return None
 
 
 def available() -> bool:
+    """Modelo instalado e um OpenCV que roda o codificador (versão 5 ou mais nova)."""
     try:
-        import onnxruntime  # noqa: F401
+        import cv2
     except ImportError:
+        return False
+    if int(cv2.__version__.split(".")[0]) < 5:
         return False
     return model_dir() is not None
 
@@ -86,7 +99,24 @@ def download(target: Path) -> Path:
             part.unlink()
             raise RuntimeError(f"SLANet-plus: {name} não confere (SHA-256)")
         os.replace(part, dest)
+    split(target)
     return target
+
+
+def split(target: Path) -> None:
+    """Divide o modelo baixado em codificador (OpenCV) e pesos do decodificador (NumPy). Só na montagem dos
+    instaladores: usa o pacote ``onnx`` (Apache-2.0), que não vai junto com o programa."""
+    import numpy as np
+    import onnx
+    from onnx import numpy_helper, utils
+
+    src = target / "inference.onnx"
+    utils.extract_model(str(src), str(target / ENCODER), ["x"], [_FEATURES])
+    model = onnx.load(str(src))
+    loop = next(n for n in model.graph.node if n.op_type == "Loop")
+    body = next(a.g for a in loop.attribute if a.name == "body")
+    found = {i.name: numpy_helper.to_array(i) for i in list(body.initializer) + list(model.graph.initializer)}
+    np.savez(target / DECODER, **{k.replace(".", "_"): found[k].astype("float32") for k in _WEIGHTS})
 
 
 def _vocab(d: Path) -> list[str]:
@@ -101,23 +131,53 @@ def _vocab(d: Path) -> list[str]:
 
 
 def _session():
+    """Codificador no OpenCV + pesos do decodificador + vocabulário (carregados uma vez)."""
     global _SESSION
     if _SESSION is None:
-        import onnxruntime as ort
-
-        from . import perf
-        from .safety import onnx_no_telemetry
-
-        onnx_no_telemetry()
+        import cv2
+        import numpy as np
 
         d = model_dir()
         if d is None:
             raise RuntimeError("SLANet-plus não instalado")
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = max(1, perf.workers())
-        _SESSION = (ort.InferenceSession(str(d / "inference.onnx"), so, providers=["CPUExecutionProvider"]),
-                    _vocab(d))
+        with np.load(d / DECODER) as z:
+            weights = {k: z[k] for k in z.files}
+        _SESSION = (cv2.dnn.readNetFromONNX(str(d / ENCODER)), weights, _vocab(d))
     return _SESSION
+
+
+def _decode(feats, w: dict, eos: int):
+    """Escreve a tabela marca por marca (atenção sobre a imagem + célula GRU), como o modelo original.
+    Devolve, para cada passo, as chances de cada marca e a posição (8 números, de 0 a 1)."""
+    import numpy as np
+
+    def sig(v):
+        return 1.0 / (1.0 + np.exp(-v))
+
+    n_tok = w["linear_4_w_0"].shape[1]
+    proj = feats @ w["linear_0_w_0"]
+    h = np.zeros((1, w["linear_1_w_0"].shape[0]), "float32")
+    prev, logits, locs = 0, [], []
+    for _ in range(MAX_STEPS):
+        e = np.tanh(proj + (h @ w["linear_1_w_0"] + w["linear_1_b_0"])[:, None, :])
+        score = (e @ w["linear_2_w_0"])[..., 0]
+        att = np.exp(score - score.max(1, keepdims=True))
+        att /= att.sum(1, keepdims=True)
+        ctx = (att[:, :, None] * feats).sum(1)
+        onehot = np.zeros((1, n_tok), "float32")
+        onehot[0, prev] = 1.0
+        xr, xz, xc = np.split(np.concatenate([ctx, onehot], 1) @ w["Transpose_3"] + w["gru_cell_0_b_0"], 3, 1)
+        hr, hz, hc = np.split(h @ w["Transpose_5"] + w["gru_cell_0_b_1"], 3, 1)
+        r, z = sig(xr + hr), sig(xz + hz)
+        c = np.tanh(xc + r * hc)
+        h = (h - c) * z + c
+        logit = (h @ w["linear_3_w_0"] + w["linear_3_b_0"]) @ w["linear_4_w_0"] + w["linear_4_b_0"]
+        locs.append(sig((h @ w["linear_5_w_0"] + w["linear_5_b_0"]) @ w["linear_6_w_0"] + w["linear_6_b_0"])[0])
+        logits.append(logit[0])
+        prev = int(logit.argmax())
+        if prev == eos:
+            break
+    return np.array(logits), np.array(locs)
 
 
 def _prepare(img):
@@ -139,12 +199,13 @@ def predict(img) -> Structure:
     """Estrutura da tabela na imagem (só a tabela, recortada)."""
     import numpy as np
 
-    sess, vocab = _session()
+    net, weights, vocab = _session()
     x, (w, h) = _prepare(img)
-    with _LOCK:                                   # uma inferência por vez: o modelo já usa os núcleos
-        outs = sess.run(None, {sess.get_inputs()[0].name: x})
-    boxes, probs = (outs[0], outs[1]) if outs[0].shape[-1] == 8 else (outs[1], outs[0])
-    ids = probs[0].argmax(-1)
+    with _LOCK:                                   # uma inferência por vez: o OpenCV já usa os núcleos
+        net.setInput(x)
+        feats = net.forward().reshape(1, -1, weights["linear_0_w_0"].shape[0])
+        logits, locs = _decode(feats, weights, vocab.index("eos"))
+    ids = logits.argmax(-1)
     tokens: list[str] = []
     cell_boxes: list[tuple[float, float, float, float]] = []
     for step, k in enumerate(ids):
@@ -155,7 +216,7 @@ def predict(img) -> Structure:
             continue
         tokens.append(tok)
         if tok in ("<td></td>", "<td"):
-            b = boxes[0, step]
+            b = locs[step]
             side = max(w, h)                       # posição em relação ao quadrado de 488 (com o enchimento)
             xs, ys = b[0::2] * side, b[1::2] * side
             cell_boxes.append((float(np.min(xs)), float(np.min(ys)), float(np.max(xs)), float(np.max(ys))))
@@ -258,6 +319,21 @@ def _lines_agree(st: Structure, words: list[dict]) -> bool:
     return bad <= 0.05 * len(lines)
 
 
+def _no_glued_columns(st: Structure, words: list[dict]) -> bool:
+    """Nenhuma célula junta duas colunas: numa mesma linha de texto, dentro da célula, não pode haver um vão
+    maior que duas alturas de letra (espaço entre palavras é bem menor que isso; entre colunas, não)."""
+    by_cell: dict[int, list[dict]] = {}
+    for w in words:
+        by_cell.setdefault(w["_cell"], []).append(w)
+    for ws in by_cell.values():
+        ws.sort(key=lambda w: (w["top"], w["x0"]))
+        for a, b in zip(ws, ws[1:]):
+            h = max(1.0, a["bottom"] - a["top"], b["bottom"] - b["top"])
+            if abs(a["top"] - b["top"]) <= h * 0.3 and b["x0"] - a["x1"] > 2 * h:
+                return False
+    return True
+
+
 def to_rows(st: Structure) -> list[list[tuple[str, int, int]]]:
     """Linhas no formato que o Markinho usa para escrever tabelas (texto, colspan, rowspan)."""
     rows: list[list[tuple[str, int, int]]] = [[] for _ in range(st.n_rows)]
@@ -285,10 +361,12 @@ def crop_job(page, box: tuple[float, float, float, float], words: list[dict]):
     return img, ws
 
 
-def read_table(img, words: list[dict], native_rows: int = 0) -> list[list[tuple[str, int, int]]] | None:
+def read_table(img, words: list[dict], native_rows: int = 0,
+               native_cols: int = 0) -> list[list[tuple[str, int, int]]] | None:
     """Estrutura do modelo + texto do PDF. None quando o resultado não merece confiança (aí fica o que o leitor
     próprio achou): menos de 2 linhas ou colunas, palavras fora de qualquer célula, metade das células vazias,
-    linha de texto da página partida entre linhas da tabela ou muito mais linhas que o leitor próprio achou."""
+    linha de texto da página partida entre linhas da tabela, muito mais linhas ou menos colunas que o leitor
+    próprio achou, ou duas colunas grudadas numa célula."""
     if not words:
         return None
     st = predict(img)
@@ -303,9 +381,12 @@ def read_table(img, words: list[dict], native_rows: int = 0) -> list[list[tuple[
         return None
     if native_rows and st.n_rows > native_rows * 1.5 + 1:
         return None
+    if native_cols and st.n_cols < native_cols:
+        return None
     words = [dict(w) for w in words]
     fill(st, words)
-    if sum(1 for c in st.cells if c.text.strip()) < 0.5 * len(st.cells) or not _lines_agree(st, words):
+    if sum(1 for c in st.cells if c.text.strip()) < 0.5 * len(st.cells) or not _lines_agree(st, words) \
+            or not _no_glued_columns(st, words):
         return None
     return to_rows(st)
 

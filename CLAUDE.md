@@ -29,7 +29,13 @@ para poder oferecer licença comercial no futuro).
    projetos entram em `INSPIRED_BY`; nunca copie código de terceiros.
 2. **Nada sai do computador** (regra interna; nos textos públicos diga “não precisa acessar nada fora do computador” /
    “funciona sem internet”, nunca prometa “nada sai” — decidido em 05/12/2026 por cautela jurídica): o “OCR hospedado” do AnyDoc nunca é usado (chamamos direto
-   `anydoc._anydoc`, sem caminho de rede); a descrição de imagens só usa Ollama local.
+   `anydoc._anydoc`, sem caminho de rede); a descrição de imagens só usa Ollama local. **Inegociável (09/12/2026): nada que
+   se comunique para fora, nem telemetria** — o que fizer isso é reescrito por nós ou removido. Fora: ONNX Runtime
+   (telemetria; modelos rodam no OpenCV: `ppocr.py`, `tablemodel._decode`), RapidOCR, EasyOCR, MarkItDown/Magika.
+   `markinho/__init__.py` força `ORT_DISABLE_TELEMETRY`/`HF_HUB_OFFLINE`…; Docling sem modelos recusa (não baixa).
+   Conferir com `tests/monitor_rede.py -- comando` (strace: pega código nativo); a montagem para se
+   `packaging/sem_telemetria.py` achar endereço de telemetria ou binário capaz de acessar a rede sem motivo em
+   `packaging/rede_permitida.txt`. Dependência nova = rodar os dois.
 3. **Nada entra no Markinho, só sai** (decidido em 05/12/2026): a IA usa, nunca muda. mcp.json selado pela janela
    (HMAC com `mcp.key`; mexido por fora = nenhuma pasta); `MARKINHO_MCP_*` só restringem; pastas do próprio
    Markinho bloqueadas (`protected_dirs`); terminal só instala pacote oficial (`packs.is_official`). **Nenhuma ordem de fora**: o MCP nunca
@@ -50,7 +56,7 @@ Antes de mexer num arquivo, leia a linha dele em `ESTRUTURA.md` (`grep -n "nome.
 
 ```
 markinho/  conversão: core (convert) · engines (motores) · converters (DOCX/XLSX/PPTX/HTML/EPUB…) · pdf · pdfmath ·
-             figtext · tablemodel · omml · anydoc_engine · ocr · perf · assets · postprocess · textfix
+             figtext · tablemodel · ppocr · omml · anydoc_engine · ocr · perf · assets · postprocess · textfix
            saída e IA: exporter · tables · abnt · chunker · splitter · aitools · skillpack · agent_skill · ai_manual ·
              mcp_server · mcp_clients · docnav · describe · models · cli_json · errors · callouts
            proteção: safety · sanitize · anonymize · injection · coverage · diagnostics

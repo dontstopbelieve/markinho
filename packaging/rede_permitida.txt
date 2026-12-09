@@ -1,0 +1,53 @@
+# Binários do programa que SÃO CAPAZES de acessar a rede (pela tabela de importações) e o motivo de estarem aqui.
+# Lido por sem_telemetria.py na montagem: um binário com essa capacidade que não esteja nesta lista PARA a montagem.
+# Formato: padrão do nome do arquivo (maiúsculas e minúsculas tanto faz; * vale qualquer coisa) | motivo
+# Ter a capacidade não é usar: tests/monitor_rede.py confere, rodando, que nada tenta acessar a rede.
+# Antes de acrescentar uma linha, descubra quem puxou o arquivo e se dá para tirá-lo (como os plugins TLS do Qt e a
+# vcamp140.dll, excluídos no markinho.spec). Inventário: python packaging/sem_telemetria.py --inventario <pasta>
+
+# --- Python
+libpython3*.so* | Python: módulo socket. O Markinho só o usa para o Ollama em localhost (describe.py recusa outro endereço)
+python3*.dll | Python no Windows: módulo socket (mesmo motivo)
+Python | Python no macOS (mesmo motivo)
+_socket*.pyd | Python no Windows: módulo socket (mesmo motivo)
+select*.pyd | Python no Windows: espera em arquivos e no canal local
+_ssl*.pyd | Python no Windows: conexão segura, só no download que a pessoa pede (--download-models)
+_overlapped*.pyd | Python no Windows: entrada e saída assíncrona (servidor MCP por stdin/stdout)
+_asyncio*.pyd | Python no Windows: entrada e saída assíncrona (servidor MCP por stdin/stdout)
+_multiprocessing*.pyd | Python no Windows: comunicação entre processos do próprio Markinho
+libssl*.so* | OpenSSL do Python: conexão segura, só no download que a pessoa pede
+libssl*.dll | OpenSSL do Python no Windows (mesmo motivo)
+libcrypto*.so* | OpenSSL (Python, OpenCV, cryptography): traz BIO_connect; o Markinho não abre conexões por ele
+libcrypto*.dll | OpenSSL no Windows (mesmo motivo)
+libcrypto*.dylib | OpenSSL no macOS (mesmo motivo)
+libssl*.dylib | OpenSSL no macOS (mesmo motivo)
+_rust.abi3.so | cryptography (PDFs protegidos por senha): OpenSSL embutido; nenhuma conexão
+_rust.pyd | cryptography no Windows (mesmo motivo)
+
+# --- Qt (janela)
+libQt6Network.so* | QtNetwork: só o canal local da instância única (QLocalServer, single.py); os plugins TLS e de informação de rede ficam fora
+Qt6Network.dll | QtNetwork no Windows (mesmo motivo); o WinHTTP dele só serviria para achar proxy, que o Markinho não usa
+QtNetwork | QtNetwork no macOS (mesmo motivo)
+Qt6Core.dll | QtCore no Windows: avisos de soquetes locais no laço de eventos
+QtCore | QtCore no macOS (mesmo motivo)
+libX11.so* | Linux: protocolo de tela X11 (conversa com o servidor de tela deste computador)
+libxcb*.so* | Linux: protocolo de tela X11 (mesmo motivo)
+libdbus-1.so* | Linux: D-Bus, canal local do sistema (acessibilidade, tema), puxado pelo Qt
+libsystemd.so* | Linux: puxada pelo D-Bus; canal local do sistema
+libgio-2.0.so* | Linux: GLib, puxada pelo tema GTK do Qt; o Markinho não usa as funções de rede dela
+libselinux.so* | Linux: permissões do sistema, puxada pela GLib; canal local
+libgpg-error.so* | Linux: puxada pela libgcrypt (sistema); sem uso de rede
+libkrb5*.so* | Linux: Kerberos, puxado pelo QtNetwork (autenticação HTTP); o Markinho não faz HTTP pelo Qt
+
+# --- Conversão
+libavformat*.so* | FFmpeg do OpenCV: só abre vídeo; o Markinho usa do OpenCV só a leitura de modelos e imagens
+opencv_videoio_ffmpeg*.dll | FFmpeg do OpenCV no Windows (mesmo motivo)
+libavformat*.dylib | FFmpeg do OpenCV no macOS (mesmo motivo)
+pandoc.exe | Pandoc (exportação): baixaria imagens da internet citadas no texto; sanitize.py troca essas imagens por link antes
+pandoc | Pandoc no Linux/macOS (mesmo motivo)
+etree*.pyd | lxml (Word, Excel, PowerPoint): o leitor de XML vem com a rede desligada (no_network)
+objectify*.pyd | lxml (mesmo motivo)
+etree*.so | lxml no Linux/macOS (mesmo motivo)
+objectify*.so | lxml no Linux/macOS (mesmo motivo)
+tesseract.exe | Tesseract (OCR) no Windows: lê só arquivos locais
+libtesseract*.dll | Tesseract (mesmo motivo)

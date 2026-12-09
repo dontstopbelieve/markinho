@@ -51,13 +51,10 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 | pypandoc | MIT | https://github.com/JessicaTegner/pypandoc |
 | Tesseract OCR | Apache-2.0 | https://github.com/tesseract-ocr/tesseract (incluído no instalador do Windows) |
 | Dados de idioma do Tesseract (tessdata_fast e tessdata_best) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast · https://github.com/tesseract-ocr/tessdata_best |
-| RapidOCR (OCR PP-OCR; usa só modelos locais) | Apache-2.0 | https://github.com/RapidAI/RapidOCR |
-| Modelos PP-OCR: detector `PP-OCRv6_det_small` e reconhecedor latino `latin_PP-OCRv5_mobile_rec` | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
-| Modelo SLANet-plus (estrutura de tabelas, ONNX; só a área da tabela; embutido nas duas edições) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/SLANet_plus_onnx |
-| ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime |
+| Modelos PP-OCR: detector `PP-OCRv6_small_det` e reconhecedor latino `latin_PP-OCRv5_mobile_rec` (rodam no OpenCV pelo código do próprio Markinho, `markinho/ppocr.py`) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx · https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
+| Modelo SLANet-plus (estrutura de tabelas; só a área da tabela; embutido nas duas edições; roda no OpenCV + NumPy pelo código do próprio Markinho) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/SLANet_plus_onnx |
 | OpenCV (`opencv-python-headless`; inclui FFmpeg, LGPL, como biblioteca separada) | Apache-2.0 | https://opencv.org |
 | NumPy | BSD-3-Clause | https://numpy.org |
-| Shapely, pyclipper, OmegaConf, ANTLR4 runtime, colorlog, PyYAML, six, tqdm | BSD-3 / MIT (Boost no Clipper) / BSD-3 / BSD-3 / MIT / MIT / MIT / MPL-2.0·MIT | dependências do RapidOCR |
 | pytesseract | Apache-2.0 | https://github.com/madmaze/pytesseract |
 | pi-heif (fotos HEIC/HEIF) | BSD-3-Clause | https://github.com/bigcat88/pillow_heif (variante só de leitura, sem o codificador x265, que é GPL) |
 | libheif e libde265 (vêm no pi-heif) | **LGPL-3.0** | Bibliotecas separadas (arquivos próprios na pasta do programa, que podem ser trocados), o que a LGPL permite. Código: https://github.com/strukturag/libheif · https://github.com/strukturag/libde265 |
@@ -77,9 +74,18 @@ Licenças conferidas na API do Hugging Face em 13/11/2026. Cada pasta de modelo 
 redistribuídos, o que é feito pelo arquivo em `licenses/`.
 | PyTorch | BSD-3-Clause | https://github.com/pytorch/pytorch (versão para processador, sem bibliotecas da NVIDIA) |
 | Transformers, Tokenizers, Safetensors, huggingface_hub | Apache-2.0 | https://github.com/huggingface |
-| MarkItDown | MIT | https://github.com/microsoft/markitdown |
-| Magika | Apache-2.0 | https://github.com/google/magika |
 | NumPy, SciPy, pandas | BSD-3-Clause | https://numpy.org · https://scipy.org · https://pandas.pydata.org |
+
+## Não incluídos (porque falam com a internet)
+
+Decidido em 09/12/2026: nada no Markinho pode se comunicar com fora do computador.
+
+| Componente | Por quê |
+|---|---|
+| ONNX Runtime (Microsoft) | Manda telemetria para a Microsoft (Linux/macOS a partir da 1.29, ao ser importado; Windows pelo registro de eventos do sistema). Os modelos rodam no OpenCV, com código do próprio Markinho |
+| RapidOCR | Traz código para baixar modelos da internet e exige o ONNX Runtime. Trocado por `markinho/ppocr.py` |
+| MarkItDown (Microsoft) e Magika | O Magika exige o ONNX Runtime. Quem quiser pode instalar à parte (o Markinho desliga a telemetria dele) |
+| EasyOCR | Baixa modelos da internet no primeiro uso |
 
 ## Não incluídos (por causa da licença)
 

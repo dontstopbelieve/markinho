@@ -181,7 +181,6 @@ The [Common problems](#common-problems-and-how-markinho-solves-them) table shows
 | Interface in **English, Portuguese and Spanish** | ✔ | ✔ |
 | Image descriptions with local AI (if Ollama is installed) | ✔ | ✔ |
 | **Layout AI (Docling)**, with models included so it works **offline** | | ✔ |
-| MarkItDown (Microsoft) | | ✔ |
 | Approximate installer size | ~250–300 MB | ~1.1–1.2 GB |
 | **Extra pack: OCR languages** (Spanish, French, German, Russian, Chinese, Arabic), optional | ✔ | ✔ |
 | **Extra pack: Formulas and code** (LaTeX), optional | | ✔ |
@@ -202,7 +201,7 @@ The [Common problems](#common-problems-and-how-markinho-solves-them) table shows
   fixes, chunks and skills for AI, an MCP server and the right-click menu on Windows.
 - **COMPLETE — STANDARD + layout AI.** **Docling** analyzes the page with AI to get the reading order right in
   complex layouts, tables with merged cells, formulas and code. It works **offline**, because the models ship
-  inside the installer (hence the size). It also includes MarkItDown (Microsoft). It is slower on PDFs: the AI
+  inside the installer (hence the size). It is slower on PDFs: the AI
   uses a lot of processor.
 
 To switch editions, install the other one **on top**: it replaces the current one and keeps your settings. Both
@@ -252,7 +251,7 @@ taskbar and choose **Pin to taskbar**.
 
 On **Windows**, OCR (Tesseract) is already inside the installer. On **Linux**, the `.deb` installs the system
 Tesseract automatically. On **macOS** (and with the AppImage/tar.gz), install Tesseract separately. Both editions
-also include **Latin PP-OCR** (PaddleOCR through RapidOCR, Apache-2.0), which works without installing anything,
+also include **Latin PP-OCR** (PaddleOCR models, Apache-2.0, run by Markinho's own code on OpenCV), which works without installing anything,
 keeps accents and reads **small print** better: in automatic OCR mode, Markinho uses Tesseract and switches to
 PP-OCR on clean pages with small print (measured on olmOCR-bench). From source, download the model once with
 `markinho --download-models ppocr`. For Tesseract on the Mac:
@@ -322,7 +321,7 @@ This works for updating (3.0 → 3.1) and for moving up or down an edition (STAN
 | **A table that continues on the next page** | A long table split across PDF pages becomes **a single table**, without repeating the header — also whole in the AI (RAG) chunks. Can be turned off in the Native engine options |
 | **Broken tables** | Tables with lines drawn in the PDF are rebuilt. **Merged** cells (DOCX, PPTX, XLSX) become an HTML table with `rowspan`/`colspan`, which Markdown accepts. Docling (AI) for difficult tables |
 | **Lost images** | Extracted from DOCX, PPTX and PDF: into a `<name>_assets/` folder next to the `.md`, **embedded** (base64) or removed. Optional: automatic descriptions (alt text) with local AI through **Ollama** |
-| **Scans and screenshots** | Automatic **local OCR** on pages without text and on images (Tesseract, which keeps accents; or RapidOCR). Docling and Marker have their own OCR |
+| **Scans and screenshots** | Automatic **local OCR** on pages without text and on images (Tesseract, which keeps accents; or PP-OCR for small print). Docling and Marker have their own OCR |
 | **Phone photos and poor copies** | Before OCR the image is cleaned: grayscale, automatic contrast, skewed pages straightened and sideways or upside-down pages rotated. In **Best quality** mode, Windows (STANDARD/COMPLETE) uses Tesseract's more accurate *best* models |
 | **Multiple columns** | The PDF reader finds the gap between columns and reads one whole column before the next |
 | **Headers and footers** | **Kept by default** (the file comes out complete). If you want, removes lines repeated at the top/bottom of pages and page numbers (Native engine options or `--limpar`) and/or crops a fixed margin (%) |
@@ -341,7 +340,7 @@ This works for updating (3.0 → 3.1) and for moving up or down an edition (STAN
 | **AnyDoc** | Very fast (Rust). **Legacy** Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument, RTF, footnotes, equations. Markinho uses only its local mode | MIT | all |
 | **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter and dozens of others | GPL-2.0 (separate program) | STANDARD and COMPLETE |
 | **Docling** | Layout AI: reading order, tables, formulas, OCR | MIT | COMPLETE |
-| **MarkItDown** | Microsoft; broad support for Office, HTML and Outlook (.msg) | MIT | COMPLETE |
+| **MarkItDown** | Microsoft; broad support for Office, HTML and Outlook (.msg) | MIT | not included: it requires ONNX Runtime, which sends telemetry to Microsoft (users may install it; Markinho turns that telemetry off) |
 | **Marker** | High-accuracy PDF with OCR and equations | Apache-2.0 (code) + models with commercial restrictions | not included (users may install it) |
 | **PyMuPDF4LLM** | Very fast PDF on CPU | **AGPL-3.0** | not included (users may install it) |
 
@@ -771,7 +770,7 @@ markinho/
   pdf.py          PDF: layout, columns, code, images, OCR, headers
   pdfmath.py      formulas in digital PDFs from the math fonts → LaTeX
   omml.py         Word/PowerPoint equations → LaTeX
-  ocr.py          Tesseract / RapidOCR
+  ocr.py          Tesseract / PP-OCR (ppocr.py, on OpenCV)
   assets.py       images (folder/base64) and HTML tables
   postprocess.py  YAML frontmatter and output profiles
   describe.py     alt text with local AI (Ollama)
@@ -1075,7 +1074,6 @@ A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra 
 | Interface em **português, inglês e espanhol** | ✔ | ✔ |
 | Descrição de imagens com IA local (se o Ollama estiver instalado) | ✔ | ✔ |
 | **IA de layout (Docling)**, com modelos incluídos para funcionar **sem internet** | | ✔ |
-| MarkItDown (Microsoft) | | ✔ |
 | Tamanho aproximado do instalador | ~250–300 MB | ~1,1–1,2 GB |
 | **Pacote extra Idiomas do OCR** (espanhol, francês, alemão, russo, chinês, árabe), opcional | ✔ | ✔ |
 | **Pacote extra Fórmulas e código** (LaTeX), opcional | | ✔ |
@@ -1096,7 +1094,7 @@ A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra 
   correção de caracteres, pedaços e skills para IA, servidor MCP e o menu do botão direito no Windows.
 - **COMPLETA — PADRÃO + IA de layout.** O **Docling** analisa a página com IA para acertar a ordem de leitura
   em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet**, porque os
-  modelos vêm no instalador (por isso o tamanho). Traz também o MarkItDown (Microsoft). É mais lenta
+  modelos vêm no instalador (por isso o tamanho). É mais lenta
   em PDFs: a IA usa muito o processador.
 
 Para mudar de edição, instale a outra **por cima**: ela substitui a atual e as configurações
@@ -1148,7 +1146,7 @@ botão direito no ícone dele na barra e escolha **Fixar na barra de tarefas**.
 
 No **Windows**, o OCR (Tesseract) já vem dentro do instalador. No **Linux**, o `.deb` instala o Tesseract do sistema automaticamente. No
 **macOS** (e no AppImage/tar.gz), instale o Tesseract à parte. As duas edições trazem também o **PP-OCR latino**
-(PaddleOCR pelo RapidOCR, Apache-2.0), que funciona sem instalar nada, mantém acentos e lê melhor **letra
+(modelos do PaddleOCR, Apache-2.0, rodando no OpenCV com código do próprio Markinho), que funciona sem instalar nada, mantém acentos e lê melhor **letra
 miúda**: no modo automático do OCR, o Markinho usa o Tesseract e troca para o PP-OCR em páginas limpas com letra
 pequena (medido no olmOCR-bench). Pelo código-fonte, baixe o modelo uma vez com
 `markinho --download-models ppocr`. Para o Tesseract no Mac:
@@ -1218,7 +1216,7 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **Tabela que continua na página seguinte** | Uma tabela longa que quebra entre páginas do PDF vira **uma tabela só**, sem repetir o cabeçalho — inteira também nos pedaços para IA (RAG). Pode ser desligado nas opções do motor Nativo |
 | **Tabelas quebradas** | Tabelas com linhas desenhadas no PDF são reconstruídas. Células **mescladas** (DOCX, PPTX, XLSX) viram tabela HTML com `rowspan`/`colspan`, que o Markdown aceita. Docling (IA) para tabelas difíceis |
 | **Imagens perdidas** | Extraídas de DOCX, PPTX e PDF: numa pasta `<nome>_assets/` ao lado do `.md`, **embutidas** (base64) ou removidas. Opcional: descrição automática (texto alternativo) com IA local via **Ollama** |
-| **Escaneados e prints** | **OCR local** automático nas páginas sem texto e em imagens (Tesseract, que mantém os acentos; ou RapidOCR). Docling e Marker têm OCR próprio |
+| **Escaneados e prints** | **OCR local** automático nas páginas sem texto e em imagens (Tesseract, que mantém os acentos; ou PP-OCR para letra miúda). Docling e Marker têm OCR próprio |
 | **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Windows (PADRÃO/COMPLETA) usa os modelos *best* do Tesseract, mais precisos |
 | **Várias colunas** | O leitor de PDF acha o espaço entre as colunas e lê uma coluna inteira antes da outra |
 | **Cabeçalhos e rodapés** | **Ficam por padrão** (o arquivo sai completo). Se você quiser, tira as linhas repetidas no topo/rodapé das páginas e os números de página (opções do motor Nativo ou `--limpar`) e/ou corta uma margem fixa (%) |
@@ -1237,7 +1235,7 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **AnyDoc** | Muito rápido (Rust). Word/Excel/PowerPoint **antigos** (.doc, .xls, .ppt), OpenDocument, RTF, notas de rodapé, equações. O Markinho usa só o modo local | MIT | todas |
 | **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter e dezenas de outros | GPL-2.0 (programa separado) | PADRÃO e COMPLETA |
 | **Docling** | IA de layout: ordem de leitura, tabelas, fórmulas, OCR | MIT | COMPLETA |
-| **MarkItDown** | Microsoft; amplo suporte a Office, HTML e Outlook (.msg) | MIT | COMPLETA |
+| **MarkItDown** | Microsoft; amplo suporte a Office, HTML e Outlook (.msg) | MIT | não incluído: exige o ONNX Runtime, que manda telemetria para a Microsoft (o usuário pode instalar; o Markinho desliga essa telemetria) |
 | **Marker** | PDF de alta precisão com OCR e equações | Apache-2.0 (código) + modelos com restrição comercial | não incluído (o usuário pode instalar) |
 | **PyMuPDF4LLM** | PDF muito rápido em CPU | **AGPL-3.0** | não incluído (o usuário pode instalar) |
 
@@ -1694,7 +1692,7 @@ markinho/
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
   converters.py   conversores nativos (DOCX, XLSX, PPTX, HTML, EPUB, CSV, ZIP…)
   pdf.py          PDF: layout, colunas, código, imagens, OCR, cabeçalhos
-  ocr.py          Tesseract / RapidOCR
+  ocr.py          Tesseract / PP-OCR (ppocr.py, no OpenCV)
   assets.py       imagens (pasta/base64) e tabelas HTML
   postprocess.py  frontmatter YAML e perfis de saída
   describe.py     texto alternativo com IA local (Ollama)

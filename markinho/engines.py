@@ -95,7 +95,7 @@ class NativeEngine(Engine):
                     "caracteres trocados.")),
         Option("ocr_backend", tr("Motor de OCR"), "choice", "auto",
                [("auto", tr("Automático")), ("tesseract", tr("Tesseract (mantém acentos)")),
-                ("rapidocr", tr("RapidOCR (sem instalação, perde acentos)"))]),
+                ("rapidocr", tr("PP-OCR (letra miúda, mantém acentos)"))]),
         Option("ocr_lang", tr("Idiomas do OCR (Tesseract)"), "text", "auto", help=tr("auto (recomendado): lê em português e inglês e, se o texto for de outro idioma instalado, lê de novo nele. Já vêm: por (português) e eng (inglês); com o pacote extra “Idiomas extras do OCR”: spa, fra, "
                         "deu, rus, chi_sim, chi_sim_vert e ara. Para fixar, junte com +, por exemplo por+spa.")),
         Option("ocr_enhance", tr("OCR: melhorar a imagem antes"), "bool", True,
@@ -391,13 +391,11 @@ class DoclingEngine(Engine):
             from .models import docling_artifacts
 
             local = docling_artifacts()
-            if local is not None:
-                po.artifacts_path = str(local)      # modelos embutidos ou baixados antes: funciona offline
-                # com os modelos no computador, nenhuma biblioteca de IA tenta acessar a internet
-                import os as _os
-
-                _os.environ["HF_HUB_OFFLINE"] = "1"
-                _os.environ["TRANSFORMERS_OFFLINE"] = "1"
+            if local is None:
+                # sem os modelos no computador o Docling iria buscá-los na internet: o Markinho não deixa
+                raise RuntimeError(tr("Os modelos do Docling não estão neste computador. Eles vêm com a edição "
+                                      "COMPLETA; para instalar à parte: markinho --download-models docling."))
+            po.artifacts_path = str(local)          # modelos embutidos ou baixados antes: funciona offline
             if hasattr(po, "enable_remote_services"):
                 po.enable_remote_services = False   # nunca usar serviços remotos (APIs de IA na nuvem)
             po.do_ocr = bool(opts.get("ocr", True))
@@ -419,11 +417,13 @@ class DoclingEngine(Engine):
             if opts.get("_extract_images"):
                 po.generate_picture_images = True
                 po.images_scale = 2.0
-            # OCR: o mesmo Tesseract do Markinho (mantém acentos e não baixa modelos extras);
-            # sem Tesseract, fica o OCR padrão do Docling (RapidOCR/EasyOCR)
+            # OCR: só o mesmo Tesseract do Markinho (mantém acentos, não baixa nada). Sem ele, o Docling cairia no
+            # RapidOCR/EasyOCR, que baixam modelos da internet: aí fica sem OCR
             from .ocr import tesseract_cmd, tesseract_languages
 
             cmd = tesseract_cmd()
+            if not cmd and po.do_ocr:
+                po.do_ocr = False
             if cmd and po.do_ocr:
                 try:
                     from docling.datamodel.pipeline_options import TesseractCliOcrOptions
@@ -435,9 +435,6 @@ class DoclingEngine(Engine):
                     pass
             if hasattr(po.ocr_options, "force_full_page_ocr"):
                 po.ocr_options.force_full_page_ocr = bool(opts.get("force_ocr"))
-            langs = [x.strip() for x in str(opts.get("ocr_lang", "")).split(",") if x.strip()]
-            if langs and type(po.ocr_options).__name__ == "EasyOcrOptions":
-                po.ocr_options.lang = langs
             conv = DocumentConverter(format_options={
                 InputFormat.PDF: PdfFormatOption(pipeline_options=po),
                 InputFormat.IMAGE: ImageFormatOption(pipeline_options=po),
@@ -595,6 +592,9 @@ class MarkItDownEngine(Engine):
         return self.EXTS
 
     def convert(self, path: Path, opts: dict[str, Any]) -> str:
+        from .safety import onnx_no_telemetry
+
+        onnx_no_telemetry()                        # instalado à parte: o Magika dele usa o ONNX Runtime
         from markitdown import MarkItDown
 
         md = MarkItDown(enable_plugins=False)

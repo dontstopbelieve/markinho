@@ -70,3 +70,85 @@ def test_le_com_acentos_de_verdade():
     text = " ".join(ln["text"] for ln in ocr.ocr_lines(img, "rapidocr", "por+eng"))
     for word in ("Ação", "não", "coração", "señal", "München", "élève"):
         assert word in text, text
+
+
+# --------------------------------------------------------------------------- #
+# markinho/ppocr.py: PP-OCR no OpenCV, sem ONNX Runtime nem RapidOCR
+# --------------------------------------------------------------------------- #
+def test_ctc_tira_repetidas_e_vazio():
+    import numpy as np
+
+    from markinho.ppocr import PPOCR
+
+    eng = PPOCR.__new__(PPOCR)
+    eng.chars = ["", "a", "b", " "]
+    probs = np.zeros((6, 4), "float32")
+    for t, k in enumerate([1, 1, 0, 1, 2, 3]):          # a a _ a b espaço → "aab "
+        probs[t, k] = 0.9
+    text, score = eng._ctc(probs)
+    assert text == "aab " and abs(score - 0.9) < 1e-6
+    assert eng._ctc(np.zeros((3, 4), "float32"))[0] == ""
+
+
+def test_cantos_e_ordem_de_leitura():
+    import numpy as np
+
+    from markinho.ppocr import _order, _reading_order
+
+    box = _order(np.array([[10, 20], [0, 0], [10, 0], [0, 20]], "float32"))
+    assert box.tolist() == [[0, 0], [10, 0], [10, 20], [0, 20]]
+    a = np.array([[100, 5], [150, 5], [150, 15], [100, 15]], "float32")      # direita, mesma linha
+    b = np.array([[0, 8], [50, 8], [50, 18], [0, 18]], "float32")            # esquerda, 3 px abaixo
+    c = np.array([[0, 60], [50, 60], [50, 70], [0, 70]], "float32")          # linha de baixo
+    assert [x[0][0] for x in _reading_order([c, a, b])] == [0, 100, 0]
+
+
+def test_parametros_do_detector_vem_do_modelo(tmp_path):
+    from markinho.ppocr import PPOCR
+
+    conf = tmp_path / "det.yml"
+    conf.write_text("PostProcess:\n  thresh: 0.2\n  box_thresh: 0.45\n  unclip_ratio: 1.4\n  max_candidates: 3000\n"
+                    "PreProcess:\n  transform_ops:\n  - DecodeImage: null\n  - NormalizeImage:\n"
+                    "      mean: [0.485, 0.456, 0.406]\n      std: [0.229, 0.224, 0.225]\n", encoding="utf-8")
+    eng = PPOCR.__new__(PPOCR)
+    eng.mean, eng.std = (0.5,) * 3, (0.5,) * 3
+    eng.thresh, eng.box_thresh, eng.unclip, eng.max_cand = 0.3, 0.5, 1.6, 1000
+    eng._read_conf(conf)
+    assert (eng.thresh, eng.box_thresh, eng.unclip, eng.max_cand) == (0.2, 0.45, 1.4, 3000)
+    assert eng.mean == (0.485, 0.456, 0.406)
+
+
+def test_download_confere_os_modelos(tmp_path, monkeypatch):
+    import hashlib
+
+    def fake(url, dest):
+        from pathlib import Path
+
+        Path(dest).write_bytes(b"PostProcess:\n  character_dict: [a, b]\n" if url.endswith(".yml") else b"modelo")
+
+    yml = hashlib.sha256(b"PostProcess:\n  character_dict: [a, b]\n").hexdigest()
+    onnx = hashlib.sha256(b"modelo").hexdigest()
+    monkeypatch.setattr("urllib.request.urlretrieve", fake)
+    monkeypatch.setattr(ocr, "PPOCR_FILES", {"rec.onnx": ("u/inference.onnx", onnx), "rec.yml": ("u/inference.yml", yml)})
+    out = ocr.download_ppocr(tmp_path / "pp")
+    assert (out / ocr.PPOCR_DICT).read_text(encoding="utf-8") == "a\nb"
+    monkeypatch.setattr(ocr, "PPOCR_FILES", {"det.onnx": ("u/inference.onnx", "0" * 64)})
+    with pytest.raises(RuntimeError):
+        ocr.download_ppocr(tmp_path / "pp")
+    assert not (tmp_path / "pp" / "det.onnx").exists()
+
+
+def test_detector_antigo_ainda_funciona(monkeypatch, tmp_path):
+    d = tmp_path / "ppocr"
+    d.mkdir()
+    for name in (ocr.PPOCR_REC, ocr.PPOCR_DICT, ocr.PPOCR_DET_OLD):
+        (d / name).write_bytes(b"x")
+    monkeypatch.setenv("MARKINHO_PPOCR", str(d))
+    assert ocr._ppocr_det() == d / ocr.PPOCR_DET_OLD
+
+
+def test_sem_opencv_5_nao_oferece(monkeypatch):
+    import cv2
+
+    monkeypatch.setattr(cv2, "__version__", "4.10.0")
+    assert ocr._opencv_ok() is False

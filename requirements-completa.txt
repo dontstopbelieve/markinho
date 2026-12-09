@@ -1,6 +1,6 @@
-# Edição COMPLETA: PADRÃO + IA de layout (Docling) + MarkItDown + RapidOCR
+# Edição COMPLETA: PADRÃO + IA de layout (Docling)
+# Sem MarkItDown: ele exige o Magika, que exige o ONNX Runtime (telemetria). Quem quiser pode instalar à parte.
 # Para gerar o instalador só com processador (sem placa de vídeo), instale antes o PyTorch para CPU:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 -r requirements-padrao.txt
 docling>=2.0
-markitdown[docx,xlsx,pptx,pdf,outlook]>=0.1

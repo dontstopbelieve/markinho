@@ -7,7 +7,7 @@ responsabilidade de um arquivo, atualize a linha dele aqui.
 markinho/
   core.py          convert(): motor → imagens → descrição → correção → perfil/metadados;
                    tentativa automática com outro motor no modo "auto"
-  engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown, PyMuPDF4LLM
+  engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown (não incluído), PyMuPDF4LLM
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
@@ -17,8 +17,10 @@ markinho/
   perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
                    padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
                    (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)
-  ocr.py           Tesseract (principal) / PP-OCR latino (RapidOCR, modelos locais em ppocr/; letra miúda limpa no
-                   modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas) · nunca deixar o RapidOCR baixar nada
+  ocr.py           Tesseract (principal) / PP-OCR latino (ppocr.py; modelos oficiais em ppocr/, versões fixas com SHA-256;
+                   letra miúda limpa no modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas)
+  ppocr.py         PP-OCR no OpenCV, código nosso (sem ONNX Runtime nem RapidOCR): detector DB → recorte → leitor CTC;
+                   parâmetros do detector lidos do .yml publicado com ele
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML
   postprocess.py   frontmatter YAML, perfis (gfm, mdformat, obsidian, llm)
   textfix.py       correção de caracteres (mojibake, acentos, ligaduras…) com relatório
@@ -108,10 +110,12 @@ markinho/
                    OCR; texto vertical desvirado por _unrotate) vai depois da imagem (pdf_chart_text); sumário que o
                    Docling monta como tabela volta a ser linhas (toc_as_text; _is_toc: título de sumário ou páginas
                    subindo + texto de capítulo; tabela de dados fica)
-  tablemodel.py    estrutura de tabela pelo SLANet-plus (ONNX, Apache-2.0, ~7,8 MB, embutido nas duas edições em
-                   packaging/vendor/slanet_plus; build.py slanet baixa versão fixa conferida por SHA-256). PDF nativo:
+  tablemodel.py    estrutura de tabela pelo SLANet-plus (Apache-2.0, embutido nas duas edições em packaging/vendor/slanet_plus;
+                   build.py slanet baixa versão fixa conferida por SHA-256 e divide: encoder.onnx no OpenCV + decoder.npz,
+                   laço de leitura nosso em NumPy, _decode; o pacote onnx só na montagem). PDF nativo:
                    crop_job recorta só a tabela, read_table roda em paralelo (perf.submit) e devolve None se não
-                   confia (≥85% das palavras dentro das células, ≥50% células com texto); opção pdf_table_model;
+                   confia (≥85% das palavras nas células, ≥50% células com texto, linha de texto não partida, sem
+                   colunas grudadas nem menos colunas/muito mais linhas que o leitor próprio); opção pdf_table_model;
                    MARKINHO_SLANET aponta outra pasta do modelo
   callouts.py      quadros de nota/aviso → > [!NOTE] (GitHub/Obsidian): estilo do Word, caixa de texto/moldura/
                    parágrafo sombreado com rótulo (“Nota:”, “Atenção:”), caixas de aviso de HTML (admonition, alert…)
@@ -121,6 +125,11 @@ markinho/
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
                    windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
 packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do GitHub Pages em docs/); divulgacao.md
-tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste
+tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste; monitor_rede.py (strace: acusa conexão, DNS ou
+                   proxy de qualquer processo, inclusive código nativo) + cenario_uso.py (janela, conversões, OCR,
+                   tabelas, Pandoc, MCP, Docling) — rodam no CI
+packaging/sem_telemetria.py  trava da montagem: procura endereços de telemetria em todos os arquivos do programa e lista,
+                   pelas importações (pyelftools/pefile/nm, só na montagem), quem é capaz de acessar a rede; cada um
+                   precisa de motivo em packaging/rede_permitida.txt, senão a montagem para (--inventario só lista)
 SEGURANCA.md       registro das verificações de segurança: acrescente uma entrada a cada nova verificação
 ```

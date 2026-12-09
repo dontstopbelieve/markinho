@@ -45,12 +45,11 @@ PADRAO = Edition("padrao", "PADRÃO", tr("Tudo para o dia a dia, inclusive escan
 COMPLETA = Edition("completa", "COMPLETA", tr("Tudo: inclui a IA de layout (Docling), funcionando offline."),
                    PADRAO.features + (
     tr("Docling: IA de layout (ordem de leitura, tabelas complexas, fórmulas), modelos já incluídos"),
-    tr("MarkItDown (Microsoft)"),
 ))
 EDITIONS = {e.id: e for e in (PADRAO, COMPLETA)}
 
 # o que cada edição adiciona, para a mensagem "disponível na edição X"
-REQUIRES = {"pandoc": "padrao", "ocr": "padrao", "docling": "completa", "markitdown": "completa",
+REQUIRES = {"pandoc": "padrao", "ocr": "padrao", "docling": "completa",
             "rapidocr": "padrao"}
 
 

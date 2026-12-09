@@ -56,7 +56,8 @@ def test_desiste_quando_nao_confia(monkeypatch):
 def test_pasta_e_vocabulario_do_modelo(tmp_path, monkeypatch):
     d = tmp_path / "slanet"
     d.mkdir()
-    (d / "inference.onnx").write_bytes(b"x")
+    (d / "encoder.onnx").write_bytes(b"x")
+    (d / "decoder.npz").write_bytes(b"x")
     (d / "inference.yml").write_text("PostProcess:\n  character_dict: ['<thead>', '<td>', '<tr>']\n",
                                      encoding="utf-8")
     monkeypatch.setenv("MARKINHO_SLANET", str(d))
@@ -73,6 +74,7 @@ def test_download_confere_cada_arquivo(tmp_path, monkeypatch):
         Path(dest).write_bytes(url.rsplit("/", 1)[1].encode())
 
     monkeypatch.setattr("urllib.request.urlretrieve", fake)
+    monkeypatch.setattr(tm, "split", lambda target: None)
     monkeypatch.setattr(tm, "MODEL_FILES", {"inference.onnx": hashlib.sha256(b"inference.onnx").hexdigest()})
     assert (tm.download(tmp_path / "m") / "inference.onnx").read_bytes() == b"inference.onnx"
     tm.download(tmp_path / "m")                                                # já está: não baixa de novo
@@ -112,13 +114,13 @@ def test_pdf_usa_a_tabela_do_modelo(tmp_path, monkeypatch):
     from markinho.core import convert
 
     monkeypatch.setattr(tm, "available", lambda: True)
-    monkeypatch.setattr(tm, "read_table", lambda img, ws, n=0: [[("Modelo", 2, 1)], [("a", 1, 1), ("b", 1, 1)]])
+    monkeypatch.setattr(tm, "read_table", lambda img, ws, *a: [[("Modelo", 2, 1)], [("a", 1, 1), ("b", 1, 1)]])
     md = convert(_tabela_pdf(tmp_path / "t.pdf"), "native", {"tables_html": False}).markdown
     assert "Modelo" in md
     md = convert(tmp_path / "t.pdf", "native", {"pdf_table_model": False}).markdown
     assert "Modelo" not in md and "Nordeste" in md
 
-    def falha(img, ws, n=0):
+    def falha(img, ws, *a):
         raise RuntimeError("modelo quebrou")
 
     monkeypatch.setattr(tm, "read_table", falha)
@@ -147,6 +149,32 @@ def test_desiste_se_parte_linha_de_texto_ou_inventa_linhas(monkeypatch):
     assert tm.read_table(None, partido) is None
 
 
+def test_decodificador_proprio_para_no_fim():
+    """O laço de leitura (atenção + GRU) em NumPy: para na marca de fim e devolve chances e posições."""
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    shapes = {"linear_0_w_0": (4, 6), "linear_1_w_0": (5, 6), "linear_1_b_0": (6,), "linear_2_w_0": (6, 1),
+              "Transpose_3": (4 + 3, 15), "gru_cell_0_b_0": (15,), "Transpose_5": (5, 15), "gru_cell_0_b_1": (15,),
+              "linear_3_w_0": (5, 5), "linear_3_b_0": (5,), "linear_4_w_0": (5, 3), "linear_4_b_0": (3,),
+              "linear_5_w_0": (5, 5), "linear_5_b_0": (5,), "linear_6_w_0": (5, 8), "linear_6_b_0": (8,)}
+    w = {k: rng.standard_normal(v).astype("float32") for k, v in shapes.items()}
+    w["linear_4_b_0"] = np.array([0, 0, 50], "float32")          # a marca 2 (fim) sempre vence
+    logits, locs = tm._decode(rng.standard_normal((1, 7, 4)).astype("float32"), w, eos=2)
+    assert logits.shape == (1, 3) and locs.shape == (1, 8) and 0 <= locs.min() and locs.max() <= 1
+    w["linear_4_b_0"] = np.array([50, 0, 0], "float32")          # nunca chega ao fim: para no limite
+    assert len(tm._decode(rng.standard_normal((1, 7, 4)).astype("float32"), w, eos=2)[0]) == tm.MAX_STEPS
+
+
 def test_grade_simples_das_mesclagens():
     assert tm.flat_rows([[("a", 2, 1)], [("b", 1, 1), ("c", 1, 1), ("d", 1, 1)]]) == [
         ["a", "", ""], ["b", "c", "d"]]
+
+
+def test_desiste_se_juntar_colunas(monkeypatch):
+    monkeypatch.setattr(tm, "predict", lambda img: tm._grid(TOKENS, BOXES))
+    dentro = [_w(str(k), b[0] + 5, b[1] + 5) for k, b in enumerate(BOXES)]
+    assert tm.read_table(None, dentro, native_cols=4) is None                 # o leitor próprio achou mais colunas
+    # duas palavras na mesma linha, dentro da célula larga (0..200), com um vão de 150 px: colunas grudadas
+    grudadas = dentro[1:] + [_w("Receita", 5, 5), _w("Meta", 170, 5)]
+    assert tm.read_table(None, grudadas) is None

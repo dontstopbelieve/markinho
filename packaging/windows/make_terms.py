@@ -36,13 +36,13 @@ TERMS = {
             "Qt / PySide6 — LGPL-3.0",
             "Pandoc — GPL-2.0 ou posterior (programa separado; código-fonte em pandoc.org)",
             "Tesseract OCR e seus dados de idioma — Apache-2.0",
-            "RapidOCR e modelos PP-OCR (PaddleOCR) — Apache-2.0; ONNX Runtime — MIT; OpenCV — Apache-2.0; "
+            "Modelos PP-OCR e SLANet-plus (PaddleOCR) — Apache-2.0; OpenCV — Apache-2.0; "
             "NumPy — BSD",
             "pypdf, pdfplumber, python-docx, openpyxl, python-pptx, Beautiful Soup, markdownify, Markdown, ftfy, "
             "mdformat — licenças BSD/MIT/Apache",
             "Python — PSF License",
             "Somente na edição COMPLETA: Docling (MIT) e seus modelos (licenças permissivas), PyTorch (BSD), "
-            "Transformers (Apache-2.0), MarkItDown (MIT)",
+            "Transformers (Apache-2.0)",
         ],
         "full": "A lista completa está no arquivo THIRD_PARTY_LICENSES.md, na pasta de instalação.",
         "more": f"Mais informações: {REPO}",
@@ -70,13 +70,13 @@ TERMS = {
             "Qt / PySide6 — LGPL-3.0",
             "Pandoc — GPL-2.0 or later (separate program; source code at pandoc.org)",
             "Tesseract OCR and its language data — Apache-2.0",
-            "RapidOCR and PP-OCR models (PaddleOCR) — Apache-2.0; ONNX Runtime — MIT; OpenCV — Apache-2.0; "
+            "PP-OCR and SLANet-plus models (PaddleOCR) — Apache-2.0; OpenCV — Apache-2.0; "
             "NumPy — BSD",
             "pypdf, pdfplumber, python-docx, openpyxl, python-pptx, Beautiful Soup, markdownify, Markdown, ftfy, "
             "mdformat — BSD/MIT/Apache licenses",
             "Python — PSF License",
             "COMPLETE edition only: Docling (MIT) and its models (permissive licenses), PyTorch (BSD), "
-            "Transformers (Apache-2.0), MarkItDown (MIT)",
+            "Transformers (Apache-2.0)",
         ],
         "full": "The full list is in the THIRD_PARTY_LICENSES.md file, in the installation folder.",
         "more": f"More information: {REPO}",
@@ -104,13 +104,13 @@ TERMS = {
             "Qt / PySide6 — LGPL-3.0",
             "Pandoc — GPL-2.0 o posterior (programa aparte; código fuente en pandoc.org)",
             "Tesseract OCR y sus datos de idioma — Apache-2.0",
-            "RapidOCR y modelos PP-OCR (PaddleOCR) — Apache-2.0; ONNX Runtime — MIT; OpenCV — Apache-2.0; "
+            "Modelos PP-OCR y SLANet-plus (PaddleOCR) — Apache-2.0; OpenCV — Apache-2.0; "
             "NumPy — BSD",
             "pypdf, pdfplumber, python-docx, openpyxl, python-pptx, Beautiful Soup, markdownify, Markdown, ftfy, "
             "mdformat — licencias BSD/MIT/Apache",
             "Python — PSF License",
             "Solo en la edición COMPLETA: Docling (MIT) y sus modelos (licencias permisivas), PyTorch (BSD), "
-            "Transformers (Apache-2.0), MarkItDown (MIT)",
+            "Transformers (Apache-2.0)",
         ],
         "full": "La lista completa está en el archivo THIRD_PARTY_LICENSES.md, en la carpeta de instalación.",
         "more": f"Más información: {REPO}",

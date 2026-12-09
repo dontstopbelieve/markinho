@@ -423,6 +423,56 @@ Experiência no ramo `experimento-pdfium`; o leitor padrão continua o pdfminer.
   fixa do Hugging Face (commit 7dbe640e), e conferido byte a byte por SHA-256; um arquivo diferente é apagado e a
   montagem para. O programa nunca baixa o modelo.
 
+### 09/12/2026 (2ª parte) — Nada que se comunique para fora: ONNX Runtime e companhia removidos
+
+Decisão do dono: **inegociável** — nada no Markinho pode se comunicar com fora do computador; o que fizer isso é
+reescrito por nós ou removido. Desligar a telemetria por variável não basta.
+
+- **Exame do ONNX Runtime oficial** (rodas do PyPI, só lidas, nunca executadas): Linux e macOS **até a 1.28 não têm**
+  código de envio; **da 1.29 em diante têm** (`events.data.microsoft.com`, OneCollector). No **Windows, todas as
+  versões** registram eventos de uso no sistema (TraceLogging, provedor `Microsoft.ML.ONNXRuntime`), que o Windows
+  pode repassar à Microsoft conforme a configuração de diagnóstico do computador. Conclusão: o ONNX Runtime oficial
+  sai do programa.
+- **Reescrito por nós:** o OCR PP-OCR (`markinho/ppocr.py`: detector DB, recorte e leitor CTC no OpenCV, a partir da
+  descrição pública do método; 99,3% das letras iguais às do RapidOCR em 14 páginas) e o modelo de tabelas
+  (`tablemodel.py`: a parte que olha a imagem roda no OpenCV e o laço de leitura — atenção + GRU — é nosso, em NumPy;
+  mesmas marcas e posições que o original). Modelos oficiais da PaddlePaddle em versões fixas, conferidos por SHA-256.
+- **Removidos do programa:** ONNX Runtime, RapidOCR (também trazia código para baixar modelos), MarkItDown e Magika
+  (o Magika exige o ONNX Runtime) e EasyOCR (baixa modelos no primeiro uso). O spec os exclui por nome.
+- **Docling (COMPLETA):** sem os modelos no computador, agora **recusa** em vez de baixar; sem Tesseract, fica sem
+  OCR em vez de cair no RapidOCR/EasyOCR. `markinho/__init__.py` força `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`,
+  `HF_HUB_DISABLE_TELEMETRY`, `DO_NOT_TRACK` e `ORT_DISABLE_TELEMETRY`; só o download pedido pela pessoa
+  (`--download-models`) libera a rede, e só durante ele (`models._online`).
+- **Monitor de rede** (`tests/monitor_rede.py`, no papel do Wireshark): roda qualquer comando sob o `strace` e acusa
+  toda conexão para fora, consulta de DNS ou pedido a proxy, de qualquer processo — inclusive código nativo, que o
+  teste antigo (bloqueio dentro do Python + `unshare -rn`) não enxergava: sem rede, a tentativa só falhava calada.
+  Resultado: bateria inteira (919 testes) e uso real (`tests/cenario_uso.py`: janela aberta 40 s, todos os
+  exemplos, OCR Tesseract e PP-OCR, tabela com o modelo, exportação DOCX/PDF/HTML/EPUB/ODT pelo Pandoc, servidor
+  MCP, Docling e Docling sem modelos) com **zero tentativas**. Roda no CI a cada mudança.
+- **Trava da montagem** (`packaging/sem_telemetria.py`): o instalador não é gerado se algum arquivo do programa
+  trouxer endereço de serviço de telemetria/rastreamento conhecido. Varredura das bibliotecas instaladas aqui: além
+  do ONNX Runtime, só aparecem o endereço da OpenAI no Docling/huggingface_hub (serviços remotos opcionais, que o
+  Markinho desliga: `enable_remote_services=False`) e o Google Analytics no navegador embutido do Qt
+  (QtWebEngine), que o instalador já exclui.
+- **Quem é capaz de acessar a rede** (ideia do REA, github.com/morluto/rea; código nosso em `sem_telemetria.py`):
+  a montagem lê as importações de cada biblioteca do programa, sem executá-las (Linux: `connect`/`getaddrinfo`;
+  Windows: DLLs de rede e registro de eventos ETW; macOS: `nm`). Cada uma precisa de motivo em
+  `packaging/rede_permitida.txt`, senão a montagem para. Saíram por isso: os plugins do Qt de conexão segura (TLS) e de
+  informação de rede, e a `vcamp140.dll` (Windows; registra eventos no sistema e nenhuma outra biblioteca a usa).
+  Ficaram, com motivo: Python (Ollama local, download pedido), QtNetwork (canal local da instância única), OpenSSL,
+  protocolo de tela X11/D-Bus, FFmpeg do OpenCV (só vídeo), Pandoc (imagens remotas viram link antes, sanitize.py) e
+  lxml (rede desligada de fábrica). Também apareceu o OpenCV **com** tela (Qt5 embutido) misturado ao sem tela no
+  ambiente de desenvolvimento; só o sem tela vai para o programa.
+- **Programa montado (PADRÃO, Linux) sob o monitor:** conversão de DOCX, PDF escaneado (Tesseract e PP-OCR) e tabela:
+  zero tentativas de rede.
+- **OCR reescrito, qualidade conferida** (olmOCR-bench, 40 PDFs de cada, mesmo avaliador): letra miúda 69,1% → 69,5%;
+  escaneados antigos 21,1% → 22,8% (antes = RapidOCR com ONNX Runtime 1.28, a última sem envio; depois = ppocr.py).
+- **REA não executado:** a instalação dele pelo npm foi barrada pelo controle de segurança do ambiente de
+  desenvolvimento; a auditoria `audit_release_exposure` fica pendente de autorização do dono.
+- **Canais que continuam existindo, todos por ação da pessoa:** `--download-models` (baixa modelos do Hugging Face
+  quando pedido), links de Ajuda/Críticas/Pacotes (abrem o navegador; o Markinho não baixa nada) e a descrição de
+  imagens pelo Ollama (só aceita `localhost`).
+
 ## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
 
 Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,
