@@ -58,6 +58,19 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       - **Fora**: FamilySearch (uso só pessoal; acesso em massa por contrato), Corpus Tycho Brahe (só pesquisa, não
         comercial, sem redistribuir), cartórios (registro civil tem dado pessoal — LGPD; só >100 anos e de fonte
         aberta). Os documentos do olmOCR-bench (Biblioteca do Congresso) ficam de fora do treino.
+- [ ] **Régua de licenças para o treino** (decisão do dono, 10/12/2026: só treinar; não usar nem divulgar o
+      conteúdo de ninguém). Entra: domínio público, CC0, CC BY (crédito aos autores nos Créditos do Markinho e no
+      THIRD_PARTY_LICENSES.md quando o modelo treinado entrar no programa). Fica fora: CC BY-SA (o modelo poderia
+      ter de sair na mesma licença), CC BY-NC (licença comercial futura), CC BY-ND (interpretação incerta), sites
+      com termos de uso “só pessoal”/“só pesquisa” (contrato vale por cima da licença) e acervos sem licença
+      publicada (só com autorização). No Brasil não há exceção clara de mineração de texto para treino (a UE tem;
+      conferir o andamento do PL 2338/2023). LGPD vale também no treino: nada com pessoa viva.
+- [ ] **Dados de treino baixados (só no ambiente de desenvolvimento, nunca no repositório)**: TraPrInq
+      “Portuguese Handwriting 16th–19th c.” (Zenodo 13986218, **CC BY 4.0**; Baudry, Pedro, de Campos, Soares
+      Fatela, Garcia — processos da Inquisição portuguesa, Arquivo Nacional da Torre do Tombo). Linhas recortadas
+      (cinza, 64 px, 16 tons) + texto (`.gt.txt`, formato do treino do Tesseract), um `.tar` por conjunto;
+      validação: 504 páginas, 13.494 linhas. Transcrição conservadora (abreviaturas mantidas: “q̄”, “cristaõ”) —
+      o leitor treinado devolve a grafia do documento, não a moderna.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
