@@ -319,6 +319,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
     pendentes (janela, `--marca-dagua`, `--anexos`, MCP). 0 alarmes falsos de marca d'água em 435 PDFs reais.
   - Teste de instância única instável: as janelas dos testes novos deixavam trabalho na fila de eventos; agora
     são destruídas de vez no fim (5 rodadas seguidas sem falha).
+- **Letra miúda no OCR** (ideia do dono): a altura das palavras lidas diz o tamanho da letra; abaixo de 20 px o
+  Tesseract relê a página ampliada (Lanczos, mesma proporção, até 2×) com realce suave de nitidez e fica a leitura
+  mais confiante (`ocr.small_text_scale`, `upscale`, `scale_data`; `MARKINHO_OCR_UPSCALE=0` desliga). Medido:
+  olmOCR e opendataloader iguais (nas páginas deles a letra já chega com 21–25 px); em página de baixa
+  resolução, 99,0% → 99,4% (letra de 9 px) e 99,6% → 100% (11 px).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

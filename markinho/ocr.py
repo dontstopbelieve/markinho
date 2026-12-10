@@ -445,6 +445,40 @@ def _tess_data(img, lang: str, config: str):
     return data, (sum(confs) / len(confs) if confs else 0.0)
 
 
+SMALL_TEXT_PX = 20       # altura típica das palavras abaixo disso: letra pequena para o Tesseract
+TARGET_TEXT_PX = 30      # altura boa para ele ler (ampliação até 2×)
+UPSCALE_GAIN = 1.0       # a leitura ampliada só fica se a confiança média subir mais que isso
+
+
+def small_text_scale(data: dict) -> float:
+    """Quanto ampliar a página para a letra ficar no tamanho bom para o Tesseract (1 = não precisa)."""
+    hs = sorted(int(h) for w, h, c in zip(data.get("text", []), data.get("height", []), data.get("conf", []))
+                if str(w).strip() and len(str(w).strip()) >= 3 and float(c) > 0)
+    if len(hs) < 8:
+        return 1.0
+    h = hs[len(hs) // 2]
+    if h <= 0 or h >= SMALL_TEXT_PX:
+        return 1.0
+    return min(2.0, TARGET_TEXT_PX / h)
+
+
+def upscale(img, scale: float):
+    """Ampliada sem distorcer (Lanczos, a mesma proporção) e com realce suave de nitidez (letra embaçada)."""
+    from PIL import Image, ImageFilter
+
+    big = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))), Image.LANCZOS)
+    return big.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=3))
+
+
+def scale_data(data: dict, k: float) -> dict:
+    """Posições das palavras da leitura ampliada de volta para a imagem original."""
+    out = dict(data)
+    for key in ("left", "top", "width", "height"):
+        if key in data:
+            out[key] = [int(round(v * k)) for v in data[key]]
+    return out
+
+
 AUTO_LANG = "auto"
 # escrita detectada pelo Tesseract (OSD) → idioma do pacote “Idiomas extras do OCR”
 _SCRIPT_LANG = {"cyrillic": "rus", "arabic": "ara", "han": "chi_sim", "hans": "chi_sim", "hant": "chi_sim"}
@@ -570,6 +604,16 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
                 data2, conf2, config2 = read(alt)
                 if conf2 >= conf - 5 or alt.startswith(("rus", "ara", "chi")):
                     data, conf, config, tl = data2, conf2, config2, alt
+        # letra miúda: a altura das palavras lidas diz o tamanho da letra; pequena para o Tesseract, a página é
+        # ampliada (Lanczos: sem distorcer) com um realce suave de nitidez e lida de novo — fica a mais confiante
+        scale = small_text_scale(data)
+        if scale > 1 and os.environ.get("MARKINHO_OCR_UPSCALE", "1") != "0":
+            try:
+                data2, conf2 = _tess_data(upscale(img, scale), tl, config)
+            except OcrTimeout:
+                data2, conf2 = None, 0.0
+            if data2 is not None and conf2 > conf + UPSCALE_GAIN:
+                data, conf = scale_data(data2, 1 / scale), conf2
         # página de lado ou de cabeça para baixo: leitura ruim → detecta a orientação e refaz
         if enhance_img and conf < 60 and _has_osd():
             try:

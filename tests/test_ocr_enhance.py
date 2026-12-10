@@ -150,3 +150,38 @@ def test_limite_escolhido_pela_pessoa_e_respeitado(monkeypatch):
     monkeypatch.setenv("OMP_THREAD_LIMIT", "3")
     assert ocr.TESSERACT_ENV["OMP_THREAD_LIMIT"] == "3"
     assert list(ocr.TESSERACT_ENV).count("OMP_THREAD_LIMIT") == 1
+
+
+def test_small_text_scale_and_upscale():
+    from markinho.ocr import scale_data, small_text_scale, upscale
+
+    data = {"text": ["palavra"] * 10, "height": [12] * 10, "conf": [90] * 10,
+            "left": [10] * 10, "top": [20] * 10, "width": [40] * 10}
+    assert small_text_scale(data) == 2.0                           # 12 px → amplia (até 2×)
+    assert small_text_scale({**data, "height": [26] * 10}) == 1.0   # tamanho bom: não mexe
+    assert small_text_scale({**data, "text": ["a"] * 10}) == 1.0    # poucas palavras de verdade: não decide
+    big = upscale(Image.new("L", (100, 50), 255), 1.5)
+    assert big.size == (150, 75)                                   # mesma proporção (sem distorcer)
+    back = scale_data({**data, "left": [30] * 10}, 0.5)
+    assert back["left"][0] == 15 and back["height"][0] == 6 and back["text"] == data["text"]
+
+
+@pytest.mark.skipif(not has_tesseract, reason="Tesseract não instalado")
+def test_low_resolution_page_reads_at_least_as_well(monkeypatch):
+    """Página em baixa resolução (letra de 10 px): a releitura ampliada não pode ler pior."""
+    import difflib
+
+    from markinho import ocr
+
+    lines = ["O requerente solicita a revisão do processo número 1234,",
+             "conforme documentos anexos e certidões do cartório local."] * 4
+    page = _page(lines, size=10)
+    gold = " ".join(lines)
+
+    def score(flag):
+        monkeypatch.setenv("MARKINHO_OCR_UPSCALE", flag)
+        got = ocr.ocr_lines(page, "tesseract", "por")
+        return difflib.SequenceMatcher(None, gold, " ".join(x["text"] for x in sorted(
+            got, key=lambda x: (x["top"], x["x0"])))).ratio()
+
+    assert score("1") >= score("0") - 0.005
