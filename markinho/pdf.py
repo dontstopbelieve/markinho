@@ -343,13 +343,89 @@ def words_to_segments(words: list[dict], split_x: float | None = None, gap: floa
             size = statistics.median([c.get("size", 10) or 10 for c in cur])
             crosses = any(cur[-1]["x1"] <= x + 1 and w["x0"] >= x - 1 for x in cuts)
             limit = gap * size if gap else max(1.8 * size, 14)     # `gap`: separação mais fina (tabelas)
-            if crosses or w["x0"] - cur[-1]["x1"] > limit:
+            # valor de campo de formulário fica com o rótulo da mesma linha, mesmo longe (“Estado:      SP”)
+            if crosses or (w["x0"] - cur[-1]["x1"] > limit and not (w.get("form") and not gap)):
                 segs.append(_make_seg(cur))
                 cur = [w]
             else:
                 cur.append(w)
         segs.append(_make_seg(cur))
     return segs
+
+
+# --------------------------------------------------------------------------- #
+# Formulário preenchido (campos AcroForm)
+# --------------------------------------------------------------------------- #
+def _resolve(v):
+    for _ in range(5):
+        if hasattr(v, "resolve"):
+            v = v.resolve()
+        else:
+            break
+    return v
+
+
+def _pdf_text(v) -> str:
+    from pdfminer.psparser import PSLiteral
+    from pdfminer.utils import decode_text
+
+    v = _resolve(v)
+    if isinstance(v, PSLiteral):
+        return str(v.name)
+    if isinstance(v, bytes):
+        return decode_text(v)
+    if isinstance(v, (list, tuple)):
+        return ", ".join(t for t in (_pdf_text(x) for x in v) if t)
+    return "" if v is None else str(v)
+
+
+def _field(data: dict, key: str):
+    """Valor do campo, subindo para o campo-pai (/Parent) quando o widget não traz."""
+    d = data
+    for _ in range(8):
+        if key in d:
+            return _resolve(d[key])
+        parent = _resolve(d.get("Parent"))
+        if not isinstance(parent, dict):
+            return None
+        d = parent
+    return None
+
+
+def form_words(page) -> list[dict]:
+    """O que foi digitado ou marcado nos campos de um formulário PDF, como “palavras” na posição do campo. O valor
+    do campo não está no texto da página (é uma anotação desenhada por cima), e sumia do resultado: “Nome do
+    requerente:” sem o nome. Caixa marcada vira [x], desmarcada [ ]; campo oculto ou botão de ação fica de fora."""
+    out = []
+    for a in getattr(page, "annots", None) or []:
+        data = a.get("data") or {}
+        if _pdf_text(data.get("Subtype")) != "Widget":
+            continue
+        flags = _resolve(data.get("F")) or 0
+        if isinstance(flags, int) and flags & 2:                    # anotação oculta
+            continue
+        ft = _pdf_text(_field(data, "FT"))
+        ff = _field(data, "Ff") or 0
+        ff = ff if isinstance(ff, int) else 0
+        if ft == "Btn":
+            if ff & (1 << 16):                                     # botão de ação (Enviar, Limpar): não é dado
+                continue
+            state = _pdf_text(data.get("AS")) or _pdf_text(_field(data, "V"))
+            text = "[ ]" if state in ("", "Off") else "[x]"
+        elif ft in ("Tx", "Ch"):
+            text = " ".join(_pdf_text(_field(data, "V")).split())
+        else:
+            continue
+        if not text:
+            continue
+        top, bottom = float(a["top"]), float(a["bottom"])
+        h = max(4.0, min(bottom - top, 14.0))
+        mid = (top + bottom) / 2
+        out.append({"text": text, "x0": float(a["x0"]), "x1": max(float(a["x1"]), float(a["x0"]) + 1),
+                    "top": mid - h / 2, "bottom": mid + h / 2, "size": h * 0.85, "fontname": "",
+                    "base": mid + h / 2 - 0.2 * h,          # linha de base, como a das palavras do texto
+                    "upright": True, "form": True})
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -1295,6 +1371,20 @@ def _layout_pdf(path: Path) -> str:
             bboxes = []
             all_words = page.extract_words(extra_attrs=["size", "fontname", "upright"],
                                            keep_blank_chars=False, return_chars=True, **WORD_GAP)
+            for w in all_words:
+                _set_baseline(w)
+            try:
+                filled = form_words(page)                 # formulário preenchido: o que foi digitado nos campos
+            except Exception:  # noqa: BLE001 - anotação estranha: segue sem os campos
+                filled = []
+            if filled:
+                for f in filled:              # valor na mesma linha do rótulo ao lado: mesma altura (ordem certa)
+                    near = [w for w in all_words if "base" in w and abs(w["base"] - f["base"]) <= 0.6 * f["size"]]
+                    if near:
+                        ref = min(near, key=lambda w: abs(w["base"] - f["base"]))
+                        f.update(top=ref["top"], bottom=ref["bottom"], base=ref["base"], size=ref.get("size", f["size"]))
+                all_words += filled
+                st["form_fields"] = len(filled)
             struck = [w for w in all_words if w.get("strike")] if mark_struck(page, all_words) else []
             if struck:
                 st["struck"] = [{"text": w["text"], "x0": w["x0"], "x1": w["x1"], "top": w["top"],
@@ -1316,8 +1406,6 @@ def _layout_pdf(path: Path) -> str:
                 return any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in _b)
 
             words = [w for w in all_words if not inside(w)]
-            for w in words:
-                _set_baseline(w)
             if option("pdf_tables", True) and option("pdf_ruled_tables", True) and not bboxes:
                 found_r, words = ruled_tables(page, words, W, H)       # tabelas só com réguas horizontais
                 blocks.extend(found_r)

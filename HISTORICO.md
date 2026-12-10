@@ -290,6 +290,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
     para IA” e o MCP levam o riscado como `[riscado no original: …]` (muitas IAs ignoram `~~`). Terminal:
     `--riscado manter|tirar|fim|etiqueta|ignorar`; `--json` traz `struck` (quantos, prováveis, trechos). Guia nos 3
     idiomas e skill para assistentes atualizados.
+- **Formulário PDF preenchido** (motor nativo): o que foi digitado nos campos (AcroForm) não está no texto da
+  página e sumia (“Nome do requerente:” sem o nome). `pdf.form_words` lê os campos (texto, lista, caixa marcada
+  [x] / desmarcada [ ]; ocultos e botões de ação ficam de fora) e põe o valor na linha do rótulo (“Estado: SP”).
+  Medido: olmOCR e opendataloader iguais (nenhum teste mudou).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
