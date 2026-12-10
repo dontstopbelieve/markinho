@@ -294,6 +294,13 @@ def from_result(result, source: str) -> NavDoc:
         doc = build("", source, None, None, False, [])
         doc.waiting = waiting_answer(result.injection)
         return doc
+    from .decisoes import pending
+    from .decisoes import waiting_answer as yellow_answer
+
+    if pending(result):                          # tarja, riscado, comentários…: também esperam a decisão
+        doc = build("", source, None, None, False, [])
+        doc.waiting = yellow_answer(result)
+        return doc
     cov = getattr(result, "coverage", None)
     pages = (result.metadata or {}).get("pages") if getattr(result, "metadata", None) else None
     warn = []

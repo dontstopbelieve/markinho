@@ -265,7 +265,21 @@ def free_name(target: Path, assets: bool = False) -> Path:
     raise AccessDenied(tr("Não há nome livre para {0}.").format(target))
 
 
-def nav_document(path: str, engine: str = "auto", anonymize: bool = False):
+def settle(r, decisions: dict[str, str] | None) -> dict | None:
+    """Itens amarelos (tarja, riscado, comentários, alterações no .doc): aplica as escolhas que o usuário deu ao
+    assistente; se ainda faltar alguma, devolve a resposta “esperando decisão” (nada do texto vai junto)."""
+    from .decisoes import apply_choices, pending, waiting_answer
+
+    errors = apply_choices(r, decisions or {}, from_assistant=True)
+    if pending(r) or errors:
+        out = waiting_answer(r)
+        if errors:
+            out["errors"] = errors
+        return out
+    return None
+
+
+def nav_document(path: str, engine: str = "auto", anonymize: bool = False, decisions: dict[str, str] | None = None):
     """Documento convertido para navegar (sumário, seção, busca), guardado na memória enquanto não mudar."""
     from . import docnav
     from .core import convert
@@ -279,9 +293,13 @@ def nav_document(path: str, engine: str = "auto", anonymize: bool = False):
         opts = {"pdf_page_markers": True} if engine in ("auto", "native") else {}
         with _quiet():
             r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", anon=anon, struck=MCP_STRUCK))
+        from .injection import needs_decision
+
+        if not needs_decision(r):
+            settle(r, decisions)
         return docnav.from_result(r, p.name)
 
-    return docnav.CACHE.get(p, (engine, anon is not None), make)
+    return docnav.CACHE.get(p, (engine, anon is not None, tuple(sorted((decisions or {}).items()))), make)
 
 
 # texto riscado para o assistente: “~~ ~~” muitas IAs ignoram e leem como texto valendo; a etiqueta deixa claro
@@ -389,7 +407,8 @@ def build_server():
     @server.tool(annotations=read_only)
     @_tool_errors
     def convert_document(path: str, engine: str = "auto", profile: str = "gfm", frontmatter: bool = False,
-                         pages: str = "", max_chars: int = 200_000, anonymize: bool = False) -> str:
+                         pages: str = "", max_chars: int = 200_000, anonymize: bool = False,
+                         decisions: dict[str, str] | None = None) -> str:
         """Convert a local document to Markdown and return the WHOLE text. For long documents prefer
         document_outline + read_section / search_document (much fewer tokens).
 
@@ -400,6 +419,8 @@ def build_server():
         pages: PDF page range for the native engine, e.g. "1-3,5" (empty = all).
         max_chars: truncate very long results (the response says so).
         anonymize: replace personal data (CPF, CNPJ, names, e-mails, phones…) with [PESSOA 1], [CPF 1]…
+        decisions: the user's choices for items that need a decision (only after asking them), e.g.
+          {"struck": "etiqueta", "comments": "fora", "tarja": "tirar", "doc_revisions": "conferir"}.
         """
         from .core import convert
         from .postprocess import OutputOptions
@@ -416,6 +437,8 @@ def build_server():
 
         if needs_decision(r):                                  # só com a autorização do usuário (na janela)
             return json.dumps(waiting_answer(r.injection), ensure_ascii=False, indent=1)
+        if (wait := settle(r, decisions)) is not None:         # itens amarelos: o usuário escolhe
+            return json.dumps(wait, ensure_ascii=False, indent=1)
         md = r.markdown
         if r.injection is not None and r.injection.alert:      # o assistente fica sabendo antes de ler
             md = f"[{r.injection.for_ai()}]\n\n" + md
@@ -426,7 +449,8 @@ def build_server():
     @server.tool(annotations=read_only)
     @_tool_errors
     def convert_to_chunks(path: str, chunk_size: int = 1500, overlap: int = 150, strategy: str = "title",
-                          engine: str = "auto", max_chunks: int = 500, anonymize: bool = False) -> dict[str, Any]:
+                          engine: str = "auto", max_chunks: int = 500, anonymize: bool = False,
+                          decisions: dict[str, str] | None = None) -> dict[str, Any]:
         """Convert a local document and split it into RAG-ready chunks (with heading path, page and source).
 
         strategy: "title" (sections, default), "page" or "basic" (size only).
@@ -444,6 +468,8 @@ def build_server():
 
         if needs_decision(r):
             return waiting_answer(r.injection)
+        if (wait := settle(r, decisions)) is not None:
+            return wait
         chunks = chunk_markdown(r.markdown, chunk_size, overlap, strategy, source=p.name)
         from .report import metrics
 
@@ -455,7 +481,8 @@ def build_server():
 
     @server.tool(annotations=read_only)
     @_tool_errors
-    def document_outline(path: str, engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+    def document_outline(path: str, engine: str = "auto", anonymize: bool = False,
+                         decisions: dict[str, str] | None = None) -> dict[str, Any]:
         """START HERE for long documents: table of contents with section ids, pages and the size of each
         section in tokens, plus the total. Then read only what you need with read_section or search_document.
         The document is converted once and kept in memory while the file does not change.
@@ -465,12 +492,13 @@ def build_server():
         """
         from . import docnav
 
-        return docnav.outline(nav_document(path, engine, anonymize))
+        return docnav.outline(nav_document(path, engine, anonymize, decisions))
 
     @server.tool(annotations=read_only)
     @_tool_errors
     def read_section(path: str, section: str, include_subsections: bool = True, max_tokens: int = 8000,
-                     part: int = 1, engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+                     part: int = 1, engine: str = "auto", anonymize: bool = False,
+                     decisions: dict[str, str] | None = None) -> dict[str, Any]:
         """Read one section of a document (ids come from document_outline, e.g. "s3").
 
         include_subsections: also return the sub-headings below it (default true).
@@ -478,17 +506,19 @@ def build_server():
         """
         from . import docnav
 
-        return docnav.read(nav_document(path, engine, anonymize), section, include_subsections, max_tokens, part)
+        return docnav.read(nav_document(path, engine, anonymize, decisions), section, include_subsections, max_tokens,
+                           part)
 
     @server.tool(annotations=read_only)
     @_tool_errors
     def search_document(path: str, query: str, max_results: int = 10, context_chars: int = 300,
-                        engine: str = "auto", anonymize: bool = False) -> dict[str, Any]:
+                        engine: str = "auto", anonymize: bool = False,
+                        decisions: dict[str, str] | None = None) -> dict[str, Any]:
         """Find passages in a document without reading it all. Ignores case and accents; paragraphs with every
         word come first. Each result has the section id (open it with read_section) and the page."""
         from . import docnav
 
-        return docnav.search(nav_document(path, engine, anonymize), query, max(1, min(max_results, 50)),
+        return docnav.search(nav_document(path, engine, anonymize, decisions), query, max(1, min(max_results, 50)),
                              max(80, min(context_chars, 2000)))
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
@@ -518,7 +548,8 @@ def build_server():
                                              open_world_hint=False))
     @_tool_errors
     def save_markdown(path: str, output_folder: str = "", engine: str = "auto", frontmatter: bool = True,
-                      name_template: str = "{nome}", safe_names: bool = False) -> str:
+                      name_template: str = "{nome}", safe_names: bool = False,
+                      decisions: dict[str, str] | None = None) -> str:
         """Convert a document and save the .md file (with an <name>_assets folder for its images) next to it,
         or in output_folder. Requires write permission. Existing files are never replaced: if the name is taken,
         a free one is used ("name (2).md").
@@ -545,6 +576,8 @@ def build_server():
 
         if needs_decision(r):           # com alerta, nada é gravado até a pessoa decidir na janela (auditoria PYA)
             return json.dumps(waiting_answer(r.injection), ensure_ascii=False, indent=1)
+        if (wait := settle(r, decisions)) is not None:
+            return json.dumps(wait, ensure_ascii=False, indent=1)
         ctx = NameContext.from_result(src, title=r.metadata.get("title") or r.title, engine=r.engine)
         target = check_path(str(folder / (render(ctx, 0, NamingOptions(name_template, safe=safe_names)) + ".md")),
                             write=True, must_exist=False)

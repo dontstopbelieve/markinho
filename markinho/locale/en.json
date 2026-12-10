@@ -1454,8 +1454,6 @@
 "{0} arquivos exportados como {1}.": "{0} files exported as {1}.",
 "Revise a página {0}: pode ter erros de leitura.": "Review page {0}: it may have reading errors.",
 "Revise as páginas {0}: podem ter erros de leitura.": "Review pages {0}: they may have reading errors.",
-"1 arquivo não gravado: esperando sua decisão sobre o alerta de manipulação da IA.": "1 file not written: waiting for your decision on the AI-manipulation alert.",
-"{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.": "{0} files not written: waiting for your decision on the AI-manipulation alert.",
 "converte 1 arquivo por vez.": "converts 1 file at a time.",
 "converte {0} arquivos ao mesmo tempo.": "converts {0} files at the same time.",
 "Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Uses up to {0} of {1} cores to read scanned pages and {2}",
@@ -1658,5 +1656,16 @@
 "1 trecho debaixo de tarja preta no original": "1 passage under a black redaction box in the original",
 "mantidos (o texto continuava no arquivo, debaixo da tarja)": "kept (the text was still in the file, under the box)",
 "tirados do resultado (trocados por █████)": "removed from the result (replaced with █████)",
-"{0} trechos debaixo de tarja preta no original": "{0} passages under black redaction boxes in the original"
+"{0} trechos debaixo de tarja preta no original": "{0} passages under black redaction boxes in the original",
+"texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter": "text under a black redaction box in a PDF: tirar (remove, replaced with █████) or manter (keep)",
+"comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta": "comments in the original: fora (left out, just notify), junto (note box), rodape (footnote), fim (end) or etiqueta (label)",
+".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)": "old .doc with tracked changes: you will check the text (deleted text may come along)",
+"1 arquivo não gravado: esperando a sua decisão (alerta de IA ou itens do original).": "1 file not written: waiting for your decision (AI alert or items in the original).",
+"{0} arquivos não gravados: esperando a sua decisão (alerta de IA ou itens do original).": "{0} files not written: waiting for your decision (AI alert or items in the original).",
+"{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: --tarja, --riscado, --comentarios ou --conferi-alteracoes (ou decida na janela do Markinho).": "{0}: not written — the original has items that need your choice ({1}). Run again with the options: --tarja, --riscado, --comentarios or --conferi-alteracoes (or decide in the Markinho window).",
+"\n⚠ {0}: {1}": "\n⚠ {0}: {1}",
+"Escolha [1–{0}] ou n para não gravar este arquivo: ": "Choose [1–{0}] or n to not write this file: ",
+"{0}: não gravado.": "{0}: not written.",
+"opção inválida: {0}={1}": "invalid option: {0}={1}",
+"{0}={1} só pode ser escolhido pela pessoa, na janela do Markinho": "{0}={1} can only be chosen by the person, in the Markinho window"
 }

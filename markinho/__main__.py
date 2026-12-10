@@ -63,7 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--tirar-escondido", action="store_true",
                     help=tr("tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os "
                             "caracteres invisíveis — possíveis ordens para IA"))
-    ap.add_argument("--riscado", choices=("manter", "tirar", "fim", "etiqueta", "ignorar"), default="manter",
+    ap.add_argument("--tarja", choices=("tirar", "manter"), default=None,
+                    help=tr("texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter"))
+    ap.add_argument("--comentarios", choices=("fora", "junto", "rodape", "fim", "etiqueta"), default=None,
+                    help=tr("comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta"))
+    ap.add_argument("--conferi-alteracoes", action="store_true",
+                    help=tr(".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)"))
+    ap.add_argument("--riscado", choices=("manter", "tirar", "fim", "etiqueta", "ignorar"), default=None,
                     help=tr("o que fazer com o texto riscado (tachado) do original: manter (~~texto~~, padrão), tirar, "
                             "fim (vai para uma seção no fim, com a página), etiqueta ([riscado no original: …], "
                             "mais claro para IA) ou ignorar (texto comum)"))
@@ -166,6 +172,11 @@ def _navigate(ap, args, opts: dict, output) -> int:
                                "next_step": "Ask the user. Only the user decides: rerun with --com-alerta manter "
                                             "(keep the passages) or --com-alerta tirar (remove them)."},
                               ensure_ascii=False, indent=1))
+            return 3
+        if not _yellow_decided(args, args.arquivos[0], res):
+            from .decisoes import waiting_answer
+
+            print(_json.dumps(waiting_answer(res), ensure_ascii=False, indent=1))
             return 3
         doc = docnav.from_result(res, Path(args.arquivos[0]).name)
         if args.secao:
@@ -376,7 +387,9 @@ def cli(argv: list[str]) -> int:
         preset_engine, preset_opts, preset_images = resolve(args.modo)
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
-                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido, struck=args.riscado,
+                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
+                           struck=args.riscado or "manter", tarja=args.tarja or "tirar",
+                           comments=args.comentarios or "fora",
                            injection=not _alert_off(args))
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
@@ -485,6 +498,11 @@ def cli(argv: list[str]) -> int:
             waiting += 1
             if report is not None:
                 report.waiting(f, res)
+            continue
+        if not _yellow_decided(args, f, res):
+            waiting += 1
+            if report is not None:
+                report.pending(f, res)
             continue
         if args.report and res.fix_report is not None:
             print(f"--- {f} ({res.converter})\n{res.fix_report.to_markdown()}\n", file=sys.stderr)
@@ -605,8 +623,8 @@ def cli(argv: list[str]) -> int:
         if report is not None:
             report.extra["skill"] = str(skill_path) if skill_path else None
     if waiting:
-        print(plural(waiting, tr("1 arquivo não gravado: esperando sua decisão sobre o alerta de manipulação da IA."),
-                     tr("{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.")),
+        print(plural(waiting, tr("1 arquivo não gravado: esperando a sua decisão (alerta de IA ou itens do original)."),
+                     tr("{0} arquivos não gravados: esperando a sua decisão (alerta de IA ou itens do original).")),
               file=sys.stderr)
         if status == 0:
             status = 3
@@ -664,6 +682,42 @@ def _alert_authorized(args, f, res) -> bool:
     print(tr("{0}: não gravado — possível tentativa de manipular a IA. A conversão só continua com a sua "
              "autorização: confira e rode de novo com --com-alerta manter ou --com-alerta tirar (ou decida na "
              "janela do Markinho).").format(f), file=sys.stderr)
+    return False
+
+
+def _yellow_decided(args, f, res) -> bool:
+    """Itens amarelos (tarja, riscado, comentários, alterações no .doc): a opção dada no comando é a decisão; com
+    uma pessoa no terminal, pergunta; sem terminal (script ou IA), não grava e diz como decidir (código 3)."""
+    from .decisoes import apply_choices, confirm, labels, options, pending
+
+    given = {"tarja": getattr(args, "tarja", None), "struck": getattr(args, "riscado", None),
+             "comments": getattr(args, "comentarios", None),
+             "doc_revisions": "conferir" if getattr(args, "conferi_alteracoes", False) else None}
+    confirm(res, [k for k, v in given.items() if v])
+    todo = pending(res)
+    if not todo:
+        return True
+    interactive = sys.stdin.isatty() and sys.stderr.isatty() and not getattr(args, "json", False)
+    lab, valid = labels(), options()
+    if interactive:
+        chosen = {}
+        for kind in todo:
+            opts = valid[kind]
+            print(tr("\n⚠ {0}: {1}").format(f, lab[kind]), file=sys.stderr)
+            print("   " + " · ".join(f"[{i + 1}] {o}" for i, o in enumerate(opts)), file=sys.stderr)
+            print(tr("Escolha [1–{0}] ou n para não gravar este arquivo: ").format(len(opts)), end="",
+                  file=sys.stderr, flush=True)
+            ans = (sys.stdin.readline() or "n").strip().lower()
+            if not ans.isdigit() or not 1 <= int(ans) <= len(opts):
+                print(tr("{0}: não gravado.").format(f), file=sys.stderr)
+                return False
+            chosen[kind] = opts[int(ans) - 1]
+        apply_choices(res, chosen)
+        return True
+    flags = " ".join(f"{k}" for k in todo)
+    print(tr("{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: "
+             "--tarja, --riscado, --comentarios ou --conferi-alteracoes (ou decida na janela do Markinho).").format(
+        f, flags), file=sys.stderr)
     return False
 
 

@@ -77,6 +77,13 @@ class JsonReport:
         self.files.append({"source": str(source), "status": "error", "error": info["message"],
                            "error_code": info["code"], "hint": info["hint"]})
 
+    def pending(self, source: str, res) -> None:
+        """Itens amarelos sem decisão (tarja, riscado, comentários, alterações no .doc): nada gravado."""
+        from .decisoes import waiting_answer
+
+        self.files.append({"source": str(source), **waiting_answer(res),
+                           "review_pages": sorted(set(res.review_pages))})
+
     def waiting(self, source: str, res) -> None:
         """Alerta de manipulação da IA sem decisão do usuário: nada gravado, nenhum texto entregue."""
         self.files.append({"source": str(source), "status": "needs_decision", "output": None,

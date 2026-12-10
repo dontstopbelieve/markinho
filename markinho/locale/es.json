@@ -1454,8 +1454,6 @@
 "{0} arquivos exportados como {1}.": "{0} archivos exportados como {1}.",
 "Revise a página {0}: pode ter erros de leitura.": "Revise la página {0}: puede tener errores de lectura.",
 "Revise as páginas {0}: podem ter erros de leitura.": "Revise las páginas {0}: pueden tener errores de lectura.",
-"1 arquivo não gravado: esperando sua decisão sobre o alerta de manipulação da IA.": "1 archivo no guardado: esperando tu decisión sobre la alerta de manipulación de la IA.",
-"{0} arquivos não gravados: esperando sua decisão sobre o alerta de manipulação da IA.": "{0} archivos no guardados: esperando tu decisión sobre la alerta de manipulación de la IA.",
 "converte 1 arquivo por vez.": "convierte 1 archivo a la vez.",
 "converte {0} arquivos ao mesmo tempo.": "convierte {0} archivos al mismo tiempo.",
 "Usa até {0} de {1} núcleos para ler páginas escaneadas e {2}": "Usa hasta {0} de {1} núcleos para leer páginas escaneadas y {2}",
@@ -1658,5 +1656,16 @@
 "1 trecho debaixo de tarja preta no original": "1 fragmento debajo de una franja negra en el original",
 "mantidos (o texto continuava no arquivo, debaixo da tarja)": "mantenidos (el texto seguía en el archivo, debajo de la franja)",
 "tirados do resultado (trocados por █████)": "quitados del resultado (cambiados por █████)",
-"{0} trechos debaixo de tarja preta no original": "{0} fragmentos debajo de franjas negras en el original"
+"{0} trechos debaixo de tarja preta no original": "{0} fragmentos debajo de franjas negras en el original",
+"texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter": "texto debajo de una franja negra en el PDF: tirar (quitar, cambia por █████) o manter (mantener)",
+"comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta": "comentarios del original: fora (fuera, solo avisa), junto (recuadro de nota), rodape (nota al pie), fim (final) o etiqueta",
+".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)": ".doc antiguo con control de cambios: usted revisa el texto (lo eliminado puede venir junto)",
+"1 arquivo não gravado: esperando a sua decisão (alerta de IA ou itens do original).": "1 archivo no guardado: esperando su decisión (alerta de IA o elementos del original).",
+"{0} arquivos não gravados: esperando a sua decisão (alerta de IA ou itens do original).": "{0} archivos no guardados: esperando su decisión (alerta de IA o elementos del original).",
+"{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: --tarja, --riscado, --comentarios ou --conferi-alteracoes (ou decida na janela do Markinho).": "{0}: no guardado — el original tiene elementos que requieren su elección ({1}). Vuelva a ejecutar con las opciones: --tarja, --riscado, --comentarios o --conferi-alteracoes (o decida en la ventana de Markinho).",
+"\n⚠ {0}: {1}": "\n⚠ {0}: {1}",
+"Escolha [1–{0}] ou n para não gravar este arquivo: ": "Elija [1–{0}] o n para no guardar este archivo: ",
+"{0}: não gravado.": "{0}: no guardado.",
+"opção inválida: {0}={1}": "opción no válida: {0}={1}",
+"{0}={1} só pode ser escolhido pela pessoa, na janela do Markinho": "{0}={1} solo puede elegirlo la persona, en la ventana de Markinho"
 }

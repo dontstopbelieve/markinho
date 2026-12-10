@@ -70,3 +70,65 @@ def describe(result) -> list[str]:
     """Frases curtas dos pendentes (para a lista e o fim do lote)."""
     lab = labels()
     return [f"{lab[k]}: {count(result, k)}" for k in pending(result)]
+
+
+# --------------------------------------------------------------------------- #
+# Fora da janela (terminal, MCP): as mesmas decisões, por opção
+# --------------------------------------------------------------------------- #
+def options() -> dict[str, tuple[str, ...]]:
+    from . import comentarios, riscado
+
+    return {"tarja": ("tirar", "manter"), "struck": riscado.MODES, "comments": comentarios.MODES,
+            "doc_revisions": ("conferir",)}
+
+
+_FIELD = {"tarja": "tarja", "struck": "struck", "comments": "comments"}
+CLI_FLAG = {"tarja": "--tarja", "struck": "--riscado", "comments": "--comentarios", "doc_revisions": "--conferi-alteracoes"}
+# o que só a pessoa decide, na janela: um assistente nunca pode revelar o que alguém tarjou
+WINDOW_ONLY = {("tarja", "manter")}
+
+
+def apply_choices(result, choices: dict[str, str], from_assistant: bool = False) -> list[str]:
+    """Aplica escolhas (``{"struck": "fim", ...}``) e marca esses tipos como decididos. Devolve os erros (opção
+    desconhecida, ou só permitida na janela quando vem de um assistente)."""
+    import dataclasses
+
+    from .i18n import tr
+
+    errors = []
+    ok: dict[str, str] = {}
+    valid = options()
+    for kind, mode in (choices or {}).items():
+        if kind not in valid or mode not in valid[kind]:
+            errors.append(tr("opção inválida: {0}={1}").format(kind, mode))
+        elif from_assistant and (kind, mode) in WINDOW_ONLY:
+            errors.append(tr("{0}={1} só pode ser escolhido pela pessoa, na janela do Markinho").format(kind, mode))
+        else:
+            ok[kind] = mode
+    if not ok:
+        return errors
+    fields = {_FIELD[k]: v for k, v in ok.items() if k in _FIELD}
+    if fields and getattr(result, "output", None) is not None:
+        from .core import finalize_result
+
+        out = dataclasses.replace(result.output, **fields)
+        finalize_result(result, result.fix, out)
+    confirm(result, list(ok))
+    return errors
+
+
+def to_dict(result) -> list[dict]:
+    """Os pendentes, para o --json e o MCP: tipo, quantos, opções e como decidir."""
+    lab = labels()
+    valid = options()
+    return [{"kind": k, "label": lab[k], "count": count(result, k), "options": list(valid[k]),
+             "cli": CLI_FLAG[k]} for k in pending(result)]
+
+
+def waiting_answer(result) -> dict:
+    """Resposta “esperando decisão” (amarelos): nada do texto vai junto."""
+    return {"status": "needs_decision", "output": None, "pending_decisions": to_dict(result),
+            "next_step": "Ask the user what to do with each item (show the label, count and options). Only the user "
+                         "decides; then call again with their choices (MCP: decisions={kind: option}; terminal: "
+                         "the cli flag). Keeping text found under a black redaction box can only be chosen by the "
+                         "user in the Markinho window."}

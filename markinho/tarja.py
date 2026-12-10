@@ -78,7 +78,12 @@ def covered_words(page, words: list[dict]) -> list[dict]:
     boxes = _boxes(page)
     if not boxes:
         return []
-    cand = [(w, next(b for b in boxes if _covered(b, w))) for w in words if any(_covered(b, w) for b in boxes)]
+    def light_text(w) -> bool:                            # letra clara sobre fundo escuro: feita para ser lida
+        lt = _lightness(w.get("non_stroking_color"))
+        return lt is not None and lt > 0.5
+
+    cand = [(w, next(b for b in boxes if _covered(b, w))) for w in words
+            if not light_text(w) and any(_covered(b, w) for b in boxes)]
     if not cand:
         return []
     from .pdfreader import render_page

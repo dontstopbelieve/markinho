@@ -181,5 +181,29 @@ def test_export_does_not_embed_files_outside_or_download(setup):
 def test_riscado_vai_com_etiqueta_para_a_ia(setup):
     tmp, allowed = setup
     (allowed / "minuta.html").write_text("<p>Prazo de <s>trinta</s> sessenta dias.</p>", encoding="utf-8")
-    out = text_of(call("convert_document", {"path": str(allowed / "minuta.html")}))
+    wait = json.loads(text_of(call("convert_document", {"path": str(allowed / "minuta.html")})))
+    assert wait["status"] == "needs_decision" and wait["pending_decisions"][0]["kind"] == "struck"
+    assert "trinta" not in json.dumps(wait)                     # nada do texto vai junto
+    out = text_of(call("convert_document", {"path": str(allowed / "minuta.html"), "decisions": {"struck": "etiqueta"}}))
     assert "[riscado no original: trinta]" in out and "~~trinta~~" not in out
+
+
+def test_tarja_espera_e_assistente_nao_revela(setup):
+    from reportlab.pdfgen import canvas
+
+    tmp, allowed = setup
+    c = canvas.Canvas(str(allowed / "t.pdf"))
+    c.drawString(72, 750, "Requerente: JOAO SECRETO DA SILVA")
+    c.setFillColorRGB(0, 0, 0)
+    c.rect(140, 745, 200, 16, fill=1, stroke=0)
+    c.save()
+    for tool, extra in (("convert_document", {}), ("document_outline", {}), ("convert_to_chunks", {})):
+        res = call(tool, {"path": str(allowed / "t.pdf"), **extra})
+        data = json.loads(text_of(res)) if tool == "convert_document" else res.structured_content
+        assert "SECRETO" not in json.dumps(data, ensure_ascii=False)
+        assert data.get("status") == "needs_decision" or data.get("waiting", {}).get("status") == "needs_decision" \
+            or "pending_decisions" in json.dumps(data), (tool, data)
+    bad = json.loads(text_of(call("convert_document", {"path": str(allowed / "t.pdf"), "decisions": {"tarja": "manter"}})))
+    assert "errors" in bad and "SECRETO" not in json.dumps(bad, ensure_ascii=False)
+    ok = text_of(call("convert_document", {"path": str(allowed / "t.pdf"), "decisions": {"tarja": "tirar"}}))
+    assert "█████" in ok and "SECRETO" not in ok
