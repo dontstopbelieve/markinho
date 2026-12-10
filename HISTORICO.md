@@ -246,6 +246,18 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   publicado (docling puro 0,882). Sem as mudanças de 09/12 (texto dos gráficos, sumário em linhas): 0,9055.
   Por documento: 27 melhoraram, 3 pioraram (o maior, −0,013), 170 iguais; contra o hybrid, ganhamos em 94 e perdemos
   em 86. Medido por nós com o avaliador público deles; não é uma entrada no ranking oficial.
+- **Pontuação final de 10/12/2026** (código dos instaladores de 09/12; 6 lotes; olmOCR-bench sempre com a limpeza
+  ligada; testes e resultados fora do repositório):
+
+  | | opendataloader-bench (200) | olmOCR-bench (1.403) |
+  |---|---|---|
+  | PADRÃO (nativo) | 0,862 | 54,1% ± 0,8 |
+  | COMPLETA (Docling) | 0,9185 | 58,7% ± 0,9 |
+
+  olmOCR por categoria (PADRÃO → COMPLETA): fórmulas arXiv 45,1 → 42,0; cabeçalhos/rodapés 79,2 → 89,9; letra miúda
+  74,9 → 67,9; colunas 61,1 → 75,3; escaneados antigos 23,6 → 26,4; escaneados com fórmulas 0 → 0; tabelas 49,0 →
+  68,4; base 99,5 → 99,4. Na COMPLETA, o Tesseract travava quando vários rodavam juntos (páginas de letra miúda):
+  a medição passou a converter um documento por vez, com limite de 10 min (nenhum estourou).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
