@@ -64,3 +64,10 @@ libtorch_python.dylib | PyTorch no macOS (mesmo motivo)
 libshm.so* | PyTorch: memória compartilhada entre processos deste computador (canal local)
 shm.dll | PyTorch no Windows (mesmo motivo)
 libshm.dylib | PyTorch no macOS (mesmo motivo)
+uv.dll | PyTorch no Windows: libuv, comunicação do treino em várias máquinas (torch.distributed), que o Markinho nunca inicia
+libuv*.so* | PyTorch no Linux/macOS (mesmo motivo)
+_psutil_windows*.pyd | psutil (usado pelo Accelerate do Docling): só lê memória, processadores e placas de rede do computador; não abre conexão
+_psutil_linux*.so | psutil no Linux (mesmo motivo)
+_psutil_osx*.so | psutil no macOS (mesmo motivo)
+pythoncom3*.dll | pywin32 (COM, base das funções do Windows): a parte de endereços (URLMon) não é usada
+win32file*.pyd | pywin32 (arquivos do Windows): importa o Winsock só para tratar arquivos e soquetes locais

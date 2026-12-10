@@ -170,7 +170,9 @@ QT_UNUSED = re.compile(r"Qt6?(Quick|Qml|VirtualKeyboard|3D|Multimedia|ShaderTool
 # QtNetwork; vcamp140.dll (C++ AMP, registra eventos no Windows) não é usada por nenhuma outra biblioteca
 NO_NETWORK = re.compile(r"plugins/(tls|networkinformation)/|(^|/)vcamp140\.dll$"
                         # programas de teste internos do PyTorch (COMPLETA): inúteis e com acesso à rede
-                        r"|(^|/)torch/(bin|test)/", re.I)
+                        r"|(^|/)torch/(bin|test)/"
+                        # MFC (janelas antigas da Microsoft, só do editor Pythonwin do pywin32): ninguém usa
+                        r"|(^|/)mfc140u?\.dll$|(^|/)pythonwin/", re.I)
 
 
 def analysis(script):
