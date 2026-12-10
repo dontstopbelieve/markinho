@@ -262,6 +262,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   linhas de execução nem de tempo; vários juntos (lote, pasta monitorada) disputavam o processador e não terminavam.
   Agora `engines.tame_docling_tesseract` passa `OMP_THREAD_LIMIT=1` e o mesmo tempo máximo por imagem do OCR próprio
   (estourou = o Docling pula o trecho). Três conversões juntas que passavam de 5 min: 86 s, mesmo texto.
+- **Colunas em página escaneada** (achados nos escaneados antigos):
+  - página gigante (jornal aberto em duas páginas) é desenhada com menos de 300 dpi, mas as posições do OCR
+    voltavam para pontos com 72/300 fixo: o texto ficava espremido no canto e as colunas não eram achadas. Agora a
+    escala vem do tamanho real da imagem;
+  - linhas do OCR de colunas vizinhas encostam (separadas só por um fio): qualquer vão entre dois trechos conta,
+    com folga; pedaços do corredor quase no mesmo x (papel torto) viram um só, da primeira à última linha; um
+    trecho só “atravessa” o corredor se passar dele mais de 1,5% da largura (`OCR_RIVER_SLACK`).
+  - Medido (PADRÃO): olmOCR 54,1% → 54,2% (escaneados antigos 23,6 → 24,7; letra miúda 74,9 → 75,1; nenhum teste
+    piorou, 7 melhoraram); opendataloader 0,8623 → 0,8633.
+  - 40 dos 98 escaneados antigos são cartas manuscritas: o Tesseract não lê letra de mão (zero nas duas edições).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

@@ -197,12 +197,17 @@ def _basic_rows(words: list[dict]) -> list[list[dict]]:
     return rows
 
 
+OCR_RIVER_SLACK = 0.015      # página escaneada: corredores juntados e linhas tortas, até 1,5% da largura
+
+
 def column_rivers(words: list[dict], width: float, min_rows: int = 6,
                   min_words: int = 3) -> list[tuple[float, float, float]]:
     """Corredores entre colunas achados pelas palavras: posições x que caem num vão entre palavras em pelo
     menos `min_rows` linhas seguidas (sem nenhuma palavra por cima). Acha 2, 3 ou mais colunas e corredores
     que só existem em parte da página (título ou figura atravessando). Devolve (x, topo, base) de cada um.
-    Vãos de texto justificado não formam corredor: mudam de lugar de uma linha para outra."""
+    Vãos de texto justificado não formam corredor: mudam de lugar de uma linha para outra.
+    ``min_words=1`` (linhas do OCR): o OCR já juntou as palavras da linha, então qualquer vão entre dois trechos
+    conta — em jornal escaneado a coluna vizinha fica a poucos pontos, separada só por um fio."""
     body = [w for w in words if w.get("upright", True) and (w["x1"] - w["x0"]) < width * 0.4]
     if len(body) < (30 if min_words > 1 else 12) or width <= 0:
         return []
@@ -210,18 +215,24 @@ def column_rivers(words: list[dict], width: float, min_rows: int = 6,
     if len(rows) < min_rows:
         return []
     W = int(width) + 2
+    ocr_tol = max(4.0, width * 0.004)        # linhas do OCR: caixas de colunas vizinhas encostam ou se sobrepõem
     # 0 = palavra (ou espaço comum entre palavras), 1 = vão largo entre palavras, 2 = fora da linha
     grid = []
     for row in rows:
         st = bytearray([2]) * W
         size = statistics.median(w.get("size", 10) or 10 for w in row)
-        need = max(3.0, 0.45 * size)
+        need = max(3.0, 0.45 * size) if min_words > 1 else -ocr_tol
         x_first, x_last = int(row[0]["x0"]), int(max(w["x1"] for w in row)) + 1
         for x in range(max(0, x_first), min(W, x_last)):
             st[x] = 0
         for a, b in zip(row, row[1:]):
             if b["x0"] - a["x1"] >= need:
-                for x in range(max(0, int(a["x1"]) + 1), min(W, int(b["x0"]))):
+                if min_words > 1:
+                    lo, hi = int(a["x1"]) + 1, int(b["x0"])
+                else:                       # OCR: o vão todo e mais uma folga na divisa (as caixas encostam)
+                    m = (a["x1"] + b["x0"]) / 2
+                    lo, hi = int(min(a["x1"] + 1, m - ocr_tol)), int(max(b["x0"], m + ocr_tol)) + 1
+                for x in range(max(0, lo), min(W, hi)):
                     st[x] = 1
         grid.append(st)
     found: list[tuple[int, int, int, int]] = []          # (x, linha inicial, linha final, linhas com vão)
@@ -253,7 +264,7 @@ def column_rivers(words: list[dict], width: float, min_rows: int = 6,
     def pieces(row: list[dict]) -> list[list[dict]]:
         """A linha cortada em todos os vãos largos: cada pedaço é um trecho de texto corrido."""
         size = statistics.median(w.get("size", 10) or 10 for w in row)
-        need = max(3.0, 0.45 * size)
+        need = max(3.0, 0.45 * size) if min_words > 1 else -ocr_tol
         out = [[row[0]]]
         for a, b in zip(row, row[1:]):
             if b["x0"] - a["x1"] >= need:
@@ -272,8 +283,9 @@ def column_rivers(words: list[dict], width: float, min_rows: int = 6,
         lefts, rights = [], []
         for row in rows[r0:r1 + 1]:
             ps = pieces(row)
-            lp = [pc for pc in ps if pc[-1]["x1"] <= x]
-            rp = [pc for pc in ps if pc[0]["x0"] >= x]
+            slack = 0 if min_words > 1 else ocr_tol
+            lp = [pc for pc in ps if pc[-1]["x1"] <= x + slack]
+            rp = [pc for pc in ps if pc[0]["x0"] >= x - slack]
             if lp and rp:
                 lefts.append((len(lp[-1]), lp[-1][-1]["x1"] - lp[-1][0]["x0"]))
                 rights.append((len(rp[0]), rp[0][-1]["x1"] - rp[0][0]["x0"]))
@@ -295,6 +307,22 @@ def column_rivers(words: list[dict], width: float, min_rows: int = 6,
         if not any(abs(r[0] - k[0]) < 20 and not (r[2] < k[1] or r[1] > k[2]) for k in kept):
             kept.append(r)
     rivers = sorted(kept)
+    if min_words <= 1 and rivers:
+        # OCR: papel torto ou linha que encosta na vizinha corta o corredor em pedaços um pouco deslocados;
+        # pedaços quase no mesmo x (até 1,5% da largura) viram um corredor só, do primeiro ao último
+        merged: list[list[float]] = []
+        for x, t, b in sorted(rivers):
+            if merged and abs(x - merged[-1][0]) <= width * OCR_RIVER_SLACK:
+                m = merged[-1]
+                m[1], m[2] = min(m[1], t), max(m[2], b)
+            else:
+                merged.append([x, t, b])
+        # e vale da primeira à última linha da página: o que atravessa o corredor (título, linha de coluna
+        # única) já separa as partes em river_order; corredores começando em alturas diferentes embaralhavam
+        # o começo das colunas
+        top = min(w["top"] for w in body) - 1
+        bottom = max(w["bottom"] for w in body) + 1
+        rivers = [(x, top, bottom) for x, _t, _b in merged]
     return rivers
 
 
@@ -765,10 +793,12 @@ def reading_order(blocks: list[dict], width: float, columns: bool = True, gutter
     return out
 
 
-def river_order(blocks: list[dict], width: float, rivers: list[tuple[float, float, float]]) -> list[dict]:
+def river_order(blocks: list[dict], width: float, rivers: list[tuple[float, float, float]],
+                slack: float = 1.0) -> list[dict]:
     """Ordem de leitura pelos corredores entre colunas (de `column_rivers`): na altura de cada corredor,
     lê-se coluna por coluna; um título ou figura que atravessa o corredor separa a parte de cima da de baixo.
-    Funciona com 2, 3 ou mais colunas. Sem corredores, usa a ordem de sempre."""
+    Funciona com 2, 3 ou mais colunas. Sem corredores, usa a ordem de sempre. ``slack``: quanto um trecho pode
+    passar do corredor sem contar como atravessar (página escaneada torta: ``OCR_RIVER_SLACK`` da largura)."""
     if not rivers:
         return reading_order(blocks, width, True)
     blocks = sorted(blocks, key=lambda b: (b["top"], b["x0"]))
@@ -776,7 +806,7 @@ def river_order(blocks: list[dict], width: float, rivers: list[tuple[float, floa
     def key(b: dict):
         mid = (b["top"] + b["bottom"]) / 2
         active = [k for k, (x, t, bt) in enumerate(rivers) if t <= mid <= bt]
-        if any(b["x0"] < rivers[k][0] - 1 and b["x1"] > rivers[k][0] + 1 for k in active):
+        if any(b["x0"] < rivers[k][0] - slack and b["x1"] > rivers[k][0] + slack for k in active):
             return None                                   # atravessa: fica sozinho, na ordem de cima para baixo
         return tuple(active)
 
@@ -1228,7 +1258,9 @@ def _layout_pdf(path: Path) -> str:
                 img = page.to_image(resolution=safe_resolution(W, H, 300)).original
                 st["blocks"] = [b for b in blocks if b["kind"] == "table"] if mode != "force" else []
                 # várias páginas escaneadas ao mesmo tempo (grupo único do programa; ver perf.py)
-                st["future"] = perf.submit(_ocr_page_blocks, img, 72 / 300, backend, lang)
+                # pixels → pontos pelo tamanho real da imagem: página gigante é desenhada com menos de 300 dpi
+                # (safe_resolution) e o 72/300 fixo deixava o texto todo espremido no canto da página
+                st["future"] = perf.submit(_ocr_page_blocks, img, W / max(img.width, 1), backend, lang)
                 ocr_pages += 1
             else:
                 page_gutter = word_gutter(words, W) if columns else None
@@ -1320,7 +1352,8 @@ def _layout_pdf(path: Path) -> str:
             if m_top or m_bot:
                 blocks = [b for b in blocks if b["top"] >= H * m_top and b["bottom"] <= H * (1 - m_bot)]
             # com corredores achados pelas palavras (2, 3 ou mais colunas), a ordem segue os corredores
-            ordered = (river_order(blocks, W, rivers) if columns and rivers
+            slack = W * OCR_RIVER_SLACK if st["use_ocr"] else 1.0
+            ordered = (river_order(blocks, W, rivers, slack) if columns and rivers
                        else reading_order(blocks, W, columns, page_gutter))
             pages.append((i, ordered))
             # prévia: texto provisório da página (títulos e tabelas são arrumados no fim)
