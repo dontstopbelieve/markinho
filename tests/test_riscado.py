@@ -183,3 +183,9 @@ def test_janela_faixa_amarela_do_riscado(tmp_path):
         assert "~~trinta dias~~" in e.text and "revogada" not in e.text
     finally:
         w.close()
+        from PySide6.QtCore import QThreadPool
+
+        QThreadPool.globalInstance().waitForDone(10000)
+        from test_pendencias import _drain
+
+        _drain(app, w)

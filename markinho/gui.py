@@ -1144,7 +1144,9 @@ class SettingsPanel(QWidget):
                              coverage=self.coverage.isChecked(), strip_hidden=self.strip_hidden.isChecked(),
                              injection=self.alert_ai.isChecked(), struck=self.struck.currentData() or "manter",
                              tarja=str(self.settings.value("out/tarja", "tirar")),
-                             comments=str(self.settings.value("out/comments", "fora")))
+                             comments=str(self.settings.value("out/comments", "fora")),
+                             watermark=str(self.settings.value("out/watermark", "aviso")),
+                             attachments=str(self.settings.value("out/attachments", "fora")))
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -3827,11 +3829,13 @@ class MainWindow(QMainWindow):
         return False
 
     # ---------------- decisões pendentes (popup) ----------------
-    _KIND_OPTION = {"tarja": "tarja", "struck": "struck", "comments": "comments"}
+    _KIND_OPTION = {"tarja": "tarja", "struck": "struck", "comments": "comments", "watermark": "watermark",
+                    "attachments": "attachments"}
 
     def _current_modes(self, e) -> dict[str, str]:
         out = self._out_for(e, e.result.output or self.panel.output_options())
-        return {"tarja": out.tarja, "struck": out.struck, "comments": out.comments}
+        return {"tarja": out.tarja, "struck": out.struck, "comments": out.comments, "watermark": out.watermark,
+                "attachments": out.attachments}
 
     def open_decisions(self, path: str) -> bool:
         """O popup com tudo o que o documento pede. Devolve True se ficou tudo decidido."""
@@ -3887,7 +3891,8 @@ class MainWindow(QMainWindow):
         import dataclasses
 
         if e is not None and e.choices:
-            out = dataclasses.replace(out, **{k: v for k, v in e.choices.items() if k in ("tarja", "comments", "struck")})
+            out = dataclasses.replace(out, **{k: v for k, v in e.choices.items()
+                                              if k in ("tarja", "comments", "struck", "watermark", "attachments")})
         if e is None or e.struck is None:
             return out
         return dataclasses.replace(out, struck=e.struck[0], struck_items=dict(e.struck[1]))

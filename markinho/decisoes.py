@@ -16,7 +16,7 @@ Terminal e assistentes (MCP) seguem o padrão configurado e informam os itens no
 """
 from __future__ import annotations
 
-KINDS = ("tarja", "struck", "comments", "doc_revisions")
+KINDS = ("tarja", "struck", "comments", "doc_revisions", "watermark", "attachments")
 
 
 def count(result, kind: str) -> int:
@@ -32,6 +32,10 @@ def count(result, kind: str) -> int:
         src = getattr(result, "source", None)
         return int(bool(getattr(result, "revision_notes", None)) and src is not None
                    and str(src).lower().endswith(".doc"))
+    if kind == "watermark":
+        return len(getattr(result, "watermarks", None) or [])
+    if kind == "attachments":
+        return len(getattr(result, "attachments", None) or [])
     return 0
 
 
@@ -63,7 +67,8 @@ def labels() -> dict[str, str]:
     from .i18n import tr
 
     return {"tarja": tr("Texto debaixo de tarja preta"), "struck": tr("Texto riscado (tachado)"),
-            "comments": tr("Comentários do original"), "doc_revisions": tr("Alterações controladas no .doc")}
+            "comments": tr("Comentários do original"), "doc_revisions": tr("Alterações controladas no .doc"),
+            "watermark": tr("Marca d'água do PDF"), "attachments": tr("Anexos dentro do PDF")}
 
 
 def describe(result) -> list[str]:
@@ -78,12 +83,16 @@ def describe(result) -> list[str]:
 def options() -> dict[str, tuple[str, ...]]:
     from . import comentarios, riscado
 
+    from . import marcas
+
     return {"tarja": ("tirar", "manter"), "struck": riscado.MODES, "comments": comentarios.MODES,
-            "doc_revisions": ("conferir",)}
+            "doc_revisions": ("conferir",), "watermark": marcas.WM_MODES, "attachments": marcas.AT_MODES}
 
 
-_FIELD = {"tarja": "tarja", "struck": "struck", "comments": "comments"}
-CLI_FLAG = {"tarja": "--tarja", "struck": "--riscado", "comments": "--comentarios", "doc_revisions": "--conferi-alteracoes"}
+_FIELD = {"tarja": "tarja", "struck": "struck", "comments": "comments", "watermark": "watermark",
+          "attachments": "attachments"}
+CLI_FLAG = {"tarja": "--tarja", "struck": "--riscado", "comments": "--comentarios", "doc_revisions": "--conferi-alteracoes",
+            "watermark": "--marca-dagua", "attachments": "--anexos"}
 # o que só a pessoa decide, na janela: um assistente nunca pode revelar o que alguém tarjou
 WINDOW_ONLY = {("tarja", "manter")}
 

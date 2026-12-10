@@ -39,6 +39,8 @@ class OutputOptions:
     struck_items: dict[str, str] = field(default_factory=dict)   # escolha por trecho (riscado.item_key → modo)
     comments: str = "fora"            # comentários do original: fora | junto | rodape | fim | etiqueta
     tarja: str = "tirar"              # texto debaixo de tarja preta: tirar (padrão) | manter
+    watermark: str = "aviso"          # marca d'água do PDF: aviso (padrão) | topo (linha no começo)
+    attachments: str = "fora"         # anexos dentro do PDF: fora (padrão, só avisa) | converter
     extra: dict[str, Any] = field(default_factory=dict)
 
     LABELS = {"images": IMAGE_MODES, "profile": PROFILES}

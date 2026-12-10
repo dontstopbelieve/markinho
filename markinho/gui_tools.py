@@ -2359,6 +2359,10 @@ def decision_choices() -> dict[str, list[tuple[str, str]]]:
                      ("fim", tr("Todos no fim, com a página ou célula")),
                      ("etiqueta", tr("Etiqueta no texto: [comentário de …]"))],
         "doc_revisions": [("conferir", tr("Entendi: vou conferir o texto (o excluído pode ter vindo junto)"))],
+        "watermark": [("aviso", tr("Só avisar (o texto fica sem a marca)")),
+                      ("topo", tr("Pôr uma linha no começo: “Marca d'água no original: …”"))],
+        "attachments": [("fora", tr("Deixar de fora (só avisar)")),
+                        ("converter", tr("Converter os anexos e pôr no fim, cada um na sua seção"))],
     }
 
 
@@ -2441,6 +2445,11 @@ class DecisionDialog(QDialog):
             return tr("Riscado costuma querer dizer “revogado” ou “removido”.")
         if kind == "comments":
             return tr("Comentários trazem o nome de quem comentou. Os que parecem dar ordens à IA nunca entram.")
+        if kind == "watermark":
+            return "; ".join(f"“{w.text}”" for w in result.watermarks[:3]) + " — " + \
+                tr("o documento pode ser rascunho ou ter uso restrito.")
+        if kind == "attachments":
+            return ", ".join(a.name for a in result.attachments[:6])
         return tr("O leitor deste formato antigo não separa o que foi excluído: abra no Word, aceite ou rejeite as "
                   "alterações e salve como .docx para um resultado certo.")
 

@@ -21,6 +21,18 @@ def _tarja_pdf(path):
     return path
 
 
+def _drain(app, w) -> None:
+    """Janela destruída de vez e a fila de eventos vazia: nada dela roda no teste seguinte."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    w.deleteLater()
+    end = time.time() + 1.0
+    while time.time() < end:
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        app.processEvents()
+        time.sleep(0.01)
+
+
 @pytest.fixture
 def win(tmp_path, monkeypatch):
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
@@ -33,6 +45,10 @@ def win(tmp_path, monkeypatch):
     w.act_auto.setChecked(False)
     yield app, w
     w.close()
+    from PySide6.QtCore import QThreadPool
+
+    QThreadPool.globalInstance().waitForDone(10000)      # nada converte em segundo plano depois do teste
+    _drain(app, w)
 
 
 def _convert(app, w, path):

@@ -149,6 +149,9 @@ class ConversionResult:
     covered: list = field(default_factory=list)    # tarja.Covered: texto debaixo de tarja preta (PDF)
     revision_notes: list = field(default_factory=list)   # revisoes.notes: alterações controladas / versões
     confirmed: set = field(default_factory=set)    # itens que a pessoa já decidiu (decisoes.KINDS)
+    watermarks: list = field(default_factory=list)   # marcas.Watermark: marca d'água do PDF
+    attachments: list = field(default_factory=list)  # marcas.Attachment: anexos guardados dentro do PDF
+    attachment_md: list | None = None                # anexos convertidos (só quando a pessoa escolhe converter)
     stats: dict[str, Any] = field(default_factory=dict)      # do motor: pages_text, pages_ocr, pages_blank_removed
 
     @property
@@ -404,11 +407,16 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         else:
             warnings.append(INFO + note)
     covered = tarja.find(path) if path.suffix.lower() == ".pdf" else []
+    from . import marcas
+
+    is_pdf = path.suffix.lower() == ".pdf"
+    wms = marcas.watermarks(path) if is_pdf else []
+    atts = marcas.attachments(path) if is_pdf and getattr(out, "attachments", "fora") != "nunca" else []
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata={**extract_metadata(path), **provenance(path)}, warnings=warnings, review_pages=review,
                               page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision,
                               injection_ignored=ignored, stats=dict(stats), comments=comentarios.extract(path),
-                              covered=covered, revision_notes=rev_notes)
+                              covered=covered, revision_notes=rev_notes, watermarks=wms, attachments=atts)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     from .pdfreader import forget
@@ -480,7 +488,7 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     # tarja preta: o texto que continuava no arquivo debaixo do retângulo sai (padrão) — quem tarjou queria esconder
     from . import comentarios, tarja
 
-    for key in ("tarja_note", "comments_note"):
+    for key in ("tarja_note", "comments_note", "wm_note", "at_note"):
         prev = result.stats.pop(key, None)
         if prev in result.warnings:
             result.warnings.remove(prev)
@@ -499,6 +507,19 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
         note = INFO + comentarios.summary(result.comments) + " — " + comentarios.mode_label(cmode)
         result.warnings.append(note)
         result.stats["comments_note"] = note
+    from . import marcas
+
+    if result.watermarks or result.attachments:
+        at_mode = getattr(out, "attachments", "fora")
+        if at_mode == "converter" and result.attachments and result.attachment_md is None:
+            result.attachment_md = marcas.convert_attachments(result.attachments)
+        text = marcas.apply(text, result.watermarks, getattr(out, "watermark", "aviso"),
+                            result.attachment_md if at_mode == "converter" else None)
+        for key, msg in (("wm_note", marcas.summary_wm(result.watermarks)),
+                         ("at_note", marcas.summary_at(result.attachments))):
+            if msg:
+                result.warnings.append(INFO + msg)
+                result.stats[key] = INFO + msg
     old_note = result.stats.pop("struck_note", None)
     if old_note in result.warnings:
         result.warnings.remove(old_note)

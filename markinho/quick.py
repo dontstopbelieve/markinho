@@ -103,6 +103,8 @@ def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, 
                            strip_hidden=s.value("out/strip_hidden", False, type=bool),
                            struck=str(s.value("out/struck", "manter")),
                            tarja=str(s.value("out/tarja", "tirar")), comments=str(s.value("out/comments", "fora")),
+                           watermark=str(s.value("out/watermark", "aviso")),
+                           attachments=str(s.value("out/attachments", "fora")),
                            injection=s.value("out/injection", True, type=bool))
     return eid, opts, fix, output, chosen == AUTO
 

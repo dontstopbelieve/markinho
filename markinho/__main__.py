@@ -67,6 +67,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help=tr("texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter"))
     ap.add_argument("--comentarios", choices=("fora", "junto", "rodape", "fim", "etiqueta"), default=None,
                     help=tr("comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta"))
+    ap.add_argument("--marca-dagua", choices=("aviso", "topo"), default=None,
+                    help=tr("marca d'água do PDF (MINUTA, CONFIDENCIAL…): aviso (só avisa) ou topo (linha no começo)"))
+    ap.add_argument("--anexos", choices=("fora", "converter"), default=None,
+                    help=tr("anexos guardados dentro do PDF: fora (só avisa) ou converter (entram no fim)"))
     ap.add_argument("--conferi-alteracoes", action="store_true",
                     help=tr(".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)"))
     ap.add_argument("--riscado", choices=("manter", "tirar", "fim", "etiqueta", "ignorar"), default=None,
@@ -389,7 +393,8 @@ def cli(argv: list[str]) -> int:
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
                            coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
                            struck=args.riscado or "manter", tarja=args.tarja or "tirar",
-                           comments=args.comentarios or "fora",
+                           comments=args.comentarios or "fora", watermark=args.marca_dagua or "aviso",
+                           attachments=args.anexos or "fora",
                            injection=not _alert_off(args))
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
@@ -692,7 +697,8 @@ def _yellow_decided(args, f, res) -> bool:
 
     given = {"tarja": getattr(args, "tarja", None), "struck": getattr(args, "riscado", None),
              "comments": getattr(args, "comentarios", None),
-             "doc_revisions": "conferir" if getattr(args, "conferi_alteracoes", False) else None}
+             "doc_revisions": "conferir" if getattr(args, "conferi_alteracoes", False) else None,
+             "watermark": getattr(args, "marca_dagua", None), "attachments": getattr(args, "anexos", None)}
     confirm(res, [k for k, v in given.items() if v])
     todo = pending(res)
     if not todo:
@@ -716,7 +722,8 @@ def _yellow_decided(args, f, res) -> bool:
         return True
     flags = " ".join(f"{k}" for k in todo)
     print(tr("{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: "
-             "--tarja, --riscado, --comentarios ou --conferi-alteracoes (ou decida na janela do Markinho).").format(
+             "--tarja, --riscado, --comentarios, --conferi-alteracoes, --marca-dagua ou --anexos (ou decida na janela do "
+             "Markinho).").format(
         f, flags), file=sys.stderr)
     return False
 

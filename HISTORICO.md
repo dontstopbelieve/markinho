@@ -312,6 +312,13 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
     texto de tarja só na janela (um assistente nunca revela o que alguém tarjou).
   - Medido com tudo ligado: olmOCR 54,2% e opendataloader 0,8633 (iguais). A tarja achou 1 caso nos 1.403 PDFs:
     era letra clara sobre quadro escuro (legível) — agora texto de cor clara nunca conta como tarja.
+  - **Marca d'água e anexos do PDF** (`marcas.py`): marca d'água (letra grande na diagonal, ou enorme e bem clara;
+    tamanho pela caixa da letra girada) sumia calada → aviso, ou linha no topo “> Marca d'água no original: MINUTA”;
+    anexos guardados dentro do PDF não eram avisados → aviso, ou converter cada um no fim (pasta temporária,
+    nome limpo, só formatos que o Markinho lê, até 50 MB, anexo de anexo não). Os dois entram nas decisões
+    pendentes (janela, `--marca-dagua`, `--anexos`, MCP). 0 alarmes falsos de marca d'água em 435 PDFs reais.
+  - Teste de instância única instável: as janelas dos testes novos deixavam trabalho na fila de eventos; agora
+    são destruídas de vez no fim (5 rodadas seguidas sem falha).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
