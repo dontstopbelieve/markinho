@@ -2,6 +2,21 @@
 
 Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for trabalhar.
 
+- [ ] **Alinhar a página escaneada antes de ler (testado em 10/12/2026, não entrou)** — ideia do dono: endireitar
+      antes de ler, para o OCR não juntar duas linhas. Medido no olmOCR-bench (PADRÃO), contra 54,2%:
+      - ângulo fino (0,1° em vez de 0,5°) + ler cada lado de duas páginas abertas à parte (cada um com o seu ângulo):
+        **53,8%** (escaneados antigos 24,7 → 23,2). Ler os lados à parte piorou 6 documentos (títulos falsos “##”,
+        palavras perdidas); o ângulo fino empatou (ganhou em 3 documentos, perdeu em 3).
+      - Próximo passo, se voltar: medir cada parte sozinha; o problema de lados à parte parece estar na altura das
+        linhas (vira título) e na escolha Tesseract × PP-OCR por metade; testar desentortar linha curva (lombada).
+- [ ] **Treino com fontes e palavras de época** (ideia do dono, 10/12/2026): fontes OFL parecidas com as de jornais
+      antigos para treinar o Tesseract (módulo de treino abaixo) e listas de palavras da época (“pharmacia”,
+      “commercio”) para escolher entre leituras quando o OCR está em dúvida — nunca inventar texto.
+- [ ] **Manuscritos** (ideia do dono, 10/12/2026): 40 dos 98 escaneados antigos do olmOCR-bench são cartas
+      manuscritas (zero nas duas edições; o Tesseract não lê letra de mão). Exige um leitor próprio de caligrafia,
+      treinado com transcrições de licença livre e por época/país; os modelos prontos conhecidos foram treinados com
+      dados de uso não comercial. Fontes a avaliar (termos de uso antes de baixar): Hemeroteca Digital (BN, impressos),
+      Chronicling America e transcrições de voluntários da Biblioteca do Congresso (sem os documentos do teste).
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
