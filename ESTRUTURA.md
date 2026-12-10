@@ -10,7 +10,8 @@ markinho/
   engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown (não incluído), PyMuPDF4LLM;
                    Tesseract do Docling com 1 linha de execução e tempo máximo (tame_docling_tesseract)
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
-  pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
+  pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés; riscado (mark_struck)
+  riscado.py       texto riscado: achar (com a página) e aplicar a escolha (manter/tirar/fim/etiqueta/ignorar)
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat

@@ -352,16 +352,78 @@ def words_to_segments(words: list[dict], split_x: float | None = None, gap: floa
     return segs
 
 
+# --------------------------------------------------------------------------- #
+# Texto riscado (tachado)
+# --------------------------------------------------------------------------- #
+STRIKE_MIN_HEIGHT = 5.0      # pt: letra menor que isso (miniatura dentro de figura) não conta
+
+
+def _strike_strokes(page) -> list[tuple[float, float, float, float]]:
+    """Traços horizontais finos da página (linha ou retângulo achatado): (x0, x1, y, espessura)."""
+    out = []
+    for ln in getattr(page, "lines", None) or []:
+        if abs(ln["top"] - ln["bottom"]) <= 0.6 and ln["x1"] - ln["x0"] > 2:
+            out.append((ln["x0"], ln["x1"], (ln["top"] + ln["bottom"]) / 2, float(ln.get("linewidth") or 0.5)))
+    for r in getattr(page, "rects", None) or []:
+        h = r["bottom"] - r["top"]
+        if 0 < h <= 1.6 and r["x1"] - r["x0"] > 2 and (r.get("fill") or r.get("stroke")):
+            out.append((r["x0"], r["x1"], (r["top"] + r["bottom"]) / 2, h))
+    return out
+
+
+def mark_struck(page, words: list[dict]) -> int:
+    """Marca ``strike=True`` nas palavras com um traço passando pelo meio (riscado/tachado). O PDF não tem
+    “tachado”: é um traço desenhado por cima das letras. Conta como riscado o traço fino na altura do meio da
+    palavra (35–68%; o sublinhado fica embaixo, ~86%), cobrindo ao menos 60% dela, e todo em cima das palavras
+    (linha de grade ou borda que passa por um rótulo vai muito além dele). Devolve quantas palavras marcou."""
+    strokes = _strike_strokes(page)
+    if not strokes:
+        return 0
+    marked = 0
+    for x0, x1, y, th in strokes:
+        hits = []
+        for w in words:
+            if not w.get("upright", True):
+                continue
+            wh = w["bottom"] - w["top"]
+            if wh < STRIKE_MIN_HEIGHT or th > 0.25 * wh or not (0.35 <= (y - w["top"]) / wh <= 0.68):
+                continue
+            if min(x1, w["x1"]) - max(x0, w["x0"]) >= 0.6 * (w["x1"] - w["x0"]):
+                hits.append(w)
+        if not hits:
+            continue
+        lo, hi = min(w["x0"] for w in hits), max(w["x1"] for w in hits)
+        if min(x1, hi) - max(x0, lo) < 0.85 * (x1 - x0):
+            continue
+        for w in hits:
+            if not w.get("strike"):
+                w["strike"] = True
+                marked += 1
+    return marked
+
+
+_STRIKE_GAP = re.compile(r"(?<!~)~~( +)~~(?!~)")
+
+
+def join_strikes(text: str) -> str:
+    """“~~a~~ ~~b~~” → “~~a b~~” (células de tabela: palavras riscadas vizinhas viram um trecho só)."""
+    return _STRIKE_GAP.sub(r"\1", text)
+
+
 def _join_words(ws: list[dict]) -> str:
     """Junta as palavras da linha com espaço, menos quando estão coladas: a troca de fonte no meio separa
     “**Client**,” em duas palavras, e o espaço a mais virava “Client ,”."""
     out = ""
     prev = None
-    for w in ws:
+    for k, w in enumerate(ws):
         if prev is not None:
             size = w.get("size") or prev.get("size") or 10
             out += "" if -0.2 * size < w["x0"] - prev["x1"] < 0.08 * size else " "
+        if w.get("strike") and not (prev is not None and prev.get("strike")):
+            out += "~~"                                   # começo de um trecho riscado
         out += w["text"]
+        if w.get("strike") and not (k + 1 < len(ws) and ws[k + 1].get("strike")):
+            out += "~~"                                   # fim do trecho
         prev = w
     return out
 
@@ -476,6 +538,27 @@ def tidy_rows(rows: list[list]) -> list[list]:
         i += 1
     out += [list(r) for r in rows[i:]]
     return out if len(out[0]) >= 2 else original
+
+
+def _strike_cells(rows: list[list], table, struck: list[dict]) -> list[list]:
+    """Riscado dentro de tabela com linhas: cada palavra riscada é marcada na sua célula (pela caixa da célula)."""
+    cells = [list(r.cells) for r in getattr(table, "rows", [])]
+    for ri, row in enumerate(rows):
+        for ci, txt in enumerate(row):
+            if not txt or ri >= len(cells) or ci >= len(cells[ri]) or cells[ri][ci] is None:
+                continue
+            x0, top, x1, bottom = cells[ri][ci]
+            inside = [w for w in struck if x0 <= (w["x0"] + w["x1"]) / 2 <= x1 and top <= (w["top"] + w["bottom"]) / 2 <= bottom]
+            if not inside:
+                continue
+            toks = txt.split(" ")
+            left = [w["text"] for w in inside]
+            for k, tok in enumerate(toks):
+                if tok in left:
+                    left.remove(tok)
+                    toks[k] = f"~~{tok}~~"
+            row[ci] = join_strikes(" ".join(toks))
+    return rows
 
 
 def _flat_cell(text) -> str | None:
@@ -1210,8 +1293,16 @@ def _layout_pdf(path: Path) -> str:
             blocks = st["blocks"]
             tables = page.find_tables() if option("pdf_tables", True) else []
             bboxes = []
+            all_words = page.extract_words(extra_attrs=["size", "fontname", "upright"],
+                                           keep_blank_chars=False, return_chars=True, **WORD_GAP)
+            struck = [w for w in all_words if w.get("strike")] if mark_struck(page, all_words) else []
+            if struck:
+                st["struck"] = [{"text": w["text"], "x0": w["x0"], "x1": w["x1"], "top": w["top"],
+                                 "bottom": w["bottom"]} for w in struck]
             for t in tables:
                 rows = [[_flat_cell(c) for c in r] for r in (t.extract(**WORD_GAP) or [])]
+                if struck:
+                    rows = _strike_cells(rows, t, struck)
                 if option("pdf_tidy_tables", True):
                     rows = tidy_rows(rows)
                 if rows and max(len(r) for r in rows) >= 2 and len(rows) >= 2:
@@ -1224,9 +1315,7 @@ def _layout_pdf(path: Path) -> str:
                 y = (obj["top"] + obj["bottom"]) / 2
                 return any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in _b)
 
-            words = [w for w in page.extract_words(extra_attrs=["size", "fontname", "upright"],
-                                                   keep_blank_chars=False, return_chars=True, **WORD_GAP)
-                     if not inside(w)]
+            words = [w for w in all_words if not inside(w)]
             for w in words:
                 _set_baseline(w)
             if option("pdf_tables", True) and option("pdf_ruled_tables", True) and not bboxes:

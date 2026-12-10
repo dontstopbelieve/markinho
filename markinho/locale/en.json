@@ -1567,5 +1567,9 @@
 "PP-OCR (letra miúda, mantém acentos)": "PP-OCR (small print, keeps accents)",
 "Os modelos do Docling não estão neste computador. Eles vêm com a edição COMPLETA; para instalar à parte: markinho --download-models docling.": "The Docling models are not on this computer. They come with the COMPLETA edition; to install them separately: markinho --download-models docling.",
 "Nenhum OCR instalado. Instale o Tesseract (com o idioma português).": "No OCR installed. Install Tesseract (with the Portuguese language).",
-"Ideia de conferir, sem executar, quais bibliotecas do programa montado são capazes de acessar a rede (lendo as importações de cada arquivo); código nosso": "Idea of checking, without running them, which libraries of the built program are able to access the network (by reading each file's imports); our own code"
+"Ideia de conferir, sem executar, quais bibliotecas do programa montado são capazes de acessar a rede (lendo as importações de cada arquivo); código nosso": "Idea of checking, without running them, which libraries of the built program are able to access the network (by reading each file's imports); our own code",
+"1 trecho riscado (tachado) no original": "1 struck-through passage in the original",
+"{0} trechos riscados (tachados) no original": "{0} struck-through passages in the original",
+"(deduzido do traço desenhado no PDF: confira)": "(inferred from a line drawn in the PDF: please check)",
+"Trechos riscados no original": "Struck-through passages in the original"
 }

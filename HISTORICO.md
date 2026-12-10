@@ -277,6 +277,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   - Word (motor nativo): o texto **incluído** com “controlar alterações” (`w:ins`) sumia do resultado (“O prazo é de
     corridos.”); agora o parágrafo é lido pelo XML na ordem e entra o que o Word mostra com as alterações aceitas
     (o excluído fica de fora). Também entram campos de formulário dentro do parágrafo (`w:sdt`) e campos simples.
+  - PDF digital (motor nativo): o riscado é um traço desenhado por cima das letras; `pdf.mark_struck` acha o traço
+    fino no meio da altura da palavra (o sublinhado fica embaixo), todo em cima das palavras (linha de grade que
+    passa por um rótulo não conta) e em letra ≥ 5 pt; vira `~~ ~~`, também dentro de tabela. Em 234 PDFs reais:
+    só os riscados de verdade (documentos de teste do Docling). Medido: olmOCR e opendataloader iguais (nenhum teste
+    mudou). `riscado.py` (núcleo do aviso: achar com a página, manter/tirar/fim/etiqueta/ignorar, um a um).
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,
