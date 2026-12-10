@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 dontstopbelieve — Markinho
+"""Documento pendente: com tarja, riscado ou comentário sem decisão, nada sai da janela; o popup decide e libera."""
+import time
+
+import pytest
+from PySide6 import QtWidgets
+from PySide6.QtCore import QSettings
+
+from markinho import decisoes
+
+
+def _tarja_pdf(path):
+    from reportlab.pdfgen import canvas
+
+    c = canvas.Canvas(str(path))
+    c.drawString(72, 750, "Requerente: JOAO SECRETO DA SILVA, CPF 123.456.789-09")
+    c.setFillColorRGB(0, 0, 0)
+    c.rect(140, 745, 260, 16, fill=1, stroke=0)
+    c.save()
+    return path
+
+
+@pytest.fixture
+def win(tmp_path, monkeypatch):
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    from markinho.gui import MainWindow
+
+    w = MainWindow()
+    w.settings.clear()
+    w.act_auto.setChecked(False)
+    yield app, w
+    w.close()
+
+
+def _convert(app, w, path):
+    w.add_paths([str(path)])
+    w.convert_queue()
+    end = time.time() + 60
+    while time.time() < end and (w.entries[str(path)].result is None or w.entries[str(path)].busy):
+        app.processEvents()
+        time.sleep(0.02)
+    app.processEvents()
+    e = w.entries[str(path)]
+    w._show_item(w._find(str(path)))
+    return e
+
+
+def test_core_pending_and_confirm(tmp_path):
+    from markinho.core import convert
+
+    r = convert(_tarja_pdf(tmp_path / "t.pdf"), "native", {})
+    assert "SECRETO" not in r.markdown and "█████" in r.markdown          # padrão: tira o texto da tarja
+    assert decisoes.pending(r) == ["tarja"] and decisoes.waiting(r)
+    assert decisoes.describe(r) == ["Texto debaixo de tarja preta: 1"]
+    decisoes.confirm(r, ["tarja"])
+    assert not decisoes.waiting(r)
+
+
+def test_janela_pendente_e_popup(win, tmp_path, monkeypatch):
+    app, w = win
+    from markinho import gui_tools
+    from markinho.gui import waiting_decision
+
+    e = _convert(app, w, _tarja_pdf(tmp_path / "t.pdf"))
+    assert waiting_decision(e) and "pendente" in w._find(e.path).text()
+    # sem popup (teste): salvar/copiar ficam bloqueados
+    assert w._blocked(e) and "pendente" in w.statusBar().currentMessage().lower()
+    # com o popup: a pessoa escolhe manter o texto e “não perguntar de novo”
+    seen = {}
+
+    def fake_exec(dlg):
+        seen["kinds"] = list(dlg.combos)
+        dlg.combos["tarja"].setCurrentIndex(dlg.combos["tarja"].findData("manter"))
+        dlg.never["tarja"].setChecked(True)
+        return 1
+
+    monkeypatch.setattr(gui_tools.DecisionDialog, "exec", fake_exec)
+    w._no_popup = False
+    assert w.open_decisions(e.path)
+    assert seen["kinds"] == ["tarja"] and not waiting_decision(e) and "JOAO SECRETO" in e.text
+    assert w.settings.value("out/ask_tarja", True, type=bool) is False and w.settings.value("out/tarja") == "manter"
+    # outro arquivo com tarja: já entra decidido (não pergunta de novo)
+    w._no_popup = True
+    e2 = _convert(app, w, _tarja_pdf(tmp_path / "t2.pdf"))
+    assert not waiting_decision(e2) and "JOAO SECRETO" in e2.text          # e com a escolha lembrada
+
+
+def test_batch_message_lists_pending():
+    from markinho.gui_tools import batch_alert_message
+
+    msg = batch_alert_message(["a.pdf"], [], [], ["b.pdf"])
+    assert "Pendentes (1)" in msg and "b.pdf" in msg and "Esperando" not in msg

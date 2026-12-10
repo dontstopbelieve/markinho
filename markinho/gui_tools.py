@@ -2196,7 +2196,8 @@ class InjectionPanel(QFrame):
         self.setVisible(True)
 
 
-def batch_alert_message(ok: list[str], waiting: list[str], errors: list[str] | None = None) -> str:
+def batch_alert_message(ok: list[str], waiting: list[str], errors: list[str] | None = None,
+                        pending: list[str] | None = None) -> str:
     """Resumo do fim do lote: quem ficou pronto e quem depende de você."""
     parts = [tr("Conversão terminada.")]
     if ok:
@@ -2206,6 +2207,10 @@ def batch_alert_message(ok: list[str], waiting: list[str], errors: list[str] | N
         parts.append(tr("⛔ Esperando sua decisão ({0}) — possível tentativa de manipular a IA; a conversão "
                         "destes só continua se você autorizar:").format(num(len(waiting))) + "\n"
                      + "\n".join(f"   • {n}" for n in waiting[:15]) + ("\n   …" if len(waiting) > 15 else ""))
+    if pending:
+        parts.append(tr("⏳ Pendentes ({0}) — o original tem tarja, riscado, comentários ou alterações que pedem a "
+                        "sua escolha antes de entregar o Markdown:").format(num(len(pending))) + "\n"
+                     + "\n".join(f"   • {n}" for n in pending[:15]) + ("\n   …" if len(pending) > 15 else ""))
     if errors:
         parts.append(tr("✗ Com erro ({0}):").format(num(len(errors))) + "\n"
                      + "\n".join(f"   • {n}" for n in errors[:15]) + ("\n   …" if len(errors) > 15 else ""))
@@ -2337,3 +2342,115 @@ class StruckReviewDialog(QDialog):
 
     def choices(self) -> dict[str, str]:
         return {it.key: c.currentData() for it, c in zip(self.items, self.combos)}
+
+
+# --------------------------------------------------------------------------- #
+# Popup: tudo o que o documento pede antes de o Markdown ser entregue
+# --------------------------------------------------------------------------- #
+def decision_choices() -> dict[str, list[tuple[str, str]]]:
+    """Opções de cada tipo amarelo (modo, rótulo); a primeira é o padrão do Markinho."""
+    return {
+        "tarja": [("tirar", tr("Tirar o texto (trocar por █████) — recomendado")),
+                  ("manter", tr("Manter o texto (ele continuava no arquivo, debaixo da tarja)"))],
+        "struck": [(m, label) for m, label, _tip in struck_choices()],
+        "comments": [("fora", tr("Deixar de fora (só avisar)")),
+                     ("junto", tr("Junto do trecho comentado, em quadro de nota")),
+                     ("rodape", tr("Como notas de rodapé")),
+                     ("fim", tr("Todos no fim, com a página ou célula")),
+                     ("etiqueta", tr("Etiqueta no texto: [comentário de …]"))],
+        "doc_revisions": [("conferir", tr("Entendi: vou conferir o texto (o excluído pode ter vindo junto)"))],
+    }
+
+
+class DecisionDialog(QDialog):
+    """“Este documento pede decisões antes de ser entregue”: o alerta vermelho (se houver) e cada item amarelo,
+    com a sua escolha. Só ao confirmar o Markdown é liberado (salvar, copiar, exportar)."""
+
+    def __init__(self, result, current: dict[str, str], parent=None, on_review_struck=None, red: bool = False):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QGroupBox, QPushButton, QRadioButton, QVBoxLayout
+
+        from .decisoes import count, labels, pending
+
+        self.setWindowTitle(tr("Este documento pede decisões antes de ser entregue"))
+        self.setMinimumWidth(640)
+        lay = QVBoxLayout(self)
+        intro = QLabel(tr("<b>{0}</b> está pendente: o Markdown só é entregue (salvar, copiar, exportar) depois "
+                          "que você decidir os itens abaixo.").format(html.escape(Path(str(result.source)).name)))
+        intro.setWordWrap(True)
+        intro.setTextFormat(Qt.RichText)
+        lay.addWidget(intro)
+        self.red_choice = None
+        if red and getattr(result, "injection", None) is not None:
+            box = QGroupBox(tr("⛔ Possível manipulação da IA (segurança)"))
+            box.setStyleSheet("QGroupBox{border:2px solid #c62828; border-radius:6px; margin-top:12px; padding:8px;}"
+                              "QGroupBox::title{color:#c62828; subcontrol-origin: margin; left:8px;}")
+            bl = QVBoxLayout(box)
+            info = QLabel(html.escape(result.injection.summary()))
+            info.setWordWrap(True)
+            bl.addWidget(info)
+            self.red_strip = QRadioButton(tr("Tirar os trechos suspeitos e continuar (recomendado)"))
+            self.red_keep = QRadioButton(tr("Ignorar os alertas e continuar (conferi: é alarme falso)"))
+            self.red_later = QRadioButton(tr("Decidir depois, vendo cada alerta na faixa vermelha"))
+            self.red_later.setChecked(True)
+            for b in (self.red_strip, self.red_keep, self.red_later):
+                bl.addWidget(b)
+            lay.addWidget(box)
+            self.red_choice = True
+        lab = labels()
+        opts = decision_choices()
+        self.combos: dict[str, QComboBox] = {}
+        self.never: dict[str, QCheckBox] = {}
+        for kind in pending(result):
+            box = QGroupBox(f"⚠ {lab[kind]} ({count(result, kind)})")
+            box.setStyleSheet("QGroupBox{border:2px solid #e0b400; border-radius:6px; margin-top:12px; padding:8px;}"
+                              "QGroupBox::title{color:#8a6d00; subcontrol-origin: margin; left:8px;}")
+            bl = QVBoxLayout(box)
+            hint = QLabel(self._hint(kind, result))
+            hint.setWordWrap(True)
+            bl.addWidget(hint)
+            combo = QComboBox()
+            for mode, label in opts[kind]:
+                combo.addItem(label, mode)
+            combo.setCurrentIndex(max(0, combo.findData(current.get(kind, opts[kind][0][0]))))
+            combo.setAccessibleName(lab[kind])
+            bl.addWidget(combo)
+            self.combos[kind] = combo
+            if kind == "struck" and on_review_struck is not None:
+                b = QPushButton(tr("Verificar um a um…"))
+                b.clicked.connect(lambda: on_review_struck(self))
+                bl.addWidget(b)
+            if kind != "doc_revisions":
+                never = QCheckBox(tr("Usar sempre esta escolha e não perguntar de novo"))
+                bl.addWidget(never)
+                self.never[kind] = never
+            lay.addWidget(box)
+        bb = QDialogButtonBox()
+        self.ok_btn = bb.addButton(tr("Confirmar e liberar"), QDialogButtonBox.AcceptRole)
+        bb.addButton(tr("Decidir depois"), QDialogButtonBox.RejectRole)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    @staticmethod
+    def _hint(kind: str, result) -> str:
+        if kind == "tarja":
+            sample = ", ".join(sorted({f"p. {c.page}" for c in result.covered})[:6])
+            return tr("Quem pôs a tarja queria esconder, mas o texto continuava no arquivo ({0}).").format(sample)
+        if kind == "struck":
+            return tr("Riscado costuma querer dizer “revogado” ou “removido”.")
+        if kind == "comments":
+            return tr("Comentários trazem o nome de quem comentou. Os que parecem dar ordens à IA nunca entram.")
+        return tr("O leitor deste formato antigo não separa o que foi excluído: abra no Word, aceite ou rejeite as "
+                  "alterações e salve como .docx para um resultado certo.")
+
+    def choices(self) -> dict[str, str]:
+        return {k: c.currentData() for k, c in self.combos.items()}
+
+    def remember(self) -> list[str]:
+        return [k for k, b in self.never.items() if b.isChecked()]
+
+    def red(self) -> str | None:
+        if not self.red_choice:
+            return None
+        return "strip" if self.red_strip.isChecked() else "keep" if self.red_keep.isChecked() else None

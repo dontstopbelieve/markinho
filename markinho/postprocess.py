@@ -37,6 +37,8 @@ class OutputOptions:
     strip_hidden: bool = False        # tirar do resultado o texto escondido e os caracteres invisíveis
     struck: str = "manter"            # texto riscado: manter | tirar | fim | etiqueta | ignorar (riscado.py)
     struck_items: dict[str, str] = field(default_factory=dict)   # escolha por trecho (riscado.item_key → modo)
+    comments: str = "fora"            # comentários do original: fora | junto | rodape | fim | etiqueta
+    tarja: str = "tirar"              # texto debaixo de tarja preta: tirar (padrão) | manter
     extra: dict[str, Any] = field(default_factory=dict)
 
     LABELS = {"images": IMAGE_MODES, "profile": PROFILES}

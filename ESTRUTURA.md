@@ -12,6 +12,10 @@ markinho/
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés; riscado (mark_struck)
   riscado.py       texto riscado: achar (com a página) e aplicar a escolha (manter/tirar/fim/etiqueta/ignorar)
+  tarja.py         texto debaixo de tarja preta (PDF): achar (confere na página desenhada) e tirar (padrão)
+  comentarios.py   comentários do original (Word/PDF/Excel/PowerPoint/ODF): ler e incluir conforme a escolha
+  revisoes.py      alterações controladas e versões: RTF sem o excluído; avisos (.doc, .docx, .odt, PDF salvo por cima)
+  decisoes.py      documento pendente: itens sem decisão (vermelho e amarelos); o popup da janela decide e libera
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat

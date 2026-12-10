@@ -294,6 +294,17 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   página e sumia (“Nome do requerente:” sem o nome). `pdf.form_words` lê os campos (texto, lista, caixa marcada
   [x] / desmarcada [ ]; ocultos e botões de ação ficam de fora) e põe o valor na linha do rótulo (“Estado: SP”).
   Medido: olmOCR e opendataloader iguais (nenhum teste mudou).
+- **Itens do original que pedem decisão** (pedido do dono, 10/12/2026): levantamento testado em cada motor —
+  tarja preta (o texto escondido vazava), comentários (sumiam calados), alterações controladas (RTF e .doc
+  misturavam o excluído com o novo), PDF salvo por cima (versões antigas dentro do arquivo), marca d'água e anexos
+  embutidos (somem calados; aviso a fazer). Novos: `tarja.py`, `comentarios.py` (Word, PDF, Excel, PowerPoint,
+  OpenDocument; fora/junto/rodapé/fim/etiqueta), `revisoes.py`, `decisoes.py`.
+  - **Documento pendente e popup único** (pedido do dono): com alerta vermelho ou item amarelo sem decisão, o
+    arquivo fica “⏳ pendente” na lista e nada é salvo, copiado ou exportado. Ao terminar (ou ao tentar salvar) abre
+    o popup “Este documento pede decisões antes de ser entregue”, com o vermelho em cima e cada amarelo com a sua
+    escolha (decisões diferentes para usos diferentes) e “Usar sempre esta escolha e não perguntar de novo”
+    (`out/ask_<tipo>`, `out/tarja`, `out/comments`). No lote, o fim lista “Pendentes” à parte. Terminal e MCP seguem
+    o padrão configurado e informam os itens.
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

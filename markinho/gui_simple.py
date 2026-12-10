@@ -508,13 +508,13 @@ class SimpleView(QWidget):
         self.count.setText(tr("Seus documentos ({0})").format(n))
         e = mw._current()
         ready = e is not None and e.result is not None and not e.busy and not e.error
-        from .gui import is_injection_warning, waiting_decision
+        from .gui import is_injection_warning, waiting_decision, waiting_red
 
         for b in (self.save_btn, self.copy_btn, self.ai_btn, self.export_btn):
             b.setEnabled(ready and not waiting_decision(e))
         self.alert_panel.show_for(e.result if ready else None)
         mode, per_item = mw._struck_choice(e) if ready else ("manter", {})
-        self.struck_panel.show_for(e.result if ready and not waiting_decision(e) else None, mode, per_item)
+        self.struck_panel.show_for(e.result if ready and not waiting_red(e) else None, mode, per_item)
         self.preview.setVisible(ready)
         self.status.setVisible(not ready)
         self.warn.setVisible(False)

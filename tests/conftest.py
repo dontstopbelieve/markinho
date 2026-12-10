@@ -20,6 +20,7 @@ def _janela_no_modo_completo(monkeypatch):
     from markinho.gui import MainWindow
 
     monkeypatch.setattr(MainWindow, "DEFAULT_MODE", "complete")
+    monkeypatch.setattr(MainWindow, "_no_popup", True)          # popup de decisões: testado à parte
     monkeypatch.setattr(MainWindow, "DEFAULT_AUTO_CONVERT", False)    # testes da fila contam com ela parada
     QSettings("Markinho", "Markinho").remove("queue/auto")
     QSettings("Markinho", "Markinho").remove("ui/mode")      # o último modo não passa de um teste para outro

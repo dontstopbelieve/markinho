@@ -145,6 +145,10 @@ class ConversionResult:
     injection_decision: str | None = None   # "keep"/"strip" (o usuário autorizou) ou None (falta decidir)
     injection_ignored: set = field(default_factory=set)   # alertas que o usuário ignorou (injection.finding_key)
     struck: list = field(default_factory=list)   # riscado.Struck: trechos riscados (tachados) do original
+    comments: list = field(default_factory=list)   # comentarios.Comment: comentários do original
+    covered: list = field(default_factory=list)    # tarja.Covered: texto debaixo de tarja preta (PDF)
+    revision_notes: list = field(default_factory=list)   # revisoes.notes: alterações controladas / versões
+    confirmed: set = field(default_factory=set)    # itens que a pessoa já decidiu (decisoes.KINDS)
     stats: dict[str, Any] = field(default_factory=dict)      # do motor: pages_text, pages_ocr, pages_blank_removed
 
     @property
@@ -391,10 +395,20 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         decision, ignored = _prior_decision(path, out)
     else:
         ignored = set()
+    from . import comentarios, revisoes, tarja
+
+    rev_notes = revisoes.notes(path)
+    for note in rev_notes:
+        if path.suffix.lower() == ".doc":                 # .doc: o excluído pode ter vindo junto — revisar
+            warnings.insert(0, note)
+        else:
+            warnings.append(INFO + note)
+    covered = tarja.find(path) if path.suffix.lower() == ".pdf" else []
     result = ConversionResult(path, raw, label, 0.0, raw_markdown=raw, engine=eng.id, assets=dict(sink.files),
                               metadata={**extract_metadata(path), **provenance(path)}, warnings=warnings, review_pages=review,
                               page_starts=list(pages), coverage=cov, injection=inj, injection_decision=decision,
-                              injection_ignored=ignored, stats=dict(stats))
+                              injection_ignored=ignored, stats=dict(stats), comments=comentarios.extract(path),
+                              covered=covered, revision_notes=rev_notes)
     finalize_result(result, fix, out)
     result.seconds = time.perf_counter() - start
     from .pdfreader import forget
@@ -463,6 +477,28 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
 
     pdf_guess = result.source.suffix.lower() == ".pdf"          # no PDF o riscado é deduzido de um traço
     result.struck = riscado.find(text, certain=not pdf_guess, page_starts=result.page_starts)
+    # tarja preta: o texto que continuava no arquivo debaixo do retângulo sai (padrão) — quem tarjou queria esconder
+    from . import comentarios, tarja
+
+    for key in ("tarja_note", "comments_note"):
+        prev = result.stats.pop(key, None)
+        if prev in result.warnings:
+            result.warnings.remove(prev)
+    if result.covered:
+        tmode = getattr(out, "tarja", tarja.DEFAULT)
+        if tmode != "manter":
+            text = tarja.strip(text, result.covered)
+        note = tarja.summary(result.covered) + " — " + tarja.mode_label(tmode)
+        result.warnings.append(note)
+        result.stats["tarja_note"] = note
+    if result.comments:
+        cmode = getattr(out, "comments", comentarios.DEFAULT)
+        anon = getattr(out, "anon", None)
+        text = comentarios.apply(text, result.comments, cmode,
+                                 with_author=not (anon is not None and getattr(anon, "metadata", False)))
+        note = INFO + comentarios.summary(result.comments) + " — " + comentarios.mode_label(cmode)
+        result.warnings.append(note)
+        result.stats["comments_note"] = note
     old_note = result.stats.pop("struck_note", None)
     if old_note in result.warnings:
         result.warnings.remove(old_note)

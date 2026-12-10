@@ -48,14 +48,23 @@ class Entry:
     progress: tuple[int, int] | None = None   # páginas feitas / total (PDF)
     partial: list | None = None               # prévia: [(página, texto provisório)] enquanto converte
     struck: tuple | None = None               # riscado: (modo, {chave: modo}) escolhido na faixa para este arquivo
+    choices: dict | None = None               # decisões do popup para este arquivo: {"tarja": "tirar", "comments": …}
 
 
 def waiting_decision(e) -> bool:
-    """O arquivo tem alerta de manipulação da IA e o usuário ainda não decidiu."""
-    from .injection import needs_decision
+    """O arquivo está pendente: alerta de manipulação da IA sem decisão ou item amarelo (tarja, riscado,
+    comentários, alterações no .doc) sem decisão. Nada sai da janela até a pessoa decidir (decisoes.py)."""
+    from .decisoes import waiting
 
     return (e is not None and getattr(e, "result", None) is not None and not getattr(e, "busy", False)
-            and not getattr(e, "error", "") and needs_decision(e.result))
+            and not getattr(e, "error", "") and waiting(e.result))
+
+
+def waiting_red(e) -> bool:
+    """Só o alerta vermelho (manipulação da IA) sem decisão."""
+    from .injection import needs_decision
+
+    return waiting_decision(e) and needs_decision(e.result)
 
 
 def is_injection_warning(result, warning: str) -> bool:
@@ -1133,7 +1142,9 @@ class SettingsPanel(QWidget):
                              ollama_model=self.ollama_model.currentText().strip(),
                              anon=anon_options(self.settings) if self.anon.isChecked() else None,
                              coverage=self.coverage.isChecked(), strip_hidden=self.strip_hidden.isChecked(),
-                             injection=self.alert_ai.isChecked(), struck=self.struck.currentData() or "manter")
+                             injection=self.alert_ai.isChecked(), struck=self.struck.currentData() or "manter",
+                             tarja=str(self.settings.value("out/tarja", "tirar")),
+                             comments=str(self.settings.value("out/comments", "fora")))
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -2194,6 +2205,7 @@ class MainWindow(QMainWindow):
         self._update_buttons()
 
     DEFAULT_MODE = "simple"          # modo da primeira abertura (os testes antigos usam o Completo)
+    _no_popup = False                # testes: sem o popup modal de decisões (o conftest liga)
     DEFAULT_AUTO_CONVERT = True        # “Converter ao adicionar” na primeira vez
 
     # ---------------- construção da interface ----------------
@@ -3076,10 +3088,16 @@ class MainWindow(QMainWindow):
         elif e.error:
             item.setIcon(_ic.icon("circle-x", _ic.semantic("error")))
             item.setToolTip(f"{e.path}\n\n{e.error}")
-        elif waiting_decision(e):
+        elif waiting_red(e):
             item.setIcon(_ic.icon("triangle-alert", _ic.semantic("error")))
             item.setToolTip(tr("{0}\n\n⛔ Esperando sua decisão: possível tentativa de manipular a IA. "
                                "A conversão só continua se você autorizar.").format(e.path))
+        elif waiting_decision(e):
+            from .decisoes import describe
+
+            item.setIcon(_ic.icon("triangle-alert", _ic.semantic("warn")))
+            item.setToolTip(tr("{0}\n\nPendente: decida antes de salvar ou copiar.\n{1}").format(
+                e.path, "\n".join(describe(e.result))))
         else:
             rep = e.result.fix_report
             from .core import is_alert
@@ -3129,8 +3147,12 @@ class MainWindow(QMainWindow):
             item.setToolTip(item.toolTip() + tr('\n\nNome de saída: {0}').format(e.custom))
         if e.busy and e.progress and e.progress[1] > 1:
             name += f"   ({e.progress[0]}/{e.progress[1]})"
-        elif waiting_decision(e):
+        elif waiting_red(e):
             name += "   ⛔ " + tr("decida aqui")
+        elif waiting_decision(e):
+            from .decisoes import pending
+
+            name += "   ⏳ " + tr("pendente: {0}").format(len(pending(e.result)))
         elif e.result is not None and not e.busy and e.result.review_pages:
             name += "   ⚠"
         item.setText(("✎ " if e.edited and e.result and e.result.engine != "editor" else "") + name)
@@ -3151,7 +3173,15 @@ class MainWindow(QMainWindow):
         milestone = count_conversion(self.settings)
         if milestone:
             self._support_due = milestone          # mostra quando terminar o que está convertendo
+        from .decisoes import KINDS, confirm, waiting
+
+        confirm(result, [k for k in KINDS if not self.settings.value(f"out/ask_{k}", True, type=bool)])
         self._after_update(path)
+        # pendente e é o documento aberto, sem outros convertendo: o popup aparece já (no lote, só no fim)
+        cur = self._current()
+        if (waiting(result) and cur is e and not any(x.busy for x in self.entries.values())
+                and not getattr(self, "_no_popup", False)):
+            QTimer.singleShot(0, self, lambda p=path: self.open_decisions(p))
 
     PARTIAL_HEADER = ("<!-- PRÉVIA: texto provisório das páginas já lidas. Títulos, tabelas e o texto final "
                       "aparecem quando a conversão terminar. -->")
@@ -3329,8 +3359,10 @@ class MainWindow(QMainWindow):
 
         ok = [name(k) for k, x in self.entries.items() if x.result is not None and not x.error and k not in waiting]
         errors = [name(k) for k, x in self.entries.items() if x.error]
-        box = QMessageBox(QMessageBox.Warning, tr("Markinho"), batch_alert_message(ok, [name(k) for k in waiting],
-                                                                                    errors), parent=self)
+        red = [name(k) for k in waiting if waiting_red(self.entries[k])]
+        yellow = [name(k) for k in waiting if not waiting_red(self.entries[k])]
+        box = QMessageBox(QMessageBox.Warning, tr("Markinho"), batch_alert_message(ok, red, errors, yellow),
+                          parent=self)
         go = box.addButton(tr("Decidir agora"), QMessageBox.AcceptRole)
         box.addButton(tr("Depois"), QMessageBox.RejectRole)
         box.setDefaultButton(go)
@@ -3339,6 +3371,8 @@ class MainWindow(QMainWindow):
             if box.clickedButton() is go and (item := self._find(waiting[0])) is not None:
                 self.list.setCurrentItem(item)
                 self._show_item(item)
+                if not self._no_popup:
+                    QTimer.singleShot(0, self, lambda p=waiting[0]: self.open_decisions(p))
         box.finished.connect(done)
         self._batch_box = box
         box.open()
@@ -3775,13 +3809,70 @@ class MainWindow(QMainWindow):
         return ""
 
     def _blocked(self, e=None) -> bool:
-        """Documento esperando a decisão do alerta de IA: nada sai da janela até o usuário decidir."""
+        """Documento pendente (alerta vermelho ou item amarelo sem decisão): nada sai da janela até a pessoa
+        decidir. Abre o popup; decidido tudo, a ação continua."""
         e = e if e is not None else self._current()
-        if e is not None and waiting_decision(e):
+        if e is None or not waiting_decision(e):
+            return False
+        if not getattr(self, "_no_popup", False):
+            self.open_decisions(e.path)
+        if waiting_red(e):
             self.statusBar().showMessage(tr("Decida antes sobre o alerta de manipulação da IA (faixa vermelha): "
                                             "a conversão deste arquivo só continua com a sua autorização."), 6000)
             return True
+        if waiting_decision(e):
+            self.statusBar().showMessage(tr("Documento pendente: decida os itens do aviso antes de salvar ou "
+                                            "copiar."), 6000)
+            return True
         return False
+
+    # ---------------- decisões pendentes (popup) ----------------
+    _KIND_OPTION = {"tarja": "tarja", "struck": "struck", "comments": "comments"}
+
+    def _current_modes(self, e) -> dict[str, str]:
+        out = self._out_for(e, e.result.output or self.panel.output_options())
+        return {"tarja": out.tarja, "struck": out.struck, "comments": out.comments}
+
+    def open_decisions(self, path: str) -> bool:
+        """O popup com tudo o que o documento pede. Devolve True se ficou tudo decidido."""
+        e = self.entries.get(path)
+        if e is None or e.result is None or not waiting_decision(e) or getattr(self, "_decisions_open", False):
+            return False
+        from .decisoes import confirm, pending
+        from .gui_tools import DecisionDialog
+
+        self._decisions_open = True
+        try:
+            dlg = DecisionDialog(e.result, self._current_modes(e), self, red=waiting_red(e),
+                                 on_review_struck=lambda parent: self.review_struck())
+            if not dlg.exec():
+                return False
+            red = dlg.red()
+            if red is not None:
+                self.decide_injection(red)
+            chosen = dlg.choices()
+            e.choices = {**(e.choices or {}), **{k: v for k, v in chosen.items() if k in self._KIND_OPTION}}
+            if "struck" in chosen:
+                prev = e.struck[1] if e.struck else {}
+                e.struck = (chosen["struck"], prev)
+            for kind in dlg.remember():                  # “usar sempre esta escolha”
+                self.settings.setValue(f"out/ask_{kind}", False)
+                if kind in self._KIND_OPTION:
+                    self.settings.setValue(f"out/{self._KIND_OPTION[kind]}", chosen[kind])
+                if kind == "struck":
+                    self.panel.struck.setCurrentIndex(max(0, self.panel.struck.findData(chosen[kind])))
+            confirm(e.result, [k for k in pending(e.result) if k in chosen])
+            if not e.edited:
+                finalize_result(e.result, e.result.fix, self._out_for(e, e.result.output or self.panel.output_options()))
+                e.text = e.result.markdown
+            self._after_update(e.path)
+            self._show_item(self.list.currentItem())
+            ok = not waiting_decision(e)
+            if ok:
+                self.statusBar().showMessage(tr("Decidido: o documento está liberado para salvar e copiar."), 6000)
+            return ok
+        finally:
+            self._decisions_open = False
 
     def _alert_entry(self):
         e = self._current()
@@ -3793,10 +3884,12 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _out_for(e, out):
         """As opções de saída com a escolha de riscado feita na faixa para este arquivo (se houver)."""
-        if e is None or e.struck is None:
-            return out
         import dataclasses
 
+        if e is not None and e.choices:
+            out = dataclasses.replace(out, **{k: v for k, v in e.choices.items() if k in ("tarja", "comments", "struck")})
+        if e is None or e.struck is None:
+            return out
         return dataclasses.replace(out, struck=e.struck[0], struck_items=dict(e.struck[1]))
 
     def _struck_choice(self, e) -> tuple[str, dict]:
@@ -3810,6 +3903,9 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("O texto foi editado: a escolha do riscado vale ao converter de novo."), 6000)
             return
         e.struck = (mode, dict(per_item))
+        from .decisoes import confirm
+
+        confirm(e.result, ["struck"])                 # escolher na faixa é decidir
         finalize_result(e.result, e.result.fix, self._out_for(e, e.result.output or self.panel.output_options()))
         e.text = e.result.markdown
         self._after_update(e.path)
@@ -4536,7 +4632,7 @@ class MainWindow(QMainWindow):
         ready = e is not None and e.result is not None and not e.busy and not e.error
         self.alert_panel.show_for(e.result if ready else None)
         mode, per_item = self._struck_choice(e) if ready else ("manter", {})
-        self.struck_panel.show_for(e.result if ready and not waiting_decision(e) else None, mode, per_item)
+        self.struck_panel.show_for(e.result if ready and not waiting_red(e) else None, mode, per_item)
         if not ready or not (e.result.review_pages or e.result.warnings):
             self.review.setVisible(False)
             return

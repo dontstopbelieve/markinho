@@ -642,3 +642,17 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
 - Com “anonimizar metadados”, o frontmatter saía limpo, mas `result.metadata` (usado nos pedaços JSON/JSONL, no
   `--json` e no MCP) ainda levava autor, assunto, palavras-chave e datas do arquivo. Agora sai limpo também; ficam só
   páginas, a impressão digital do original (SHA-256, não identifica ninguém) e a data da conversão.
+
+### 10/12/2026 — Tarja preta, comentários e versões guardadas no arquivo (`tests/test_tarja.py`, `tests/test_comentarios.py`, `tests/test_revisoes.py`, `tests/test_pendencias.py`)
+- **Tarja preta malfeita vazava o dado**: retângulo preto desenhado por cima de nome/CPF num PDF digital, com o texto
+  ainda no arquivo — os três motores devolviam o texto inteiro, sem aviso. Agora `tarja.find` acha o texto coberto
+  por forma escura e confere na página desenhada que ele não se vê (título em letra clara sobre faixa escura e
+  fundo de página não contam); padrão: **tirar** (█████) e avisar; a pessoa pode escolher manter. 0 alarmes falsos
+  em 234 PDFs reais.
+- **Comentários**: ficam de fora por padrão (só o aviso); se a pessoa escolher incluir, o comentário que parece dar
+  ordens à IA (`injection.scan_text`) nunca entra, e o nome de quem comentou sai quando os metadados são tirados.
+- **Versões**: RTF com alterações controladas tinha o texto excluído colado ao novo (“DEZ_MILVINTE_MIL”) — agora o
+  excluído sai antes da leitura; `.doc` antigo com alterações é avisado (o leitor não separa); PDF salvo por cima é
+  avisado (as versões anteriores continuam dentro do arquivo e vão junto se ele for compartilhado).
+- **Documento pendente**: na janela, com alerta vermelho ou item amarelo sem decisão, nada é salvo, copiado ou
+  exportado; o popup único decide e libera (`decisoes.py`).

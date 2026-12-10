@@ -52,6 +52,10 @@ def convert(path: Path, opts: dict[str, Any], sink=None) -> str:
     if path.suffix.lower() in _NO_MODEL:
         return nat.to_markdown(str(path))
     data = path.read_bytes()
+    if path.suffix.lower() == ".rtf":            # alterações controladas: o excluído não entra (revisoes.py)
+        from .revisoes import rtf_without_deleted
+
+        data, _n = rtf_without_deleted(data)
     fmt = "csv" if path.suffix.lower() == ".csv" else None
     try:
         doc = nat.to_document(data, fmt)
