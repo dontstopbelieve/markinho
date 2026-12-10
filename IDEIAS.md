@@ -27,6 +27,23 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       Guita e José Mindlin (USP), Biblioteca Nacional Digital de Portugal, Internet Archive (cada item tem a sua
       licença). O treino de idiomas (fontes de época, listas de palavras) pode começar com textos de domínio público
       e fontes OFL, sem depender da BN.
+- [ ] **Outros acervos de jornais (busca de 10/12/2026; conferir os termos de cada um antes de baixar)**:
+      - **Espanha — Hemeroteca Digital da BNE**: imagens de domínio público em **CC BY 4.0** (uso comercial e não
+        comercial, citando a fonte) e **texto completo (OCR) baixável em formato aberto** de 2.000+ títulos de
+        domínio público. Melhor candidata hoje (espanhol e tipografia de época). Sem regra publicada sobre download
+        em massa: usar a página de downloads deles, não raspar.
+      - **Portugal — Hemeroteca Digital de Lisboa** (municipal): português com ortografia antiga; termos a conferir.
+      - **SP — Arquivo Público do Estado (Memória da Imprensa)**: jornais dos séculos 19 e 20 (Correio Paulistano,
+        Farol Paulistano…); parte pede cadastro; regras de uso variam por documento — pedir autorização.
+      - **MG — Hemeroteca Digital do Triângulo Mineiro e Alto Paranaíba** (Arquivo Público Mineiro): ~50 mil edições,
+        1875–1990; termos a conferir.
+      - **SC — Hemeroteca Digital Catarinense** (Fundação Catarinense de Cultura/BPSC); termos a conferir.
+      - **RS — HDIRS (UFRGS)**: imprensa sul-rio-grandense 1827–1900, projeto de pesquisa; sem licença publicada.
+        Também IHGRGS (imprensa negra 1920–1930).
+      - **PE — Diario de Pernambuco 1825–1923**, na coleção digital da Universidade da Flórida.
+      - PR, BA, ES, PI: só acervo físico/microfilme ou digitalização sem acesso aberto encontrada.
+      - A BN diz no tutorial da Hemeroteca que não é dona dos direitos do acervo e não autoriza nem licencia o uso
+        das imagens; somado ao bloqueio de acesso automático, o caminho continua sendo pedir antes.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
