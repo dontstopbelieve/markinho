@@ -272,6 +272,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   - Medido (PADRÃO): olmOCR 54,1% → 54,2% (escaneados antigos 23,6 → 24,7; letra miúda 74,9 → 75,1; nenhum teste
     piorou, 7 melhoraram); opendataloader 0,8623 → 0,8633.
   - 40 dos 98 escaneados antigos são cartas manuscritas: o Tesseract não lê letra de mão (zero nas duas edições).
+- **Riscado e alterações controladas** (pedido do dono, 10/12/2026):
+  - HTML: `<strike>` e `style="text-decoration: line-through"` agora viram `~~ ~~` (antes o risco sumia);
+  - Word (motor nativo): o texto **incluído** com “controlar alterações” (`w:ins`) sumia do resultado (“O prazo é de
+    corridos.”); agora o parágrafo é lido pelo XML na ordem e entra o que o Word mostra com as alterações aceitas
+    (o excluído fica de fora). Também entram campos de formulário dentro do parágrafo (`w:sdt`) e campos simples.
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

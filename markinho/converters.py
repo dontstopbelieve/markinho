@@ -159,6 +159,19 @@ def _html_callouts(body, to_md) -> dict[str, str]:
     return out
 
 
+_LINE_THROUGH = re.compile(r"text-decoration(?:-line)?\s*:[^;\"']*line-through", re.I)
+
+
+def _html_strike_tags(body) -> None:
+    """Riscado escrito de outros jeitos vira ``<s>`` (que o markdownify transforma em ``~~ ~~``): a marcação antiga
+    ``<strike>`` e ``style="text-decoration: line-through"``. Sem isso o risco sumia e o texto parecia valer."""
+    for tag in body.find_all("strike"):
+        tag.name = "s"
+    for tag in body.find_all(style=_LINE_THROUGH):
+        if tag.name in ("span", "font", "em", "i", "b", "strong", "u"):     # trecho dentro da linha: vira o próprio <s>
+            tag.name = "s"
+
+
 def html_to_markdown(html: str) -> str:
     from bs4 import BeautifulSoup
     from markdownify import markdownify
@@ -167,6 +180,7 @@ def html_to_markdown(html: str) -> str:
     for tag in soup(["script", "style", "noscript", "iframe", "svg", "head"]):
         tag.decompose()
     body = soup.body or soup
+    _html_strike_tags(body)
     boxes = _html_callouts(body, lambda h: markdownify(h, heading_style="ATX", bullets="-"))
     md = markdownify(str(body), heading_style="ATX", bullets="-")
     for token, block in boxes.items():
@@ -277,32 +291,28 @@ def _runs_md(paragraph, part) -> str:
             url = "#" + item.fragment
         parts.append(f"[{text}]({url})" if url and text else text)
 
-    if paragraph._p.find(f".//{_OMATH}") is not None:
-        # tem equação: percorre o XML na ordem (texto, links e equações misturados)
-        from docx.text.hyperlink import Hyperlink
-        from docx.text.run import Run
+    from docx.text.hyperlink import Hyperlink
+    from docx.text.run import Run
 
-        from . import omml
-
-        for child in paragraph._p.iterchildren():
+    def walk(node) -> None:
+        """Percorre o XML do parágrafo na ordem: texto, links, equações e o texto incluído com “controlar
+        alterações” (w:ins, w:moveTo), que o python-docx não devolve em ``runs`` e sumia do resultado. O excluído
+        (w:del, w:moveFrom) fica de fora: é o que o Word mostra com as alterações aceitas."""
+        for child in node.iterchildren():
             tag = child.tag if isinstance(child.tag, str) else ""
             if tag == f"{_W}r":
                 do_run(Run(child, paragraph))
             elif tag == f"{_W}hyperlink":
                 do_link(Hyperlink(child, paragraph))
             elif tag in (f"{_M}oMath", f"{_M}oMathPara"):
+                from . import omml
+
                 parts.append(omml.markdown(child))
-    else:
-        inner = getattr(paragraph, "iter_inner_content", None)
-        if inner is None:
-            for run in paragraph.runs:
-                do_run(run)
-        else:
-            for item in inner():
-                if hasattr(item, "runs") and hasattr(item, "address"):   # hiperlink
-                    do_link(item)
-                else:
-                    do_run(item)
+            elif tag in (f"{_W}ins", f"{_W}moveTo", f"{_W}smartTag", f"{_W}customXml", f"{_W}fldSimple",
+                         f"{_W}sdt", f"{_W}sdtContent"):
+                walk(child)
+
+    walk(paragraph._p)
     text = "".join(parts)
     if "$" in text and "\n$$\n" in text:
         # equação destacada: sem espaços duplicados dentro dela nem linhas sobrando em volta
