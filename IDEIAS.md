@@ -44,6 +44,20 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       - PR, BA, ES, PI: só acervo físico/microfilme ou digitalização sem acesso aberto encontrada.
       - A BN diz no tutorial da Hemeroteca que não é dona dos direitos do acervo e não autoriza nem licencia o uso
         das imagens; somado ao bloqueio de acesso automático, o caminho continua sendo pedir antes.
+- [ ] **Treino só com domínio público / licença livre (decisão do dono, 10/12/2026: sem e-mails por enquanto)**.
+      Fontes achadas (conferir a licença de cada item ao baixar; nada vai para o repositório):
+      - **Impresso antigo**: BNE (CC BY 4.0 + OCR baixável), Biblioteca Nacional Digital de Portugal (obras marcadas
+        com *Public Domain Mark*), Wikisource pt (páginas digitalizadas no Commons + transcrição revisada; texto em
+        CC BY-SA — serve para conferir, não para embutir), Brasiliana Mindlin/USP (domínio público com crédito à BBM).
+      - **Manuscrito (letra de mão)**: Zenodo “Portuguese Handwriting 16th–19th c.” (TraPrInq, processos da Inquisição,
+        com transcrição conservadora e critérios publicados) e iForal (cartas régias medievais) via HTR-United — o
+        catálogo do HTR-United filtra por idioma e licença; usar só CC BY / CC0 (há conjuntos NC/ND: fora).
+        Modelo “Early Modern Portuguese” (Loghi) é CC BY-SA: fora (exigiria compartilhar igual).
+      - **Imigração**: Museu da Imigração (SP) — livros de registro das hospedarias (1882–1958) digitalizados com
+        campos transcritos (nome, idade, origem): ótimo para letra de escrivão; termos de uso a conferir.
+      - **Fora**: FamilySearch (uso só pessoal; acesso em massa por contrato), Corpus Tycho Brahe (só pesquisa, não
+        comercial, sem redistribuir), cartórios (registro civil tem dado pessoal — LGPD; só >100 anos e de fonte
+        aberta). Os documentos do olmOCR-bench (Biblioteca do Congresso) ficam de fora do treino.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
