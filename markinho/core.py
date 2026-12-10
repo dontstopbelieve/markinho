@@ -144,6 +144,7 @@ class ConversionResult:
     injection: Any = None         # injection.InjectionReport (possível manipulação da IA) ou None
     injection_decision: str | None = None   # "keep"/"strip" (o usuário autorizou) ou None (falta decidir)
     injection_ignored: set = field(default_factory=set)   # alertas que o usuário ignorou (injection.finding_key)
+    struck: list = field(default_factory=list)   # riscado.Struck: trechos riscados (tachados) do original
     stats: dict[str, Any] = field(default_factory=dict)      # do motor: pages_text, pages_ocr, pages_blank_removed
 
     @property
@@ -457,6 +458,20 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
     else:
         text, result.fix_report = fix_text(text, fix)
     out, meta, hide = result.output, result.metadata, False
+    # riscado (tachado): lista os trechos (para o aviso) e aplica a escolha — padrão: mantém ~~texto~~
+    from . import riscado
+
+    pdf_guess = result.source.suffix.lower() == ".pdf"          # no PDF o riscado é deduzido de um traço
+    result.struck = riscado.find(text, certain=not pdf_guess, page_starts=result.page_starts)
+    old_note = result.stats.pop("struck_note", None)
+    if old_note in result.warnings:
+        result.warnings.remove(old_note)
+    if result.struck:
+        mode = getattr(out, "struck", riscado.DEFAULT)
+        text = riscado.apply(text, mode, getattr(out, "struck_items", None), page_starts=result.page_starts)
+        note = INFO + riscado.summary(result.struck) + " — " + riscado.mode_label(mode)
+        result.warnings.append(note)
+        result.stats["struck_note"] = note
     if getattr(out, "strip_hidden", False) or getattr(result, "injection_decision", None) == "strip":
         from .injection import strip
 

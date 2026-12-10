@@ -96,3 +96,13 @@ def test_motores_em_json(capsys):
 def test_relatorio_vazio():
     d = JsonReport().to_dict()
     assert d["ok"] is True and d["files"] == [] and d["summary"] == {"ok": 0, "error": 0, "skipped": 0, "needs_decision": 0}
+
+
+def test_riscado_no_terminal_e_no_json(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "minuta.html").write_text("<p>Prazo de <s>trinta</s> sessenta dias.</p>", encoding="utf-8")
+    code, data = _run(capsys, ["minuta.html", "-o", "saida.md", "--json", "--riscado", "etiqueta"])
+    assert code == 0
+    f = data["files"][0]
+    assert f["struck"]["count"] == 1 and f["struck"]["mode"] == "etiqueta" and f["struck"]["items"][0]["text"] == "trinta"
+    assert "[riscado no original: trinta]" in (tmp_path / "saida.md").read_text(encoding="utf-8")

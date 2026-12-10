@@ -278,10 +278,16 @@ def nav_document(path: str, engine: str = "auto", anonymize: bool = False):
     def make():
         opts = {"pdf_page_markers": True} if engine in ("auto", "native") else {}
         with _quiet():
-            r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", anon=anon))
+            r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", anon=anon, struck=MCP_STRUCK))
         return docnav.from_result(r, p.name)
 
     return docnav.CACHE.get(p, (engine, anon is not None), make)
+
+
+# texto riscado para o assistente: “~~ ~~” muitas IAs ignoram e leem como texto valendo; a etiqueta deixa claro
+# que no original o trecho está riscado (revogado/removido). Usos diferentes, decisões diferentes: no arquivo
+# salvo para a pessoa, o padrão continua manter o riscado.
+MCP_STRUCK = "etiqueta"
 
 
 @contextlib.contextmanager
@@ -404,7 +410,8 @@ def build_server():
         with _quiet():
             r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", profile=profile,
                                                                       frontmatter=frontmatter,
-                                                                      anon=anon_options(anonymize)))
+                                                                      anon=anon_options(anonymize),
+                                                                      struck=MCP_STRUCK))
         from .injection import needs_decision, waiting_answer
 
         if needs_decision(r):                                  # só com a autorização do usuário (na janela)
@@ -432,7 +439,7 @@ def build_server():
         p = check_path(path)
         with _quiet():
             r = convert(p, engine, {"pdf_page_markers": strategy == "page"} if engine in ("auto", "native") else {},
-                        FixOptions(), OutputOptions(images="none", anon=anon_options(anonymize)))
+                        FixOptions(), OutputOptions(images="none", anon=anon_options(anonymize), struck=MCP_STRUCK))
         from .injection import needs_decision, waiting_answer
 
         if needs_decision(r):

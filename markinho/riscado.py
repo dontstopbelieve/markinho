@@ -85,11 +85,12 @@ def _tidy(md: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", md)
 
 
-def apply(md: str, mode: str = DEFAULT, per_item: dict[str, str] | None = None, title: str = "") -> str:
+def apply(md: str, mode: str = DEFAULT, per_item: dict[str, str] | None = None, title: str = "",
+          page_starts: list[tuple[int, str]] | None = None) -> str:
     """Aplica a escolha a todos os trechos riscados (``per_item`` vale mais, por trecho)."""
     mode = mode if mode in MODES else DEFAULT
     per_item = per_item or {}
-    items = find(md)
+    items = find(md, page_starts=page_starts)
     if not items or (mode == "manter" and not per_item):
         return md
     out: list[str] = []
@@ -104,7 +105,9 @@ def apply(md: str, mode: str = DEFAULT, per_item: dict[str, str] | None = None, 
         if choice == "manter":
             out.append(md[it.start:it.end])
         elif choice == "etiqueta":
-            out.append(f"[riscado no original: {it.text}]")
+            from .i18n import tr
+
+            out.append(tr("[riscado no original: {0}]").format(it.text))
         elif choice == "ignorar":
             out.append(it.text)
         else:                                   # tirar / fim
@@ -123,6 +126,17 @@ def apply(md: str, mode: str = DEFAULT, per_item: dict[str, str] | None = None, 
         lines = [f"- {tr('página {0}').format(it.page)}: {it.text}" if it.page else f"- {it.text}" for it in moved]
         text = text.rstrip("\n") + f"\n\n## {head}\n\n" + "\n".join(lines) + "\n"
     return text
+
+
+def mode_label(mode: str) -> str:
+    """O que foi feito com os trechos (para o aviso)."""
+    from .i18n import tr
+
+    return {"manter": tr("mantidos riscados (~~texto~~)"),
+            "tirar": tr("tirados do resultado"),
+            "fim": tr("movidos para o fim, com a página"),
+            "etiqueta": tr("marcados como [riscado no original: …]"),
+            "ignorar": tr("mantidos como texto comum, sem marca")}.get(mode, tr("mantidos riscados (~~texto~~)"))
 
 
 def summary(items: list[Struck]) -> str:

@@ -446,6 +446,10 @@ class SimpleView(QWidget):
                                           on_ignore=lambda k: self.mw.ignore_alert(k),
                                           on_find=lambda f: self.mw.show_alert(f))
         right.addWidget(self.alert_panel)
+        from .gui_tools import StruckPanel
+
+        self.struck_panel = StruckPanel(lambda m: self.mw.choose_struck(m), lambda: self.mw.review_struck())
+        right.addWidget(self.struck_panel)
         right.addWidget(self.warn)
         from .gui import PreviewBrowser
 
@@ -509,6 +513,8 @@ class SimpleView(QWidget):
         for b in (self.save_btn, self.copy_btn, self.ai_btn, self.export_btn):
             b.setEnabled(ready and not waiting_decision(e))
         self.alert_panel.show_for(e.result if ready else None)
+        mode, per_item = mw._struck_choice(e) if ready else ("manter", {})
+        self.struck_panel.show_for(e.result if ready and not waiting_decision(e) else None, mode, per_item)
         self.preview.setVisible(ready)
         self.status.setVisible(not ready)
         self.warn.setVisible(False)

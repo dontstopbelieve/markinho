@@ -282,6 +282,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
     passa por um rótulo não conta) e em letra ≥ 5 pt; vira `~~ ~~`, também dentro de tabela. Em 234 PDFs reais:
     só os riscados de verdade (documentos de teste do Docling). Medido: olmOCR e opendataloader iguais (nenhum teste
     mudou). `riscado.py` (núcleo do aviso: achar com a página, manter/tirar/fim/etiqueta/ignorar, um a um).
+  - **Aviso de riscado** (faixa amarela, Simples e Completo): “N trechos riscados no original… O que fazer?” com
+    manter riscado (padrão) / tirar / mover para o fim (com a página) / etiqueta para IA / texto comum e
+    “Verificar um a um…” (página, trecho, escolha e “Ver no texto”). Não trava a conversão nem o lote; a escolha
+    vale para o arquivo aberto e o padrão fica em Configurações › Saída › Texto riscado (`out/struck`, também no
+    botão direito). **Usos diferentes, decisões diferentes:** o arquivo salvo segue a escolha da pessoa; “Copiar
+    para IA” e o MCP levam o riscado como `[riscado no original: …]` (muitas IAs ignoram `~~`). Terminal:
+    `--riscado manter|tirar|fim|etiqueta|ignorar`; `--json` traz `struck` (quantos, prováveis, trechos). Guia nos 3
+    idiomas e skill para assistentes atualizados.
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

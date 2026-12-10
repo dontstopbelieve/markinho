@@ -47,6 +47,7 @@ class Entry:
     custom: str = ""        # nome dado pelo usuário (Renomear / F2)
     progress: tuple[int, int] | None = None   # páginas feitas / total (PDF)
     partial: list | None = None               # prévia: [(página, texto provisório)] enquanto converte
+    struck: tuple | None = None               # riscado: (modo, {chave: modo}) escolhido na faixa para este arquivo
 
 
 def waiting_decision(e) -> bool:
@@ -793,6 +794,18 @@ class SettingsPanel(QWidget):
                                         "invisíveis do resultado. Desligado: o arquivo sai completo."))
         self.strip_hidden.setChecked(self.settings.value("out/strip_hidden", False, type=bool))
         of.addRow(self.strip_hidden)
+        from .gui_tools import struck_choices
+
+        self.struck = QComboBox()
+        for m, label, tip in struck_choices():
+            self.struck.addItem(label, m)
+            self.struck.setItemData(self.struck.count() - 1, tip, Qt.ToolTipRole)
+        self.struck.setToolTip(tr("O que fazer com o texto riscado (tachado) do original. Riscado costuma querer "
+                                  "dizer “revogado” ou “removido”. Para cada documento, a faixa amarela deixa "
+                                  "trocar ou escolher trecho por trecho."))
+        self.struck.setAccessibleName(tr("Texto riscado"))
+        self.struck.setCurrentIndex(max(0, self.struck.findData(self.settings.value("out/struck", "manter"))))
+        of.addRow(tr("Texto riscado:"), self.struck)
         self.describe = QCheckBox(tr("Descrever imagens com IA local (Ollama)"))
         self.describe.setToolTip(tr("Gera o texto alternativo das imagens com um modelo de visão rodando no "
                                  "seu computador (ex.: ollama pull qwen2.5vl:3b). Não precisa de internet."))
@@ -849,6 +862,7 @@ class SettingsPanel(QWidget):
         self.describe.toggled.connect(self._output_toggled)
         self.coverage.toggled.connect(self._output_toggled)
         self.strip_hidden.toggled.connect(self._output_toggled)
+        self.struck.currentIndexChanged.connect(self._output_toggled)
         self.alert_ai.toggled.connect(self._output_toggled)
         self.ollama_model.currentTextChanged.connect(self._output_toggled)
         for w in (self.ollama_model, self.ollama_refresh_btn, self.ollama_label):
@@ -1119,7 +1133,7 @@ class SettingsPanel(QWidget):
                              ollama_model=self.ollama_model.currentText().strip(),
                              anon=anon_options(self.settings) if self.anon.isChecked() else None,
                              coverage=self.coverage.isChecked(), strip_hidden=self.strip_hidden.isChecked(),
-                             injection=self.alert_ai.isChecked())
+                             injection=self.alert_ai.isChecked(), struck=self.struck.currentData() or "manter")
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -1159,6 +1173,7 @@ class SettingsPanel(QWidget):
         self.settings.setValue("out/describe", self.describe.isChecked())
         self.settings.setValue("out/coverage", self.coverage.isChecked())
         self.settings.setValue("out/strip_hidden", self.strip_hidden.isChecked())
+        self.settings.setValue("out/struck", self.struck.currentData() or "manter")
         self.settings.setValue("out/injection", self.alert_ai.isChecked())
         self.settings.setValue("out/ollama_model", self.ollama_model.currentText().strip())
         self._update_out_hint()
@@ -2520,6 +2535,10 @@ class MainWindow(QMainWindow):
         self.alert_panel = InjectionPanel(self.decide_injection, lambda p: self._go_review_page(f"page:{p}"),
                                           on_ignore=self.ignore_alert, on_find=self.show_alert)
         cv.addWidget(self.alert_panel)
+        from .gui_tools import StruckPanel
+
+        self.struck_panel = StruckPanel(self.choose_struck, self.review_struck)
+        cv.addWidget(self.struck_panel)
         cv.addWidget(self.review)
         # faixa “configurações mudaram: converter de novo?”
         from PySide6.QtWidgets import QFrame
@@ -3331,7 +3350,7 @@ class MainWindow(QMainWindow):
         for path, e in self.entries.items():
             if e.result is None or e.busy or e.result.engine == "editor":
                 continue
-            finalize_result(e.result, fix, out)
+            finalize_result(e.result, fix, self._out_for(e, out))
             if not e.edited:
                 e.text = e.result.markdown
             item = self._find(path)
@@ -3770,6 +3789,69 @@ class MainWindow(QMainWindow):
             return None
         return e
 
+    # ---------------- texto riscado ----------------
+    @staticmethod
+    def _out_for(e, out):
+        """As opções de saída com a escolha de riscado feita na faixa para este arquivo (se houver)."""
+        if e is None or e.struck is None:
+            return out
+        import dataclasses
+
+        return dataclasses.replace(out, struck=e.struck[0], struck_items=dict(e.struck[1]))
+
+    def _struck_choice(self, e) -> tuple[str, dict]:
+        if e is not None and e.struck is not None:
+            return e.struck[0], dict(e.struck[1])
+        out = getattr(getattr(e, "result", None), "output", None)
+        return getattr(out, "struck", "manter"), dict(getattr(out, "struck_items", {}) or {})
+
+    def _apply_struck(self, e, mode: str, per_item: dict) -> None:
+        if e.edited:
+            self.statusBar().showMessage(tr("O texto foi editado: a escolha do riscado vale ao converter de novo."), 6000)
+            return
+        e.struck = (mode, dict(per_item))
+        finalize_result(e.result, e.result.fix, self._out_for(e, e.result.output or self.panel.output_options()))
+        e.text = e.result.markdown
+        self._after_update(e.path)
+        self._show_item(self.list.currentItem())
+
+    def choose_struck(self, mode: str) -> None:
+        e = self._current()
+        if e is None or e.result is None or e.busy:
+            return
+        from .riscado import mode_label
+
+        self._apply_struck(e, mode, {})
+        self.statusBar().showMessage(tr("Trechos riscados: {0}.").format(mode_label(mode)), 5000)
+
+    def review_struck(self) -> None:
+        e = self._current()
+        if e is None or e.result is None or e.busy or not e.result.struck:
+            return
+        from .gui_tools import StruckReviewDialog
+
+        mode, per_item = self._struck_choice(e)
+        items = list(e.result.struck)
+        dlg = StruckReviewDialog(items, mode, per_item, on_find=self._find_struck, parent=self)
+        if dlg.exec():
+            self._apply_struck(e, mode, dlg.choices())
+
+    def _find_struck(self, it) -> None:
+        """Marca o trecho riscado no texto (no Simples, na Visualização)."""
+        e = self._current()
+        if e is None:
+            return
+        pos = e.text.find(it.text)
+        if pos < 0:
+            if it.page:
+                self.open_original_at(it.page)
+            return
+        if self.mode == "simple":
+            self._mark_in_preview(self.simple.preview, it.text)
+        else:
+            self.tabs.setCurrentWidget(self.editor)
+            self._mark_in_editor(pos, pos + len(it.text))
+
     def decide_injection(self, choice: str) -> None:
         """Tirar os trechos suspeitos (os não ignorados), ignorar todos os alertas ou rever os alertas do
         documento aberto (a decisão fica lembrada para este arquivo)."""
@@ -4201,7 +4283,15 @@ class MainWindow(QMainWindow):
         if e is None or e.result is None or self._blocked(e):
             return
         part = self._selected_text()          # com um trecho selecionado, só ele
-        AiCopyDialog(self, part or e.text, self.settings, selection=bool(part)).exec()
+        text = part or e.text
+        struck = getattr(e.result, "struck", None)
+        if struck and "~~" in text:
+            # para a IA, o riscado vai com etiqueta (muitas IAs ignoram ~~ e leem como texto valendo); o arquivo
+            # salvo continua com a escolha da pessoa
+            from .riscado import apply
+
+            text = apply(text, "manter", {it.key: "etiqueta" for it in struck})
+        AiCopyDialog(self, text, self.settings, selection=bool(part)).exec()
 
     # ---------------- dividir, relatório, pasta monitorada ----------------
     def split_current(self) -> None:
@@ -4445,6 +4535,8 @@ class MainWindow(QMainWindow):
     def _update_review(self, e) -> None:
         ready = e is not None and e.result is not None and not e.busy and not e.error
         self.alert_panel.show_for(e.result if ready else None)
+        mode, per_item = self._struck_choice(e) if ready else ("manter", {})
+        self.struck_panel.show_for(e.result if ready and not waiting_decision(e) else None, mode, per_item)
         if not ready or not (e.result.review_pages or e.result.warnings):
             self.review.setVisible(False)
             return

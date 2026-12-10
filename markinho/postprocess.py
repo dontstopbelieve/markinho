@@ -35,6 +35,8 @@ class OutputOptions:
     coverage: bool = True             # medir quanto do texto do original está no resultado (coverage.py)
     injection: bool = True            # alerta de texto que tenta dar ordens à IA (injection.py)
     strip_hidden: bool = False        # tirar do resultado o texto escondido e os caracteres invisíveis
+    struck: str = "manter"            # texto riscado: manter | tirar | fim | etiqueta | ignorar (riscado.py)
+    struck_items: dict[str, str] = field(default_factory=dict)   # escolha por trecho (riscado.item_key → modo)
     extra: dict[str, Any] = field(default_factory=dict)
 
     LABELS = {"images": IMAGE_MODES, "profile": PROFILES}

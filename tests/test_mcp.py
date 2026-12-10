@@ -176,3 +176,10 @@ def test_export_does_not_embed_files_outside_or_download(setup):
     assert "<script>alert" not in html
     assert "foto.png" not in html                      # imagem de fora das pastas: removida
     assert 'href="http://exemplo.invalid/x.png"' in html and 'src="http://exemplo.invalid' not in html
+
+
+def test_riscado_vai_com_etiqueta_para_a_ia(setup):
+    tmp, allowed = setup
+    (allowed / "minuta.html").write_text("<p>Prazo de <s>trinta</s> sessenta dias.</p>", encoding="utf-8")
+    out = text_of(call("convert_document", {"path": str(allowed / "minuta.html")}))
+    assert "[riscado no original: trinta]" in out and "~~trinta~~" not in out

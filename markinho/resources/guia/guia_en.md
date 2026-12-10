@@ -114,6 +114,12 @@ processor and finishes large batches and scans sooner. In **Custom** you choose 
 - **Outline**: lists the document headings; click one to jump to it.
 - **Fixes**: shows what Markinho fixed by itself (swapped accents, letters stuck together…).
 - You can **edit** the text directly in the **Markdown** tab before saving.
+- **Struck-through text**: strikethrough usually means “revoked” or “removed”. When the original has struck
+  passages, a **yellow bar** offers: **keep struck through** (default), **remove**, **move to the end** (with the
+  page), **label for AI** (“[struck through in the original: …]”) or **plain text**; **Check one by one…** lets you
+  choose passage by passage. The default is in Settings › Output › Struck-through text. In a PDF the strikethrough is
+  inferred from a line drawn over the letters: please check. **Copy for AI** and AI assistants (MCP) get struck text
+  with the label, so the AI does not take it as valid.
 
 ## Copying and sending to AI
 

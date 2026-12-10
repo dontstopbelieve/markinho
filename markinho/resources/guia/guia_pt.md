@@ -116,6 +116,12 @@ usa o processador inteiro e termina antes lotes grandes e escaneados. Em **Perso
 - **Sumário**: lista os títulos do documento; clique num título para ir até ele.
 - **Correções**: mostra o que o Markinho consertou sozinho (acentos trocados, letras grudadas…).
 - Você pode **editar** o texto direto na aba **Markdown** antes de salvar.
+- **Texto riscado (tachado)**: riscado costuma querer dizer “revogado” ou “removido”. Quando o original tem trechos
+  riscados, aparece uma **faixa amarela** com a escolha: **manter riscado** (padrão), **tirar**, **mover para o fim**
+  (com a página), **etiqueta para IA** (“[riscado no original: …]”) ou **texto comum**; **Verificar um a um…** deixa
+  escolher trecho por trecho. O padrão fica em Configurações › Saída › Texto riscado. No PDF o riscado é deduzido do
+  traço desenhado por cima das letras: confira. **Copiar para IA** e os assistentes (MCP) recebem o riscado com
+  etiqueta, para a IA não tomar o trecho como válido.
 
 ## Copiar e mandar para a IA
 

@@ -63,6 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--tirar-escondido", action="store_true",
                     help=tr("tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os "
                             "caracteres invisíveis — possíveis ordens para IA"))
+    ap.add_argument("--riscado", choices=("manter", "tirar", "fim", "etiqueta", "ignorar"), default="manter",
+                    help=tr("o que fazer com o texto riscado (tachado) do original: manter (~~texto~~, padrão), tirar, "
+                            "fim (vai para uma seção no fim, com a página), etiqueta ([riscado no original: …], "
+                            "mais claro para IA) ou ignorar (texto comum)"))
     ap.add_argument("--sem-alerta-ia", action="store_true",
                     help=tr("não procura tentativas de manipular a IA (texto escondido, frases, caracteres "
                             "invisíveis); o alerta fica ligado se você não usar esta opção"))
@@ -372,7 +376,7 @@ def cli(argv: list[str]) -> int:
         preset_engine, preset_opts, preset_images = resolve(args.modo)
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
-                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
+                           coverage=not args.no_coverage, strip_hidden=args.tirar_escondido, struck=args.riscado,
                            injection=not _alert_off(args))
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions

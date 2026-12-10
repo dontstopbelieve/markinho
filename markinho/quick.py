@@ -101,6 +101,7 @@ def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, 
                            anon=anon_options(s) if s.value("anon/enabled", False, type=bool) else None,
                            coverage=s.value("out/coverage", True, type=bool),
                            strip_hidden=s.value("out/strip_hidden", False, type=bool),
+                           struck=str(s.value("out/struck", "manter")),
                            injection=s.value("out/injection", True, type=bool))
     return eid, opts, fix, output, chosen == AUTO
 

@@ -2210,3 +2210,130 @@ def batch_alert_message(ok: list[str], waiting: list[str], errors: list[str] | N
         parts.append(tr("✗ Com erro ({0}):").format(num(len(errors))) + "\n"
                      + "\n".join(f"   • {n}" for n in errors[:15]) + ("\n   …" if len(errors) > 15 else ""))
     return "\n\n".join(parts)
+
+
+# --------------------------------------------------------------------------- #
+# Texto riscado: faixa amarela (não trava nada; a escolha vale para o documento aberto)
+# --------------------------------------------------------------------------- #
+def struck_choices() -> list[tuple[str, str, str]]:
+    """(modo, rótulo do botão, explicação) — na ordem da faixa."""
+    return [("manter", tr("Manter riscado"), tr("Fiel ao original: ~~texto~~, e continua riscado ao exportar")),
+            ("tirar", tr("Tirar"), tr("Só a versão “valendo”: os trechos riscados saem do resultado")),
+            ("fim", tr("Mover para o fim"), tr("O texto fica limpo e os trechos vão para uma seção no fim, com a "
+                                              "página. Nada se perde")),
+            ("etiqueta", tr("Etiqueta para IA"), tr("[riscado no original: …] — a IA não toma o trecho como válido")),
+            ("ignorar", tr("Texto comum"), tr("Sem marca nenhuma (não recomendado: parece que vale)"))]
+
+
+class StruckPanel(QFrame):
+    """Faixa amarela: “N trechos riscados no original. O que fazer?”. Não trava a conversão nem o lote (o padrão
+    das Configurações já foi aplicado); escolher aqui vale para o documento aberto."""
+
+    STYLE = ("QFrame#struckPanel{background:#fff4c2; border:1px solid #e0b400; border-radius:6px;}"
+             "QFrame#struckPanel QLabel{color:#3d3000; background:transparent;}"
+             "QFrame#struckPanel QPushButton{background:#ffffff; color:#3d3000; border:1px solid #c9a400;"
+             " border-radius:4px; padding:4px 10px;}"
+             "QFrame#struckPanel QPushButton:checked{background:#e0b400; color:#000000; font-weight:600;}"
+             "QFrame#struckPanel QPushButton:hover{background:#fff9dc;}")
+
+    def __init__(self, on_choose, on_review, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout
+
+        self.setObjectName("struckPanel")
+        self.setStyleSheet(self.STYLE)
+        self.setAccessibleName(tr("Aviso de texto riscado"))
+        self.on_choose, self.on_review = on_choose, on_review
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 8, 12, 8)
+        self.title = QLabel()
+        self.title.setWordWrap(True)
+        self.title.setTextFormat(Qt.RichText)
+        lay.addWidget(self.title)
+        row = QHBoxLayout()
+        self.buttons: dict[str, QPushButton] = {}
+        for mode, label, tip in struck_choices():
+            b = QPushButton(label)
+            b.setToolTip(tip)
+            b.setCheckable(True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, m=mode: self.on_choose(m))
+            self.buttons[mode] = b
+            row.addWidget(b)
+        self.review_btn = QPushButton(tr("Verificar um a um…"))
+        self.review_btn.setToolTip(tr("Lista cada trecho com a página e deixa escolher trecho por trecho"))
+        self.review_btn.clicked.connect(lambda: self.on_review())
+        row.addWidget(self.review_btn)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.setVisible(False)
+
+    def show_for(self, result, mode: str = "manter", per_item: dict | None = None) -> None:
+        items = list(getattr(result, "struck", None) or []) if result is not None else []
+        if not items:
+            self.setVisible(False)
+            return
+        from .riscado import summary
+
+        pages = sorted({it.page for it in items if it.page})
+        where = ""
+        if len(pages) == 1:
+            where = " " + tr("(página {0})").format(pages[0])
+        elif pages:
+            where = " " + tr("(páginas {0})").format(", ".join(str(p) for p in pages[:12]))
+        mixed = tr(" — escolhas trecho a trecho") if per_item else ""
+        self.title.setText("<b>" + html.escape(summary(items)) + html.escape(where) + "</b> " +
+                           html.escape(tr("Riscado costuma querer dizer “revogado” ou “removido”. O que fazer?")) +
+                           html.escape(mixed))
+        for m, b in self.buttons.items():
+            b.setChecked(m == mode and not per_item)
+        self.setVisible(True)
+
+
+class StruckReviewDialog(QDialog):
+    """Um a um: cada trecho riscado com a página e a escolha dele."""
+
+    def __init__(self, items, mode: str, per_item: dict | None, on_find=None, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
+
+        self.setWindowTitle(tr("Trechos riscados — verificar um a um"))
+        self.resize(820, 460)
+        self.items = list(items)
+        lay = QVBoxLayout(self)
+        info = QLabel(tr("Escolha o que fazer com cada trecho. “Ver no texto” marca o trecho em amarelo."))
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        self.table = QTableWidget(len(self.items), 4)
+        self.table.setHorizontalHeaderLabels([tr("Página"), tr("Trecho riscado"), tr("O que fazer"), ""])
+        self.table.setAccessibleName(tr("Trechos riscados"))
+        self.combos = []
+        per_item = per_item or {}
+        for r, it in enumerate(self.items):
+            self.table.setItem(r, 0, QTableWidgetItem(str(it.page) if it.page else "—"))
+            cell = QTableWidgetItem(it.text if len(it.text) <= 160 else it.text[:157] + "…")
+            cell.setToolTip(it.text)
+            self.table.setItem(r, 1, cell)
+            combo = QComboBox()
+            for m, label, tip in struck_choices():
+                combo.addItem(label, m)
+                combo.setItemData(combo.count() - 1, tip, Qt.ToolTipRole)
+            combo.setCurrentIndex(max(0, combo.findData(per_item.get(it.key, mode))))
+            combo.setAccessibleName(tr("O que fazer com o trecho {0}").format(r + 1))
+            self.table.setCellWidget(r, 2, combo)
+            self.combos.append(combo)
+            if on_find is not None:
+                b = QPushButton(tr("Ver no texto"))
+                b.clicked.connect(lambda _=False, t=it: on_find(t))
+                self.table.setCellWidget(r, 3, b)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(False)
+        self.table.setColumnWidth(1, 420)
+        lay.addWidget(self.table)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+
+    def choices(self) -> dict[str, str]:
+        return {it.key: c.currentData() for it, c in zip(self.items, self.combos)}

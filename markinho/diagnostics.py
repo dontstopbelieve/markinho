@@ -295,7 +295,7 @@ def _render_errors(hide_names: bool, aliases: dict | None = None) -> list[str]:
 
 
 _SAFE_PREFIXES = ("mode", "engine", "opt/", "fix/", "out/images", "out/profile", "out/frontmatter",
-                  "out/describe", "out/coverage", "out/strip_hidden", "out/ollama_model", "naming/template",
+                  "out/describe", "out/coverage", "out/strip_hidden", "out/struck", "out/ollama_model", "naming/template",
                   "naming/ext", "naming/safe", "naming/conflict", "naming/digits", "naming/start",
                   "queue/", "theme", "ui/", "export/fmt", "export/template", "export/chunk_", "watch/enabled",
                   "watch/same", "perf/", "batch/resume", "quick/show_progress", "ai/limit",

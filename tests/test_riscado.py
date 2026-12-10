@@ -136,3 +136,50 @@ def test_join_words_keeps_original_tildes():
     ws = [{"text": "a~~~~b", "x0": 0, "x1": 20, "size": 10}, {"text": "velho", "x0": 25, "x1": 50, "size": 10, "strike": True},
           {"text": "texto", "x0": 55, "x1": 80, "size": 10, "strike": True}, {"text": "fim", "x0": 85, "x1": 99, "size": 10}]
     assert _join_words(ws) == "a~~~~b ~~velho texto~~ fim"
+
+
+# ---------------------------------------------------------------- janela: faixa amarela
+def test_janela_faixa_amarela_do_riscado(tmp_path):
+    import time
+
+    from PySide6 import QtWidgets
+    from PySide6.QtCore import QSettings
+
+    QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
+    QSettings.setDefaultFormat(QSettings.IniFormat)
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    from markinho.gui import MainWindow
+
+    doc = tmp_path / "contrato.html"
+    doc.write_text("<p>O prazo é de <s>trinta dias</s> sessenta dias.</p><p>Cláusula <del>revogada</del> fim.</p>",
+                   encoding="utf-8")
+    w = MainWindow()
+    try:
+        w.settings.clear()
+        w.act_auto.setChecked(False)
+        w.add_paths([str(doc)])
+        w.convert_queue()
+        end = time.time() + 30
+        while time.time() < end and (w.entries[str(doc)].result is None or w.entries[str(doc)].busy):
+            app.processEvents()
+            time.sleep(0.02)
+        e = w.entries[str(doc)]
+        w._show_item(w._find(str(doc)))
+        app.processEvents()
+        p = w.struck_panel
+        assert not p.isHidden() and "2 trechos riscados" in p.title.text()
+        assert p.buttons["manter"].isChecked() and "~~trinta dias~~" in e.text
+        p.buttons["tirar"].click()
+        app.processEvents()
+        assert "trinta" not in e.text and "sessenta dias" in e.text and p.buttons["tirar"].isChecked()
+        p.buttons["fim"].click()
+        assert e.text.rstrip().endswith("- revogada") and "## Trechos riscados no original" in e.text
+        # um a um: o 1º trecho fica, o 2º sai
+        items = e.result.struck
+        w._apply_struck(e, "manter", {items[1].key: "tirar"})
+        assert "~~trinta dias~~" in e.text and "revogada" not in e.text
+        # outra opção de saída nas Configurações: a escolha deste arquivo continua valendo
+        w._refix_all()
+        assert "~~trinta dias~~" in e.text and "revogada" not in e.text
+    finally:
+        w.close()

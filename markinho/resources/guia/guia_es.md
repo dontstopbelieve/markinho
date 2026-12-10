@@ -118,6 +118,12 @@ procesador entero y termina antes los lotes grandes y los escaneados. En **Perso
 - **Índice**: lista los títulos del documento; haga clic en uno para ir a él.
 - **Correcciones**: muestra lo que Markinho arregló solo (acentos cambiados, letras pegadas…).
 - Puede **editar** el texto directamente en la pestaña **Markdown** antes de guardar.
+- **Texto tachado**: el tachado suele significar “derogado” o “eliminado”. Cuando el original tiene fragmentos
+  tachados, aparece una **franja amarilla** con la elección: **mantener tachado** (predeterminado), **quitar**,
+  **mover al final** (con la página), **etiqueta para IA** (“[tachado en el original: …]”) o **texto normal**;
+  **Revisar uno por uno…** permite elegir fragmento por fragmento. El valor predeterminado está en Configuración ›
+  Salida › Texto tachado. En un PDF el tachado se deduce de una línea dibujada sobre las letras: revíselo. **Copiar
+  para IA** y los asistentes (MCP) reciben el tachado con la etiqueta, para que la IA no lo tome como vigente.
 
 ## Copiar y mandar a la IA
 

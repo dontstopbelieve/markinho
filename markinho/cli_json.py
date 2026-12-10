@@ -55,6 +55,12 @@ class JsonReport:
         inj = getattr(res, "injection", None)
         if inj is not None and inj.alert:
             entry["injection_alert"] = inj.to_dict()
+        struck = getattr(res, "struck", None)
+        if struck:
+            mode = getattr(getattr(res, "output", None), "struck", "manter")
+            entry["struck"] = {"count": len(struck), "mode": mode,
+                               "probable": sum(1 for it in struck if not it.certain),
+                               "items": [{"page": it.page, "text": it.text} for it in struck[:50]]}
         if res.anon_report is not None:
             entry["anonymized"] = {"replaced": dict(res.anon_report.counts),
                                    "still_identifying": dict(res.anon_report.residual)}
