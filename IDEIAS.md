@@ -17,6 +17,16 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       treinado com transcrições de licença livre e por época/país; os modelos prontos conhecidos foram treinados com
       dados de uso não comercial. Fontes a avaliar (termos de uso antes de baixar): Hemeroteca Digital (BN, impressos),
       Chronicling America e transcrições de voluntários da Biblioteca do Congresso (sem os documentos do teste).
+- [ ] **Hemeroteca Digital (BN) — verificado em 10/12/2026**: a página da Hemeroteca (memoria.bn.gov.br) não publica
+      termos de uso nem regras de reprodução, e não tem robots.txt; o bndigital.bn.gov.br **bloqueia acesso
+      automático** (Cloudflare). Conclusão: baixar em quantidade para treino **não** sem autorização escrita da BN
+      (“Fale Conosco” da Hemeroteca). Jornais antigos costumam ser domínio público (Lei 9.610/98: 70 anos após a
+      morte do autor), mas as imagens digitalizadas e o OCR deles têm as regras da BN — pedir permissão citando: uso
+      só para treinar um leitor offline, sem redistribuir as imagens, crédito à BN. Enquanto isso, fontes com licença
+      clara a conferir: Chronicling America (EUA, domínio público, com OCR por página), Biblioteca Brasiliana
+      Guita e José Mindlin (USP), Biblioteca Nacional Digital de Portugal, Internet Archive (cada item tem a sua
+      licença). O treino de idiomas (fontes de época, listas de palavras) pode começar com textos de domínio público
+      e fontes OFL, sem depender da BN.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
