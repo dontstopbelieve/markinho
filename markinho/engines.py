@@ -311,6 +311,40 @@ def docling_layers(opts: dict) -> dict:
     return {"included_content_layers": {ContentLayer.BODY, ContentLayer.FURNITURE}}
 
 
+class _TameSubprocess:
+    """``subprocess`` para o Tesseract do Docling: uma linha de execução (vários Tesseracts juntos com OpenMP
+    disputavam o processador e não terminavam nunca) e tempo máximo por imagem; estourou = o Docling pula aquele
+    trecho, como faz quando o Tesseract falha, em vez de travar o documento."""
+
+    def __getattr__(self, name: str):
+        return getattr(subprocess, name)
+
+    @staticmethod
+    def run(*args, **kwargs):
+        from .ocr import TESS_TIMEOUT, TESSERACT_ENV
+
+        kwargs.setdefault("env", dict(TESSERACT_ENV))
+        kwargs.setdefault("timeout", TESS_TIMEOUT)
+        try:
+            return subprocess.run(*args, **kwargs)
+        except subprocess.TimeoutExpired as exc:
+            raise subprocess.CalledProcessError(-9, exc.cmd, stderr=b"timeout") from exc
+
+
+def tame_docling_tesseract() -> bool:
+    """Liga o :class:`_TameSubprocess` no módulo do Docling que chama o Tesseract. Devolve se conseguiu."""
+    try:
+        from docling.models.stages.ocr import tesseract_ocr_cli_model as mod
+    except Exception:  # noqa: BLE001  - outra versão do Docling
+        try:
+            from docling.models import tesseract_ocr_cli_model as mod
+        except Exception:  # noqa: BLE001
+            return False
+    if not isinstance(getattr(mod, "subprocess", None), _TameSubprocess):
+        mod.subprocess = _TameSubprocess()
+    return True
+
+
 class DoclingEngine(Engine):
     id = "docling"
     name = "Docling"
@@ -431,6 +465,7 @@ class DoclingEngine(Engine):
                     have = set(tesseract_languages())
                     langs = [x for x in ("por", "eng") if x in have] or ["eng"]
                     po.ocr_options = TesseractCliOcrOptions(lang=langs, tesseract_cmd=cmd)
+                    tame_docling_tesseract()
                 except Exception:  # noqa: BLE001  - versão do Docling sem essa opção
                     pass
             if hasattr(po.ocr_options, "force_full_page_ocr"):

@@ -258,6 +258,10 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   74,9 → 67,9; colunas 61,1 → 75,3; escaneados antigos 23,6 → 26,4; escaneados com fórmulas 0 → 0; tabelas 49,0 →
   68,4; base 99,5 → 99,4. Na COMPLETA, o Tesseract travava quando vários rodavam juntos (páginas de letra miúda):
   a medição passou a converter um documento por vez, com limite de 10 min (nenhum estourou).
+- **Tesseract do Docling não trava mais** (achado na pontuação final): o Docling chamava o Tesseract sem limite de
+  linhas de execução nem de tempo; vários juntos (lote, pasta monitorada) disputavam o processador e não terminavam.
+  Agora `engines.tame_docling_tesseract` passa `OMP_THREAD_LIMIT=1` e o mesmo tempo máximo por imagem do OCR próprio
+  (estourou = o Docling pula o trecho). Três conversões juntas que passavam de 5 min: 86 s, mesmo texto.
 - **Amostra de 40 PDFs com tabelas e gráficos** (opendataloader-bench; 22 com tabela, 21 com gráfico — só 3 têm os
   dois; categorias tiradas da referência do próprio teste):
   - COMPLETA: 0,886 → **0,899** (texto 0,896 → 0,909; títulos 0,792 → 0,802; tabelas iguais 0,927). Nos mesmos 40,

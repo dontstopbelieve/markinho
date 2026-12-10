@@ -7,7 +7,8 @@ responsabilidade de um arquivo, atualize a linha dele aqui.
 markinho/
   core.py          convert(): motor → imagens → descrição → correção → perfil/metadados;
                    tentativa automática com outro motor no modo "auto"
-  engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown (não incluído), PyMuPDF4LLM
+  engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown (não incluído), PyMuPDF4LLM;
+                   Tesseract do Docling com 1 linha de execução e tempo máximo (tame_docling_tesseract)
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
