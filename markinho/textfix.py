@@ -24,6 +24,12 @@ import re
 import unicodedata
 from dataclasses import dataclass, field, fields
 
+
+def fold(text: str) -> str:
+    """Minúsculas e sem acentos (“Petição” acha “peticao”): para comparar e buscar, nunca para mostrar."""
+    norm = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in norm if not unicodedata.combining(c))
+
 # --------------------------------------------------------------------------- #
 # Opções e relatório
 # --------------------------------------------------------------------------- #

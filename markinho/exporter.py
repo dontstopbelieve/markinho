@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .engines import pandoc_writes, run_pandoc
+from .postprocess import first_heading
 
 
 @dataclass(frozen=True)
@@ -125,7 +126,7 @@ def export(markdown: str, target: str | Path, fmt_id: str, options: dict[str, An
 # --------------------------------------------------------------------------- #
 def _export_pandoc(md: str, target: Path, fmt: ExportFormat, opts: dict, base_dir) -> None:
     args = ["-f", "markdown+pipe_tables+tex_math_dollars-raw_tex", "-t", fmt.pandoc, "-o", str(target)]
-    title = opts.get("title") or _first_heading(md) or target.stem
+    title = opts.get("title") or first_heading(md) or target.stem
     standalone = fmt.binary or fmt.id in ("html", "latex", "rtf", "typst", "docbook")
     if standalone:
         args.append("-s")
@@ -181,13 +182,6 @@ def _export_pandoc(md: str, target: Path, fmt: ExportFormat, opts: dict, base_di
 
         apply_abnt(d)
         d.save(str(target))
-
-
-def _first_heading(md: str) -> str:
-    for line in md.splitlines():
-        if line.startswith("# "):
-            return line[2:].strip()
-    return ""
 
 
 # --------------------------------------------------------------------------- #
@@ -271,7 +265,7 @@ def markdown_to_html(md: str, toc: bool = False, highlight: bool = False, dark: 
 
 
 def html_page(md: str, title: str = "", toc: bool = False) -> str:
-    title = title or _first_heading(md) or "Documento"
+    title = title or first_heading(md) or "Documento"
     return (f'<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{html_lib.escape(title)}</title><style>{CSS}</style></head>\n"
@@ -334,7 +328,7 @@ def _native_pdf(md: str, target: Path, opts: dict) -> None:
     writer.setPageSize(QPageSize(QPageSize.A4))
     writer.setPageMargins(QMarginsF(20, 20, 20, 20), QPageLayout.Millimeter)
     writer.setResolution(96)  # mesma resolução lógica da tela: fontes em pt saem no tamanho certo
-    writer.setTitle(opts.get("title") or _first_heading(md) or target.stem)
+    writer.setTitle(opts.get("title") or first_heading(md) or target.stem)
     writer.setCreator("Markinho")
     doc.documentLayout().setPaintDevice(writer)
     doc.setPageSize(QSizeF(writer.width(), writer.height()))

@@ -130,7 +130,7 @@ def useful_title(title: Any) -> str:
 def frontmatter(meta: dict[str, Any], source: Path, converter: str, markdown: str,
                 tags: list[str] | None = None, hide_source: bool = False) -> str:
     """`hide_source`: anonimização — não mostra o nome do arquivo de origem nem o usa como título."""
-    title = meta.get("title") or _first_heading(markdown) or ("Documento" if hide_source else source.stem)
+    title = meta.get("title") or first_heading(markdown) or ("Documento" if hide_source else source.stem)
     data: dict[str, Any] = {"title": title}
     for k in ("author", "subject", "keywords", "created", "modified", "pages", "slides", "sheets"):
         if meta.get(k) not in (None, ""):
@@ -153,7 +153,7 @@ def frontmatter(meta: dict[str, Any], source: Path, converter: str, markdown: st
     return "\n".join(lines) + "\n\n"
 
 
-def _first_heading(md: str) -> str:
+def first_heading(md: str) -> str:
     for line in md.splitlines():
         if line.startswith("# "):
             return line[2:].strip()

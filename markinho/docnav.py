@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 import threading
-import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +18,7 @@ from typing import Any
 
 from .aitools import estimate_tokens
 from .outline import headings
+from .textfix import fold
 
 CACHE_SIZE = 8                  # documentos guardados na memória
 PART_TOKENS = 1500              # documento sem títulos: partes deste tamanho
@@ -198,10 +198,6 @@ def _split(text: str, max_tokens: int) -> list[str]:
     return [p for p in out if p.strip()] or [text]
 
 
-def fold(text: str) -> str:
-    """Minúsculas e sem acentos (“Petição” acha “peticao”)."""
-    norm = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in norm if not unicodedata.combining(c))
 
 
 def search(doc: NavDoc, query: str, max_results: int = 10, context_chars: int = 300) -> dict[str, Any]:

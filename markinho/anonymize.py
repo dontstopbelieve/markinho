@@ -15,9 +15,9 @@ o usuário deve revisar o resultado.
 from __future__ import annotations
 
 from .i18n import tr
+from .textfix import fold as _fold
 
 import re
-import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -339,8 +339,6 @@ _MARK_RE = re.compile("\ue000([\ue100-\ue109]+)\ue001")
 _NAME_AFTER_COLON = re.compile(rf"[ \t]{{0,3}}:[ \t]{{0,3}}(?P<name>{_NAME})")
 
 
-def _fold(s: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
 
 
 class _Replacer:

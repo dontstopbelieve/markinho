@@ -25,7 +25,7 @@ class Covered:
     page: int
 
 
-def _lightness(color) -> float | None:
+def lightness(color) -> float | None:
     """Claridade 0 (preto) a 1 (branco) da cor do pdfplumber (cinza, RGB ou CMYK)."""
     if color is None:
         return None
@@ -47,7 +47,7 @@ def _boxes(page) -> list[tuple[float, float, float, float]]:
     for r in list(getattr(page, "rects", None) or []) + list(getattr(page, "curves", None) or []):
         if not r.get("fill"):
             continue
-        light = _lightness(r.get("non_stroking_color"))
+        light = lightness(r.get("non_stroking_color"))
         if light is None or light > DARK:
             continue
         w, h = r["x1"] - r["x0"], r["bottom"] - r["top"]
@@ -79,7 +79,7 @@ def covered_words(page, words: list[dict]) -> list[dict]:
     if not boxes:
         return []
     def light_text(w) -> bool:                            # letra clara sobre fundo escuro: feita para ser lida
-        lt = _lightness(w.get("non_stroking_color"))
+        lt = lightness(w.get("non_stroking_color"))
         return lt is not None and lt > 0.5
 
     cand = [(w, next(b for b in boxes if _covered(b, w))) for w in words

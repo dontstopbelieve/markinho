@@ -22,13 +22,13 @@ sai completo por padrão).
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 from .i18n import num, tr
+from .textfix import fold
 
 MAX_PDF_PAGES = 500
 MIN_HIDDEN_CHARS = 12                 # trecho escondido menor que isso não conta (pontinho, espaço, número)
@@ -323,9 +323,6 @@ class InjectionReport:
 # --------------------------------------------------------------------------- #
 # Texto convertido: frases e caracteres invisíveis
 # --------------------------------------------------------------------------- #
-def fold(text: str) -> str:
-    norm = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in norm if not unicodedata.combining(c))
 
 
 def _squash(text: str) -> str:

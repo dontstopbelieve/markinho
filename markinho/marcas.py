@@ -15,6 +15,8 @@ import statistics
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .tarja import lightness
+
 WM_MODES = ("aviso", "topo")
 AT_MODES = ("fora", "converter")
 MAX_ATTACHMENT = 50 * 1024 * 1024
@@ -32,12 +34,6 @@ class Attachment:
     name: str
     size: int
     data: bytes = b""
-
-
-def _lightness(color) -> float | None:
-    from .tarja import _lightness as lt
-
-    return lt(color)
 
 
 def _size(c) -> float:
@@ -78,7 +74,7 @@ def watermarks(path) -> list[Watermark]:
                 for c in chars:
                     size = _size(c)
                     big = size >= 3 * normal and size >= 24
-                    huge_faint = size >= 48 and size >= 4 * normal and (_lightness(c.get("non_stroking_color")) or 0) >= 0.8
+                    huge_faint = size >= 48 and size >= 4 * normal and (lightness(c.get("non_stroking_color")) or 0) >= 0.8
                     if (_diagonal(c) and big) or huge_faint:
                         cand.append(c)
                 if not cand:

@@ -58,3 +58,15 @@ def test_options_can_disable():
 def test_quotes_off_by_default():
     assert fx("“olá”")[0] == "“olá”"
     assert fix_text("“olá”", FixOptions(quotes=True))[0] == '"olá"'
+
+
+def test_ajudantes_comuns():
+    """Funções que vários módulos usam (antes copiadas em cada um)."""
+    from markinho.postprocess import first_heading
+    from markinho.tarja import lightness
+    from markinho.textfix import fold
+
+    assert fold("Petição ÇÃO Straße") == "peticao cao strasse"
+    assert first_heading("texto\n# Título\n## outro") == "Título" and first_heading("sem título") == ""
+    assert lightness(None) is None and lightness(0) == 0.0 and lightness((1, 1, 1)) > 0.99
+    assert lightness((0, 0, 0, 1)) < 0.01

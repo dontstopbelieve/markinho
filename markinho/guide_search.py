@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import math
 import re
-import unicodedata
 from dataclasses import dataclass, field
+
+from .textfix import fold as _fold
 
 # palavras que não ajudam a achar nada (perguntas, artigos, preposições…), nos três idiomas
 _STOP = set("""
@@ -53,8 +54,6 @@ _SYNONYMS = {
 }
 
 
-def _fold(text: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
 def _stem(word: str) -> str:
