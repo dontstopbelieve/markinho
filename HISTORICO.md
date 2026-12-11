@@ -189,6 +189,19 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — árabe/hebraico e fontes sem tradução (limitações conhecidas)
+
+- **Árabe e hebraico na ordem de leitura** (`textfix.visual_to_logical`): o leitor de PDF junta as letras pela
+  posição (ordem da tela); a linha volta à ordem de leitura, com trechos latinos e números na ordem deles e
+  parênteses espelhados. Tabelas também (células e colunas, que começam pela direita). Docling `right_to_left_01`:
+  semelhança com o gabarito 0,05 → 0,88; `_03`: 0,06 → 0,36 (o `_02` é um PowerPoint com texto estragado).
+- **Página com fonte sem tradução vai para o OCR** (`pdf.unreadable_text`): 40% ou mais das letras como “(cid:N)”,
+  código de controle ou “�” (nem o PDFium sabe as letras) → a página é lida pelo desenho, com aviso para revisar.
+  Carimbo lateral já achado no texto digital não volta pelo OCR; carimbo “Downloaded from <site> at/on/by…”
+  (JSTOR, revistas) entra na limpeza de carimbos (só com `--limpar`).
+- Medido (só os documentos que podiam mudar, com o mesmo ambiente da medição oficial): olmOCR-bench PADRÃO 54,1%
+  igual no total, cabeçalhos 602 → 603, colunas 540 → 544, nenhum teste pior; opendataloader-bench 0,8633 igual.
+
 ## Feito em 11/12/2026 — acessibilidade e notas no README
 
 - **Tema alto contraste** (Aparência > Tema): preto, branco e amarelo, texto com contraste de 7:1 (nível AAA), nos

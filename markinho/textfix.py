@@ -25,6 +25,63 @@ import unicodedata
 from dataclasses import dataclass, field, fields
 
 
+_MIRROR = str.maketrans("()[]{}<>«»", ")(][}{><»«")
+
+
+def _bidi_kind(c: str) -> str:
+    k = unicodedata.bidirectional(c)
+    return "R" if k in ("R", "AL") else "L" if k == "L" else "N" if k in ("EN", "AN") else ""
+
+
+def has_rtl(text: str) -> bool:
+    """Tem letra árabe ou hebraica (escrita da direita para a esquerda)."""
+    return any(_bidi_kind(c) == "R" for c in text)
+
+
+def visual_to_logical(line: str) -> str:
+    """Linha de PDF em árabe/hebraico lida na ordem da tela (da esquerda para a direita) → ordem de leitura.
+    Os leitores de PDF juntam as letras pela posição, então “مرحبا” sai “ابحرم”. Inverte os trechos da direita
+    para a esquerda e deixa como estão os trechos latinos e os números dentro deles (versão enxuta do algoritmo
+    bidirecional do Unicode, só o que um PDF precisa). Linha sem letra árabe/hebraica volta igual."""
+    kinds = [_bidi_kind(c) for c in line]
+    n_r = kinds.count("R")
+    if not n_r:
+        return line
+    if n_r >= kinds.count("L"):                       # linha da direita para a esquerda: inverte tudo
+        chars = list(reversed(line))
+        kinds = list(reversed(kinds))
+        out, i = [], 0
+        while i < len(chars):
+            if kinds[i] in ("L", "N"):               # trecho latino/número: volta à ordem dele
+                j = i
+                end = i
+                while j < len(chars) and kinds[j] != "R":
+                    if kinds[j] in ("L", "N"):
+                        end = j
+                    j += 1
+                out.extend(reversed(chars[i:end + 1]))
+                i = end + 1
+            else:
+                out.append(chars[i].translate(_MIRROR))
+                i += 1
+        return "".join(out)
+    out, i = [], 0                                    # linha latina com palavras árabes/hebraicas no meio
+    while i < len(line):
+        if kinds[i] == "R":
+            j, end = i, i
+            while j < len(line) and kinds[j] != "L":
+                if kinds[j] == "R":
+                    end = j
+                j += 1
+            run = line[i:end + 1]
+            out.append(visual_to_logical(run) if kinds[i:end + 1].count("R") else run)
+            i = end + 1
+        else:
+            out.append(line[i])
+            i += 1
+    return "".join(out)
+
+
 def fold(text: str) -> str:
     """Minúsculas e sem acentos (“Petição” acha “peticao”): para comparar e buscar, nunca para mostrar."""
     norm = unicodedata.normalize("NFKD", text.casefold())

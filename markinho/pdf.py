@@ -504,6 +504,47 @@ def _join_words(ws: list[dict]) -> str:
     return out
 
 
+_CID_TOKEN = re.compile(r"\(cid:\d+\)")
+
+
+def _word_key(text: str) -> str:
+    return "".join(c for c in text.casefold() if c.isalnum())
+
+
+def _is_lateral_stamp(seg: dict, lateral: set[str]) -> bool:
+    """Linha lida pelo OCR que é o carimbo lateral já tirado do texto digital (“downloaded from … at …”)."""
+    if seg.get("kind") != "line":
+        return False
+    keys = [k for k in (_word_key(t) for t in seg.get("text", "").split()) if len(k) >= 2]
+    return len(keys) >= 3 and sum(k in lateral for k in keys) >= 0.7 * len(keys)
+
+
+def unreadable_text(texts) -> bool:
+    """Texto da página sem tradução de letras: fonte embutida “embaralhada”, sem a tabela que diz qual desenho é qual
+    letra (nem o PDFium sabe). Sai “(cid:18)(cid:3)…”, código de controle ou “�”. Com 40% ou mais das letras assim,
+    o texto não serve: a página é lida pelo OCR, pelo desenho das letras."""
+    glyphs = bad = 0
+    for t in texts:
+        n_cid = len(_CID_TOKEN.findall(t))
+        rest = _CID_TOKEN.sub("", t)
+        glyphs += n_cid + len(rest)
+        bad += n_cid + sum(1 for c in rest if (ord(c) < 32 and c not in "\t\n\r") or c == "\ufffd")
+    return glyphs >= 25 and bad >= 0.4 * glyphs
+
+
+def _rtl_rows(rows: list[list], convert: bool = True) -> list[list]:
+    """Tabela em árabe/hebraico: o texto das células na ordem de leitura (``convert``: células montadas das
+    palavras, na ordem da tela) e, se a maioria das células é da direita para a esquerda, as colunas também."""
+    from .textfix import has_rtl, visual_to_logical
+
+    if convert:
+        rows = [[visual_to_logical(c) if isinstance(c, str) else c for c in r] for r in rows]
+    cells = [c for r in rows for c in r if isinstance(c, str) and c.strip()]
+    if cells and sum(has_rtl(c) for c in cells) * 2 > len(cells):
+        rows = [list(reversed(r)) for r in rows]
+    return rows
+
+
 def _make_seg(ws: list[dict]) -> dict:
     sizes = [round(w.get("size", 10) or 10, 1) for w in ws]
     fonts = [w.get("fontname", "") or "" for w in ws]
@@ -514,10 +555,15 @@ def _make_seg(ws: list[dict]) -> dict:
 
         if has_math(ws):                    # fonte de matemática na linha: fórmulas em $…$
             text = line_text(sorted(ws, key=lambda w: w["x0"]))
+    from .textfix import visual_to_logical
+
+    logical = visual_to_logical(text)       # árabe/hebraico: o leitor junta pela posição (ordem da tela)
+    rtl = logical != text
+    text = logical
     bold_words = [bool(_BOLD_RE.search(f)) for f in fonts]
     lead = next((i for i, bw in enumerate(bold_words) if not bw), n)    # palavras em negrito no começo
     run_in = None
-    if 1 <= lead < n and not any(bold_words[lead:]):
+    if 1 <= lead < n and not any(bold_words[lead:]) and not rtl:
         run_in = (_join_words(ws[:lead]), _join_words(ws[lead:]))
     return {"kind": "line", "text": text, "run_in": run_in,
             "x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
@@ -819,6 +865,7 @@ def ruled_tables(page, words: list[dict], width: float, height: float) -> tuple[
         multi = sum(1 for r in body if sum(1 for c in r if c) >= 2) / len(body)
         if first_col < 0.6 and multi < 0.5:
             continue                             # rótulos espalhados de gráfico, não tabela
+        rows = _rtl_rows(rows)
         tables.append({"kind": "table", "text": md_table(rows), "rows": rows, "x0": a, "x1": b,
                        "top": top, "bottom": bottom})
         gone = {id(w) for w in inner}
@@ -903,10 +950,12 @@ def borderless_tables(segs: list[dict], width: float, fine: list[dict] | None = 
                         table_rows.append(cells)
                     box = (min(sg["x0"] for r in group for sg in r), max(sg["x1"] for r in group for sg in r),
                            group[0][0]["top"], max(sg["bottom"] for sg in group[-1]))
+                    from_words = False
                     if words is not None:   # células pelas colunas da tabela inteira (mais precisas)
                         refined = _columns_from_words(words, [min(sg["top"] for sg in r) for r in group], box)
                         if refined and len(refined[0]) >= len(table_rows[0]):
-                            table_rows = refined
+                            table_rows, from_words = refined, True
+                    table_rows = _rtl_rows(table_rows, convert=from_words)   # segmentos já vêm na ordem de leitura
                     tables.append({"kind": "table", "text": md_table(table_rows), "rows": table_rows,
                                    "x0": min(sg["x0"] for r in group for sg in r),
                                    "x1": max(sg["x1"] for r in group for sg in r),
@@ -1303,7 +1352,8 @@ _STAMP = re.compile(
     r"assinado\s+(?:eletronicamente|digitalmente)|documento\s+assinado|n[úu]mero\s+do\s+documento\s*:|"
     r"c[óo]digo\s+verificador|c[óo]digo\s+crc|autenticidade\s+(?:deste|do)\s+documento|"
     r"(?:pje|sei|eproc|esaj|projudi)[\w./-]*\.(?:jus|gov)\.br|\bnum\.\s*\d+\s*-\s*p[áa]g\.\s*\d+|"
-    r"este\s+documento\s+foi\s+gerado\s+pelo\s+usu[áa]rio|conferir\s+a\s+autenticidade",
+    r"este\s+documento\s+foi\s+gerado\s+pelo\s+usu[áa]rio|conferir\s+a\s+autenticidade|"
+    r"downloaded\s+from\s+(?:https?://)?[\w-]+(?:\.[\w-]+)+\S*\s+(?:at|on|by)\s",
     re.I)
 
 
@@ -1335,6 +1385,7 @@ def _layout_pdf(path: Path) -> str:
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
     empty_pages: list[int] = []
+    garbled_pages: list[int] = []
     stamps: set[int] = set()
     try:
         from .pdfreader import open_pdf
@@ -1395,6 +1446,7 @@ def _layout_pdf(path: Path) -> str:
                     rows = _strike_cells(rows, t, struck)
                 if option("pdf_tidy_tables", True):
                     rows = tidy_rows(rows)
+                rows = _rtl_rows(rows)
                 if rows and max(len(r) for r in rows) >= 2 and len(rows) >= 2:
                     bboxes.append(t.bbox)
                     blocks.append({"kind": "table", "text": md_table(rows), "rows": rows, "x0": t.bbox[0], "x1": t.bbox[2],
@@ -1417,6 +1469,7 @@ def _layout_pdf(path: Path) -> str:
                                and ((w["x0"] + w["x1"]) / 2 < W * 0.15 if side == "esq"
                                     else (w["x0"] + w["x1"]) / 2 > W * 0.85)]
                     if sum(len(w["text"]) for w in lateral) >= 30:
+                        st.setdefault("lateral_words", set()).update(_word_key(w["text"]) for w in lateral)
                         gone = {id(w) for w in lateral}
                         words = [w for w in words if id(w) not in gone]
                         stamps.add(i)
@@ -1427,13 +1480,16 @@ def _layout_pdf(path: Path) -> str:
             if strip_blank and n_chars == 0 and not blocks and blank_page(page, W, H):
                 st["blank"] = True                        # folha em branco: nem OCR, nem imagem
                 return st
-            use_ocr = backend is not None and (mode == "force" or (mode == "auto" and n_chars < 25))
+            garbled = mode == "auto" and n_chars >= 25 and unreadable_text(
+                [w["text"] for w in words] + [b["text"] for b in blocks if b["kind"] == "table"])
+            use_ocr = backend is not None and (mode == "force" or (mode == "auto" and (n_chars < 25 or garbled)))
             st["use_ocr"] = use_ocr
+            st["garbled"] = garbled
             if use_ocr:
                 from .safety import safe_resolution
 
                 img = page.to_image(resolution=safe_resolution(W, H, 300)).original
-                st["blocks"] = [b for b in blocks if b["kind"] == "table"] if mode != "force" else []
+                st["blocks"] = [b for b in blocks if b["kind"] == "table"] if mode != "force" and not garbled else []
                 # várias páginas escaneadas ao mesmo tempo (grupo único do programa; ver perf.py)
                 # pixels → pontos pelo tamanho real da imagem: página gigante é desenhada com menos de 300 dpi
                 # (safe_resolution) e o 72/300 fixo deixava o texto todo espremido no canto da página
@@ -1495,6 +1551,8 @@ def _layout_pdf(path: Path) -> str:
                 except OcrTimeout as exc:                 # página patológica: segue com as outras
                     warn(f"{exc} ({tr('página {0}').format(i + 1)})", [i + 1])
                     segs = []
+                if st.get("lateral_words"):               # carimbo lateral já achado no texto digital: o OCR o lê de novo
+                    segs = [x for x in segs if not _is_lateral_stamp(x, st["lateral_words"])]
                 blocks += segs
                 if columns:                               # colunas da página escaneada, pelas linhas lidas
                     rivers = column_rivers([dict(x, upright=True) for x in segs if x.get("kind") == "line"],
@@ -1526,6 +1584,8 @@ def _layout_pdf(path: Path) -> str:
                     blocks = kept
             if not st["use_ocr"] and st["n_chars"] < 25 and not any(b["kind"] == "table" for b in blocks):
                 empty_pages.append(i + 1)
+            if st.get("garbled"):
+                garbled_pages.append(i + 1)
             if m_top or m_bot:
                 blocks = [b for b in blocks if b["top"] >= H * m_top and b["bottom"] <= H * (1 - m_bot)]
             # com corredores achados pelas palavras (2, 3 ou mais colunas), a ordem segue os corredores
@@ -1562,6 +1622,13 @@ def _layout_pdf(path: Path) -> str:
         avg = sum(c for _, c in weak_ocr) / len(weak_ocr)
         warn((tr("OCR com baixa confiança ({0:.0f}%) na página {1}: revise o texto.") if len(pg) == 1 else
           tr("OCR com baixa confiança ({0:.0f}%) nas páginas {1}: revise o texto.")).format(avg, _pages_text(pg)), pg)
+    if garbled_pages:
+        warn((tr("Página {0}: a fonte do PDF não diz quais são as letras; a página foi lida pelo desenho (OCR). "
+                 "Revise o texto.") if len(garbled_pages) == 1 else
+              tr("Páginas {0}: a fonte do PDF não diz quais são as letras; as páginas foram lidas pelo desenho "
+                 "(OCR). Revise o texto.")).format(_pages_text(garbled_pages)) if backend else
+             tr("Páginas {0}: a fonte do PDF não diz quais são as letras e o OCR está desligado; o texto saiu "
+                "ilegível.").format(_pages_text(garbled_pages)), garbled_pages)
     if empty_pages:
         hint = "" if backend else tr(" Escaneada? O OCR está desligado ou indisponível.")
         warn((tr("Nenhum texto reconhecido na página {0}.{1}") if len(empty_pages) == 1 else

@@ -53,9 +53,8 @@ possível, num Mac) → publicar a v3.0.0.
 - [~] Idiomas
 
 ## Limitações conhecidas
-- **PDF em árabe/hebraico sai na ordem visual** (de trás para frente) nos dois leitores: a linha precisa ser
-  reordenada (algoritmo bidirecional) para ficar legível. Visto em 06/12/2026 nos PDFs `right_to_left_*`.
-- **Fonte sem tradução** (sem ToUnicode): sai “(cid:N)” nos dois leitores. Ideia: muitas são subconjuntos com os
-  números de glifo na ordem padrão (letra = código + 29: “7KHUH” = “There”); dava para decodificar com cuidado.
+- ~~PDF em árabe/hebraico na ordem visual~~ e ~~fonte sem tradução (“(cid:N)”)~~: resolvidos em 11/12/2026 (ver
+  HISTORICO). Resta: fonte sem tradução com OCR desligado continua ilegível (o Markinho avisa); “(cid:N)” solto de
+  fontes de símbolos (µ, Δ…) em meio a texto bom continua.
 - No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte.
 - RTF convertido pelo AnyDoc pode perder o nível dos títulos.

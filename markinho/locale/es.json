@@ -1688,5 +1688,8 @@
 "{0} não foi gravado: o original tem itens que pedem a sua escolha ({1}). Abra no Markinho para decidir.": "{0} no se guardó: el original tiene elementos que requieren su elección ({1}). Ábralo en Markinho para decidir.",
 "{0} esperando sua escolha (tarja, riscado, comentários…; nada gravado até você decidir no Markinho)": "{0} esperando su elección (tachón negro, tachado, comentarios…; nada guardado hasta que decida en Markinho)",
 "Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha ({1}).": "Carpeta vigilada: {0} no se guardó — el original tiene elementos que requieren su elección ({1}).",
-"Alto contraste": "Alto contraste"
+"Alto contraste": "Alto contraste",
+"Página {0}: a fonte do PDF não diz quais são as letras; a página foi lida pelo desenho (OCR). Revise o texto.": "Página {0}: la fuente del PDF no dice cuáles son las letras; la página se leyó por la forma (OCR). Revise el texto.",
+"Páginas {0}: a fonte do PDF não diz quais são as letras; as páginas foram lidas pelo desenho (OCR). Revise o texto.": "Páginas {0}: la fuente del PDF no dice cuáles son las letras; las páginas se leyeron por la forma (OCR). Revise el texto.",
+"Páginas {0}: a fonte do PDF não diz quais são as letras e o OCR está desligado; o texto saiu ilegível.": "Páginas {0}: la fuente del PDF no dice cuáles son las letras y el OCR está desactivado; el texto salió ilegible."
 }

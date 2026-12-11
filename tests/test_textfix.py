@@ -70,3 +70,45 @@ def test_ajudantes_comuns():
     assert first_heading("texto\n# Título\n## outro") == "Título" and first_heading("sem título") == ""
     assert lightness(None) is None and lightness(0) == 0.0 and lightness((1, 1, 1)) > 0.99
     assert lightness((0, 0, 0, 1)) < 0.01
+
+
+def test_arabe_e_hebraico_na_ordem_de_leitura():
+    """PDF em árabe/hebraico: o leitor junta as letras pela posição (ordem da tela); volta à ordem de leitura."""
+    from markinho.textfix import has_rtl, visual_to_logical as v
+
+    assert v("ابحرم") == "مرحبا" and v("םולש") == "שלום"
+    assert v("نمPython و R ةغلب") == "بلغة R و Pythonمن"           # trecho latino mantém a ordem dele
+    assert v("ةنس 2024 يف (ادج)") == "(جدا) في 2024 سنة"            # números e parênteses
+    assert v("Hello ابحرم world") == "Hello مرحبا world"             # palavra árabe no meio de texto latino
+    assert v("Texto comum, sem nada (2024)") == "Texto comum, sem nada (2024)"
+    assert has_rtl("abc مرحبا") and not has_rtl("ação ℵ")
+
+
+def test_tabela_da_direita_para_a_esquerda():
+    from markinho.pdf import _rtl_rows
+
+    rows = [["ناونع", "مسا"], ["2024", "ميرم"]]                   # na ordem da tela
+    assert _rtl_rows(rows) == [["اسم", "عنوان"], ["مريم", "2024"]]   # colunas começam pela direita
+    assert _rtl_rows([["Nome", "Ano"], ["Ana", "2024"]]) == [["Nome", "Ano"], ["Ana", "2024"]]
+    assert _rtl_rows([["اسم", "عنوان"]], convert=False) == [["عنوان", "اسم"]]
+
+
+def test_pagina_com_fonte_sem_traducao_vai_para_o_ocr():
+    """Texto do PDF que é só “(cid:N)” / código de controle: não serve; poucas letras assim não mudam nada."""
+    from markinho.pdf import unreadable_text
+
+    assert unreadable_text(["(cid:18)(cid:3)(cid:7)", "(cid:2)(cid:7)(cid:10)" * 5, "\x07\x0c\x08" * 4])
+    assert not unreadable_text(["Texto normal de um relatório com uma fórmula (cid:112) no meio."])
+    assert not unreadable_text(["(cid:1)(cid:2)"])                     # pouco texto: a regra de sempre decide
+    assert not unreadable_text(["Linha boa " * 10, "�" * 5])
+
+
+def test_carimbo_de_repositorio_e_carimbo_lateral_no_ocr():
+    from markinho.pdf import _is_lateral_stamp, _is_stamp, _word_key
+
+    assert _is_stamp("This content downloaded from 100.001.008.051 on February 01, 2017 07:49:40 AM")
+    assert _is_stamp("Downloaded from jstnar.iut.ac.ir at 12:42 IRDT on Sunday June 28th 2020")
+    assert not _is_stamp("The data was downloaded from the repository and cleaned.")   # frase comum fica
+    lateral = {_word_key(t) for t in "Downloaded from ijiepm.iust.ac.ir at 5:10 IRST".split()}
+    assert _is_lateral_stamp({"kind": "line", "text": "Downloaded from ijiepm.iust.ac.ir at 5:10"}, lateral)
+    assert not _is_lateral_stamp({"kind": "line", "text": "Resultados do estudo de campo"}, lateral)
