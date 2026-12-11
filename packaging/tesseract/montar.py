@@ -105,6 +105,8 @@ def main(work: Path, out: Path) -> None:
         flags = dict(v[opts])
         if not WINDOWS:
             flags["BUILD_SHARED_LIBS"] = "OFF"          # um executável só, com tudo dentro
+            if name == "tesseract":                     # ajuste da montagem estática (ver o arquivo)
+                flags["CMAKE_MODULE_PATH"] = str(HERE / "cmake")
         run(["cmake", "-S", src, "-B", build, *common, *cmake_flags(flags)])
         run(["cmake", "--build", build, "--config", "Release", "--parallel"])
         run(["cmake", "--install", build, "--config", "Release"])
