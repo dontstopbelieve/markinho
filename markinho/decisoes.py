@@ -2,41 +2,58 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Itens do original que pedem uma decisão antes de o Markdown ser entregue (na janela).
 
-Vermelho (segurança): possível manipulação da IA — ``injection.needs_decision``. Amarelos (cada um com a sua
-escolha, porque servem a usos diferentes):
-
-* ``tarja`` — texto debaixo de tarja preta (padrão: tirar);
-* ``struck`` — texto riscado (padrão: manter riscado);
-* ``comments`` — comentários do original (padrão: ficam de fora);
-* ``doc_revisions`` — ``.doc`` antigo com alterações controladas (o excluído pode ter vindo junto: conferir).
+Vermelho (segurança): possível manipulação da IA — ``injection.needs_decision``. Amarelos: ``TABLE`` é a fonte
+única de cada tipo (campo de OutputOptions, opções, opção do terminal, o que se conta) — tarja, riscado, comentários,
+alterações no .doc, marca d'água e anexos. Cada um tem a sua escolha, porque servem a usos diferentes.
 
 Enquanto houver item sem decisão, o documento fica **pendente**: nada é salvo, copiado ou exportado. Quem decide
-é a pessoa, no popup; um tipo com “não perguntar de novo” entra já decidido (``confirmed``) com o padrão dela.
-Terminal e assistentes (MCP) seguem o padrão configurado e informam os itens no resumo.
+é a pessoa (popup na janela, pergunta no terminal, ``decisions`` no MCP); um tipo com “não perguntar de novo” entra
+já decidido (``confirmed``) com a escolha salva.
 """
 from __future__ import annotations
 
-KINDS = ("tarja", "struck", "comments", "doc_revisions", "watermark", "attachments")
+from dataclasses import dataclass
+
+from . import comentarios, marcas, riscado, tarja
+
+
+@dataclass(frozen=True)
+class Kind:
+    """Um tipo amarelo: onde mora a escolha e como ela é dada em cada lugar (janela, terminal, MCP)."""
+    id: str
+    field: str | None        # campo de OutputOptions (e chave salva ``out/<campo>``); None = só confirmar
+    modes: tuple[str, ...]   # opções válidas; a primeira é o padrão do Markinho
+    flag: str                # opção do terminal
+    items: str | None        # lista do ConversionResult que se conta (None = regra própria)
+
+    @property
+    def dest(self) -> str:
+        return self.flag.lstrip("-").replace("-", "_")
+
+
+TABLE: dict[str, Kind] = {k.id: k for k in (
+    Kind("tarja", "tarja", tarja.MODES, "--tarja", "covered"),
+    Kind("struck", "struck", riscado.MODES, "--riscado", "struck"),
+    Kind("comments", "comments", comentarios.MODES, "--comentarios", "comments"),
+    Kind("doc_revisions", None, ("conferir",), "--conferi-alteracoes", None),
+    Kind("watermark", "watermark", marcas.WM_MODES, "--marca-dagua", "watermarks"),
+    Kind("attachments", "attachments", marcas.AT_MODES, "--anexos", "attachments"),
+)}
+KINDS = tuple(TABLE)
+FIELDS = tuple(k.field for k in TABLE.values() if k.field)
+# chaves salvas (janela, botão direito, pasta monitorada): a escolha padrão e o “não perguntar de novo”
+SETTINGS_KEYS = tuple(f"out/{f}" for f in FIELDS) + tuple(f"out/ask_{k}" for k in KINDS)
 
 
 def count(result, kind: str) -> int:
-    if result is None:
+    if result is None or kind not in TABLE:
         return 0
-    if kind == "tarja":
-        return len(getattr(result, "covered", None) or [])
-    if kind == "struck":
-        return len(getattr(result, "struck", None) or [])
-    if kind == "comments":
-        return len(getattr(result, "comments", None) or [])
-    if kind == "doc_revisions":
-        src = getattr(result, "source", None)
-        return int(bool(getattr(result, "revision_notes", None)) and src is not None
-                   and str(src).lower().endswith(".doc"))
-    if kind == "watermark":
-        return len(getattr(result, "watermarks", None) or [])
-    if kind == "attachments":
-        return len(getattr(result, "attachments", None) or [])
-    return 0
+    k = TABLE[kind]
+    if k.items:
+        return len(getattr(result, k.items, None) or [])
+    src = getattr(result, "source", None)       # doc_revisions: só o .doc antigo mistura o excluído no texto
+    return int(bool(getattr(result, "revision_notes", None)) and src is not None
+               and str(src).lower().endswith(".doc"))
 
 
 def pending(result) -> list[str]:
@@ -77,22 +94,76 @@ def describe(result) -> list[str]:
     return [f"{lab[k]}: {count(result, k)}" for k in pending(result)]
 
 
+def default(kind: str) -> str:
+    return TABLE[kind].modes[0]
+
+
+def modes_of(out) -> dict[str, str]:
+    """A escolha de cada tipo nas opções de saída."""
+    return {k.id: getattr(out, k.field) for k in TABLE.values() if k.field}
+
+
+def fields_for(choices: dict[str, str]) -> dict[str, str]:
+    """``{tipo: modo}`` → campos de OutputOptions (o que não tem campo fica de fora)."""
+    return {TABLE[k].field: v for k, v in (choices or {}).items() if k in TABLE and TABLE[k].field}
+
+
+def saved_fields(value) -> dict[str, str]:
+    """Campos de OutputOptions com a escolha salva; ``value(chave, padrão)`` lê das configurações."""
+    return {k.field: str(value(f"out/{k.field}", k.modes[0])) for k in TABLE.values() if k.field}
+
+
+def not_asked(value) -> list[str]:
+    """Tipos com “não perguntar de novo”: entram já decididos com a escolha salva."""
+    def asks(key):
+        v = value(key, True)
+        return v not in (False, "false", "False", "0", 0)
+
+    return [k for k in KINDS if not asks(f"out/ask_{k}")]
+
+
 # --------------------------------------------------------------------------- #
 # Fora da janela (terminal, MCP): as mesmas decisões, por opção
 # --------------------------------------------------------------------------- #
 def options() -> dict[str, tuple[str, ...]]:
-    from . import comentarios, riscado
-
-    from . import marcas
-
-    return {"tarja": ("tirar", "manter"), "struck": riscado.MODES, "comments": comentarios.MODES,
-            "doc_revisions": ("conferir",), "watermark": marcas.WM_MODES, "attachments": marcas.AT_MODES}
+    return {k.id: k.modes for k in TABLE.values()}
 
 
-_FIELD = {"tarja": "tarja", "struck": "struck", "comments": "comments", "watermark": "watermark",
-          "attachments": "attachments"}
-CLI_FLAG = {"tarja": "--tarja", "struck": "--riscado", "comments": "--comentarios", "doc_revisions": "--conferi-alteracoes",
-            "watermark": "--marca-dagua", "attachments": "--anexos"}
+CLI_FLAG = {k.id: k.flag for k in TABLE.values()}
+
+
+def add_cli_options(ap) -> None:
+    from .i18n import tr
+
+    helps = {
+        "tarja": tr("texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter"),
+        "comments": tr("comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta"),
+        "watermark": tr("marca d'água do PDF (MINUTA, CONFIDENCIAL…): aviso (só avisa) ou topo (linha no começo)"),
+        "attachments": tr("anexos guardados dentro do PDF: fora (só avisa) ou converter (entram no fim)"),
+        "doc_revisions": tr(".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)"),
+        "struck": tr("o que fazer com o texto riscado (tachado) do original: manter (~~texto~~, padrão), tirar, "
+                     "fim (vai para uma seção no fim, com a página), etiqueta ([riscado no original: …], "
+                     "mais claro para IA) ou ignorar (texto comum)"),
+    }
+    for k in TABLE.values():
+        if len(k.modes) == 1:
+            ap.add_argument(k.flag, action="store_true", help=helps[k.id])
+        else:
+            ap.add_argument(k.flag, choices=k.modes, default=None, help=helps[k.id])
+
+
+def cli_choices(args) -> dict[str, str]:
+    """As escolhas dadas no comando: ``{tipo: modo}`` (só as que vieram)."""
+    out = {}
+    for k in TABLE.values():
+        v = getattr(args, k.dest, None)
+        if v is True:
+            v = k.modes[0]
+        if v:
+            out[k.id] = v
+    return out
+
+
 # o que só a pessoa decide, na janela: um assistente nunca pode revelar o que alguém tarjou
 WINDOW_ONLY = {("tarja", "manter")}
 
@@ -116,7 +187,7 @@ def apply_choices(result, choices: dict[str, str], from_assistant: bool = False)
             ok[kind] = mode
     if not ok:
         return errors
-    fields = {_FIELD[k]: v for k, v in ok.items() if k in _FIELD}
+    fields = fields_for(ok)
     if fields and getattr(result, "output", None) is not None:
         from .core import finalize_result
 

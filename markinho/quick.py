@@ -75,6 +75,7 @@ def _engine_options(s: QSettings, eid: str) -> dict[str, Any]:
 def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, bool]:
     """(motor, opções, correção, saída, tentar outro motor) a partir das configurações salvas —
     as mesmas que a janela principal usaria."""
+    from .decisoes import saved_fields
     from .engines import AUTO, ENGINES, pick_engine
     from .postprocess import OutputOptions
     from .textfix import FixOptions
@@ -101,11 +102,7 @@ def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, 
                            anon=anon_options(s) if s.value("anon/enabled", False, type=bool) else None,
                            coverage=s.value("out/coverage", True, type=bool),
                            strip_hidden=s.value("out/strip_hidden", False, type=bool),
-                           struck=str(s.value("out/struck", "manter")),
-                           tarja=str(s.value("out/tarja", "tirar")), comments=str(s.value("out/comments", "fora")),
-                           watermark=str(s.value("out/watermark", "aviso")),
-                           attachments=str(s.value("out/attachments", "fora")),
-                           injection=s.value("out/injection", True, type=bool))
+                           injection=s.value("out/injection", True, type=bool), **saved_fields(s.value))
     return eid, opts, fix, output, chosen == AUTO
 
 

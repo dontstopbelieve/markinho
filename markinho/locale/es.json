@@ -1669,7 +1669,6 @@
 "{0}={1} só pode ser escolhido pela pessoa, na janela do Markinho": "{0}={1} solo puede elegirlo la persona, en la ventana de Markinho",
 "marca d'água do PDF (MINUTA, CONFIDENCIAL…): aviso (só avisa) ou topo (linha no começo)": "marca de agua del PDF (BORRADOR, CONFIDENCIAL…): aviso (solo avisa) o topo (línea al principio)",
 "anexos guardados dentro do PDF: fora (só avisa) ou converter (entram no fim)": "adjuntos guardados dentro del PDF: fora (solo avisa) o converter (entran al final)",
-"{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: --tarja, --riscado, --comentarios, --conferi-alteracoes, --marca-dagua ou --anexos (ou decida na janela do Markinho).": "{0}: no guardado — el original tiene elementos que requieren su elección ({1}). Vuelva a ejecutar con las opciones: --tarja, --riscado, --comentarios, --conferi-alteracoes, --marca-dagua o --anexos (o decida en la ventana de Markinho).",
 "Marca d'água do PDF": "Marca de agua del PDF",
 "Anexos dentro do PDF": "Adjuntos dentro del PDF",
 "Só avisar (o texto fica sem a marca)": "Solo avisar (el texto queda sin la marca)",
@@ -1684,5 +1683,6 @@
 "_Formato de anexo que o Markinho não lê._": "_Formato de adjunto que Markinho no lee._",
 "_Anexo grande demais para converter ({0} bytes)._": "_Adjunto demasiado grande para convertir ({0} bytes)._",
 "Anexo: {0}": "Adjunto: {0}",
-"_Não foi possível converter: {0}_": "_No se pudo convertir: {0}_"
+"_Não foi possível converter: {0}_": "_No se pudo convertir: {0}_",
+"{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: {2} (ou decida na janela do Markinho).": "{0}: no guardado — el original tiene elementos que requieren su elección ({1}). Vuelva a ejecutar con las opciones: {2} (o decida en la ventana de Markinho)."
 }

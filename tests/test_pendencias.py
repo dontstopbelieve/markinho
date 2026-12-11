@@ -109,3 +109,36 @@ def test_batch_message_lists_pending():
 
     msg = batch_alert_message(["a.pdf"], [], [], ["b.pdf"])
     assert "Pendentes (1)" in msg and "b.pdf" in msg and "Esperando" not in msg
+
+
+def test_tabela_dos_avisos_bate_com_as_opcoes_de_saida():
+    """Cada aviso amarelo com campo: o padrão da tabela é o mesmo de OutputOptions (fonte única)."""
+    import argparse
+    import dataclasses
+
+    from markinho.postprocess import OutputOptions
+
+    out = OutputOptions()
+    for k in decisoes.TABLE.values():
+        if k.field:
+            assert getattr(out, k.field) == decisoes.default(k.id)
+    assert decisoes.modes_of(out) == {k: decisoes.default(k) for k in decisoes.KINDS if decisoes.TABLE[k].field}
+    ap = argparse.ArgumentParser()
+    decisoes.add_cli_options(ap)
+    args = ap.parse_args(["--riscado", "fim", "--conferi-alteracoes", "--anexos", "converter"])
+    given = decisoes.cli_choices(args)
+    assert given == {"struck": "fim", "doc_revisions": "conferir", "attachments": "converter"}
+    assert decisoes.fields_for(given) == {"struck": "fim", "attachments": "converter"}
+    assert dataclasses.replace(out, **decisoes.fields_for(given)).struck == "fim"
+
+
+def test_configuracoes_salvas_dos_avisos():
+    salvo = {"out/tarja": "manter", "out/ask_struck": False, "out/ask_comments": "false"}
+
+    def value(key, default):
+        return salvo.get(key, default)
+
+    campos = decisoes.saved_fields(value)
+    assert campos["tarja"] == "manter" and campos["struck"] == "manter" and campos["comments"] == "fora"
+    assert decisoes.not_asked(value) == ["struck", "comments"]
+    assert all(k in decisoes.SETTINGS_KEYS for k in ("out/tarja", "out/ask_doc_revisions"))

@@ -63,20 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--tirar-escondido", action="store_true",
                     help=tr("tira do resultado o texto escondido de quem lê (letra branca, oculta, minúscula) e os "
                             "caracteres invisíveis — possíveis ordens para IA"))
-    ap.add_argument("--tarja", choices=("tirar", "manter"), default=None,
-                    help=tr("texto debaixo de tarja preta no PDF: tirar (troca por █████) ou manter"))
-    ap.add_argument("--comentarios", choices=("fora", "junto", "rodape", "fim", "etiqueta"), default=None,
-                    help=tr("comentários do original: fora (só avisa), junto (quadro de nota), rodape, fim ou etiqueta"))
-    ap.add_argument("--marca-dagua", choices=("aviso", "topo"), default=None,
-                    help=tr("marca d'água do PDF (MINUTA, CONFIDENCIAL…): aviso (só avisa) ou topo (linha no começo)"))
-    ap.add_argument("--anexos", choices=("fora", "converter"), default=None,
-                    help=tr("anexos guardados dentro do PDF: fora (só avisa) ou converter (entram no fim)"))
-    ap.add_argument("--conferi-alteracoes", action="store_true",
-                    help=tr(".doc antigo com alterações controladas: você confere o texto (o excluído pode vir junto)"))
-    ap.add_argument("--riscado", choices=("manter", "tirar", "fim", "etiqueta", "ignorar"), default=None,
-                    help=tr("o que fazer com o texto riscado (tachado) do original: manter (~~texto~~, padrão), tirar, "
-                            "fim (vai para uma seção no fim, com a página), etiqueta ([riscado no original: …], "
-                            "mais claro para IA) ou ignorar (texto comum)"))
+    from .decisoes import add_cli_options
+
+    add_cli_options(ap)            # --tarja, --riscado, --comentarios, --marca-dagua, --anexos, --conferi-alteracoes
     ap.add_argument("--sem-alerta-ia", action="store_true",
                     help=tr("não procura tentativas de manipular a IA (texto escondido, frases, caracteres "
                             "invisíveis); o alerta fica ligado se você não usar esta opção"))
@@ -389,13 +378,12 @@ def cli(argv: list[str]) -> int:
         from .presets import resolve
 
         preset_engine, preset_opts, preset_images = resolve(args.modo)
+    from .decisoes import cli_choices, fields_for
+
     output = OutputOptions(images=args.images or preset_images or "folder", profile=args.profile, frontmatter=args.frontmatter,
                            describe_images=args.describe is not None, ollama_model=args.describe or "",
                            coverage=not args.no_coverage, strip_hidden=args.tirar_escondido,
-                           struck=args.riscado or "manter", tarja=args.tarja or "tirar",
-                           comments=args.comentarios or "fora", watermark=args.marca_dagua or "aviso",
-                           attachments=args.anexos or "fora",
-                           injection=not _alert_off(args))
+                           injection=not _alert_off(args), **fields_for(cli_choices(args)))
     if args.anonimizar or args.anonimizar_lista or args.anonimizar_tabela or args.anonimizar_ano:
         from .anonymize import AnonOptions
 
@@ -693,13 +681,9 @@ def _alert_authorized(args, f, res) -> bool:
 def _yellow_decided(args, f, res) -> bool:
     """Itens amarelos (tarja, riscado, comentários, alterações no .doc): a opção dada no comando é a decisão; com
     uma pessoa no terminal, pergunta; sem terminal (script ou IA), não grava e diz como decidir (código 3)."""
-    from .decisoes import apply_choices, confirm, labels, options, pending
+    from .decisoes import CLI_FLAG, apply_choices, cli_choices, confirm, labels, options, pending
 
-    given = {"tarja": getattr(args, "tarja", None), "struck": getattr(args, "riscado", None),
-             "comments": getattr(args, "comentarios", None),
-             "doc_revisions": "conferir" if getattr(args, "conferi_alteracoes", False) else None,
-             "watermark": getattr(args, "marca_dagua", None), "attachments": getattr(args, "anexos", None)}
-    confirm(res, [k for k, v in given.items() if v])
+    confirm(res, list(cli_choices(args)))
     todo = pending(res)
     if not todo:
         return True
@@ -720,11 +704,9 @@ def _yellow_decided(args, f, res) -> bool:
             chosen[kind] = opts[int(ans) - 1]
         apply_choices(res, chosen)
         return True
-    flags = " ".join(f"{k}" for k in todo)
     print(tr("{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: "
-             "--tarja, --riscado, --comentarios, --conferi-alteracoes, --marca-dagua ou --anexos (ou decida na janela do "
-             "Markinho).").format(
-        f, flags), file=sys.stderr)
+             "{2} (ou decida na janela do Markinho).").format(
+        f, " ".join(todo), ", ".join(CLI_FLAG[k] for k in todo)), file=sys.stderr)
     return False
 
 

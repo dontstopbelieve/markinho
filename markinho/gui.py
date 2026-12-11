@@ -47,8 +47,8 @@ class Entry:
     custom: str = ""        # nome dado pelo usuário (Renomear / F2)
     progress: tuple[int, int] | None = None   # páginas feitas / total (PDF)
     partial: list | None = None               # prévia: [(página, texto provisório)] enquanto converte
-    struck: tuple | None = None               # riscado: (modo, {chave: modo}) escolhido na faixa para este arquivo
-    choices: dict | None = None               # decisões do popup para este arquivo: {"tarja": "tirar", "comments": …}
+    choices: dict | None = None               # decisões para este arquivo: {"tarja": "tirar", "struck": "fim", …}
+    struck_items: dict | None = None          # riscado escolhido trecho a trecho: {chave: modo}
 
 
 def waiting_decision(e) -> bool:
@@ -1135,18 +1135,16 @@ class SettingsPanel(QWidget):
 
     # --- saída ---
     def output_options(self) -> OutputOptions:
+        from .decisoes import saved_fields
         from .quick import anon_options
 
+        fields = {**saved_fields(self.settings.value), "struck": self.struck.currentData() or "manter"}
         return OutputOptions(images=self.images.currentData(), profile=self.profile.currentData(),
                              frontmatter=self.frontmatter.isChecked(), describe_images=self.describe.isChecked(),
                              ollama_model=self.ollama_model.currentText().strip(),
                              anon=anon_options(self.settings) if self.anon.isChecked() else None,
                              coverage=self.coverage.isChecked(), strip_hidden=self.strip_hidden.isChecked(),
-                             injection=self.alert_ai.isChecked(), struck=self.struck.currentData() or "manter",
-                             tarja=str(self.settings.value("out/tarja", "tirar")),
-                             comments=str(self.settings.value("out/comments", "fora")),
-                             watermark=str(self.settings.value("out/watermark", "aviso")),
-                             attachments=str(self.settings.value("out/attachments", "fora")))
+                             injection=self.alert_ai.isChecked(), **fields)
 
     def _anon_toggled(self, on: bool) -> None:
         """Na primeira vez, a pessoa precisa confirmar que leu o aviso de responsabilidade."""
@@ -3175,9 +3173,9 @@ class MainWindow(QMainWindow):
         milestone = count_conversion(self.settings)
         if milestone:
             self._support_due = milestone          # mostra quando terminar o que está convertendo
-        from .decisoes import KINDS, confirm, waiting
+        from .decisoes import confirm, not_asked, waiting
 
-        confirm(result, [k for k in KINDS if not self.settings.value(f"out/ask_{k}", True, type=bool)])
+        confirm(result, not_asked(lambda k, d: self.settings.value(k, d, type=bool)))
         self._after_update(path)
         # pendente e é o documento aberto, sem outros convertendo: o popup aparece já (no lote, só no fim)
         cur = self._current()
@@ -3829,20 +3827,17 @@ class MainWindow(QMainWindow):
         return False
 
     # ---------------- decisões pendentes (popup) ----------------
-    _KIND_OPTION = {"tarja": "tarja", "struck": "struck", "comments": "comments", "watermark": "watermark",
-                    "attachments": "attachments"}
-
     def _current_modes(self, e) -> dict[str, str]:
-        out = self._out_for(e, e.result.output or self.panel.output_options())
-        return {"tarja": out.tarja, "struck": out.struck, "comments": out.comments, "watermark": out.watermark,
-                "attachments": out.attachments}
+        from .decisoes import modes_of
+
+        return modes_of(self._out_for(e, e.result.output or self.panel.output_options()))
 
     def open_decisions(self, path: str) -> bool:
         """O popup com tudo o que o documento pede. Devolve True se ficou tudo decidido."""
         e = self.entries.get(path)
         if e is None or e.result is None or not waiting_decision(e) or getattr(self, "_decisions_open", False):
             return False
-        from .decisoes import confirm, pending
+        from .decisoes import TABLE, confirm, pending
         from .gui_tools import DecisionDialog
 
         self._decisions_open = True
@@ -3855,14 +3850,11 @@ class MainWindow(QMainWindow):
             if red is not None:
                 self.decide_injection(red)
             chosen = dlg.choices()
-            e.choices = {**(e.choices or {}), **{k: v for k, v in chosen.items() if k in self._KIND_OPTION}}
-            if "struck" in chosen:
-                prev = e.struck[1] if e.struck else {}
-                e.struck = (chosen["struck"], prev)
+            e.choices = {**(e.choices or {}), **{k: v for k, v in chosen.items() if TABLE[k].field}}
             for kind in dlg.remember():                  # “usar sempre esta escolha”
                 self.settings.setValue(f"out/ask_{kind}", False)
-                if kind in self._KIND_OPTION:
-                    self.settings.setValue(f"out/{self._KIND_OPTION[kind]}", chosen[kind])
+                if TABLE[kind].field:
+                    self.settings.setValue(f"out/{TABLE[kind].field}", chosen[kind])
                 if kind == "struck":
                     self.panel.struck.setCurrentIndex(max(0, self.panel.struck.findData(chosen[kind])))
             confirm(e.result, [k for k in pending(e.result) if k in chosen])
@@ -3887,27 +3879,28 @@ class MainWindow(QMainWindow):
     # ---------------- texto riscado ----------------
     @staticmethod
     def _out_for(e, out):
-        """As opções de saída com a escolha de riscado feita na faixa para este arquivo (se houver)."""
+        """As opções de saída com as escolhas feitas para este arquivo (popup, faixa do riscado)."""
         import dataclasses
 
-        if e is not None and e.choices:
-            out = dataclasses.replace(out, **{k: v for k, v in e.choices.items()
-                                              if k in ("tarja", "comments", "struck", "watermark", "attachments")})
-        if e is None or e.struck is None:
+        from .decisoes import fields_for
+
+        if e is None:
             return out
-        return dataclasses.replace(out, struck=e.struck[0], struck_items=dict(e.struck[1]))
+        out = dataclasses.replace(out, **fields_for(e.choices))
+        if e.struck_items is not None:
+            out = dataclasses.replace(out, struck_items=dict(e.struck_items))
+        return out
 
     def _struck_choice(self, e) -> tuple[str, dict]:
-        if e is not None and e.struck is not None:
-            return e.struck[0], dict(e.struck[1])
-        out = getattr(getattr(e, "result", None), "output", None)
-        return getattr(out, "struck", "manter"), dict(getattr(out, "struck_items", {}) or {})
+        out = self._out_for(e, getattr(getattr(e, "result", None), "output", None) or self.panel.output_options())
+        return out.struck, dict(out.struck_items or {})
 
     def _apply_struck(self, e, mode: str, per_item: dict) -> None:
         if e.edited:
             self.statusBar().showMessage(tr("O texto foi editado: a escolha do riscado vale ao converter de novo."), 6000)
             return
-        e.struck = (mode, dict(per_item))
+        e.choices = {**(e.choices or {}), "struck": mode}
+        e.struck_items = dict(per_item)
         from .decisoes import confirm
 
         confirm(e.result, ["struck"])                 # escolher na faixa é decidir

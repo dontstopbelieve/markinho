@@ -19,6 +19,8 @@ import sys
 import traceback
 from pathlib import Path
 
+from .decisoes import SETTINGS_KEYS
+
 _LOG: collections.deque[str] = collections.deque(maxlen=400)
 _ERRORS: collections.deque[str] = collections.deque(maxlen=50)
 _installed = False
@@ -295,10 +297,11 @@ def _render_errors(hide_names: bool, aliases: dict | None = None) -> list[str]:
 
 
 _SAFE_PREFIXES = ("mode", "engine", "opt/", "fix/", "out/images", "out/profile", "out/frontmatter",
-                  "out/describe", "out/coverage", "out/strip_hidden", "out/struck", "out/tarja", "out/comments", "out/ask_tarja", "out/ask_struck", "out/ask_comments", "out/ask_doc_revisions", "out/watermark", "out/attachments", "out/ask_watermark", "out/ask_attachments", "out/ollama_model", "naming/template",
+                  "out/describe", "out/coverage", "out/strip_hidden", "out/ollama_model", "naming/template",
                   "naming/ext", "naming/safe", "naming/conflict", "naming/digits", "naming/start",
                   "queue/", "theme", "ui/", "export/fmt", "export/template", "export/chunk_", "watch/enabled",
                   "watch/same", "perf/", "batch/resume", "quick/show_progress", "ai/limit",
+                  *SETTINGS_KEYS,                     # avisos amarelos: escolha e “não perguntar de novo”
                   # anonimizar: só as opções (a lista de nomes, anon/words, nunca entra)
                   "anon/enabled", "anon/kinds", "anon/mode", "anon/birth_year", "anon/metadata",
                   "anon/image_metadata", "anon/remove_images", "anon/save_mapping")
