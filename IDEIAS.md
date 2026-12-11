@@ -224,7 +224,7 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       com réplica; faltava a nota de rodapé/de fim do Word — o leitor nativo a perdia; corrigido
       (`tests/test_docx_notas.py`). Regra: defeito corrigido = teste novo
       com uma réplica do arquivo (nunca o documento real de terceiros).
-- [ ] **README**: casos de uso (advocacia/PJe + anonimização, pesquisa + RAG, Obsidian, IA/JSONL),
+- [x] **README**: casos de uso (feito em 11/12/2026: “How people use it” / “Como as pessoas usam”) (advocacia/PJe + anonimização, pesquisa + RAG, Obsidian, IA/JSONL),
       screenshots e GIFs (depois do ícone).
 - [ ] **Assinatura digital gratuita** para código aberto (ex.: SignPath Foundation; tem requisitos),
       depois de o repositório ficar público.

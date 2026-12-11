@@ -56,7 +56,6 @@ possível, num Mac) → publicar a v3.0.0.
 - [ ] Velocidade, próximos passos (medidos, ainda não feitos):
 - [ ] CLI-Hub
 - [ ] Doações — GitHub Sponsors
-- [ ] README
 - [ ] Assinatura digital gratuita
 - [~] Idiomas
 

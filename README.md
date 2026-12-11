@@ -48,7 +48,7 @@
 - 🔒 **Private: needs nothing outside your computer** — Works with the internet off. No server, no cloud AI, no
   telemetry, no sign-in: everything is processed on your own machine. Tested offline on every change.
 - 🧩 **Install only what you need** — Choose the STANDARD edition (~300 MB, runs on any PC) or the COMPLETE one
-  (layout AI, ~1.2 GB). Extra packs (more OCR languages, formulas) are optional, and can be installed from a .zip
+  (layout AI, ~1.2 GB). Extra packs (more OCR languages, formulas, names for anonymization, old Portuguese handwriting) are optional, and can be installed from a .zip
   file on computers without internet.
 - 🖥️ **Install on as many computers as you want** — No license key, no seat limit, no activation. At home, at the
   office, on the whole company's machines — for personal or professional use.
@@ -83,6 +83,20 @@
 <p align="center">
   <img src="docs/img/demo_en.gif" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
 </p>
+
+**How people use it**
+
+- ⚖️ **Law firms and public offices** — Drop a court file (PJe/SEI) → turn on *remove electronic signature stamps* (Native
+  engine options) → **Anonymize** (ID numbers with check digit, e-mails, phones, addresses; names with the **Names** pack) →
+  check the warning about what can still identify someone → copy it to an AI or export to Word in the ABNT standard.
+- 🎓 **Research and RAG** — Convert a folder of papers in one batch → formulas come out in LaTeX → export **chunks**
+  (JSON/JSONL, each with page, date and source version) for your search or AI tool; tables go to Excel with real numbers.
+- 🗂️ **Notes in Obsidian** — Choose the **Obsidian** profile → images go to a folder next to the note, with
+  frontmatter → a **watched folder** converts every new file by itself.
+- 🤖 **AI assistants** — Turn on the local **MCP server** for the folders you allow → Claude, Cursor or VS Code read
+  your documents without uploading them; long files are read by section, saving tokens.
+- 📜 **Archives and history** — Scans of old manuscripts in Portuguese (16th–19th century) with the **Handwriting**
+  pack → the document's own spelling, ready to search; always check it against the original.
 
 ---
 
@@ -950,7 +964,7 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
   servidor, sem IA na nuvem, sem coleta de dados de uso, sem login: tudo é processado na sua própria máquina.
   Testado sem internet a cada mudança.
 - 🧩 **Instale só o que precisar** — Escolha a edição PADRÃO (~300 MB, roda em qualquer computador) ou a COMPLETA
-  (IA de layout, ~1,2 GB). Os pacotes extras (mais idiomas do OCR, fórmulas) são opcionais e podem ser instalados
+  (IA de layout, ~1,2 GB). Os pacotes extras (mais idiomas do OCR, fórmulas, nomes para a anonimização, manuscrito antigo em português) são opcionais e podem ser instalados
   a partir de um arquivo .zip em computadores sem internet.
 - 🖥️ **Instale em quantos computadores quiser** — Sem chave de licença, sem limite de máquinas, sem ativação. Em
   casa, no escritório, em todos os computadores da empresa — para uso pessoal ou profissional.
@@ -985,6 +999,22 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 <p align="center">
   <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
 </p>
+
+**Como as pessoas usam**
+
+- ⚖️ **Escritórios de advocacia e órgãos públicos** — Solte o processo (PJe/SEI) → ligue *remover carimbos de assinatura eletrônica*
+  (opções do motor Nativo) → **Anonimizar** (CPF/CNPJ com dígito verificador, e-mail, telefone, endereço; nomes com o
+  pacote **Nomes**) → confira o aviso do que ainda pode identificar alguém → copie para uma IA ou exporte para Word
+  no padrão ABNT.
+- 🎓 **Pesquisa e RAG** — Converta uma pasta de artigos num lote só → as fórmulas saem em LaTeX → exporte **pedaços**
+  (JSON/JSONL, cada um com página, data e versão do original) para a sua ferramenta de busca ou IA; tabelas vão para
+  o Excel com números de verdade.
+- 🗂️ **Anotações no Obsidian** — Escolha o perfil **Obsidian** → as imagens vão para uma pasta ao lado da nota, com
+  frontmatter → uma **pasta monitorada** converte sozinha cada arquivo novo.
+- 🤖 **Assistentes de IA** — Ligue o **servidor MCP** local nas pastas que você autorizar → Claude, Cursor ou VS Code
+  leem seus documentos sem enviá-los; arquivos longos são lidos por seção, economizando tokens.
+- 📜 **Arquivos e história** — Escaneados de manuscritos antigos em português (séculos XVI a XIX) com o pacote
+  **Manuscrito** → a grafia do próprio documento, pronta para busca; confira sempre com o original.
 
 ## Feito pensando em documentos sigilosos
 
