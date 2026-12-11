@@ -676,6 +676,23 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
   essas regras.
 
+### 11/12/2026 — Conferência com o 0security (0sec-labs, MIT/Apache-2.0), só no ambiente de desenvolvimento
+
+- Instalador lido antes de rodar (baixa das Releases deles e confere SHA-256; não mexe em arquivos do sistema).
+  O programa manda estatísticas de uso por padrão (PostHog): rodado com `DO_NOT_TRACK=1` e `ZERO_ENTERPRISE=1`, numa
+  pasta à parte; a rede do ambiente também bloqueia o endereço. Nada dele entra no Markinho. Sem chave de IA (custo):
+  só as partes gratuitas.
+- Varredura por padrões (foxguard): 29 alertas “não verificados”; 18 em testes e scripts de montagem. Os 11 do
+  programa conferidos um a um, todos alarme falso: `subprocess.run` sempre com lista (sem shell) e o caminho do
+  Pandoc/Tesseract achado pelo próprio Markinho; `open()`/`os.scandir()` em arquivos e pastas que a pessoa escolheu
+  (no MCP os caminhos já passam pelas pastas autorizadas); o “segredo” em converters.py é um marcador de texto
+  (`MKCALLOUT0X`).
+- Pesos do pacote Manuscrito (`pesos.npz`): só números, nada que execute código ao abrir. Instruções para assistentes
+  de IA no repositório (CLAUDE.md…): nenhum texto escondido, segredo ou permissão ampla.
+- Não deu para conferir as dependências contra a base pública de falhas (OSV) daqui: o endereço é bloqueado neste
+  ambiente. Achado: os **alertas do Dependabot estão desligados** no repositório — ligar em Settings › Code security
+  (grátis) para o GitHub avisar quando uma dependência tiver falha conhecida.
+
 ### 11/12/2026 — Tesseract próprio no Linux e no macOS (`packaging/tesseract/sem_rede_unix.py`)
 
 - Antes: o `.deb` exigia o Tesseract do Ubuntu, que traz **libcurl** (abre imagem por endereço da internet) e
