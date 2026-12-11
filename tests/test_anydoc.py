@@ -58,7 +58,7 @@ def test_never_uses_network(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", boom)
     monkeypatch.setattr(anydoc, "_parse_hosted", boom, raising=False)
     for name in ("antigo.doc", "antigo.rtf", "slides.ppt", "planilha.ods"):
-        convert(FX / name, "anydoc")
+        assert convert(FX / name, "anydoc").markdown.strip()      # converteu sem tocar na rede
 
 
 def test_scanned_pdf_message(tmp_path):

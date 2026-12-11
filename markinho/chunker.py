@@ -127,14 +127,14 @@ def parse_elements(md: str) -> list[Element]:
             out.append(Element("heading", s, level=len(hm.group(1)), page=page))
             i += 1
             continue
-        if s.lower().startswith("<table"):                      # tabela HTML
+        if s.lower().startswith("<table"):
             j = i
             while j < n and "</table>" not in lines[j].lower():
                 j += 1
             out.append(Element("table", "\n".join(lines[i:j + 1]), page=page))
             i = j + 1
             continue
-        if s.startswith("|"):                                   # tabela Markdown
+        if s.startswith("|"):
             j = i
             while j < n and lines[j].strip().startswith("|"):
                 j += 1

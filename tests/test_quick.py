@@ -115,7 +115,7 @@ def test_single_instance_forwards_paths(tmp_path, monkeypatch):
     import threading
 
     res = {}
-    t = threading.Thread(target=lambda: res.update(ok=forward(name, [str(a), str(b), str(tmp_path / "nao.pdf")])))
+    t = threading.Thread(target=lambda: res.update(ok=forward(name, [str(a), str(b), str(tmp_path / "nao.pdf")], 5000)))
     t.start()                                          # quem envia espera o “ok”: o recebedor precisa rodar
     while t.is_alive():
         app.processEvents()

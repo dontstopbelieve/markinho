@@ -16,7 +16,8 @@ markinho/
   comentarios.py   comentários do original (Word/PDF/Excel/PowerPoint/ODF): ler e incluir conforme a escolha
   revisoes.py      alterações controladas e versões: RTF sem o excluído; avisos (.doc, .docx, .odt, PDF salvo por cima)
   marcas.py        marca d'água (aviso ou linha no topo) e anexos dentro do PDF (aviso ou converter no fim)
-  decisoes.py      documento pendente: itens sem decisão (vermelho e amarelos); o popup da janela decide e libera
+  decisoes.py      documento pendente: TABLE (fonte única dos amarelos), blocked/gate (portão de todos os caminhos);
+                   o popup da janela decide e libera
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat

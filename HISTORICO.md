@@ -189,6 +189,22 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — arrumação do código (roteiro “untangle-codebase”, MIT; só como roteiro de trabalho)
+
+- Lista de problemas primeiro, sem mexer; depois correções em partes, cada uma com todos os testes passando
+  (975 → 981) e sem mudar a conversão (as notas do olmOCR-bench e do opendataloader-bench não mudam: nada da
+  leitura dos documentos foi tocado).
+- **Avisos amarelos numa tabela só** (`decisoes.TABLE`): janela, terminal, botão direito e relatório de erro
+  consultam a tabela; um aviso novo entra num lugar só.
+- **Portão único** (`decisoes.blocked`/`gate`) no MCP, na navegação e no terminal. **Falha corrigida:** o botão
+  direito e a pasta monitorada gravavam o .md com tarja, riscado ou comentários sem decisão; agora param.
+- **Selo** num módulo próprio (`selo.py`); o detector de alertas não depende mais do servidor MCP.
+- Cópias juntadas: `textfix.fold`, `postprocess.first_heading`, `tarja.lightness`, opções salvas dos motores.
+- Extras pedidos pelo dono: comentários (a maioria explica o porquê; saíram só os que repetiam o código) e testes
+  (um teste sem verificação passou a conferir o resultado; um teste que falhava conforme a ordem ganhou folga).
+- Mantidos de propósito: proteções em volta do PDFium, a espera curta da instância única, a janela principal
+  grande (dividir tudo seria arriscado).
+
 ## Feito em 09/12/2026 — alerta de IA testado com o Promptfoo e o SkillSpector
 
 - Promptfoo (ataques disfarçados, documentos de verdade): achado e corrigido o texto escondido em emoji e as
