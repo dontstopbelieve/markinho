@@ -113,6 +113,12 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       3. ~~Tema alto contraste~~ (feito em 11/12/2026: preto, branco e amarelo, 7:1 no texto, nos dois modelos;
          faixa vermelha, marca amarela e quadros de aviso já têm fundo e texto próprios).
       Divulgar como “tem opções de acessibilidade”, nunca “é acessível” sem confirmação de quem usa leitor de tela.
+- [ ] **Figuras como SVG editável — Unlimited-SVG (Baidu), avaliado em 11/12/2026, não agora.** Modelo que redesenha
+      uma imagem (gráfico, diagrama, desenho técnico) como SVG editável. Licença MIT no código e no modelo (base
+      DeepSeek-OCR). Fora por enquanto: 6,7 GB; precisa de placa de vídeo NVIDIA (BF16) e PyTorch; usa
+      `trust_remote_code` (roda código baixado do modelo); gera mais de 10 mil símbolos por imagem, o que no
+      processador levaria minutos por figura. Não lê texto melhor que o OCR que já temos. Rever se sair versão
+      pequena que rode no processador; aí seria pacote extra opcional para figuras (ligado ao item de gráficos).
 - [ ] **Depois da 1ª versão — ideias da análise dos concorrentes (06/12/2026)**, nesta ordem (custo em trabalho;
       nenhum custa dinheiro). Referência medida/publicada: Marker 2 só processador 24 pág/s com 44%; Docling ~50%;
       LiteParse 1.700 pág/s com ~22%; líderes 76–86% com placa de vídeo. Markinho PADRÃO 53%, ~2 pág/s.
