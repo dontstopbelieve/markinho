@@ -357,19 +357,21 @@ Install them only if you need them; once installed, the pack stays on your compu
 |---|---|---|---|---|
 | **Extra OCR languages** (`Markinho-Pacote-Idiomas-OCR-….zip`), STANDARD and COMPLETE | ~95 MB | Reads scans, photos and screenshots in Spanish (`spa`), French (`fra`), German (`deu`), Russian (`rus`), Simplified Chinese (`chi_sim`, vertical: `chi_sim_vert`) and Arabic (`ara`); fast and accurate versions | Scanned documents in those languages (international contracts, immigration, translations) | Digital documents (PDF with text, Word…), which do not use OCR, and scans in English/Portuguese |
 | **Formulas and code** (`Markinho-Pacote-Formulas-….zip`), COMPLETE only | ~640 MB | Turns equations into editable text (LaTeX) and recognizes programming code | Scientific papers, theses, math course notes, technical documentation | Contracts, court filings, reports, office documents |
+| **Names** (`Markinho-Pacote-Nomes-….zip`), STANDARD and COMPLETE | ~90 MB | In anonymization, also finds people's names without hints (“Yesterday Maria Souza showed up…”); Portuguese model run with NumPy only | Anonymizing court files, medical records and e-mails before sending them to an AI | Anyone who does not anonymize, or only hides ID numbers and phones |
+| **Handwriting** (`Markinho-Pacote-Manuscrito-….zip`), STANDARD and COMPLETE | ~10 MB | Reads old Portuguese handwriting (16th–19th century) in scans and photos; Markinho's own model; choose it in *Settings* › OCR engine. Full pages, 210 test pages: 19.5% of letters wrong (Tesseract: 76–84%) | Historians, archivists, genealogists | Printed or typed documents and modern handwriting |
 
 How to install:
 
 - **In the Windows installer** (`…-setup.exe`): the components screen asks **what kind of documents you will
   convert most** — everyday (program only, recommended), scans in other languages (+ OCR languages), scientific
-  papers with formulas (+ Formulas, in COMPLETE) or a bit of everything — and ticks the packs that help (you can
-  choose by hand). The installer downloads the pack from the [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1)
+  papers with formulas (+ Formulas, in COMPLETE) or a bit of everything (all packs) — and ticks the packs that help (you can
+  choose by hand). The installer downloads the pack from the [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3)
   page and checks its SHA-256 sum. **No internet?** Put the `.zip` in the same folder as the installer: it is used
   directly.
 - **The first time you open it, on any system**: the first-run assistant asks the same question and, if the pack
   that helps is missing, shows what it does and opens *Tools* › **Extra packs**.
 - **Later, on any system**: download the `.zip` from the
-  [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) page and use *Tools* >
+  [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) page and use *Tools* >
   **Extra packs** > *Install from a file…* (or `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
   `markinho --pacotes` shows what is installed).
 
@@ -1254,18 +1256,20 @@ funciona sem internet.
 |---|---|---|---|---|
 | **Idiomas extras do OCR** (`Markinho-Pacote-Idiomas-OCR-….zip`), PADRÃO e COMPLETA | ~95 MB | Lê escaneados, fotos e prints em espanhol (`spa`), francês (`fra`), alemão (`deu`), russo (`rus`), chinês simplificado (`chi_sim`, vertical: `chi_sim_vert`) e árabe (`ara`); versões rápida e precisa | Documentos escaneados nesses idiomas (contratos internacionais, imigração, traduções) | Documentos digitais (PDF com texto, Word…), que não usam OCR, e escaneados em português/inglês |
 | **Fórmulas e código** (`Markinho-Pacote-Formulas-….zip`), só COMPLETA | ~640 MB | Converte equações em texto editável (LaTeX) e reconhece código de programação | Artigos científicos, teses, apostilas de exatas, documentação técnica | Contratos, processos, relatórios, documentos de escritório |
+| **Nomes** (`Markinho-Pacote-Nomes-….zip`), PADRÃO e COMPLETA | ~90 MB | Na anonimização, acha também nomes de pessoas sem pista (“Ontem Maria Souza compareceu…”); modelo em português que roda só com NumPy | Anonimizar processos, prontuários e e-mails antes de mandar para uma IA | Quem não anonimiza, ou só esconde CPF e telefone |
+| **Manuscrito** (`Markinho-Pacote-Manuscrito-….zip`), PADRÃO e COMPLETA | ~10 MB | Lê letra de mão antiga em português (séculos XVI a XIX) em escaneados e fotos; modelo próprio do Markinho; escolha em *Configurações* › Motor de OCR. Página inteira, 210 páginas de teste: erra 19,5% das letras (Tesseract: 76–84%) | Historiadores, arquivistas, genealogistas | Documentos impressos ou digitados e letra de mão atual |
 
 Como instalar:
 
 - **No instalador do Windows** (`…-setup.exe`): a tela de componentes pergunta **que tipo de documento você
   mais vai converter** — dia a dia (só o programa, recomendado), escaneados em outros idiomas (+ Idiomas do
-  OCR), artigos científicos com fórmulas (+ Fórmulas, na COMPLETA) ou um pouco de tudo — e marca os pacotes
-  que ajudam (dá para escolher à mão). O instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
+  OCR), artigos científicos com fórmulas (+ Fórmulas, na COMPLETA) ou um pouco de tudo (todos os pacotes) — e marca os pacotes
+  que ajudam (dá para escolher à mão). O instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
   na mesma pasta do instalador: ele é usado direto.
 - **Na primeira abertura, em qualquer sistema**: o assistente inicial faz a mesma pergunta e, se faltar o pacote
   que ajuda, mostra o que ele faz e abre *Ferramentas* › **Pacotes extras**.
 - **Depois, em qualquer sistema**: baixe o `.zip` na página
-  [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1) e use *Ferramentas* > **Pacotes extras** >
+  [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) e use *Ferramentas* > **Pacotes extras** >
   *Instalar de um arquivo…* (ou `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
   `markinho --pacotes` mostra o que está instalado).
 

@@ -212,7 +212,7 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       “Apoie o Markinho”); quando aprovado: acrescentar `github: dontstopbelieve` nele, seção “Apoie o Markinho” no README (opcional, sem
       obrigação de suporte ou atualização) e, se o dono quiser, Ajuda > Apoie o Markinho. **Pix** (chave aleatória)
       publicado no README em 27/11/2026, com QR Code em `markinho/resources/apoie-pix.png` (nome no código: MARKINHO).
-- [ ] **Testes de regressão com réplicas falsas** (plano de 16/11): ~~tabela que quebra entre páginas~~ (feito 27/11: `tests/test_tabela_paginas.py`),
+- [x] **Testes de regressão com réplicas falsas** (plano de 16/11): ~~tabela que quebra entre páginas~~ (feito 27/11: `tests/test_tabela_paginas.py`),
       DOCX com caixas de texto/notas/comentários, XLSX com várias abas e células mescladas, PPTX com
       tabelas, página escaneada torta/invertida gerada no teste. **Conferido em 11/12/2026:** todos já têm teste
       com réplica; faltava a nota de rodapé/de fim do Word — o leitor nativo a perdia; corrigido
