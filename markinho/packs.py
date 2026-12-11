@@ -6,6 +6,8 @@
   instalador para ele caber no limite de 2 GB por arquivo do GitHub.
 * **Idiomas extras do OCR** (as duas edições, ~90 MB): espanhol, francês, alemão, russo, chinês e árabe
   para o Tesseract (versões rápida e precisa).
+* **Nomes** (as duas edições, ~90 MB): modelo que acha nomes de pessoas sem pista para a anonimização
+  (``nomes.py``; roda só com NumPy).
 
 São publicados como ``Markinho-Pacote-<Nome>-<versão>.zip`` nas Releases. A pessoa escolhe:
 
@@ -40,7 +42,7 @@ FORMAT = 1
 RELEASES = "https://github.com/dontstopbelieve/markinho/releases"
 # Os pacotes têm página própria nas Releases, separada das versões do programa: são publicados uma vez
 # (workflow "Pacotes extras") e servem a várias versões do Markinho. Mudou o conteúdo → aumente o número.
-PACKS_VERSION = "1"
+PACKS_VERSION = "2"                # 2: entrou o pacote Nomes (11/12/2026)
 PACKS_TAG = f"pacotes-{PACKS_VERSION}"
 PACKS_PAGE = f"{RELEASES}/tag/{PACKS_TAG}"
 PACKS_SUMS_URL = f"{RELEASES}/download/{PACKS_TAG}/SHA256SUMS.txt"
@@ -73,6 +75,16 @@ _TEXTS = {
         need=tr("Precisa do Tesseract (OCR), que já vem no Markinho para Windows. No Mac e no Linux, instale o "
                 "Tesseract do sistema (brew install tesseract ou apt install tesseract-ocr)."),
     ),
+    "nomes": lambda: dict(
+        name=tr("Nomes (anonimização)"),
+        what=tr("Acha nomes de pessoas que aparecem sem pista no texto (“Ontem Maria Souza compareceu…”, “Conversei "
+                "com Rosa”), para a anonimização trocar também esses nomes. Roda no computador, sem internet."),
+        who=tr("Vale a pena para: quem anonimiza processos, prontuários, relatórios, e-mails e outros textos com "
+               "nomes de pessoas antes de mandar para uma IA ou publicar."),
+        skip=tr("Dispensável para: quem não usa a anonimização, ou só anonimiza CPF, telefone e outros números. Sem "
+                "ele, a anonimização acha nomes só com pista (Sr., réu, paciente…) e os da sua lista."),
+        need=tr("Funciona nas duas edições. Leva cerca de 2 segundos por página quando a opção está ligada."),
+    ),
 }
 
 
@@ -82,7 +94,7 @@ class Pack:
     file_title: str                  # parte do nome do arquivo: Markinho-Pacote-<file_title>-<versão>.zip
     units: tuple[str, ...]           # o que o pacote instala, relativo à pasta de modelos (pasta ou arquivo)
     size_mb: int
-    requires: str                    # "docling" ou "tesseract"
+    requires: str                    # "docling", "tesseract" ou "" (nada além do próprio Markinho)
     editions: tuple[str, ...]        # edições cujo instalador do Windows oferece o pacote
 
     def _t(self, key: str) -> str:
@@ -107,6 +119,7 @@ PACKS: tuple[Pack, ...] = (
     Pack("idiomas", "Idiomas-OCR",
          tuple(f"{d}/{x}.traineddata" for d in ("tessdata", "tessdata_best") for x in OCR_LANGS),
          95, "tesseract", ("padrao", "completa")),
+    Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", ("padrao", "completa")),
 )
 PACKS_BY_ID = {p.id: p for p in PACKS}
 
@@ -191,6 +204,8 @@ def tesseract_available() -> bool:
 
 
 def available(pack: Pack) -> bool:
+    if not pack.requires:
+        return True
     return docling_available() if pack.requires == "docling" else tesseract_available()
 
 

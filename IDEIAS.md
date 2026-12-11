@@ -212,7 +212,7 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       screenshots e GIFs (depois do ícone).
 - [ ] **Assinatura digital gratuita** para código aberto (ex.: SignPath Foundation; tem requisitos),
       depois de o repositório ficar público.
-- [ ] **Anonimização — nomes sem pista (COMPLETA)**: hoje (16/11/2026) a anonimização acha nomes só
+- [x] **Anonimização — nomes sem pista** (feito em 11/12/2026 como pacote extra Nomes, nas duas edições): hoje (16/11/2026) a anonimização acha nomes só
       por pistas (Sr., réu, paciente, assinatura…) e pela lista do usuário. Detectar qualquer nome exige
       um modelo de IA de reconhecimento de nomes; antes, conferir a licença do modelo (venda permitida).
       **Pesquisa e teste de 11/12/2026** (só no ambiente de desenvolvimento; frases escritas para o teste, com nomes

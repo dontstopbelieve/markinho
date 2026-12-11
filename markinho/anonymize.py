@@ -57,6 +57,7 @@ KINDS: list[tuple[str, str, str, bool]] = [
     ("ip", tr("Endereço IP"), "IP", False),
     ("assinatura", tr("Assinaturas eletrônicas (“Assinado eletronicamente por…”)"), "PESSOA", True),
     ("nomes", tr("Nomes depois de Sr., Dra., réu, autor, paciente, nome:…"), "PESSOA", True),
+    ("nomes_ia", tr("Nomes sem pista (“Ontem Maria Souza…”), pelo pacote extra Nomes"), "PESSOA", True),
 ]
 # marcadores no idioma da interface (o texto anonimizado fica legível para quem usa o Markinho em inglês ou
 # espanhol); siglas de documentos (CPF, SSN, DNI…) e rótulos criados pela pessoa ficam como estão
@@ -619,6 +620,10 @@ def anonymize(md: str, opts: AnonOptions) -> tuple[str, AnonReport]:
                 words.pop()
             if words and words[0].lower() not in _STOP and (len(words) >= 2 or len(words[0]) >= 4):
                 names.append(" ".join(words))
+    single: dict[str, str] = {}
+    if "nomes_ia" in kinds:                      # pacote “Nomes”: o modelo acha nomes sem pista
+        names_ia, single, text = _model_names(text)
+        names += names_ia
     if opts.mode == "pseudonimo":               # numera na ordem em que aparecem no texto
         for name in sorted(set(names), key=lambda n: _fold(text).find(_fold(n))):
             key = ("PESSOA", _fold(name))
@@ -628,10 +633,51 @@ def anonymize(md: str, opts: AnonOptions) -> tuple[str, AnonReport]:
     for name in sorted(set(names), key=len, reverse=True):
         kind = "assinatura" if name in signed else "nomes"
         text = _term_re(name).sub(lambda m, kind=kind: rep.token(kind, m.group(0), "PESSOA"), text)
+    for mark, name in single.items():           # nome de uma palavra só: só onde o modelo achou a pessoa
+        text = text.replace(mark, rep.token("nomes", name, "PESSOA"))
 
     rep.report.residual = residual_risks(text, kinds)
     text = _MARK_RE.sub(lambda m: kept[int("".join(str(ord(c) - _MARK_DIGIT0) for c in m.group(1)))], text)
     return text, rep.report
+
+
+_SINGLE_OPEN, _SINGLE_CLOSE, _SINGLE_DIGIT0 = "\ue002", "\ue003", 0xE200
+
+
+def _model_names(text: str) -> tuple[list[str], dict[str, str], str]:
+    """Nomes achados pelo modelo do pacote “Nomes” (sem ele, nada muda). Nome com duas palavras ou mais vai para a
+    troca no texto todo, como os nomes com pista. Nome de uma palavra só (“Rosa”, “Vitória”) é trocado só onde o
+    modelo achou a pessoa: em outro ponto pode ser a cor, a cidade, a flor. Devolve (nomes, marcas, texto)."""
+    from . import nomes
+
+    finder = nomes.finder()
+    if finder is None:
+        return [], {}, text
+    try:
+        from .core import check_cancel
+    except ImportError:                          # pragma: no cover
+        check_cancel = None
+    found: list[str] = []
+    single: dict[str, str] = {}
+    out, last = [], 0
+    for a, b in finder.find(text, check_cancel):
+        value = text[a:b].strip(" \t.,;:!?()[]{}\"'“”‘’-–—")
+        a = text.find(value, a) if value else a
+        b = a + len(value)
+        if (len(value) < 2 or not value[0].isalpha() or not value[0].isupper() and not value[0].islower()
+                or any(c in value for c in "[]\ue000\ue001") or value.lower() in _STOP):
+            continue
+        words = value.split()
+        if len(words) >= 2:
+            found.append(value)
+        else:
+            mark = f"{_SINGLE_OPEN}{''.join(chr(_SINGLE_DIGIT0 + int(d)) for d in str(len(single)))}{_SINGLE_CLOSE}"
+            single[mark] = value
+            out.append(text[last:a])
+            out.append(mark)
+            last = b
+    out.append(text[last:])
+    return found, single, "".join(out)
 
 
 # idade de uma pessoa: “45 anos de idade”, “idade: 45”, “com 45 anos”

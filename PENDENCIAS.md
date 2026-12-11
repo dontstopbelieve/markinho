@@ -26,6 +26,9 @@ possível, num Mac) → publicar a v3.0.0.
       em `Markinho.app/Contents/Resources/models` (na pasta MacOS estragariam a assinatura → “app danificado”),
       nova assinatura local depois de embutir, e teste automático no Actions (assinatura, --version, --engines,
       exportar PDF, PP-OCR). Rodar: Actions > Instaladores > Run workflow > Sistemas: `macos`.
+- [ ] **Publicar os pacotes de novo** (11/12/2026): entrou o pacote **Nomes** e a página virou `pacotes-2`. Antes da
+      próxima versão, rodar **Actions › Pacotes extras › Run workflow** (sem isso, os instaladores saem sem a opção
+      dos pacotes). Depois, pôr a caixinha do pacote Nomes no instalador do Windows (`markinho.iss`, como a de idiomas).
 - [ ] **Ao lançar:** tirar do topo do README o aviso “Versão em preparação”.
 - [ ] **Publicar a versão** (tag `v3.0.0` → Releases; a release já sai com `SHA256SUMS.txt`): depois de testar os instaladores e
       decidir a licença.

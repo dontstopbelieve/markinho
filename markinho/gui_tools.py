@@ -1177,9 +1177,10 @@ class AnonDialog(QDialog):
         o = anon_options(settings)
         lay = QVBoxLayout(self)
         lay.addWidget(_hint(tr("Troca dados pessoais do <b>Markdown convertido</b> (o arquivo original não muda). "
-                            "Tudo é feito no seu computador, só com regras — sem internet e sem IA. "
+                            "Tudo é feito no seu computador, sem internet: por regras e, se você instalar o pacote "
+                            "extra Nomes, também por um modelo de IA que roda no próprio computador. "
                             "<b>Revise sempre o resultado:</b> a anonimização automática nunca é 100% "
-                            "(nomes sem pista, como “Rosa”, só saem pela sua lista).")))
+                            "(sem o pacote Nomes, nomes sem pista, como “Rosa”, só saem pela sua lista).")))
         lay.addWidget(anon_warning(DISCLAIMER))
         from PySide6.QtWidgets import QFrame, QGridLayout, QScrollArea, QWidget
 
@@ -1199,6 +1200,14 @@ class AnonDialog(QDialog):
             cb = QCheckBox(label.split(" (")[0])
             cb.setToolTip(label)
             cb.setChecked(kid in o.kinds)
+            if kid == "nomes_ia":
+                from . import nomes
+
+                if not nomes.available():               # sem o pacote, a opção não faz nada: diz como ter
+                    cb.setEnabled(False)
+                    cb.setText(tr("Nomes sem pista: instale o pacote Nomes"))
+                    cb.setToolTip(tr("Ferramentas › Pacotes extras › Nomes. Sem ele, a anonimização acha nomes só "
+                                     "com pista (Sr., réu, paciente…) e os da sua lista."))
             self.kind_boxes[kid] = cb
             kl.addWidget(cb, i % half, i // half)
         blay.addWidget(kinds)

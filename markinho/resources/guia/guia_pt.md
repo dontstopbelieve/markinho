@@ -164,6 +164,10 @@ Antes de mandar um documento para alguém (ou para uma IA), você pode **esconde
   **e-mail, telefone, CEP, endereço, data de nascimento, processo, OAB, RG** e **nomes** depois de pistas
   como "Sr.", "réu", "paciente". Também reconhece documentos de outros países (SSN dos EUA, DNI da Espanha,
   CUIT da Argentina, CURP do México…), para quem trabalha com estrangeiros.
+- **Nomes sem pista** ("Ontem Maria Souza compareceu…", "Conversei com Rosa"): com o pacote extra **Nomes**
+  instalado, um modelo de IA que roda no próprio computador acha também esses nomes. Nome completo some no texto
+  todo; nome de uma palavra só ("Rosa", "Vitória") sai só onde o modelo viu uma pessoa (a cor e a cidade ficam).
+  Leva cerca de 2 segundos por página. Ele também pode errar: revise sempre.
 - **Sua lista**: escreva nomes que ele não acharia sozinho, um por linha. Para separar por tipo, crie
   **rótulos**: uma linha `[EMPRESA]` faz os nomes de baixo virarem `[EMPRESA 1]`, `[EMPRESA 2]`… (ou use o
   botão **Novo rótulo…**).
@@ -271,6 +275,7 @@ Alguns recursos usados por poucas pessoas vêm à parte, para o instalador ficar
 
 - **Idiomas extras do OCR**: ler escaneados em espanhol, francês, alemão, russo, chinês e árabe.
 - **Fórmulas e código** (edição COMPLETA): transformar equações em texto editável (LaTeX).
+- **Nomes**: na anonimização, achar também nomes de pessoas sem pista (veja "Anonimizar dados pessoais").
 
 Baixe o arquivo `.zip` uma vez (pelo navegador) e clique em **Instalar de um arquivo…**. Depois funciona
 sem internet. O instalador do Windows também oferece esses pacotes durante a instalação.

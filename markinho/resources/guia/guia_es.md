@@ -166,6 +166,11 @@ Antes de mandar un documento a alguien (o a una IA), puede **ocultar los datos p
   EE. UU. y el **CPF, CNPJ y PIS** de Brasil (comprobando que cada número sea válido, para no tocar números
   comunes), además de **tarjetas, correo, dirección, fecha de nacimiento** y **nombres** después de pistas como
   "Sr.", "Sra.", "Don", "Doña", "paciente", "demandado", "nombre:".
+- **Nombres sin pista** ("Ayer Maria Souza compareció…", "Hablé con Rosa"): con el paquete extra **Nombres**
+  instalado, un modelo de IA que funciona en su propio equipo también encuentra esos nombres (fue entrenado en
+  portugués). El nombre completo sale de todo el texto; un nombre de una sola palabra ("Rosa", "Vitória") sale solo
+  donde el modelo vio una persona (el color y la ciudad quedan). Unos 2 segundos por página. También puede
+  equivocarse: revise siempre.
 - **Su lista**: escriba nombres que no encontraría solo, uno por línea. Para separar por tipo, cree
   **etiquetas**: una línea `[EMPRESA]` hace que los nombres de abajo pasen a ser `[EMPRESA 1]`,
   `[EMPRESA 2]`… (o use el botón **Nueva etiqueta…**).
@@ -279,6 +284,7 @@ Algunas funciones que usan pocas personas vienen aparte, para que el instalador 
 
 - **Idiomas extra del OCR**: leer escaneados en español, francés, alemán, ruso, chino y árabe.
 - **Fórmulas y código** (edición COMPLETA): convertir ecuaciones en texto editable (LaTeX).
+- **Nombres**: en la anonimización, encontrar también nombres de personas sin pista (vea "Anonimizar datos personales").
 
 Descargue el archivo `.zip` una vez (con el navegador) y haga clic en **Instalar desde un archivo…**. Después
 funciona sin internet. El instalador de Windows también ofrece estos paquetes durante la instalación.

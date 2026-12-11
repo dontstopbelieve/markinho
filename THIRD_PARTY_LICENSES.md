@@ -55,6 +55,9 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 | Dados de idioma do Tesseract (tessdata_fast e tessdata_best) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast · https://github.com/tesseract-ocr/tessdata_best |
 | Modelos PP-OCR: detector `PP-OCRv6_small_det` e reconhecedor latino `latin_PP-OCRv5_mobile_rec` (rodam no OpenCV pelo código do próprio Markinho, `markinho/ppocr.py`) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx · https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx |
 | Modelo SLANet-plus (estrutura de tabelas; só a área da tabela; embutido nas duas edições; roda no OpenCV + NumPy pelo código do próprio Markinho) | Apache-2.0 | https://github.com/PaddlePaddle/PaddleOCR · https://huggingface.co/PaddlePaddle/SLANet_plus_onnx |
+| Modelo anonimato-ner-ptbr (pacote extra **Nomes**, opcional; nomes sem pista na anonimização; pesos copiados do ONNX para o NumPy, sem novo treino; roda pelo código do próprio Markinho, sem ONNX Runtime) | Apache-2.0 (o pacote traz o LICENSE e o AVISO.txt) | https://huggingface.co/inples-tech/anonimato-ner-ptbr (revisão e55b0a26) |
+| ↳ BERTimbau (base do modelo acima) | MIT | https://huggingface.co/neuralmind/bert-base-portuguese-cased |
+| ↳ LeNER-Br (dados de ajuste do modelo acima; decisões judiciais públicas) | MIT | https://github.com/peluz/lener-br |
 | OpenCV (`opencv-python-headless`; inclui FFmpeg, LGPL, como biblioteca separada) | Apache-2.0 | https://opencv.org |
 | NumPy | BSD-3-Clause | https://numpy.org |
 | pytesseract | Apache-2.0 | https://github.com/madmaze/pytesseract |

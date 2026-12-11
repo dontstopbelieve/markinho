@@ -73,6 +73,8 @@ markinho/
   anonymize.py     anonimizar: CPF/CNPJ/PIS… (dígito verificador), e-mail, telefone, endereço, nascimento (só o ano),
                    nomes com pista, lista, metadados, EXIF; residual_risks (o que ainda identifica → aviso);
                    write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
+  nomes.py         pacote extra Nomes: nomes sem pista (anonimato-ner-ptbr, Apache-2.0) com BERT em NumPy e WordPiece
+                   próprio; convert() tira os pesos do ONNX na montagem (sem ONNX Runtime)
   injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
                    fora de formas coloridas/minúsculo/fora da página/atrás de imagem opaca longe da borda; Word vanish/branco/minúsculo;
                    PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;

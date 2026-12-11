@@ -261,6 +261,12 @@ def _pack_sources() -> Path:
         with online_for_download():
             download_models(output_dir=src / "docling", progress=False, with_layout=False, with_tableformer=False,
                             with_code_formula=True, with_picture_classifier=False, with_rapidocr=False)
+    nomes_dir = src / "nomes" / "anonimato-ner-ptbr"            # pacote Nomes (Apache-2.0): pesos para o NumPy
+    if not (nomes_dir / "pesos.npz").is_file():
+        from markinho import nomes
+
+        print(f"Baixando e convertendo {nomes.MODEL_REPO} …", flush=True)
+        nomes.convert(nomes.download(BUILD / "models" / "nomes-original"), nomes_dir)
     for kind in ("fast", "best"):                     # idiomas do OCR (Apache-2.0)
         folder = src / ("tessdata" if kind == "fast" else "tessdata_best")
         folder.mkdir(parents=True, exist_ok=True)

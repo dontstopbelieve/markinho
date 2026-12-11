@@ -189,6 +189,21 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — pacote extra Nomes (nomes sem pista na anonimização)
+
+- Modelo **inples-tech/anonimato-ner-ptbr** (Apache-2.0; BERTimbau MIT + LeNER-Br MIT + textos sintéticos), escolhido
+  depois de conferir a licença do modelo e dos dados de 9 candidatos (ver IDEIAS). Vem para o ONNX Runtime, proibido
+  no Markinho (manda dados para a Microsoft ao ser carregado): na montagem do pacote os pesos são tirados do ONNX
+  (`nomes.convert`, int8 + escala) e o BERT roda **só com NumPy**, com o separador de palavras em Python (`nomes.py`).
+  Rótulos iguais ao original em 99,6%; ~1,7 s por página; ~220 MB de memória; funciona nas duas edições.
+- Anonimização: opção “Nomes sem pista” (`nomes_ia`, ligada quando o pacote está instalado). Nome completo some no
+  texto todo com o mesmo número; nome de uma palavra (“Rosa”, “Vitória”) sai só onde o modelo viu uma pessoa. Sem o
+  pacote, a opção aparece desligada com o caminho para instalar; textos da janela e do aviso atualizados.
+- Medido em 4 documentos fictícios (petição, prontuário, ata, e-mails; 34 nomes): nomes que sobraram **32 → 0**;
+  nenhum termo a mais sumiu (os 3 que somem são endereços, pela regra de sempre). Frases de teste: 37/37 e 25/26.
+- Pacote `Markinho-Pacote-Nomes-2.zip` (~93 MB, SHA-256 por arquivo); `PACKS_VERSION` 2; créditos na janela Sobre e
+  em THIRD_PARTY_LICENSES.md; guia nos três idiomas.
+
 ## Feito em 11/12/2026 — notas de rodapé do Word
 
 - O leitor nativo do Word (o padrão para .docx) **perdia as notas de rodapé e de fim**. Agora entram como no

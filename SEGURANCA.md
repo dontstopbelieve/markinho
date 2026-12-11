@@ -676,3 +676,12 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
   essas regras.
 
+### 11/12/2026 — Pacote extra Nomes (`tests/test_nomes.py`)
+
+- O modelo vinha para o **ONNX Runtime**, que manda dados para a Microsoft ao ser carregado (de novo visto no teste:
+  `mobile.events.data.microsoft.com`, bloqueado pela rede). Não entrou: os pesos são tirados do ONNX só na montagem
+  do pacote (`nomes.convert`, pacote `onnx` fora do programa) e o programa faz as contas com NumPy.
+- O pacote é instalado como os outros (SHA-256 de cada arquivo no manifesto; pelo terminal só os oficiais). Os pesos
+  são lidos com `numpy.load` sem pickle (o padrão; nada do arquivo é executado) e o vocabulário é um JSON simples.
+- Nada é baixado pelo programa; o modelo roda no computador e só lê o texto já convertido.
+

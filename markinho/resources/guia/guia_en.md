@@ -162,6 +162,10 @@ Before sending a document to someone (or to an AI), you can **hide the personal 
   Argentine **CUIT/CUIL**, Mexican **CURP** and Brazilian **CPF, CNPJ, PIS** (checking that each number is
   valid, so ordinary numbers are not touched), plus **card numbers, e-mail, address, date of birth** and
   **names** after hints such as "Mr.", "Mrs.", "patient", "defendant", "name:".
+- **Names without hints** ("Yesterday Maria Souza showed up…", "I talked to Rosa"): with the **Names** extra
+  pack installed, an AI model that runs on your own computer also finds these names (it was trained on
+  Portuguese). A full name is removed everywhere; a one-word name ("Rosa", "Vitória") is removed only where the
+  model saw a person (the color and the city stay). About 2 seconds per page. It can also make mistakes: always review.
 - **Your list**: write names it would not find by itself, one per line. To separate by type, create
   **labels**: a line `[COMPANY]` makes the names below it become `[COMPANY 1]`, `[COMPANY 2]`… (or use the
   **New label…** button).
@@ -271,6 +275,7 @@ Some features used by few people come separately, to keep the installer smaller 
 
 - **OCR extra languages**: reading scans in Spanish, French, German, Russian, Chinese and Arabic.
 - **Formulas and code** (COMPLETE edition): turning equations into editable text (LaTeX).
+- **Names**: in anonymization, also find people's names without hints (see "Anonymizing personal data").
 
 Download the `.zip` file once (in your browser) and click **Install from a file…**. After that it works
 offline. The Windows installer also offers these packs during installation.

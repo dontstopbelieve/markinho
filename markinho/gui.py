@@ -1147,7 +1147,7 @@ class SettingsPanel(QWidget):
 
         if on and not self.settings.value("anon/ack", False, type=bool) and os.environ.get("MARKINHO_QUIET") != "1":
             box = QMessageBox(QMessageBox.Warning, "Anonimizar dados pessoais",
-                              tr('<b>Antes de usar a anonimização, leia:</b><br><br>⚠ <b>{0}</b><br><br>A anonimização automática nunca é 100%: nomes sem pista (como “Rosa”) só são trocados se estiverem na sua lista.<br><br><b>Sua lista:</b> {1}').format(DISCLAIMER, LIST_HELP), parent=self)
+                              tr('<b>Antes de usar a anonimização, leia:</b><br><br>⚠ <b>{0}</b><br><br>A anonimização automática nunca é 100%: nomes sem pista (como “Rosa”) só são trocados se estiverem na sua lista ou com o pacote extra Nomes, que também pode errar.<br><br><b>Sua lista:</b> {1}').format(DISCLAIMER, LIST_HELP), parent=self)
             ok = box.addButton(tr("Li e entendi — anonimizar"), QMessageBox.AcceptRole)
             box.addButton(tr("Cancelar"), QMessageBox.RejectRole)
             box.exec()

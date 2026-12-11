@@ -83,6 +83,10 @@ INCLUDED: tuple[Credit, ...] = (
            tr("OCR de letra miúda (PP-OCR latino, mantém acentos)"), "cv2"),
     Credit("SLANet-plus (PaddleOCR)", "Baidu PaddlePaddle", "Apache-2.0", "https://huggingface.co/PaddlePaddle/SLANet_plus_onnx",
            tr("Estrutura das tabelas de PDF (linhas, colunas e células mescladas)"), "cv2"),
+    Credit("anonimato-ner-ptbr (pacote extra Nomes)", "inples-tech (projeto Anonimato)", "Apache-2.0",
+           "https://huggingface.co/inples-tech/anonimato-ner-ptbr",
+           tr("Nomes sem pista na anonimização; base BERTimbau (MIT, Souza, Nogueira e Lotufo) ajustada com o "
+              "LeNER-Br (MIT, Luz de Araujo et al.); pesos convertidos para o NumPy pelo Markinho"), "numpy"),
     Credit("pi-heif, libheif, libde265", "Alexander Piskun; Dirk Farin / struktur AG",
            "BSD-3-Clause / LGPL-3.0 / LGPL-3.0", "https://github.com/bigcat88/pillow_heif",
            tr("Leitura de fotos HEIC/HEIF (iPhone)"), "pi_heif"),
