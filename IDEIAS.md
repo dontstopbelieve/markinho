@@ -77,6 +77,14 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       tem teto baixo para cursiva antiga; não vale embutir. Próximo: modelo de manuscrito próprio (CRNN + CTC, ONNX
       lido pelo OpenCV) treinado na GPU grátis do Colab/Kaggle (caderno fora do repositório), medido nas mesmas linhas.
       Só depois disso, inglês (LoC By the People, campanhas CC0).
+      **CRNN próprio medido em 11/12/2026** (`treino/markinho_htr_por.ipynb`, Kaggle T4, 5,6 mi de parâmetros, 30
+      épocas): mesmas 6.632 linhas, mesma conta para os dois (distância de edição / tamanho do gabarito):
+      **CRNN 9,8% / 31,9%** × Tesseract ajustado 42,1% / 91,9% (com a conta do lstmeval eram 48,7% / 82,4%).
+      Sem diferenciar maiúsculas: 9,3% / 30,2%. Lido só com NumPy (pesos tirados do ONNX com o pacote `onnx` no
+      preparo, igual ao pacote Nomes; conferido contra o avaliador de referência do ONNX: diferença ≤ 1,4e-5);
+      ~0,1–0,3 s por linha. O ONNX só tem operações de conta (Conv, LSTM, MatMul…), sem metadados nem dados externos.
+      Falta para virar pacote: achar as linhas na página inteira (o modelo lê uma linha por vez), medir em páginas
+      completas, crédito CC BY do TraPrInq. Melhorias possíveis: dicionário na decodificação, aumento de dados.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
