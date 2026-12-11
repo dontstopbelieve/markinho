@@ -189,6 +189,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — pacotes publicados e caixinhas no instalador do Windows
+
+- Workflow “Pacotes extras” disparado daqui (API do GitHub): página `pacotes-3` com Fórmulas (639 MB), Idiomas
+  (94 MB), Nomes (93 MB) e Manuscrito (10 MB).
+- Instalador do Windows: caixinhas dos pacotes Nomes e Manuscrito (marcadas no tipo “Um pouco de tudo”, que agora
+  traz todos os pacotes também no assistente inicial). Teste novo: todo pacote do programa precisa ter caixinha,
+  download e instalação no roteiro do Inno.
+
 ## Feito em 11/12/2026 — pacote extra Manuscrito (letra de mão antiga em português)
 
 - Modelo **próprio**: CRNN (5,6 mi de números) treinado no Kaggle com o caderno `treino/markinho_htr_por.ipynb` e o

@@ -27,7 +27,8 @@ def test_sugestoes_por_tipo(monkeypatch):
     assert [(p.id, s) for p, s in packs.suggestions("idiomas")] == [("idiomas", "falta")]
     assert [(p.id, s) for p, s in packs.suggestions("cientificos")] == [("formulas", "edicao")]   # PADRÃO
     _situacao(monkeypatch, {"idiomas"}, docling=True)
-    assert [(p.id, s) for p, s in packs.suggestions("tudo")] == [("idiomas", "ok"), ("formulas", "falta")]
+    assert [(p.id, s) for p, s in packs.suggestions("tudo")] == [("idiomas", "ok"), ("formulas", "falta"),
+                                                                 ("nomes", "falta"), ("manuscrito", "falta")]
     assert {k for k, _ in DOC_KIND_LABELS()} == set(packs.DOC_KINDS)
 
 

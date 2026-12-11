@@ -494,7 +494,7 @@ def uninstall(pack: Pack) -> bool:
 
 # ---- pacotes sugeridos pelo tipo de documento (assistente inicial; o instalador do Windows faz o mesmo) ----
 DOC_KINDS = ("dia_a_dia", "idiomas", "cientificos", "tudo")
-_KIND_PACKS = {"dia_a_dia": (), "idiomas": ("idiomas",), "cientificos": ("formulas",), "tudo": ("idiomas", "formulas")}
+_KIND_PACKS = {"dia_a_dia": (), "idiomas": ("idiomas",), "cientificos": ("formulas",), "tudo": ("idiomas", "formulas", "nomes", "manuscrito")}
 
 
 def suggestions(kind: str) -> list[tuple[Pack, str]]:

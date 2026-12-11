@@ -35,3 +35,13 @@ def test_tipo_de_documento_combina_com_o_programa():
 
     gravados = set(re.findall(r'ValueName: "doc_kind"; ValueData: "(\w+)"', ISS))
     assert gravados == set(DOC_KINDS)
+
+
+def test_todo_pacote_do_programa_tem_caixinha_no_instalador():
+    from markinho.packs import PACKS
+
+    for pk in PACKS:
+        key = pk.id.capitalize()                 # mesmo nome que packaging/build.py passa ao Inno (/DPack<Key>…)
+        assert f"#ifdef Pack{key}File" in ISS and f"defined(Pack{key}File)" in ISS, key
+        assert re.search(rf'^Name: "{pk.id}"; Description: "{{cm:Comp{key},', ISS, re.M), key
+        assert f"PickZip('{pk.id}', '{{#Pack{key}File}}'" in ISS and f"InstallZip(Zip{key});" in ISS, key

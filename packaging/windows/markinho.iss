@@ -21,7 +21,7 @@
   #define IconFile "..\icons\markinho.ico"
 #endif
 
-#if defined(PackFormulasFile) || defined(PackIdiomasFile)
+#if defined(PackFormulasFile) || defined(PackIdiomasFile) || defined(PackNomesFile) || defined(PackManuscritoFile)
   #define HasPacks
 #endif
 
@@ -129,6 +129,12 @@ Name: "idiomas"; Description: "{cm:CompIdiomas,{#PackIdiomasSize}}"; Types: idio
 #endif
 #ifdef PackFormulasFile
 Name: "formulas"; Description: "{cm:CompFormulas,{#PackFormulasSize}}"; Types: ciencia tudo
+#endif
+#ifdef PackNomesFile
+Name: "nomes"; Description: "{cm:CompNomes,{#PackNomesSize}}"; Types: tudo
+#endif
+#ifdef PackManuscritoFile
+Name: "manuscrito"; Description: "{cm:CompManuscrito,{#PackManuscritoSize}}"; Types: tudo
 #endif
 
 #endif
@@ -532,6 +538,12 @@ spanish.CompIdiomas=Idiomas extra del OCR: español, francés, alemán, ruso, ch
 brazilianportuguese.CompFormulas=Fórmulas e código: equações em LaTeX (~%1 MB)
 english.CompFormulas=Formulas and code: equations in LaTeX (~%1 MB)
 spanish.CompFormulas=Fórmulas y código: ecuaciones en LaTeX (~%1 MB)
+brazilianportuguese.CompNomes=Nomes: na anonimização, acha também nomes de pessoas sem pista (~%1 MB)
+english.CompNomes=Names: in anonymization, also finds people's names without hints (~%1 MB)
+spanish.CompNomes=Nombres: en la anonimización, encuentra también nombres de personas sin pista (~%1 MB)
+brazilianportuguese.CompManuscrito=Manuscrito: lê letra de mão antiga em português, séculos XVI a XIX (~%1 MB)
+english.CompManuscrito=Handwriting: reads old Portuguese handwriting, 16th to 19th century (~%1 MB)
+spanish.CompManuscrito=Manuscrito: lee letra manuscrita antigua en portugués, siglos XVI a XIX (~%1 MB)
 brazilianportuguese.TaskDesktop=Criar atalho na Área de Trabalho
 english.TaskDesktop=Create a desktop shortcut
 spanish.TaskDesktop=Crear un acceso directo en el Escritorio
@@ -581,7 +593,7 @@ end;
 #ifdef HasPacks
 var
   DownloadPage: TDownloadWizardPage;
-  ZipIdiomas, ZipFormulas: string;
+  ZipIdiomas, ZipFormulas, ZipNomes, ZipManuscrito: string;
 
 procedure InitializeWizard;
 begin
@@ -610,7 +622,14 @@ begin
 #ifdef PackFormulasFile
   ZipFormulas := PickZip('formulas', '{#PackFormulasFile}', '{#PackFormulasUrl}', '{#PackFormulasSha}');
 #endif
-  if ((ZipIdiomas = '') or FileExists(ZipIdiomas)) and ((ZipFormulas = '') or FileExists(ZipFormulas)) then exit;
+#ifdef PackNomesFile
+  ZipNomes := PickZip('nomes', '{#PackNomesFile}', '{#PackNomesUrl}', '{#PackNomesSha}');
+#endif
+#ifdef PackManuscritoFile
+  ZipManuscrito := PickZip('manuscrito', '{#PackManuscritoFile}', '{#PackManuscritoUrl}', '{#PackManuscritoSha}');
+#endif
+  if ((ZipIdiomas = '') or FileExists(ZipIdiomas)) and ((ZipFormulas = '') or FileExists(ZipFormulas)) and
+     ((ZipNomes = '') or FileExists(ZipNomes)) and ((ZipManuscrito = '') or FileExists(ZipManuscrito)) then exit;
   DownloadPage.Show;
   try
     try
@@ -638,6 +657,8 @@ procedure InstallPacks;
 begin
   InstallZip(ZipIdiomas);
   InstallZip(ZipFormulas);
+  InstallZip(ZipNomes);
+  InstallZip(ZipManuscrito);
 end;
 #else
 procedure InstallPacks;

@@ -27,8 +27,8 @@ possível, num Mac) → publicar a v3.0.0.
       nova assinatura local depois de embutir, e teste automático no Actions (assinatura, --version, --engines,
       exportar PDF, PP-OCR). Rodar: Actions > Instaladores > Run workflow > Sistemas: `macos`.
 - [x] **Pacotes publicados** (11/12/2026): página `pacotes-3` com Fórmulas, Idiomas, Nomes e Manuscrito (workflow
-      disparado daqui pela API do GitHub). Falta pôr as caixinhas dos pacotes Nomes e Manuscrito no instalador do
-      Windows (`markinho.iss`, como a de idiomas).
+      disparado daqui pela API do GitHub). Instalador do Windows com as caixinhas dos quatro pacotes (Nomes e
+      Manuscrito entram no tipo “Um pouco de tudo”; teste confere que todo pacote do programa tem caixinha).
 - [ ] **Manuscrito, 2ª rodada no Kaggle** (11/12/2026): caderno `treino/markinho_htr_por_v2.ipynb` pronto e conferido
       aqui em miniatura (14 páginas, CPU): o leitor continua da 1ª rodada (pesos do repositório, SHA-256 fixo), com
       recortes imperfeitos, conferência por páginas separadas, alfabeto sem letras raras; achador de linhas novo (U-Net
@@ -59,7 +59,6 @@ possível, num Mac) → publicar a v3.0.0.
 - [ ] Testes de regressão com réplicas falsas
 - [ ] README
 - [ ] Assinatura digital gratuita
-- [ ] Anonimização — nomes sem pista (COMPLETA)
 - [~] Idiomas
 
 ## Limitações conhecidas
