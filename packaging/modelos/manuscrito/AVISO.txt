@@ -1,0 +1,8 @@
+Pacote extra “Manuscrito” do Markinho — leitor de manuscrito antigo em português.
+
+Modelo treinado pelo projeto Markinho (caderno treino/markinho_htr_por.ipynb) com o conjunto de dados:
+  Baudry, Pedro, de Campos, Soares Fatela, Garcia — “Portuguese Handwriting 16th–19th c.” (TraPrInq),
+  Zenodo, registro 13986218, licença Creative Commons Atribuição 4.0 (CC BY 4.0),
+  https://zenodo.org/records/13986218 — imagens do Arquivo Nacional da Torre do Tombo.
+Mudanças: as linhas foram recortadas e reduzidas a 64 px de altura e os sinais de abreviatura foram trocados pela
+letra-base para o treino. Os pesos não contêm as imagens do conjunto.

@@ -676,6 +676,16 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
   essas regras.
 
+### 11/12/2026 — Pacote extra Manuscrito (`tests/test_manuscrito.py`)
+
+- O modelo veio do Kaggle (caderno do próprio repositório) como ONNX. Conferido antes de usar: só operações de conta
+  (Conv, LSTM, MatMul, Relu, MaxPool e de forma), sem metadados, sem dados externos, sem funções. `manuscrito.convert`
+  recusa qualquer outra operação. O programa não usa o ONNX nem o ONNX Runtime: lê `pesos.npz` com `numpy.load` sem
+  pickle e um JSON simples (alfabeto).
+- Os pesos ficam no repositório com SHA-256 fixo (`SOURCE_SHA256`): o build para se não baterem; o teste confere.
+- Achar as linhas usa só OpenCV/NumPy sobre a imagem; nada é baixado e nada sai. As páginas de teste foram lidas do
+  Zenodo só no ambiente de desenvolvimento (partes do zip, por Range), fora do repositório.
+
 ### 11/12/2026 — Pacote extra Nomes (`tests/test_nomes.py`)
 
 - O modelo vinha para o **ONNX Runtime**, que manda dados para a Microsoft ao ser carregado (de novo visto no teste:

@@ -58,6 +58,8 @@ inspiraram ideias (markitdown, Marker, PyMuPDF4LLM, Unstructured, file2markdown)
 | Modelo anonimato-ner-ptbr (pacote extra **Nomes**, opcional; nomes sem pista na anonimização; pesos copiados do ONNX para o NumPy, sem novo treino; roda pelo código do próprio Markinho, sem ONNX Runtime) | Apache-2.0 (o pacote traz o LICENSE e o AVISO.txt) | https://huggingface.co/inples-tech/anonimato-ner-ptbr (revisão e55b0a26) |
 | ↳ BERTimbau (base do modelo acima) | MIT | https://huggingface.co/neuralmind/bert-base-portuguese-cased |
 | ↳ LeNER-Br (dados de ajuste do modelo acima; decisões judiciais públicas) | MIT | https://github.com/peluz/lener-br |
+| Leitor de manuscrito antigo (pacote extra **Manuscrito**, opcional): modelo **próprio do Markinho** (CRNN treinada no caderno `treino/markinho_htr_por.ipynb`; pesos em `packaging/modelos/manuscrito`; roda só com NumPy + OpenCV) | AGPL-3.0, como o programa (o pacote traz o AVISO.txt com o crédito dos dados) | este repositório |
+| ↳ Dados de treino: TraPrInq — *Portuguese Handwriting 16th–19th c.* (Baudry, Pedro, de Campos, Soares Fatela, Garcia; imagens do Arquivo Nacional da Torre do Tombo). Mudanças: linhas recortadas e reduzidas a 64 px; sinais de abreviatura trocados pela letra-base. Os pesos não contêm as imagens | CC BY 4.0 | https://zenodo.org/records/13986218 |
 | OpenCV (`opencv-python-headless`; inclui FFmpeg, LGPL, como biblioteca separada) | Apache-2.0 | https://opencv.org |
 | NumPy | BSD-3-Clause | https://numpy.org |
 | pytesseract | Apache-2.0 | https://github.com/madmaze/pytesseract |

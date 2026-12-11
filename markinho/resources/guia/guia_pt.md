@@ -74,6 +74,10 @@ Um documento escaneado é, na verdade, uma **foto** do texto. Para virar texto d
   alemão, russo, chinês ou árabe (os últimos seis precisam do pacote extra de idiomas, veja adiante).
 - **Letra miúda**: em páginas limpas com letra pequena, o Markinho usa um segundo leitor (PP-OCR), que
   acerta mais nesses casos.
+- **Manuscrito antigo**: para documentos escritos à mão em português dos séculos XVI a XIX (processos, cartas,
+  livros de registro), instale o pacote extra **Manuscrito** e escolha **Manuscrito** em Configurações › Motor
+  de OCR. Ele devolve a grafia do documento ("naõ", "Juramto"), sem modernizar. Numa página típica erra cerca
+  de 1 letra a cada 9; em páginas manchadas, mais.
 - **Revise sempre**: o OCR pode errar letras, principalmente em papel velho, manchado ou torto. O Markinho
   avisa quando a leitura ficou fraca e diz quais páginas conferir.
 
@@ -276,6 +280,7 @@ Alguns recursos usados por poucas pessoas vêm à parte, para o instalador ficar
 - **Idiomas extras do OCR**: ler escaneados em espanhol, francês, alemão, russo, chinês e árabe.
 - **Fórmulas e código** (edição COMPLETA): transformar equações em texto editável (LaTeX).
 - **Nomes**: na anonimização, achar também nomes de pessoas sem pista (veja "Anonimizar dados pessoais").
+- **Manuscrito**: ler letra de mão antiga em português (veja "Documentos escaneados e fotos (OCR)").
 
 Baixe o arquivo `.zip` uma vez (pelo navegador) e clique em **Instalar de um arquivo…**. Depois funciona
 sem internet. O instalador do Windows também oferece esses pacotes durante a instalação.

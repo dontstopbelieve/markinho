@@ -83,8 +83,10 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       Sem diferenciar maiúsculas: 9,3% / 30,2%. Lido só com NumPy (pesos tirados do ONNX com o pacote `onnx` no
       preparo, igual ao pacote Nomes; conferido contra o avaliador de referência do ONNX: diferença ≤ 1,4e-5);
       ~0,1–0,3 s por linha. O ONNX só tem operações de conta (Conv, LSTM, MatMul…), sem metadados nem dados externos.
-      Falta para virar pacote: achar as linhas na página inteira (o modelo lê uma linha por vez), medir em páginas
-      completas, crédito CC BY do TraPrInq. Melhorias possíveis: dicionário na decodificação, aumento de dados.
+      **Virou o pacote extra Manuscrito** (ver HISTORICO): página inteira, 210 páginas de teste, 19,5% (Tesseract
+      76–84%); com as linhas desenhadas à mão seria 8,6% — o que falta está em achar as linhas (próximo passo:
+      modelo de linhas treinado com as linhas de base do PAGE XML; ver PENDENCIAS). Também: dicionário na
+      decodificação, aumento de dados no caderno.
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar

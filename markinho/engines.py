@@ -95,7 +95,8 @@ class NativeEngine(Engine):
                     "caracteres trocados.")),
         Option("ocr_backend", tr("Motor de OCR"), "choice", "auto",
                [("auto", tr("Automático")), ("tesseract", tr("Tesseract (mantém acentos)")),
-                ("rapidocr", tr("PP-OCR (letra miúda, mantém acentos)"))]),
+                ("rapidocr", tr("PP-OCR (letra miúda, mantém acentos)")),
+                ("manuscrito", tr("Manuscrito antigo em português (pacote extra)"))]),
         Option("ocr_lang", tr("Idiomas do OCR (Tesseract)"), "text", "auto", help=tr("auto (recomendado): lê em português e inglês e, se o texto for de outro idioma instalado, lê de novo nele. Já vêm: por (português) e eng (inglês); com o pacote extra “Idiomas extras do OCR”: spa, fra, "
                         "deu, rus, chi_sim, chi_sim_vert e ara. Para fixar, junte com +, por exemplo por+spa.")),
         Option("ocr_enhance", tr("OCR: melhorar a imagem antes"), "bool", True,

@@ -250,7 +250,16 @@ def available_backends() -> list[str]:
     # PP-OCR só com os modelos no computador (nunca baixa nada)
     if ppocr_ready():
         out.append("rapidocr")
+    if manuscript_ready():              # pacote extra Manuscrito: só quando a pessoa escolhe (nunca no automático)
+        out.append("manuscrito")
     return out
+
+
+def manuscript_ready() -> bool:
+    """Leitor de manuscrito antigo (pacote extra) instalado e OpenCV para achar as linhas."""
+    from . import manuscrito
+
+    return manuscrito.available() and _opencv_ok()
 
 
 def describe_status() -> str:
@@ -265,6 +274,8 @@ def describe_status() -> str:
         parts.append("Tesseract (" + (", ".join(langs) if langs else "idiomas?") + ")")
     if "rapidocr" in av:
         parts.append("PP-OCR")
+    if "manuscrito" in av:
+        parts.append(tr("Manuscrito"))
     return tr("OCR disponível: ") + "; ".join(parts)
 
 
@@ -552,6 +563,10 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
         raise RuntimeError(describe_status())
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
+    if be == "manuscrito":
+        from . import manuscrito
+
+        return manuscrito.page_lines(img)
     if be == "tesseract":
         pytesseract = _pytesseract()
 

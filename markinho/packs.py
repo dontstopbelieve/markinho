@@ -8,6 +8,8 @@
   para o Tesseract (versões rápida e precisa).
 * **Nomes** (as duas edições, ~90 MB): modelo que acha nomes de pessoas sem pista para a anonimização
   (``nomes.py``; roda só com NumPy).
+* **Manuscrito** (as duas edições, ~11 MB): leitor próprio de letra de mão antiga em português, escolhido no motor
+  de OCR (``manuscrito.py``; NumPy + OpenCV).
 
 São publicados como ``Markinho-Pacote-<Nome>-<versão>.zip`` nas Releases. A pessoa escolhe:
 
@@ -42,7 +44,7 @@ FORMAT = 1
 RELEASES = "https://github.com/dontstopbelieve/markinho/releases"
 # Os pacotes têm página própria nas Releases, separada das versões do programa: são publicados uma vez
 # (workflow "Pacotes extras") e servem a várias versões do Markinho. Mudou o conteúdo → aumente o número.
-PACKS_VERSION = "2"                # 2: entrou o pacote Nomes (11/12/2026)
+PACKS_VERSION = "3"                # 2: entrou o pacote Nomes; 3: o pacote Manuscrito (11/12/2026)
 PACKS_TAG = f"pacotes-{PACKS_VERSION}"
 PACKS_PAGE = f"{RELEASES}/tag/{PACKS_TAG}"
 PACKS_SUMS_URL = f"{RELEASES}/download/{PACKS_TAG}/SHA256SUMS.txt"
@@ -85,6 +87,17 @@ _TEXTS = {
                 "ele, a anonimização acha nomes só com pista (Sr., réu, paciente…) e os da sua lista."),
         need=tr("Funciona nas duas edições. Leva cerca de 2 segundos por página quando a opção está ligada."),
     ),
+    "manuscrito": lambda: dict(
+        name=tr("Manuscrito antigo (português)"),
+        what=tr("Lê documentos escritos à mão em português dos séculos XVI a XIX (processos, cartas, livros de "
+                "registro) escaneados ou fotografados. Devolve a grafia do documento (“naõ”, “Juramto”), sem "
+                "modernizar. Para usar, escolha “Manuscrito” em Configurações › Motor de OCR."),
+        who=tr("Vale a pena para: historiadores, arquivistas, genealogistas e quem pesquisa em arquivos."),
+        skip=tr("Dispensável para: documentos impressos ou digitados, mesmo antigos, e letra de mão atual. O "
+                "Tesseract, que já vem no Markinho, lê esses melhor."),
+        need=tr("Funciona nas duas edições. Leva de 5 a 10 segundos por página. Confira sempre o resultado: numa "
+                "página típica erra cerca de 1 letra a cada 9; em páginas manchadas, mais."),
+    ),
 }
 
 
@@ -120,6 +133,7 @@ PACKS: tuple[Pack, ...] = (
          tuple(f"{d}/{x}.traineddata" for d in ("tessdata", "tessdata_best") for x in OCR_LANGS),
          95, "tesseract", ("padrao", "completa")),
     Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", ("padrao", "completa")),
+    Pack("manuscrito", "Manuscrito", ("manuscrito/htr-por",), 11, "", ("padrao", "completa")),
 )
 PACKS_BY_ID = {p.id: p for p in PACKS}
 

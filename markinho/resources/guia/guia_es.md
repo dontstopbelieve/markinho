@@ -75,6 +75,10 @@ tiene texto.
   alemán, ruso, chino o árabe (los seis últimos necesitan el paquete extra de idiomas, vea más adelante).
 - **Letra pequeña**: en páginas limpias con letra pequeña, Markinho usa un segundo lector (PP-OCR), que
   acierta más en esos casos.
+- **Manuscrito antiguo**: para documentos escritos a mano en portugués de los siglos XVI a XIX (procesos,
+  cartas, libros de registro), instale el paquete extra **Manuscrito** y elija **Manuscrito** en Configuración ›
+  Motor de OCR. Devuelve la grafía del documento ("naõ", "Juramto"), sin modernizarla. En una página típica se
+  equivoca en cerca de 1 de cada 9 letras; en páginas manchadas, más.
 - **Revise siempre**: el OCR puede equivocarse, sobre todo en papel viejo, manchado o torcido. Markinho avisa
   cuando la lectura fue débil y dice qué páginas revisar.
 
@@ -285,6 +289,7 @@ Algunas funciones que usan pocas personas vienen aparte, para que el instalador 
 - **Idiomas extra del OCR**: leer escaneados en español, francés, alemán, ruso, chino y árabe.
 - **Fórmulas y código** (edición COMPLETA): convertir ecuaciones en texto editable (LaTeX).
 - **Nombres**: en la anonimización, encontrar también nombres de personas sin pista (vea "Anonimizar datos personales").
+- **Manuscrito**: leer letra manuscrita antigua en portugués (vea "Documentos escaneados y fotos (OCR)").
 
 Descargue el archivo `.zip` una vez (con el navegador) y haga clic en **Instalar desde un archivo…**. Después
 funciona sin internet. El instalador de Windows también ofrece estos paquetes durante la instalación.

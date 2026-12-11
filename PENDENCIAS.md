@@ -26,9 +26,15 @@ possível, num Mac) → publicar a v3.0.0.
       em `Markinho.app/Contents/Resources/models` (na pasta MacOS estragariam a assinatura → “app danificado”),
       nova assinatura local depois de embutir, e teste automático no Actions (assinatura, --version, --engines,
       exportar PDF, PP-OCR). Rodar: Actions > Instaladores > Run workflow > Sistemas: `macos`.
-- [ ] **Publicar os pacotes de novo** (11/12/2026): entrou o pacote **Nomes** e a página virou `pacotes-2`. Antes da
-      próxima versão, rodar **Actions › Pacotes extras › Run workflow** (sem isso, os instaladores saem sem a opção
-      dos pacotes). Depois, pôr a caixinha do pacote Nomes no instalador do Windows (`markinho.iss`, como a de idiomas).
+- [ ] **Publicar os pacotes de novo** (11/12/2026): entraram os pacotes **Nomes** e **Manuscrito** e a página virou
+      `pacotes-3`. Antes da próxima versão, rodar **Actions › Pacotes extras › Run workflow** (sem isso, os instaladores
+      saem sem a opção dos pacotes). Depois, pôr as caixinhas dos pacotes Nomes e Manuscrito no instalador do Windows
+      (`markinho.iss`, como a de idiomas).
+- [ ] **Manuscrito, 2ª rodada no Kaggle** (11/12/2026): no caderno, recortes “imperfeitos” (bordas, contraste, borrado,
+      espessura), conferência por página inteira, 40 épocas, alfabeto sem letras árabes/gregas e apagar a pasta
+      `linhas` no fim. Depois, achar as linhas com um modelo treinado (linhas de base do PAGE XML) em vez das regras:
+      página inteira hoje 19,5% de erro × 8,6% com as linhas desenhadas à mão. Modelo novo → `manuscrito.convert`,
+      atualizar `SOURCE_SHA256` e medir de novo nas mesmas 210 páginas.
 - [ ] **Ao lançar:** tirar do topo do README o aviso “Versão em preparação”.
 - [ ] **Publicar a versão** (tag `v3.0.0` → Releases; a release já sai com `SHA256SUMS.txt`): depois de testar os instaladores e
       decidir a licença.

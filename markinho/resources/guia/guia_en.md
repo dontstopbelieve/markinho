@@ -72,6 +72,10 @@ A scanned document is really a **photo** of the text. To turn it into real text,
   German, Russian, Chinese or Arabic (the last six need the extra languages pack, see below).
 - **Small print**: on clean pages with small letters, Markinho uses a second reader (PP-OCR), which gets
   more right in those cases.
+- **Old handwriting**: for handwritten Portuguese documents from the 16th to the 19th century (court records,
+  letters, registers), install the **Handwriting** extra pack and choose **Handwriting** in Settings › OCR
+  engine. It keeps the document's own spelling ("naõ", "Juramto"), without modernizing it. On a typical page
+  it gets about 1 letter in 9 wrong; more on stained pages.
 - **Always review**: OCR can get letters wrong, especially on old, stained or crooked paper. Markinho warns
   you when the reading was weak and tells you which pages to check.
 
@@ -276,6 +280,7 @@ Some features used by few people come separately, to keep the installer smaller 
 - **OCR extra languages**: reading scans in Spanish, French, German, Russian, Chinese and Arabic.
 - **Formulas and code** (COMPLETE edition): turning equations into editable text (LaTeX).
 - **Names**: in anonymization, also find people's names without hints (see "Anonymizing personal data").
+- **Handwriting**: reading old Portuguese handwriting (see "Scanned documents and photos (OCR)").
 
 Download the `.zip` file once (in your browser) and click **Install from a file…**. After that it works
 offline. The Windows installer also offers these packs during installation.

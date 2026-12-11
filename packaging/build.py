@@ -25,6 +25,7 @@ Alvos:
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import platform
 import shutil
@@ -267,6 +268,16 @@ def _pack_sources() -> Path:
 
         print(f"Baixando e convertendo {nomes.MODEL_REPO} …", flush=True)
         nomes.convert(nomes.download(BUILD / "models" / "nomes-original"), nomes_dir)
+    htr_dir = src / "manuscrito" / "htr-por"                 # pacote Manuscrito: modelo próprio, já no repositório
+    from markinho import manuscrito
+
+    htr_src = ROOT / manuscrito.SOURCE_DIR
+    for name, sha in manuscrito.SOURCE_SHA256.items():
+        if hashlib.sha256((htr_src / name).read_bytes()).hexdigest() != sha:
+            raise SystemExit(f"{htr_src / name}: SHA-256 diferente do registrado em manuscrito.SOURCE_SHA256")
+    htr_dir.mkdir(parents=True, exist_ok=True)
+    for name in manuscrito.PACK_FILES:
+        shutil.copy2(htr_src / name, htr_dir / name)
     for kind in ("fast", "best"):                     # idiomas do OCR (Apache-2.0)
         folder = src / ("tessdata" if kind == "fast" else "tessdata_best")
         folder.mkdir(parents=True, exist_ok=True)

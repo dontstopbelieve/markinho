@@ -189,6 +189,22 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — pacote extra Manuscrito (letra de mão antiga em português)
+
+- Modelo **próprio**: CRNN (5,6 mi de números) treinado no Kaggle com o caderno `treino/markinho_htr_por.ipynb` e o
+  TraPrInq (Zenodo 13986218, CC BY 4.0; processos da Inquisição, Torre do Tombo). Roda só com NumPy (`manuscrito.py`),
+  conferido contra o avaliador de referência do ONNX (diferença ≤ 1,4e-5). Pesos em meia precisão no repositório
+  (`packaging/modelos/manuscrito`, 10 MB, SHA-256 conferido no build e no teste; texto igual ao do original em
+  298 de 300 linhas).
+- Linhas recortadas à mão, 6.632 linhas de teste: erro por letra **9,8%** × Tesseract ajustado 42,1%.
+- Página inteira: as linhas são achadas sem IA (`find_lines`: tinta × papel, sem a tinta do verso; página dupla e
+  colunas; tiras que seguem a inclinação; leitor descarta linhas inseguras). Ajustado em 40 páginas, medido em
+  outras **210 páginas de teste**: **19,5%** (página típica 11,6%) × Tesseract `por` 83,8% e ajustado 76,3%; com as
+  linhas desenhadas à mão seria 8,6%. Detector do PP-OCR e linhas do Tesseract ficaram muito piores (31% e 61%).
+- Motor de OCR “Manuscrito antigo em português (pacote extra)”: só quando a pessoa escolhe; nunca no automático.
+  Pacote `Markinho-Pacote-Manuscrito-3.zip` (~11 MB); `PACKS_VERSION` 3; crédito dos dados na janela Sobre, em
+  THIRD_PARTY_LICENSES.md e no AVISO.txt do pacote; guia nos três idiomas.
+
 ## Feito em 11/12/2026 — pacote extra Nomes (nomes sem pista na anonimização)
 
 - Modelo **inples-tech/anonimato-ner-ptbr** (Apache-2.0; BERTimbau MIT + LeNER-Br MIT + textos sintéticos), escolhido

@@ -75,6 +75,10 @@ markinho/
                    write_mapping (<nome>.correspondencia.csv, opcional). OutputOptions.anon; aplicado em finalize_result
   nomes.py         pacote extra Nomes: nomes sem pista (anonimato-ner-ptbr, Apache-2.0) com BERT em NumPy e WordPiece
                    próprio; convert() tira os pesos do ONNX na montagem (sem ONNX Runtime)
+  manuscrito.py    pacote extra Manuscrito: letra de mão antiga em português (CRNN próprio, treino/markinho_htr_por.ipynb;
+                   pesos em packaging/modelos/manuscrito, SHA-256 em SOURCE_SHA256) em NumPy; find_lines acha as linhas
+                   sem IA (tinta × papel, blocos lado a lado, tiras que seguem a inclinação); motor de OCR "manuscrito"
+                   (só quando escolhido); linhas inseguras (< MIN_CONF) ficam de fora
   injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
                    fora de formas coloridas/minúsculo/fora da página/atrás de imagem opaca longe da borda; Word vanish/branco/minúsculo;
                    PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;

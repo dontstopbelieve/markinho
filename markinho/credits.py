@@ -87,6 +87,11 @@ INCLUDED: tuple[Credit, ...] = (
            "https://huggingface.co/inples-tech/anonimato-ner-ptbr",
            tr("Nomes sem pista na anonimização; base BERTimbau (MIT, Souza, Nogueira e Lotufo) ajustada com o "
               "LeNER-Br (MIT, Luz de Araujo et al.); pesos convertidos para o NumPy pelo Markinho"), "numpy"),
+    Credit("TraPrInq — Portuguese Handwriting 16th–19th c. (pacote extra Manuscrito)",
+           "Baudry, Pedro, de Campos, Soares Fatela, Garcia; Arquivo Nacional da Torre do Tombo", "CC-BY-4.0",
+           "https://zenodo.org/records/13986218",
+           tr("Dados de treino do leitor de manuscrito antigo (modelo próprio do Markinho; linhas recortadas e "
+              "sinais de abreviatura trocados pela letra-base no treino)"), "numpy"),
     Credit("pi-heif, libheif, libde265", "Alexander Piskun; Dirk Farin / struktur AG",
            "BSD-3-Clause / LGPL-3.0 / LGPL-3.0", "https://github.com/bigcat88/pillow_heif",
            tr("Leitura de fotos HEIC/HEIF (iPhone)"), "pi_heif"),
