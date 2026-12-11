@@ -258,6 +258,148 @@ def find_lines(gray) -> list[tuple]:
     return out
 
 
+# --------------------------------------------------------------------------- achar as linhas com o modelo (2ª rodada)
+LINE_MODEL = "linhas.npz"   # U-Net pequena (caderno markinho_htr_por_v2): pinta o meio de cada linha
+LINE_THRESH = 0.5           # chance mínima para o ponto ser “meio de linha”
+LINE_SPAN = 1.0             # recorte = altura estimada da linha × isto, centrado no meio dela (+ 4 px, como no treino)
+
+
+def _conv(x, w, b):
+    """Convolução k×k (k ímpar) com borda: soma de k² multiplicações deslocadas — pouca memória em páginas grandes."""
+    import numpy as np
+
+    c, h, wd = x.shape
+    k = w.shape[-1]
+    p = k // 2
+    xp = np.pad(x, ((0, 0), (p, p), (p, p))) if p else x
+    out = np.empty((w.shape[0], h * wd), np.float32)
+    out[:] = b[:, None]
+    for dy in range(k):
+        for dx in range(k):
+            out += w[:, :, dy, dx] @ np.ascontiguousarray(xp[:, dy:dy + h, dx:dx + wd]).reshape(c, -1)
+    return out.reshape(-1, h, wd)
+
+
+class LineModel:
+    """Achador de linhas: página (lado maior reduzido, 1 = tinta) → chance de cada ponto ser o meio de uma linha."""
+
+    def __init__(self, folder: Path):
+        import numpy as np
+
+        with np.load(folder / LINE_MODEL) as z:
+            self.w = {k: z[k].astype(np.float32) for k in z.files}
+        meta = json.loads((folder / "htr_por.json").read_text(encoding="utf-8")).get("linhas") or {}
+        self.long_side = int(meta.get("lado_maior", 1280))
+        self.core = float(meta.get("faixa", 0.4))
+
+    def prob(self, a):
+        import numpy as np
+
+        w, skips, x = self.w, [], a[None].astype(np.float32)
+        for i in range(4):
+            if i:
+                c, h, wd = x.shape
+                x = x.reshape(c, h // 2, 2, wd // 2, 2).max(axis=(2, 4))
+            for j in range(2):
+                x = np.maximum(_conv(x, w[f"e{i}{j}w"], w[f"e{i}{j}b"]), 0)
+            skips.append(x)
+        for i in (2, 1, 0):
+            x = np.concatenate([x.repeat(2, 1).repeat(2, 2), skips[i]], 0)
+            for j in range(2):
+                x = np.maximum(_conv(x, w[f"d{i}{j}w"], w[f"d{i}{j}b"]), 0)
+        z = _conv(x, w["ow"], w["ob"])[0]
+        return 0.5 + 0.5 * np.tanh(0.5 * z)
+
+
+_LINE_MODEL: LineModel | None = None
+
+
+def line_model() -> LineModel | None:
+    global _LINE_MODEL
+    with _LOCK:
+        if _LINE_MODEL is None and (model_dir() / LINE_MODEL).is_file():
+            _LINE_MODEL = LineModel(model_dir())
+        return _LINE_MODEL
+
+
+def _reading_order(lines: list[tuple]) -> list[tuple]:
+    """Colunas (linhas que se sobrepõem na horizontal) da esquerda para a direita; em cada uma, de cima para baixo."""
+    n = len(lines)
+    parent = list(range(n))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = lines[i], lines[j]
+            ov = min(a[1], b[1]) - max(a[0], b[0])
+            if ov > 0.3 * min(a[1] - a[0], b[1] - b[0]):
+                parent[root(i)] = root(j)
+    cols: dict[int, list[tuple]] = {}
+    for i, ln in enumerate(lines):
+        cols.setdefault(root(i), []).append(ln)
+
+    def mid_y(ln):
+        return float(ln[2][(ln[0] + ln[1]) // 2])
+
+    out = []
+    for col in sorted(cols.values(), key=lambda c: min(ln[0] for ln in c)):
+        out += sorted(col, key=mid_y)
+    return out
+
+
+def find_lines_model(gray, model: LineModel) -> list[tuple]:
+    """Linhas pelo modelo: cada mancha pintada é o meio de uma linha; a grossura dela dá a altura da linha."""
+    import cv2
+    import numpy as np
+
+    h, w = gray.shape
+    k = model.long_side / max(h, w)
+    small = cv2.resize(gray, (max(8, round(w * k)), max(8, round(h * k))), interpolation=cv2.INTER_AREA)
+    sh, sw = small.shape
+    a = 1 - np.pad(small, ((0, (-sh) % 8), (0, (-sw) % 8)), constant_values=255).astype(np.float32) / 255
+    mask = (model.prob(a)[:sh, :sw] > LINE_THRESH).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(mask, 8)
+    found = []
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_WIDTH] < 6 or st[i, cv2.CC_STAT_AREA] < 12:
+            continue
+        x0, y0 = st[i, cv2.CC_STAT_LEFT], st[i, cv2.CC_STAT_TOP]
+        sub = lab[y0:y0 + st[i, cv2.CC_STAT_HEIGHT], x0:x0 + st[i, cv2.CC_STAT_WIDTH]] == i
+        cnt = sub.sum(0)
+        cols = np.flatnonzero(cnt)
+        centers = (np.arange(sub.shape[0])[:, None] * sub).sum(0)[cols] / cnt[cols] + y0
+        thick = float(np.median(cnt[cols]))
+        xs = (cols + x0 + 0.5) / k
+        found.append((xs, centers / k + 0.5 / k, thick / k))
+    found.sort(key=lambda f: f[0][0])
+    merged: list[list] = []                    # pedaços da mesma linha partida (lado a lado, mesma altura)
+    for xs, ys, t in found:
+        hl = t / model.core
+        for m in merged:
+            gap = xs[0] - m[0][-1]
+            if -0.2 * hl < gap < 2 * hl and abs(ys[0] - m[1][-1]) < 0.4 * hl:
+                m[0] = np.concatenate([m[0], xs])
+                m[1] = np.concatenate([m[1], ys])
+                m[2] = max(m[2], t)
+                break
+        else:
+            merged.append([xs, ys, t])
+    out = []
+    for xs, ys, t in merged:
+        hl = t / model.core
+        half = int(round(LINE_SPAN * hl / 2)) + 4
+        yy = np.interp(np.arange(w), xs, ys)
+        x0, x1 = int(max(0, xs[0] - 0.15 * hl)), int(min(w - 1, xs[-1] + 0.15 * hl))
+        if x1 - x0 >= hl:
+            out.append((x0, x1, yy, half, half))
+    return _reading_order(out)
+
+
 def line_image(gray, line, pad: int = 4):
     """Recorte endireitado da linha, já no formato do leitor (64 px de altura, 1 = tinta)."""
     import numpy as np
@@ -277,8 +419,9 @@ def page_lines(img) -> list[dict]:
 
     gray = np.asarray(img.convert("L"))
     rd = reader()
+    lm = line_model()
     out = []
-    for ln in find_lines(gray):
+    for ln in (find_lines_model(gray, lm) if lm is not None else find_lines(gray)):
         text, conf = rd.read(line_image(gray, ln))
         text = " ".join(text.split())
         if not text or conf < MIN_CONF:

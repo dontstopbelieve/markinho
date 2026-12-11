@@ -195,3 +195,80 @@ def test_montagem_recusa_operacao_estranha(tmp_path):
     (tmp_path / "m.json").write_text("{}")
     with pytest.raises(ValueError, match="Softmax"):
         manuscrito.convert(tmp_path / "m.onnx", tmp_path / "m.json", tmp_path / "saida")
+
+
+# --------------------------------------------------------------------------- achador de linhas treinado (2ª rodada)
+def _achador_pequeno(folder: Path, seed=5) -> None:
+    rng = np.random.default_rng(seed)
+    ch, w = (2, 3, 4, 5), {}
+    for i in range(4):
+        cin = 1 if i == 0 else ch[i - 1]
+        w[f"e{i}0w"], w[f"e{i}0b"] = rng.normal(0, .4, (ch[i], cin, 3, 3)), rng.normal(0, .1, ch[i])
+        w[f"e{i}1w"], w[f"e{i}1b"] = rng.normal(0, .4, (ch[i], ch[i], 3, 3)), rng.normal(0, .1, ch[i])
+    for i in range(3):
+        w[f"d{i}0w"], w[f"d{i}0b"] = rng.normal(0, .4, (ch[i], ch[i + 1] + ch[i], 3, 3)), rng.normal(0, .1, ch[i])
+        w[f"d{i}1w"], w[f"d{i}1b"] = rng.normal(0, .4, (ch[i], ch[i], 3, 3)), rng.normal(0, .1, ch[i])
+    w["ow"], w["ob"] = rng.normal(0, .4, (1, ch[0], 1, 1)), rng.normal(0, .1, 1)
+    folder.mkdir(parents=True, exist_ok=True)
+    np.savez(folder / manuscrito.LINE_MODEL, **{k: v.astype(np.float16) for k, v in w.items()})
+    (folder / "htr_por.json").write_text(json.dumps({"alfabeto": ["a"], "linhas": {"lado_maior": 64, "faixa": 0.4}}))
+
+
+def test_achador_igual_a_conta_direta(tmp_path):
+    _achador_pequeno(tmp_path)
+    lm = manuscrito.LineModel(tmp_path)
+    w = lm.w
+    x = np.random.default_rng(6).random((16, 24)).astype(np.float32)
+
+    def cr(x, n):
+        return np.maximum(manuscrito._conv3(x, w[n + "w"], w[n + "b"]), 0)
+
+    sk, y = [], x[None]
+    for i in range(4):
+        if i:
+            y = manuscrito._pool(y, 2, 2)
+        y = cr(cr(y, f"e{i}0"), f"e{i}1")
+        sk.append(y)
+    for i in (2, 1, 0):
+        up = np.kron(y, np.ones((1, 2, 2), np.float32))
+        y = cr(cr(np.concatenate([up, sk[i]]), f"d{i}0"), f"d{i}1")
+    z = (w["ow"][0, :, 0, 0, None, None] * y).sum(0) + w["ob"][0]
+    assert np.allclose(lm.prob(x), 1 / (1 + np.exp(-z)), atol=1e-5)
+
+
+def test_achador_vira_linhas_na_ordem_de_leitura(tmp_path, monkeypatch):
+    _achador_pequeno(tmp_path)
+    lm = manuscrito.LineModel(tmp_path)
+    lm.long_side = 200
+
+    def pintado(a):                           # duas colunas; a da esquerda com 2 linhas, uma delas partida
+        p = np.zeros(a.shape, np.float32)
+        p[40:44, 10:40] = 1
+        p[40:44, 44:90] = 1                   # mesmo traço, depois de um vão pequeno
+        p[80:84, 10:90] = 1
+        p[60:64, 120:190] = 1
+        return p
+
+    monkeypatch.setattr(lm, "prob", pintado)
+    gray = np.full((200, 200), 230, np.uint8)
+    lines = manuscrito.find_lines_model(gray, lm)
+    assert len(lines) == 3
+    assert [round(float(ln[2][(ln[0] + ln[1]) // 2])) for ln in lines] == [42, 82, 62]
+    assert lines[0][0] < 15 and lines[0][1] > 85                   # o pedaço partido virou uma linha só
+    assert lines[0][3] == round(4 / 0.4 / 2) + 4                    # altura da linha = grossura ÷ faixa
+
+
+def test_page_lines_usa_o_achador_quando_instalado(tmp_path, monkeypatch):
+    from markinho import packs
+
+    monkeypatch.setattr(packs, "models_root", lambda: tmp_path)
+    d = tmp_path / manuscrito.MODEL_DIRNAME
+    shutil.copytree(ROOT / manuscrito.SOURCE_DIR, d)
+    monkeypatch.setattr(manuscrito, "_READER", None)
+    monkeypatch.setattr(manuscrito, "_LINE_MODEL", None)
+    assert manuscrito.line_model() is None                          # 1ª rodada: só as regras
+    _achador_pequeno(d)
+    shutil.copy(ROOT / manuscrito.SOURCE_DIR / "htr_por.json", d / "htr_por.json")
+    usado = []
+    monkeypatch.setattr(manuscrito, "find_lines_model", lambda g, lm: usado.append(lm) or [])
+    assert manuscrito.page_lines(Image.new("L", (60, 40), 255)) == [] and usado

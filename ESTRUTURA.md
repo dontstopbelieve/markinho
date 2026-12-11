@@ -78,7 +78,8 @@ markinho/
   manuscrito.py    pacote extra Manuscrito: letra de mão antiga em português (CRNN próprio, treino/markinho_htr_por.ipynb;
                    pesos em packaging/modelos/manuscrito, SHA-256 em SOURCE_SHA256) em NumPy; find_lines acha as linhas
                    sem IA (tinta × papel, blocos lado a lado, tiras que seguem a inclinação); motor de OCR "manuscrito"
-                   (só quando escolhido); linhas inseguras (< MIN_CONF) ficam de fora
+                   (só quando escolhido); linhas inseguras (< MIN_CONF) ficam de fora. Se o pacote trouxer linhas.npz
+                   (2ª rodada), find_lines_model: U-Net em NumPy pinta o meio de cada linha → linhas em ordem de leitura
   injection.py     alerta de prompt injection (sem IA): texto escondido no original que chegou ao resultado (PDF branco
                    fora de formas coloridas/minúsculo/fora da página/atrás de imagem opaca longe da borda; Word vanish/branco/minúsculo;
                    PPTX forma oculta/fora do slide/minúsculo/transparente; XLSX branco/;;;/aba muito oculta; ODF estilos;
