@@ -19,6 +19,7 @@ markinho/
   decisoes.py      documento pendente: TABLE (fonte única dos amarelos), blocked/gate (portão de todos os caminhos);
                    o popup da janela decide e libera
   pdfmath.py       fórmulas em PDF digital pelas fontes de matemática (CMMI, CMSY…) → $LaTeX$ (sem IA; opção pdf_math);
+                   fix_cids: “(cid:N)” das fontes de símbolos do TeX (CMEX/txex/MSAM/xy-pic) → símbolo ou nada;
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat
   anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)

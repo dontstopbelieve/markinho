@@ -62,7 +62,8 @@ possível, num Mac) → publicar a v3.0.0.
 
 ## Limitações conhecidas
 - ~~PDF em árabe/hebraico na ordem visual~~ e ~~fonte sem tradução (“(cid:N)”)~~: resolvidos em 11/12/2026 (ver
-  HISTORICO). Resta: fonte sem tradução com OCR desligado continua ilegível (o Markinho avisa); “(cid:N)” solto de
-  fontes de símbolos (µ, Δ…) em meio a texto bom continua.
+  HISTORICO). Resta: fonte sem tradução com OCR desligado continua ilegível (o Markinho avisa). “(cid:N)” das fontes
+  de símbolos do TeX resolvido em 11/12/2026 (273 → 56 páginas com sobra no olmOCR-bench); o que sobra vem de
+  outras fontes (ex.: Cambria) e continua.
 - No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte.
 - RTF convertido pelo AnyDoc pode perder o nível dos títulos.

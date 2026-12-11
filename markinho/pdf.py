@@ -507,6 +507,23 @@ def _join_words(ws: list[dict]) -> str:
 _CID_TOKEN = re.compile(r"\(cid:\d+\)")
 
 
+def _fix_symbol_cids(words: list[dict]) -> list[dict]:
+    """“(cid:N)” das fontes de símbolos do TeX (parênteses grandes, raiz, somatório, pontas de seta) vira o símbolo ou
+    sai; a palavra que fica vazia (pedaço de desenho) sai também. Outras fontes não mudam."""
+    from .pdfmath import fix_cids
+
+    out = []
+    for w in words:
+        if "(cid:" in w["text"]:
+            t = fix_cids(w["text"], w.get("fontname", ""))
+            if t != w["text"]:
+                if not t.strip():
+                    continue
+                w["text"] = t
+        out.append(w)
+    return out
+
+
 def _word_key(text: str) -> str:
     return "".join(c for c in text.casefold() if c.isalnum())
 
@@ -1422,6 +1439,7 @@ def _layout_pdf(path: Path) -> str:
             bboxes = []
             all_words = page.extract_words(extra_attrs=["size", "fontname", "upright"],
                                            keep_blank_chars=False, return_chars=True, **WORD_GAP)
+            all_words = _fix_symbol_cids(all_words)
             for w in all_words:
                 _set_baseline(w)
             try:

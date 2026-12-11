@@ -36,6 +36,41 @@ def is_math_font(fontname: str) -> bool:
     return bool(MATH_FONT.search(fontname or ""))
 
 
+# Fontes de símbolos do TeX cujos desenhos o PDF muitas vezes não traduz (saem “(cid:N)”). N é a posição do desenho na
+# fonte, e a disposição delas é fixa (codificação OMX: CMEX, txex, pxex, Latin Modern Math Extension, MathDesign).
+_OMX_FONT = re.compile(r"(?i)(?:^|\+)(?:CMEX|txex|pxex|LMMathExtension|MTEX|\w*-Extension)")
+_TEX_SYMBOL_FONT = re.compile(r"(?i)(?:^|\+)(?:MSAM|MSBM|XY\w*|LASY|CMSY|CMBSY|txsy\w*|pxsy\w*|stmary|esint)")
+_OMX: dict[int, str] = {}
+for _start in (0x00, 0x10, 0x12, 0x20, 0x68):        # parênteses, colchetes, chão/teto e chaves de vários tamanhos
+    _seq = {0x00: "()[]⌊⌋⌈⌉{}⟨⟩", 0x10: "()", 0x12: "()[]⌊⌋⌈⌉{}⟨⟩", 0x20: "()[]⌊⌋⌈⌉{}⟨⟩", 0x68: "[]⌊⌋⌈⌉{}"}[_start]
+    _OMX.update({_start + i: c for i, c in enumerate(_seq)})
+_OMX.update({0x0C: "|", 0x0D: "‖", 0x0E: "/", 0x0F: "\\", 0x1E: "/", 0x1F: "\\", 0x2C: "/", 0x2D: "\\",
+             0x2E: "/", 0x2F: "\\", 0x30: "(", 0x31: ")", 0x32: "[", 0x33: "]", 0x38: "{", 0x39: "}",
+             0x44: "⟨", 0x45: "⟩", 0x46: "⨆", 0x47: "⨆", 0x48: "∮", 0x49: "∮", 0x4A: "⨀", 0x4B: "⨀", 0x4C: "⨁",
+             0x4D: "⨁", 0x4E: "⨂", 0x4F: "⨂", 0x60: "∐", 0x61: "∐", 0x78: "↑", 0x79: "↓", 0x7E: "⇑", 0x7F: "⇓"})
+_OMX.update({0x50 + i: c for i, c in enumerate("∑∏∫⋃⋂⨄⋀⋁∑∏∫⋃⋂⨄⋀⋁")})
+_OMX.update({0x70 + i: "√" for i in range(5)})
+# o resto (pedaços do meio e de baixo de parênteses e chaves altos, encaixes da raiz, acentos largos) é desenho:
+# sai sem texto, como na tela
+_MSAM = {0x03: "□", 0x04: "■"}
+
+
+def fix_cids(text: str, font: str) -> str:
+    """“(cid:N)” de fonte de símbolos do TeX → o símbolo (“(”, “∑”, “√”…) ou nada (pedaço de desenho, ponta de seta do
+    xy-pic). Em qualquer outra fonte o texto fica como está: lá “(cid:N)” é sinal de fonte embaralhada (vai ao OCR)."""
+    if "(cid:" not in text:
+        return text
+    if _OMX_FONT.search(font or ""):
+        table = _OMX
+    elif re.search(r"(?i)(?:^|\+)MSAM", font or ""):
+        table = _MSAM
+    elif _TEX_SYMBOL_FONT.search(font or ""):
+        table = {}
+    else:
+        return text
+    return re.sub(r"\(cid:(\d+)\)", lambda m: table.get(int(m.group(1)), ""), text)
+
+
 def has_math(words: list[dict]) -> bool:
     return any(is_math_font(w.get("fontname", "")) for w in words)
 

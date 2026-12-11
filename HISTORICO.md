@@ -189,6 +189,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — símbolos do TeX sem tradução (“(cid:N)”)
+
+- Fontes de símbolos do TeX (CMEX, txex, pxex, Latin Modern Math Extension; MSAM; pontas de seta do xy-pic) muitas
+  vezes não trazem a tabela de tradução e o texto saía com “(cid:16)(cid:17)”. A disposição dessas fontes é fixa:
+  agora parênteses grandes, colchetes, chaves, raiz, somatório, integral etc. viram o símbolo, e pedaços de desenho
+  (meio de chave alta, encaixe da raiz, ponta de seta) saem (`pdfmath.fix_cids`, `pdf._fix_symbol_cids`). Fonte de
+  texto embaralhada continua igual (é o sinal para mandar a página ao OCR).
+- olmOCR-bench: páginas com “(cid:N)” sobrando 273 → 56; nota igual (54,1%, nenhuma categoria pior).
+  opendataloader-bench igual (0,8633; 2 PDFs afetados).
+
 ## Feito em 11/12/2026 — pacotes publicados e caixinhas no instalador do Windows
 
 - Workflow “Pacotes extras” disparado daqui (API do GitHub): página `pacotes-3` com Fórmulas (639 MB), Idiomas

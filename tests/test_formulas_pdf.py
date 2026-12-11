@@ -248,3 +248,19 @@ def test_palavras_coladas_por_troca_de_fonte_nao_ganham_espaco():
     ws = [{"text": "the", "x0": 0, "x1": 14, "size": 10}, {"text": "Client", "x0": 16.5, "x1": 40, "size": 10},
           {"text": ",", "x0": 39.999, "x1": 42, "size": 10}, {"text": "and", "x0": 44.5, "x1": 60, "size": 10}]
     assert _join_words(ws) == "the Client, and"
+
+
+def test_simbolos_do_tex_sem_traducao_viram_o_simbolo():
+    """Fontes de símbolos do TeX sem tradução no PDF (“(cid:N)”): parênteses grandes, raiz e somatório viram o
+    símbolo; pedaço de desenho e ponta de seta do xy-pic somem; fonte de texto embaralhada fica (vai ao OCR)."""
+    from markinho.pdf import _fix_symbol_cids
+    from markinho.pdfmath import fix_cids
+
+    assert fix_cids("(cid:16)x(cid:17)", "ABCDEF+CMEX10") == "(x)"
+    assert fix_cids("(cid:112)", "txex") == "√" and fix_cids("(cid:88)", "LMMathExtension10-Regular") == "∑"
+    assert fix_cids("(cid:62)", "CMEX10") == ""                       # pedaço do meio de uma chave alta
+    assert fix_cids("(cid:47)", "XYATIP-Medium") == "" and fix_cids("(cid:3)", "MSAM10") == "□"
+    assert fix_cids("(cid:18)(cid:3)", "ABCDEF+Arial") == "(cid:18)(cid:3)"
+    words = [{"text": "(cid:62)", "fontname": "CMEX10"}, {"text": "(cid:0)a", "fontname": "CMEX10"},
+             {"text": "(cid:7)", "fontname": "Times"}]
+    assert [w["text"] for w in _fix_symbol_cids(words)] == ["(a", "(cid:7)"]
