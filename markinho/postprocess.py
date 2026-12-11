@@ -194,12 +194,22 @@ def restore_math(md: str, saved: list[str]) -> str:
     return re.sub(r"MKMATH(\d+)X", lambda m: saved[int(m.group(1))], md) if saved else md
 
 
+_NOTE_REF = re.compile(r"\[\^[\w.-]{1,40}\]")
+
+
 def mdformat_text(md: str) -> str:
     try:
         import mdformat
     except ImportError:
         return md
     md, saved = protect_math(md)
+    notes: list[str] = []                     # notas de rodapé [^1] / [^1]: … (o mdformat escaparia os colchetes)
+
+    def keep_note(m):
+        notes.append(m.group(0))
+        return f"MKNOTE{len(notes) - 1}X"
+
+    md = _NOTE_REF.sub(keep_note, md)
     try:
         out = mdformat.text(md, extensions={"gfm"}, options={"wrap": "keep", "number": False})
     except Exception:  # noqa: BLE001  - plugin gfm ausente ou erro de parse: tenta sem
@@ -207,6 +217,7 @@ def mdformat_text(md: str) -> str:
             out = mdformat.text(md, options={"wrap": "keep"})
         except Exception:  # noqa: BLE001
             out = md
+    out = re.sub(r"MKNOTE(\d+)X", lambda m: notes[int(m.group(1))], out) if notes else out
     return restore_math(out, saved)
 
 

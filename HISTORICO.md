@@ -189,6 +189,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — notas de rodapé do Word
+
+- O leitor nativo do Word (o padrão para .docx) **perdia as notas de rodapé e de fim**. Agora entram como no
+  Markdown comum: `[^1]` no texto e `[^1]: texto da nota` no fim (notas de fim: `[^fim-1]`), só as citadas, na
+  ordem em que aparecem. O perfil mdformat deixava as marcas escapadas (`\[^1\]`, também nas notas vindas do
+  AnyDoc/Pandoc): agora ficam protegidas. Achado na revisão dos testes de regressão com réplicas (os outros casos
+  da lista já tinham teste).
+
 ## Feito em 11/12/2026 — árabe/hebraico e fontes sem tradução (limitações conhecidas)
 
 - **Árabe e hebraico na ordem de leitura** (`textfix.visual_to_logical`): o leitor de PDF junta as letras pela

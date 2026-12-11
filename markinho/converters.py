@@ -275,6 +275,16 @@ def _run_images(run, part) -> list[str]:
     return out
 
 
+import contextvars
+
+# notas de rodapé/de fim citadas no texto do .docx em conversão: [("fn"|"en", id)], na ordem em que aparecem
+_NOTE_REFS: contextvars.ContextVar[list | None] = contextvars.ContextVar("markinho_docx_notes", default=None)
+
+
+def _note_label(kind: str, nid: str) -> str:
+    return f"{nid}" if kind == "fn" else f"fim-{nid}"
+
+
 def _runs_md(paragraph, part) -> str:
     parts: list[str] = []
 
@@ -283,6 +293,14 @@ def _runs_md(paragraph, part) -> str:
         mono = (font.name or "").lower() in ("consolas", "courier new", "courier", "menlo", "monaco")
         parts.append(_fmt_run(run.text, run.bold, run.italic, bool(font.strike), mono))
         parts.extend(" " + r + " " for r in _run_images(run, part))
+        for kind, tag in (("fn", "footnoteReference"), ("en", "endnoteReference")):
+            for ref in run._r.iterfind(f"{_W}{tag}"):      # nota de rodapé / de fim: [^N] no texto
+                nid = ref.get(f"{_W}id")
+                if nid:
+                    parts.append(f"[^{_note_label(kind, nid)}]")
+                    refs = _NOTE_REFS.get()
+                    if refs is not None and (kind, nid) not in refs:
+                        refs.append((kind, nid))
 
     def do_link(item):
         text = "".join(r.text for r in item.runs).strip()
@@ -513,14 +531,50 @@ def convert_docx(path: Path) -> str:
     from .safety import ooxml_source
 
     document = docx.Document(ooxml_source(path))
-    blocks = _merge_lists(_docx_blocks(document.element.body, document, document.part))
+    token = _NOTE_REFS.set([])
+    try:
+        blocks = _merge_lists(_docx_blocks(document.element.body, document, document.part))
+        refs = _NOTE_REFS.get()
+    finally:
+        _NOTE_REFS.reset(token)
     if not blocks:
         return f"# {path.stem}\n"
     if not blocks[0].startswith("# "):
         title = document.core_properties.title
         if title:
             blocks.insert(0, f"# {title}")
+    notes = _docx_notes(document, refs)
+    if notes:
+        blocks.append("\n".join(notes))
     return "\n\n".join(blocks)
+
+
+def _docx_notes(document, refs: list) -> list[str]:
+    """Texto das notas de rodapé e de fim citadas (``[^N]: texto``), na ordem em que aparecem no documento.
+    Antes elas sumiam do resultado do leitor nativo."""
+    if not refs:
+        return []
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+
+    texts: dict[tuple[str, str], str] = {}
+    for kind, reltype, tag in (("fn", RT.FOOTNOTES, "footnote"), ("en", RT.ENDNOTES, "endnote")):
+        for rel in document.part.rels.values():
+            if rel.reltype != reltype or rel.is_external:
+                continue
+            from lxml import etree
+
+            try:
+                root = etree.fromstring(rel.target_part.blob, etree.XMLParser(resolve_entities=False, no_network=True))
+            except (etree.XMLSyntaxError, ValueError):
+                continue
+            for note in root.iterfind(f"{_W}{tag}"):
+                nid = note.get(f"{_W}id")
+                paras = [" ".join("".join(t.text or "" for t in p.iterfind(f".//{_W}t")).split())
+                         for p in note.iterfind(f".//{_W}p")]
+                text = " ".join(p for p in paras if p).strip()
+                if nid and text:
+                    texts[(kind, nid)] = text
+    return [f"[^{_note_label(kind, nid)}]: {texts[(kind, nid)]}" for kind, nid in refs if (kind, nid) in texts]
 
 
 # --------------------------------------------------------------------------- #
