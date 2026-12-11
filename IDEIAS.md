@@ -195,8 +195,8 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
 - [ ] **CLI-Hub** (catálogo do CLI-Anything, muito visitado por quem usa assistentes de IA): divulgar o
       Markinho lá **depois** da primeira versão publicada e de ele ser instalável por um comando (ex.: `pip`).
       Junto com a vitrine do GitHub.
-- [ ] **Pedidos de código (pull requests)**: automação própria que fecha qualquer PR com mensagem educada
-      (o projeto não aceita código) indicando Críticas e sugestões e o e-mail.
+- [x] **Pedidos de código (pull requests)**: feito em 11/12/2026 (`.github/workflows/pedidos-de-codigo.yml`): fecha
+      PR de fora com resposta educada (pt/en/es) indicando as Issues e o e-mail; nada do pedido é executado.
 - [ ] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026, **em análise** pelo GitHub; conta
       bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). `.github/FUNDING.yml` criado em 04/12/2026 só com o Pix (botão Sponsor → seção
       “Apoie o Markinho”); quando aprovado: acrescentar `github: dontstopbelieve` nele, seção “Apoie o Markinho” no README (opcional, sem

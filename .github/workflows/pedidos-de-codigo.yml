@@ -1,0 +1,40 @@
+name: Pedidos de código
+
+# O Markinho não aceita código de terceiros (CONTRIBUTING.md): todo pull request de fora é fechado na hora, com
+# uma resposta educada que indica as Issues e o e-mail. Segurança: pull_request_target sem checkout — nada do
+# pedido é baixado nem executado; o número do pedido vai por variável, nunca no meio do comando.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  fechar:
+    if: >-
+      github.event.pull_request.user.login != github.repository_owner &&
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Agradecer e fechar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.pull_request.number }}
+        run: |
+          cat > resposta.md <<FIM
+          Obrigado pelo interesse no Markinho! 🙏
+
+          Este projeto **não aceita contribuições de código** — o motivo está em [CONTRIBUTING.md](https://github.com/$REPO/blob/main/CONTRIBUTING.md) — então este pedido foi fechado automaticamente, sem revisão. Isso não diz nada sobre a qualidade do que você fez.
+
+          Relatos de problema e sugestões são muito bem-vindos: abra uma **Issue** ou escreva para **markinhoconverter@gmail.com**.
+
+          ---
+
+          Thank you for your interest in Markinho! This project **does not accept code contributions** (see CONTRIBUTING.md), so this pull request was closed automatically, without review. Bug reports and suggestions are very welcome: please open an **Issue** or write to **markinhoconverter@gmail.com**.
+
+          ¡Gracias por su interés en Markinho! Este proyecto **no acepta contribuciones de código** (vea CONTRIBUTING.md), así que este pull request se cerró automáticamente, sin revisión. Los informes de problemas y las sugerencias son muy bienvenidos: abra una **Issue** o escriba a **markinhoconverter@gmail.com**.
+          FIM
+          gh pr close "$NUMERO" --repo "$REPO" --comment "$(cat resposta.md)"

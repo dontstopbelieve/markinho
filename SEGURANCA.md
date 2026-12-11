@@ -667,3 +667,12 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   antes (as permissões e decisões já gravadas continuam valendo). Testes de acesso negado e de “nada entra”
   passando; teste novo do selo (sem chave não confere; texto ou selo mexido não confere).
 
+### 11/12/2026 — Fechar pedidos de código sem executar nada (`tests/test_criticas.py`)
+
+- `.github/workflows/pedidos-de-codigo.yml`: pull request de fora é fechado na hora, com resposta educada (Issues e
+  e-mail). Usa `pull_request_target` (precisa da permissão de comentar em pedidos vindos de cópias do repositório),
+  então foi feito para **não baixar nem executar nada do pedido**: sem checkout, sem ação de terceiros, só o `gh`;
+  permissão única `pull-requests: write`; o número do pedido vai por variável e o título/texto do pedido nunca
+  entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
+  essas regras.
+

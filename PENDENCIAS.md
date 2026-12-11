@@ -45,7 +45,6 @@ possível, num Mac) → publicar a v3.0.0.
 - [ ] Depois da 1ª versão — Pandoc como pacote extra “Exportação extra”
 - [ ] Velocidade, próximos passos (medidos, ainda não feitos):
 - [ ] CLI-Hub
-- [ ] Pedidos de código (pull requests)
 - [ ] Doações — GitHub Sponsors
 - [ ] Testes de regressão com réplicas falsas
 - [ ] README

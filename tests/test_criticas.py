@@ -133,3 +133,18 @@ def test_janela_marca_o_relatorio_quando_houve_erro(monkeypatch):
         d.close()
     finally:
         diagnostics._ERRORS.clear()
+
+
+def test_pedidos_de_codigo_fechados_com_seguranca():
+    """Pull request de fora é fechado com resposta educada; o pedido nunca é baixado nem executado."""
+    import yaml
+
+    text = (ROOT / ".github" / "workflows" / "pedidos-de-codigo.yml").read_text(encoding="utf-8")
+    wf = yaml.safe_load(text)
+    assert list(wf[True]) == ["pull_request_target"] and wf["permissions"] == {"pull-requests": "write"}
+    job = wf["jobs"]["fechar"]
+    assert "repository_owner" in job["if"]                       # os pedidos do dono não são fechados
+    assert all("uses" not in step for step in job["steps"])      # sem checkout e sem ação de terceiros
+    run = "".join(step.get("run", "") for step in job["steps"])
+    assert "${{" not in run and "pull_request.title" not in text and "pull_request.body" not in text
+    assert "markinhoconverter@gmail.com" in run and "CONTRIBUTING.md" in run
