@@ -152,7 +152,7 @@ jobs:
         edition: ${{ fromJSON(needs.setup.outputs.editions) }}
         os: ${{ fromJSON(needs.setup.outputs.macs) }}   # Apple Silicon; Intel só se pedido (ou na tag)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90   # trava = para, sem gastar a cota
+    timeout-minutes: 150  # trava = para, sem gastar a cota (a 1ª montagem do Tesseract leva ~40 min)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -161,6 +161,25 @@ jobs:
           cache: pip
       - name: Dependências da edição
         run: pip install -c packaging/atualizar/restricoes.txt -r requirements-${{ matrix.edition }}.txt pyinstaller "onnx>=1.17" "pyelftools>=0.31" "pefile>=2023.2"
+      # Tesseract do Markinho (como no Windows): código oficial, sem libcurl/libarchive/visualizador, tudo num
+      # executável só. A montagem fica guardada e só refaz se packaging/tesseract mudar
+      - name: Tesseract do Markinho (guardado)
+        id: tess-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: build/tesseract-markinho
+          key: tesseract-${{ matrix.os }}-${{ hashFiles('packaging/tesseract/versao.json', 'packaging/tesseract/montar.py') }}
+      - name: Tesseract do Markinho (montar)
+        if: steps.tess-cache.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm pkg-config autoconf automake autoconf-archive libtool || true
+          python packaging/tesseract/montar.py "$RUNNER_TEMP/tess-work" build/tesseract-markinho
+      - name: Tesseract (OCR) embutido, com os idiomas da edição, e conferido sem rede
+        run: |
+          mkdir -p packaging/vendor && rm -rf packaging/vendor/tesseract
+          cp -R build/tesseract-markinho packaging/vendor/tesseract
+          python packaging/build.py --edition ${{ matrix.edition }} tessdata
+          python packaging/tesseract/sem_rede_unix.py packaging/vendor/tesseract
       - name: App, ZIP e DMG
         run: python packaging/build.py --edition ${{ matrix.edition }} app zip dmg
       # o teste fica em etapas separadas: a lista pública da execução já mostra qual parte falhou
@@ -188,6 +207,14 @@ jobs:
           build/dist-${{ matrix.edition }}/Markinho.app/Contents/MacOS/markinho-cli exemplos/relatorio.pdf \
             --opt ocr=force --opt ocr_backend=rapidocr -o /tmp/ocr.md
           grep -q "Relatório" /tmp/ocr.md
+      - name: "Teste 5: OCR com acentos (Tesseract embutido)"
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          build/dist-${{ matrix.edition }}/Markinho.app/Contents/MacOS/markinho-cli --engines | grep -i tesseract
+          build/dist-${{ matrix.edition }}/Markinho.app/Contents/MacOS/markinho-cli exemplos/relatorio.pdf \
+            --opt ocr=force --opt ocr_backend=tesseract -o /tmp/ocr_t.md
+          grep -q "Relatório" /tmp/ocr_t.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: ${{ !cancelled() }}    # guarda os arquivos mesmo se um teste falhar (para examinar)
         with:
@@ -204,7 +231,7 @@ jobs:
       matrix:
         edition: ${{ fromJSON(needs.setup.outputs.editions) }}
     runs-on: ubuntu-22.04   # glibc mais antiga = funciona em mais distribuições
-    timeout-minutes: 60   # trava = para, sem gastar a cota
+    timeout-minutes: 120  # trava = para, sem gastar a cota (a 1ª montagem do Tesseract leva ~40 min)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -220,6 +247,25 @@ jobs:
         run: pip install -c packaging/atualizar/restricoes.txt torch torchvision --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Dependências da edição
         run: pip install -c packaging/atualizar/restricoes.txt -r requirements-${{ matrix.edition }}.txt pyinstaller "onnx>=1.17" "pyelftools>=0.31" "pefile>=2023.2"
+      # Tesseract do Markinho (como no Windows): código oficial, sem libcurl/libarchive/visualizador, tudo num
+      # executável só. A montagem fica guardada e só refaz se packaging/tesseract mudar
+      - name: Tesseract do Markinho (guardado)
+        id: tess-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: build/tesseract-markinho
+          key: tesseract-linux-x64-${{ hashFiles('packaging/tesseract/versao.json', 'packaging/tesseract/montar.py') }}
+      - name: Tesseract do Markinho (montar)
+        if: steps.tess-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y nasm pkg-config autoconf automake autoconf-archive libtool ninja-build zip unzip
+          python packaging/tesseract/montar.py "$RUNNER_TEMP/tess-work" build/tesseract-markinho
+      - name: Tesseract (OCR) embutido, com os idiomas da edição, e conferido sem rede
+        run: |
+          mkdir -p packaging/vendor && rm -rf packaging/vendor/tesseract
+          cp -R build/tesseract-markinho packaging/vendor/tesseract
+          python packaging/build.py --edition ${{ matrix.edition }} tessdata
+          python packaging/tesseract/sem_rede_unix.py packaging/vendor/tesseract
       - name: Programa, tar.gz e .deb
         run: python packaging/build.py --edition ${{ matrix.edition }} app zip deb
       - name: AppImage
@@ -241,6 +287,12 @@ jobs:
             build/dist-${{ matrix.edition }}/Markinho/markinho-cli exemplos/relatorio.pdf \
             --opt ocr=force --opt ocr_backend=rapidocr -o /tmp/ocr.md
           grep -q "Relatório" /tmp/ocr.md
+          # Tesseract embutido (o programa procura primeiro o que vem junto), com a rede desligada
+          unshare -rn build/dist-${{ matrix.edition }}/Markinho/markinho-cli exemplos/relatorio.pdf \
+            --opt ocr=force --opt ocr_backend=tesseract -o /tmp/ocr_t.md || \
+            build/dist-${{ matrix.edition }}/Markinho/markinho-cli exemplos/relatorio.pdf \
+            --opt ocr=force --opt ocr_backend=tesseract -o /tmp/ocr_t.md
+          grep -q "Relatório" /tmp/ocr_t.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: markinho-${{ matrix.edition }}-linux

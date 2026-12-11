@@ -177,7 +177,7 @@ def collect_licenses() -> Path:
     if (PKG / "vendor" / "tesseract").is_dir():
         (target / "Tesseract").mkdir(exist_ok=True)
         (target / "Tesseract" / "LEIA-ME.txt").write_text(
-            "O Markinho para Windows inclui o Tesseract OCR (Apache-2.0) e os dados de idioma tessdata_fast\n"
+            "O Markinho inclui o Tesseract OCR (Apache-2.0) e os dados de idioma tessdata_fast\n"
             "(Apache-2.0). Código-fonte: https://github.com/tesseract-ocr/tesseract\n", encoding="utf-8")
     print(f"licenças de terceiros: {count} arquivo(s) de {len(names)} pacote(s) -> {target}")
     return target
@@ -211,11 +211,28 @@ def build_app(onefile: bool = False) -> Path:
         out = dist() / ("Markinho.exe" if OS == "windows" else "Markinho")
     else:
         out = app_dir()
+        fix_bundled_tesseract(out)
         if EDITION == "completa":
             embed_models()
     check_no_telemetry(out)
     print("→", out)
     return out
+
+
+def fix_bundled_tesseract(app: Path) -> None:
+    """Tesseract embutido (Linux/macOS): continua executável depois de copiado e, no Mac, ganha assinatura local antes
+    de o app ser assinado de novo (programa sem assinatura dentro do .app = “app danificado”)."""
+    if OS == "windows":
+        return
+    exes = [f for f in app.rglob("tesseract") if f.is_file() and not f.is_symlink() and f.parent.name == "tesseract"]
+    for f in exes:
+        f.chmod(0o755)
+        if OS == "macos":
+            run(["codesign", "--force", "--sign", "-", f])
+    if exes and OS == "macos":
+        run(["codesign", "--force", "--deep", "--sign", "-", app])
+    if exes:
+        print("Tesseract embutido:", [str(f.relative_to(app)) for f in exes])
 
 
 def check_no_telemetry(out: Path) -> None:
@@ -556,7 +573,7 @@ def build_deb() -> Path:
     depends = "libegl1, libgl1, libxkbcommon0, libfontconfig1, libdbus-1-3, libxcb-cursor0"
     recommends = ""
     langs = OCR_LANGS[EDITION]
-    if langs:   # OCR do sistema (Tesseract), com os idiomas da edição
+    if langs and not (PKG / "vendor" / "tesseract" / "tesseract").is_file():   # sem o Tesseract próprio: o do sistema
         depends += ", tesseract-ocr, tesseract-ocr-por"
         recommends = "Recommends: " + ", ".join(f"tesseract-ocr-{DEB_LANG[x]}" for x in langs if x != "por") + "\n"
     others = [f"markinho-{e}" for e in ("padrao", "completa") if e != EDITION]
