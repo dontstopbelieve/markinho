@@ -71,6 +71,12 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       (cinza, 64 px, 16 tons) + texto (`.gt.txt`, formato do treino do Tesseract), um `.tar` por conjunto;
       validação: 504 páginas, 13.494 linhas. Transcrição conservadora (abreviaturas mantidas: “q̄”, “cristaõ”) —
       o leitor treinado devolve a grafia do documento, não a moderna.
+      **Medido em 10–11/12/2026** (teste limpo: 250 páginas, 6.632 linhas, sem página repetida no treino; erro por
+      letra / por palavra): Tesseract `por` original 86,7% / 98,2% → ajuste fino etapa 1 (30 mil passos) 50,4% / 84,5%
+      → etapa 2 (+20 mil, aprendizado menor) **48,7% / 82,4%**. Ganho real, mas a curva achatou: o LSTM do Tesseract
+      tem teto baixo para cursiva antiga; não vale embutir. Próximo: modelo de manuscrito próprio (CRNN + CTC, ONNX
+      lido pelo OpenCV) treinado na GPU grátis do Colab/Kaggle (caderno fora do repositório), medido nas mesmas linhas.
+      Só depois disso, inglês (LoC By the People, campanhas CC0).
 - [ ] **Módulo de treino do Tesseract (só nosso, fora do instalador)** — pedido do dono em 09/12/2026. O Tesseract do
       programa vem sem ferramentas de treino (packaging/tesseract). Ideia: uma montagem separada, com as ferramentas de
       treino ligadas (`BUILD_TRAINING_TOOLS=ON`, mesma versão de `versao.json`), e uma interface nossa para: gerar
