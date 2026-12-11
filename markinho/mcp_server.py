@@ -265,20 +265,6 @@ def free_name(target: Path, assets: bool = False) -> Path:
     raise AccessDenied(tr("Não há nome livre para {0}.").format(target))
 
 
-def settle(r, decisions: dict[str, str] | None) -> dict | None:
-    """Itens amarelos (tarja, riscado, comentários, alterações no .doc): aplica as escolhas que o usuário deu ao
-    assistente; se ainda faltar alguma, devolve a resposta “esperando decisão” (nada do texto vai junto)."""
-    from .decisoes import apply_choices, pending, waiting_answer
-
-    errors = apply_choices(r, decisions or {}, from_assistant=True)
-    if pending(r) or errors:
-        out = waiting_answer(r)
-        if errors:
-            out["errors"] = errors
-        return out
-    return None
-
-
 def nav_document(path: str, engine: str = "auto", anonymize: bool = False, decisions: dict[str, str] | None = None):
     """Documento convertido para navegar (sumário, seção, busca), guardado na memória enquanto não mudar."""
     from . import docnav
@@ -293,10 +279,9 @@ def nav_document(path: str, engine: str = "auto", anonymize: bool = False, decis
         opts = {"pdf_page_markers": True} if engine in ("auto", "native") else {}
         with _quiet():
             r = convert(p, engine, opts, FixOptions(), OutputOptions(images="none", anon=anon, struck=MCP_STRUCK))
-        from .injection import needs_decision
+        from .decisoes import gate
 
-        if not needs_decision(r):
-            settle(r, decisions)
+        gate(r, decisions, from_assistant=True)       # o que ainda faltar decidir, from_result devolve
         return docnav.from_result(r, p.name)
 
     return docnav.CACHE.get(p, (engine, anon is not None, tuple(sorted((decisions or {}).items()))), make)
@@ -433,11 +418,9 @@ def build_server():
                                                                       frontmatter=frontmatter,
                                                                       anon=anon_options(anonymize),
                                                                       struck=MCP_STRUCK))
-        from .injection import needs_decision, waiting_answer
+        from .decisoes import gate
 
-        if needs_decision(r):                                  # só com a autorização do usuário (na janela)
-            return json.dumps(waiting_answer(r.injection), ensure_ascii=False, indent=1)
-        if (wait := settle(r, decisions)) is not None:         # itens amarelos: o usuário escolhe
+        if (wait := gate(r, decisions, from_assistant=True)) is not None:   # só com a decisão do usuário
             return json.dumps(wait, ensure_ascii=False, indent=1)
         md = r.markdown
         if r.injection is not None and r.injection.alert:      # o assistente fica sabendo antes de ler
@@ -464,11 +447,9 @@ def build_server():
         with _quiet():
             r = convert(p, engine, {"pdf_page_markers": strategy == "page"} if engine in ("auto", "native") else {},
                         FixOptions(), OutputOptions(images="none", anon=anon_options(anonymize), struck=MCP_STRUCK))
-        from .injection import needs_decision, waiting_answer
+        from .decisoes import gate
 
-        if needs_decision(r):
-            return waiting_answer(r.injection)
-        if (wait := settle(r, decisions)) is not None:
+        if (wait := gate(r, decisions, from_assistant=True)) is not None:
             return wait
         chunks = chunk_markdown(r.markdown, chunk_size, overlap, strategy, source=p.name)
         from .report import metrics
@@ -572,11 +553,9 @@ def build_server():
         with _quiet():
             r = convert(src, engine, None, FixOptions(), OutputOptions(images="folder", frontmatter=frontmatter,
                                                                        anon=anon_options()))
-        from .injection import needs_decision, waiting_answer
+        from .decisoes import gate
 
-        if needs_decision(r):           # com alerta, nada é gravado até a pessoa decidir na janela (auditoria PYA)
-            return json.dumps(waiting_answer(r.injection), ensure_ascii=False, indent=1)
-        if (wait := settle(r, decisions)) is not None:
+        if (wait := gate(r, decisions, from_assistant=True)) is not None:   # nada gravado sem a decisão (PYA)
             return json.dumps(wait, ensure_ascii=False, indent=1)
         ctx = NameContext.from_result(src, title=r.metadata.get("title") or r.title, engine=r.engine)
         target = check_path(str(folder / (render(ctx, 0, NamingOptions(name_template, safe=safe_names)) + ".md")),

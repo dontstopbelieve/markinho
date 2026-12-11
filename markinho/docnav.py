@@ -288,18 +288,11 @@ CACHE = Cache()
 
 def from_result(result, source: str) -> NavDoc:
     """NavDoc a partir de um ConversionResult (convertido com pdf_page_markers e images="none")."""
-    from .injection import needs_decision, waiting_answer
+    from .decisoes import blocked
 
-    if needs_decision(result):                   # nada do texto sai até o usuário decidir
+    if (wait := blocked(result)) is not None:    # alerta ou item amarelo sem decisão: nada do texto sai
         doc = build("", source, None, None, False, [])
-        doc.waiting = waiting_answer(result.injection)
-        return doc
-    from .decisoes import pending
-    from .decisoes import waiting_answer as yellow_answer
-
-    if pending(result):                          # tarja, riscado, comentários…: também esperam a decisão
-        doc = build("", source, None, None, False, [])
-        doc.waiting = yellow_answer(result)
+        doc.waiting = wait
         return doc
     cov = getattr(result, "coverage", None)
     pages = (result.metadata or {}).get("pages") if getattr(result, "metadata", None) else None

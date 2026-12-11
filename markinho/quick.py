@@ -26,8 +26,9 @@ class QuickResult:
     error: str = ""
     skipped: bool = False
     unchanged: bool = False      # retomar: já convertido antes e sem mudanças (não foi refeito)
-    waiting: bool = False        # alerta de manipulação da IA: nada gravado até o usuário decidir
-    alert: str = ""              # resumo do alerta (para mostrar ao usuário)
+    waiting: bool = False        # pendente (alerta de IA ou item amarelo): nada gravado até o usuário decidir
+    alert: str = ""              # resumo do que espera a decisão (para mostrar ao usuário)
+    red: bool = False            # o que espera é o alerta de manipulação da IA
 
 
 def settings() -> QSettings:
@@ -57,7 +58,8 @@ class SettingsSnapshot:
         return v
 
 
-def _engine_options(s: QSettings, eid: str) -> dict[str, Any]:
+def engine_options(s: QSettings, eid: str) -> dict[str, Any]:
+    """Opções salvas de um motor (as mesmas na janela, no botão direito e na pasta monitorada)."""
     from .engines import ENGINES
 
     out: dict[str, Any] = {}
@@ -89,7 +91,7 @@ def saved_job(s: QSettings, path: Path) -> tuple[str, dict[str, Any], Any, Any, 
         except RuntimeError:
             eid = AUTO
     if eid != AUTO:
-        opts = _engine_options(s, eid)
+        opts = engine_options(s, eid)
     fix = None
     if s.value("fix/enabled", True, type=bool):
         defaults = FixOptions()
@@ -174,10 +176,14 @@ def convert_here(path: str | Path, s: QSettings | None = None, index: int = 0,
                "correção de caracteres": "ligada" if fix is not None else "desligada",
                "imagens": output.images, "perfil": output.profile}
         res = convert(src, eid, opts, fix, output, fallback=fallback, progress=progress, cancel=cancel)
+        from .decisoes import confirm, describe, not_asked, pending
         from .injection import needs_decision
 
         if needs_decision(res):                          # só continua com a autorização do usuário (na janela)
-            return QuickResult(src, waiting=True, alert=res.injection.summary())
+            return QuickResult(src, waiting=True, alert=res.injection.summary(), red=True)
+        confirm(res, not_asked(s.value))                 # “não perguntar de novo”: vale a escolha salva
+        if pending(res):                                 # tarja, riscado, comentários…: a pessoa decide na janela
+            return QuickResult(src, waiting=True, alert="; ".join(describe(res)))
         if target:
             dest = Path(target)
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -269,10 +275,16 @@ def summary(results: list[QuickResult]) -> tuple[str, str]:
     skipped = [r for r in results if r.skipped and not r.unchanged]
     bad = [r for r in results if r.error]
     waiting = [r for r in results if r.waiting]
-    if len(results) == 1 and waiting:
+    red = [r for r in waiting if r.red]
+    yellow = [r for r in waiting if not r.red]
+    if len(results) == 1 and red:
         return tr("Markinho: precisa da sua decisão"), tr(
             "{0} não foi gravado: possível tentativa de manipular a IA. A conversão só continua se você "
             "autorizar — abra no Markinho para conferir o trecho e decidir.").format(waiting[0].source.name)
+    if len(results) == 1 and yellow:
+        return tr("Markinho: precisa da sua decisão"), tr(
+            "{0} não foi gravado: o original tem itens que pedem a sua escolha ({1}). Abra no Markinho para "
+            "decidir.").format(yellow[0].source.name, yellow[0].alert)
     if len(results) == 1 and unchanged:
         return tr("Markinho: concluído"), tr("{0} já tinha sido convertido e não mudou: {1}").format(
             unchanged[0].source.name, unchanged[0].output)
@@ -284,9 +296,12 @@ def summary(results: list[QuickResult]) -> tuple[str, str]:
                             tr("{0} já convertidos antes e sem mudanças")))
     if skipped:
         parts.append(plural(len(skipped), tr("1 pulado (já existia)"), tr("{0} pulados (já existiam)")))
-    if waiting:
+    if red:
         parts.append(tr("{0} esperando sua decisão (possível tentativa de manipular a IA; nada gravado até você "
-                        "autorizar)").format(len(waiting)))
+                        "autorizar)").format(len(red)))
+    if yellow:
+        parts.append(tr("{0} esperando sua escolha (tarja, riscado, comentários…; nada gravado até você decidir "
+                        "no Markinho)").format(len(yellow)))
     if bad:
         parts.append(tr('{0} com erro').format(len(bad)))
     title = (tr("Markinho: terminou com erros") if bad else tr("Markinho: precisa da sua decisão") if waiting

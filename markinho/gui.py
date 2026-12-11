@@ -1109,16 +1109,9 @@ class SettingsPanel(QWidget):
         if eid == AUTO:
             # no modo automático, cada motor usa as opções salvas para ele
             return {}
-        out = {}
-        for opt in ENGINES[eid].options:
-            key = f"opt/{eid}/{opt.key}"
-            if opt.kind == "bool":
-                out[opt.key] = self.settings.value(key, opt.default, type=bool)
-            elif opt.kind == "int":
-                out[opt.key] = int(self.settings.value(key, opt.default) or 0)
-            else:
-                out[opt.key] = self.settings.value(key, opt.default)
-        return out
+        from .quick import engine_options
+
+        return engine_options(self.settings, eid)
 
     # --- correção ---
     def fix_options(self) -> FixOptions | None:
@@ -4510,11 +4503,16 @@ class MainWindow(QMainWindow):
         self.watch_label.setToolTip(tr('Pasta monitorada: {0}\nArquivos novos são convertidos sozinhos.').format(folder))
 
     def _on_watch_result(self, r) -> None:
-        if getattr(r, "waiting", False):          # alerta de IA: não grava; traz o arquivo para o usuário decidir
+        if getattr(r, "waiting", False):          # pendente: não grava; traz o arquivo para o usuário decidir
             if self._find(str(r.source)) is None:
                 self.add_paths([str(r.source)])
-            self.statusBar().showMessage(tr("Pasta monitorada: {0} não foi gravado — possível tentativa de manipular "
-                                            "a IA. Decida na faixa vermelha.").format(r.source.name), 10000)
+            if r.red:
+                msg = tr("Pasta monitorada: {0} não foi gravado — possível tentativa de manipular "
+                         "a IA. Decida na faixa vermelha.").format(r.source.name)
+            else:
+                msg = tr("Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha "
+                         "({1}).").format(r.source.name, r.alert)
+            self.statusBar().showMessage(msg, 10000)
             return
         if r.error:
             from .diagnostics import record_error

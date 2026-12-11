@@ -208,8 +208,12 @@ def test_pasta_monitorada_traz_o_arquivo_para_decidir(win, tmp_path):
 
     app, w = win
     bad = _suspeito(tmp_path)
-    w._on_watch_result(QuickResult(bad, waiting=True, alert="x"))
+    w._on_watch_result(QuickResult(bad, waiting=True, alert="x", red=True))
     assert str(bad) in w.entries and "faixa vermelha" in w.statusBar().currentMessage()
+    outro = tmp_path / "tarjado.pdf"
+    outro.write_bytes(bad.read_bytes())
+    w._on_watch_result(QuickResult(outro, waiting=True, alert="Texto debaixo de tarja preta: 1"))
+    assert str(outro) in w.entries and "tarja preta: 1" in w.statusBar().currentMessage()
 
 
 def test_modo_simples_bloqueia_ate_decidir(tmp_path, dados, monkeypatch):

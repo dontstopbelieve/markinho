@@ -142,3 +142,31 @@ def test_configuracoes_salvas_dos_avisos():
     assert campos["tarja"] == "manter" and campos["struck"] == "manter" and campos["comments"] == "fora"
     assert decisoes.not_asked(value) == ["struck", "comments"]
     assert all(k in decisoes.SETTINGS_KEYS for k in ("out/tarja", "out/ask_doc_revisions"))
+
+
+def test_botao_direito_para_nos_amarelos(tmp_path):
+    """Botão direito / pasta monitorada: com tarja sem decisão, nada gravado; com “não perguntar de novo”, grava."""
+    from markinho.quick import convert_here, summary
+
+    pdf = _tarja_pdf(tmp_path / "tarjado.pdf")
+    s = QSettings(str(tmp_path / "markinho.ini"), QSettings.IniFormat)
+    r = convert_here(pdf, s)
+    assert r.waiting and not r.red and r.output is None and "tarja preta" in r.alert
+    assert not list(tmp_path.glob("*.md"))
+    title, text = summary([r])
+    assert "decisão" in title and "tarjado.pdf" in text and "tarja preta" in text
+    s.setValue("out/ask_tarja", False)
+    r2 = convert_here(pdf, s)
+    assert r2.output and "SECRETO" not in r2.output.read_text(encoding="utf-8")
+
+
+def test_portao_unico_das_decisoes(tmp_path):
+    from markinho.core import convert
+
+    pdf = _tarja_pdf(tmp_path / "t.pdf")
+    r = convert(pdf)
+    wait = decisoes.blocked(r)
+    assert wait["status"] == "needs_decision" and wait["output"] is None and "SECRETO" not in str(wait)
+    erro = decisoes.gate(r, {"tarja": "manter"}, from_assistant=True)    # só a pessoa, na janela
+    assert erro["errors"] and decisoes.pending(r) == ["tarja"]
+    assert decisoes.gate(r, {"tarja": "tirar"}, from_assistant=True) is None

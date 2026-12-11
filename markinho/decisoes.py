@@ -212,3 +212,28 @@ def waiting_answer(result) -> dict:
                          "decides; then call again with their choices (MCP: decisions={kind: option}; terminal: "
                          "the cli flag). Keeping text found under a black redaction box can only be chosen by the "
                          "user in the Markinho window."}
+
+
+def blocked(result) -> dict | None:
+    """O portão: o que é entregue enquanto falta decisão (o vermelho primeiro). None = liberado. Nada do texto
+    do documento vai junto."""
+    from .injection import needs_decision
+    from .injection import waiting_answer as red_answer
+
+    if needs_decision(result):
+        return red_answer(result.injection)
+    return waiting_answer(result) if pending(result) else None
+
+
+def gate(result, choices: dict[str, str] | None = None, from_assistant: bool = False) -> dict | None:
+    """Aplica as escolhas dadas (MCP: ``decisions``) e passa pelo portão. Com o vermelho sem decisão, nenhuma
+    escolha amarela é aplicada."""
+    from .injection import needs_decision
+
+    if needs_decision(result):
+        return blocked(result)
+    errors = apply_choices(result, choices or {}, from_assistant=from_assistant)
+    out = blocked(result)
+    if errors:
+        out = {**(out or waiting_answer(result)), "errors": errors}
+    return out
