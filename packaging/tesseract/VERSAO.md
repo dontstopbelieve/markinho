@@ -1,6 +1,7 @@
 # Tesseract do Markinho — o que montamos e como atualizar
 
-O instalador do Windows leva um Tesseract **montado por nós** a partir do código oficial, **sem alterar o código**.
+Os instaladores (Windows, Linux e macOS) levam um Tesseract **montado por nós** a partir do código oficial, **sem
+alterar o código**.
 O que é nosso é só a montagem (`montar.py`), com opções que tiram tudo o que acessa a rede. As versões exatas ficam
 em `versao.json`. A montagem no GitHub (`release.yml`) guarda o resultado e só refaz quando esse arquivo mudar.
 
@@ -18,6 +19,16 @@ em `versao.json`. A montagem no GitHub (`release.yml`) guarda o resultado e só 
 
 Bibliotecas de imagem (vcpkg, versão fixa): zlib, libpng, libjpeg-turbo, libtiff, libwebp, giflib, openjpeg — todas
 de licença permissiva; as licenças vão em `doc/` dentro da pasta do Tesseract.
+
+**Linux e macOS** (desde 11/12/2026): tudo estático, num executável só (`tesseract`), sem .so/.dylib para levar nem
+assinar; no Linux também a libstdc++/libgcc vão dentro (roda em distribuições mais antigas que a da montagem, Ubuntu
+22.04); no macOS a partir do 11. Triplet do vcpkg nosso (`<arq>-linux-markinho` / `<arq>-osx-markinho`, gerado por
+`montar.py`). A conferência “a Leptonica lê TIFF?” do Tesseract não funciona com tudo estático: `cmake/CheckFunctions.cmake`
+(nosso, achado antes do dele pelo `CMAKE_MODULE_PATH`) carrega o original, procura as bibliotecas de imagem e responde
+sim — sem mexer no código. `sem_rede_unix.py` reprova o executável se ele pedir ao sistema qualquer função de rede
+(`socket`, `connect`, `getaddrinfo`…) ou depender de biblioteca fora das básicas do sistema, e lê de verdade
+“Contrato de teste: ação”. Primeiro resultado no Linux: só `libc`, `libm` e o carregador; nenhuma função de rede; OCR
+com acento certo; montagem em ~2 min.
 
 ## O que o Markinho usa do Tesseract (o que conferir a cada versão nova)
 

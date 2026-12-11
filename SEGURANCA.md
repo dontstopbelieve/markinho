@@ -676,6 +676,16 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
   essas regras.
 
+### 11/12/2026 — Tesseract próprio no Linux e no macOS (`packaging/tesseract/sem_rede_unix.py`)
+
+- Antes: o `.deb` exigia o Tesseract do Ubuntu, que traz **libcurl** (abre imagem por endereço da internet) e
+  libarchive; AppImage, tar.gz e Mac dependiam do que a pessoa instalasse. Agora vai o mesmo Tesseract montado do
+  Windows (sem curl, sem libarchive, sem o visualizador que usa a rede), estático, num executável só.
+- Conferência a cada montagem, antes do instalador: nenhuma função de rede pedida ao sistema, nenhuma biblioteca fora
+  das básicas, OCR de verdade. No Linux: `libc.so.6`, `libm.so.6`, `ld-linux`; funções de rede: nenhuma. O programa
+  empacotado lê um PDF com o Tesseract embutido com a rede desligada (`unshare -rn`).
+- O `.deb` deixa de exigir o Tesseract do sistema; o embutido é procurado primeiro.
+
 ### 11/12/2026 — Pacote extra Manuscrito (`tests/test_manuscrito.py`)
 
 - O modelo veio do Kaggle (caderno do próprio repositório) como ONNX. Conferido antes de usar: só operações de conta
