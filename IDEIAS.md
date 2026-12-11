@@ -227,7 +227,8 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       - Estrutura: `markinho/i18n.py` (`tr()`, chave = texto em português) + `markinho/locale/<idioma>.json`;
         idioma automático pelo sistema ou escolhido em Configurações > Aparência (reiniciar para aplicar).
       - ~950 textos (~12 mil palavras) no programa + ~6 mil na documentação (README/PRIVACIDADE em inglês: depois).
-      - **Adaptar ao idioma/país** (etapa seguinte): anonimização com documentos de cada país (EUA: SSN/EIN;
-        Reino Unido: NI number; Espanha: DNI/NIE; México: CURP/RFC…), idioma do OCR (eng, spa — hoje só por+eng), exemplos e dicas.
-        PJe, SEI e ABNT continuam (são do Brasil).
+      - **Adaptar ao idioma/país** — conferido em 11/12/2026: já feito. Anonimização com SSN (EUA), NI (Reino Unido),
+        DNI/NIE (Espanha), CUIT/CUIL (Argentina) e CURP (México), com dígito verificador; marcadores no idioma da
+        interface; OCR “auto” relê no idioma achado (espanhol e outros, com o pacote Idiomas do OCR). Falta só, se
+        pedirem: EIN (EUA) e RFC (México). PJe, SEI e ABNT continuam (são do Brasil).
       - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.
