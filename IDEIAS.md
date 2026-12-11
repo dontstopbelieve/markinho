@@ -215,6 +215,24 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
 - [ ] **Anonimização — nomes sem pista (COMPLETA)**: hoje (16/11/2026) a anonimização acha nomes só
       por pistas (Sr., réu, paciente, assinatura…) e pela lista do usuário. Detectar qualquer nome exige
       um modelo de IA de reconhecimento de nomes; antes, conferir a licença do modelo (venda permitida).
+      **Pesquisa e teste de 11/12/2026** (só no ambiente de desenvolvimento; frases escritas para o teste, com nomes
+      fictícios; scripts fora do repositório). Licença do modelo **e** dos dados de treino:
+      - Passam: **inples-tech/anonimato-ner-ptbr** (Apache-2.0; BERTimbau MIT + LeNER-Br MIT + textos sintéticos;
+        110 MB), **GLiNER multi v2.1** e **multi PII** (Apache-2.0; dados sintéticos Apache; 1,2 GB, precisa do PyTorch).
+      - Fora: Babelscape/wikineural (proíbe venda), spaCy pt (CC BY-SA), pierreguillou/lenerbr (sem licença),
+        lfcc, marquesafonso (HAREM) e watt-mind (dados com licença incerta).
+      - Resultado (bateria 1: 37 nomes em 47 frases, 14 sem pessoa; bateria 2: e-mails, prontuário, conversa, tabela,
+        nomes estrangeiros, texto longo, pegadinhas como “Fundação Getúlio Vargas”, “Rua Machado de Assis”):
+        regra atual 5/37 e 2/26; **anonimato 37/37 e 25/26, 1 alarme falso (“Freud”)**; GLiNER 36/37 e 26/26, mas
+        6 alarmes falsos (“O réu”, “paciente”, “Darwin”…) e ~10× mais lento.
+      - O anonimato vem para ONNX Runtime (proibido: manda dados para a Microsoft ao ser carregado — visto de novo no
+        teste, `mobile.events.data.microsoft.com`). **Rodado só com NumPy**: pesos extraídos do ONNX (int8 + escala,
+        92 MB), BERT em NumPy e separador de palavras em Python puro (idêntico ao original em todas as frases):
+        99,6% dos rótulos iguais ao original e o mesmo placar; ~150 ms por frase; serve também na PADRÃO.
+      - Para entrar: pesos convertidos como pacote opcional (Releases, SHA-256) ou embutidos; créditos (Apache-2.0
+        do modelo, MIT do BERTimbau e do LeNER-Br); trocar só nomes que o modelo achar e manter o aviso de conferir;
+        medir em documentos de exemplo maiores. Alternativa 100% nossa: treinar o mesmo esquema (BERTimbau + LeNER-Br)
+        na GPU grátis.
 - [~] **Idiomas** (decidido em 27/11/2026): **inglês feito em 27/11/2026** (interface, terminal, servidor MCP,
       relatório do lote, Privacidade; ~960 textos em `locale/en.json`); **espanhol feito em 27/11/2026**
       (`locale/es.json`, Privacidade em espanhol, sistema em espanhol → interface em espanhol). Falta revisão de
