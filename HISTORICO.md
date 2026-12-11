@@ -189,6 +189,15 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — acessibilidade e notas no README
+
+- **Tema alto contraste** (Aparência > Tema): preto, branco e amarelo, texto com contraste de 7:1 (nível AAA), nos
+  modelos Central e Clássico; o botão de destaque e o link das etapas, que tinham cor fixa, seguem o tema.
+- Nomes para leitor de tela conferidos no modelo Clássico e em 13 janelas abertas pelos menus: nenhum botão só com
+  ícone sem nome (teste novo).
+- README e site com as notas finais de 10/12: olmOCR-bench PADRÃO 54,2% / COMPLETA 58,7%; opendataloader-bench
+  0,863 / 0,9185.
+
 ## Feito em 11/12/2026 — arrumação do código (roteiro “untangle-codebase”, MIT; só como roteiro de trabalho)
 
 - Lista de problemas primeiro, sem mexer; depois correções em partes, cada uma com todos os testes passando

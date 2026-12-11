@@ -295,7 +295,7 @@ Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en t
 
 - **Diseño de la ventana**: **Central** (el predeterminado: menú lateral, franja con documento, cola, velocidad,
   motor y MCP arriba, tarjeta del resultado y pie del lote) o **Clásico** (la ventana de antes, con barra de
-  herramientas y los pasos ① ② ③). Los dos tienen **tema claro y oscuro** (o el del sistema).
+  herramientas y los pasos ① ② ③). Los dos tienen **tema claro, oscuro y alto contraste** (negro, blanco y amarillo) o el del sistema.
 - Para cambiar rápido: botón **Apariencia** arriba en la ventana (o menú **Ver › Apariencia**). Para todo a la
   vez: **Apariencia y accesibilidad…** — diseño, tema, **fuente**, **tamaño de las letras** (80% a 200%) y
   **espacio entre letras**. Cambia al instante; **Cancelar** vuelve a lo que era y **Volver a lo predeterminado**

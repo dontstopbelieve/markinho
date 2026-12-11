@@ -287,7 +287,7 @@ and points you to the Formulas pack, which turns equations into editable text.
 
 - **Window layout**: **Central** (the default: side menu, a strip with document, queue, speed, engine and MCP at
   the top, result card and batch footer) or **Classic** (the previous window, with toolbar and steps ① ② ③).
-  Both have a **light and dark theme** (or the system's).
+  Both have a **light, dark and high-contrast theme** (black, white and yellow) or the system's.
 - To switch quickly: the **Appearance** button at the top of the window (or **View › Appearance**). For
   everything at once: **Appearance and accessibility…** — layout, theme, **font**, **letter size** (80% to 200%)
   and **space between letters**. Changes apply right away; **Cancel** goes back and **Back to default** undoes all.

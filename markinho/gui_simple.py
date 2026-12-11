@@ -31,13 +31,14 @@ DARK = {"bg": "#1e1f22", "card": "#2a2b2f", "line": "#3d4046", "text": "#e4e6ea"
         "warn_bg": "#3a3214", "warn_line": "#a8861a", "warn_text": "#f5e6b3", "drop": "#73859c", "on_blue": "#0b1520"}
 
 
-def stylesheet(dark: bool = False, template: str = "classico", scale: int = 100, mono: str | None = None) -> str:
+def stylesheet(dark: bool = False, template: str = "classico", scale: int = 100, mono: str | None = None,
+               contrast: bool = False) -> str:
     """Folha de estilo comum (Simples e Completo). Só mexe em bordas, cantos, espaços e cores de destaque.
     ``template``: ``classico`` (o visual de antes) ou ``central``; ``scale``: tamanho das letras em %; ``mono``:
     família de letras de mesma largura dos rótulos do Central."""
     from .appearance import colors
 
-    c = colors(template, dark)
+    c = colors(template, dark, contrast)
 
     def px(n: float) -> int:                 # tamanhos fixos acompanham o ajuste de tamanho das letras
         return max(8, round(n * scale / 100))

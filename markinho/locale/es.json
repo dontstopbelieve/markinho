@@ -1687,5 +1687,6 @@
 "{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: {2} (ou decida na janela do Markinho).": "{0}: no guardado — el original tiene elementos que requieren su elección ({1}). Vuelva a ejecutar con las opciones: {2} (o decida en la ventana de Markinho).",
 "{0} não foi gravado: o original tem itens que pedem a sua escolha ({1}). Abra no Markinho para decidir.": "{0} no se guardó: el original tiene elementos que requieren su elección ({1}). Ábralo en Markinho para decidir.",
 "{0} esperando sua escolha (tarja, riscado, comentários…; nada gravado até você decidir no Markinho)": "{0} esperando su elección (tachón negro, tachado, comentarios…; nada guardado hasta que decida en Markinho)",
-"Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha ({1}).": "Carpeta vigilada: {0} no se guardó — el original tiene elementos que requieren su elección ({1})."
+"Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha ({1}).": "Carpeta vigilada: {0} no se guardó — el original tiene elementos que requieren su elección ({1}).",
+"Alto contraste": "Alto contraste"
 }

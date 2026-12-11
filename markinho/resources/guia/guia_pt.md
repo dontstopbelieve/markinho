@@ -287,7 +287,7 @@ modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações
 
 - **Modelo da janela**: **Central** (o padrão: menu lateral, faixa com documento, fila, velocidade, motor e MCP no
   alto, cartão do resultado e rodapé do lote) ou **Clássico** (a janela de antes, com barra de ferramentas e as
-  etapas ① ② ③). Os dois têm **tema claro e escuro** (ou o do sistema).
+  etapas ① ② ③). Os dois têm **tema claro, escuro e alto contraste** (preto, branco e amarelo) ou o do sistema.
 - Para trocar rápido: botão **Aparência** no alto da janela (ou menu **Exibir › Aparência**). Para tudo de uma
   vez: **Aparência e acessibilidade…** — modelo, tema, **fonte**, **tamanho das letras** (80% a 200%) e
   **espaço entre as letras**. Muda na hora; **Cancelar** volta ao que era e **Voltar ao padrão** desfaz tudo.

@@ -1687,5 +1687,6 @@
 "{0}: não gravado — o original tem itens que pedem a sua escolha ({1}). Rode de novo com as opções: {2} (ou decida na janela do Markinho).": "{0}: not saved — the original has items that need your choice ({1}). Run again with the options: {2} (or decide in the Markinho window).",
 "{0} não foi gravado: o original tem itens que pedem a sua escolha ({1}). Abra no Markinho para decidir.": "{0} was not saved: the original has items that need your choice ({1}). Open it in Markinho to decide.",
 "{0} esperando sua escolha (tarja, riscado, comentários…; nada gravado até você decidir no Markinho)": "{0} waiting for your choice (redaction, strikethrough, comments…; nothing saved until you decide in Markinho)",
-"Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha ({1}).": "Watched folder: {0} was not saved — the original has items that need your choice ({1})."
+"Pasta monitorada: {0} não foi gravado — o original tem itens que pedem a sua escolha ({1}).": "Watched folder: {0} was not saved — the original has items that need your choice ({1}).",
+"Alto contraste": "High contrast"
 }

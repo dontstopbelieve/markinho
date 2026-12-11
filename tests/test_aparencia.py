@@ -280,3 +280,31 @@ def test_caixas_de_marcar_com_area_de_clique_de_22px():
     for template in ("central", "classico"):
         assert "QCheckBox, QRadioButton {{ min-height: 22px; }}".replace("{{", "{").replace("}}", "}") in \
             stylesheet(False, template=template)
+
+
+def test_alto_contraste_nos_dois_modelos(app_state):
+    """Tema alto contraste: preto, branco e amarelo nos dois modelos; contraste de 7:1 no texto (nível AAA)."""
+    c = appearance.colors("classico", True, contrast=True)
+    assert c == appearance.colors("central", False, contrast=True)
+    for fg in ("text", "muted", "blue", "ok"):
+        for bg in ("bg", "card", "sel", "panel", "hover"):
+            assert _contraste(c[fg], c[bg]) >= 7, (fg, bg)
+    assert _contraste(c["on_blue"], c["blue"]) >= 7 and _contraste(c["line"], c["bg"]) >= 7
+    assert appearance.is_dark("contrast") and "contrast" in appearance.THEMES
+    assert appearance.theme_label("contrast") == "Alto contraste"
+    app = QtWidgets.QApplication.instance()
+    for tpl in appearance.TEMPLATES:
+        appearance.apply(appearance.Look(template=tpl, theme="contrast"), app)
+        assert app.palette().color(app.palette().ColorRole.Window).name() == "#000000"
+        assert "#ffff00" in app.styleSheet()
+
+
+def test_classico_sem_botao_mudo_para_leitor_de_tela(win):
+    """Modelo Clássico: todo botão visível só com ícone tem nome para o leitor de tela."""
+    w, app = win, QtWidgets.QApplication.instance()
+    w.show()
+    w.panel.template.setCurrentIndex(w.panel.template.findData("classico"))
+    app.processEvents()
+    mudos = [b.toolTip() for b in w.findChildren(QtWidgets.QAbstractButton)
+             if b.isVisibleTo(w) and not b.text().strip() and not b.accessibleName().strip()]
+    assert not mudos

@@ -24,7 +24,7 @@ from .i18n import tr
 FONTS_DIR = Path(__file__).parent / "resources" / "fonts"
 
 TEMPLATES = ("central", "classico")
-THEMES = ("system", "light", "dark")
+THEMES = ("system", "light", "dark", "contrast")
 FONTS = ("system", "atkinson", "opendyslexic", "jetbrains")
 FONT_FILES = {
     "atkinson": ("AtkinsonHyperlegible-Regular.ttf", "AtkinsonHyperlegible-Bold.ttf"),
@@ -43,6 +43,18 @@ CENTRAL_LIGHT = {"bg": "#f3f5f7", "card": "#ffffff", "line": "#dde3e9", "text": 
                  "blue": "#0269a8", "blue2": "#01579b", "sel": "#e1f0fa", "ok": "#1a7040", "hover": "#eef4f8",
                  "warn_bg": "#fff4dc", "warn_line": "#c77700", "warn_text": "#3d2a00", "drop": "#7d8b98",
                  "on_blue": "#ffffff", "panel": "#f8fafb"}
+# Alto contraste (nos dois modelos): preto, branco e amarelo; contornos brancos para ver onde cada coisa termina.
+HIGH_CONTRAST = {"bg": "#000000", "card": "#000000", "line": "#ffffff", "text": "#ffffff", "muted": "#e0e0e0",
+                 "blue": "#ffff00", "blue2": "#ffd400", "sel": "#1a1a66", "ok": "#7CFC00", "hover": "#262626",
+                 "warn_bg": "#000000", "warn_line": "#ffff00", "warn_text": "#ffff00", "drop": "#ffffff",
+                 "on_blue": "#000000", "panel": "#000000"}
+
+
+def primary_colors(theme: str) -> tuple[str, str, str]:
+    """(fundo, texto e ícone, fundo ao passar o mouse) do botão de destaque da barra do modelo Clássico."""
+    if theme == "contrast":
+        return HIGH_CONTRAST["blue"], HIGH_CONTRAST["on_blue"], HIGH_CONTRAST["blue2"]
+    return "#1565C0", "#ffffff", "#0D47A1"
 
 
 def template_label(key: str) -> str:
@@ -50,7 +62,8 @@ def template_label(key: str) -> str:
 
 
 def theme_label(key: str) -> str:
-    return {"system": tr("Do sistema"), "light": tr("Claro"), "dark": tr("Escuro")}.get(key, key)
+    return {"system": tr("Do sistema"), "light": tr("Claro"), "dark": tr("Escuro"),
+            "contrast": tr("Alto contraste")}.get(key, key)
 
 
 def font_label(key: str) -> str:
@@ -138,7 +151,7 @@ def available_fonts() -> list[str]:
 
 
 def is_dark(theme: str) -> bool:
-    if theme == "dark":
+    if theme in ("dark", "contrast"):
         return True
     if theme == "light":
         return False
@@ -151,9 +164,11 @@ def is_dark(theme: str) -> bool:
         return False
 
 
-def colors(template: str, dark: bool) -> dict[str, str]:
+def colors(template: str, dark: bool, contrast: bool = False) -> dict[str, str]:
     from .gui_simple import DARK, LIGHT
 
+    if contrast:
+        return dict(HIGH_CONTRAST)
     if template == "central":
         return CENTRAL_DARK if dark else CENTRAL_LIGHT
     c = dict(DARK if dark else LIGHT)
@@ -162,11 +177,11 @@ def colors(template: str, dark: bool) -> dict[str, str]:
     return c
 
 
-def palette(template: str, dark: bool, app):
+def palette(template: str, dark: bool, app, contrast: bool = False):
     """Paleta do Fusion para o modelo e o tema (o Clássico usa exatamente as cores de antes)."""
     from PySide6.QtGui import QColor, QPalette
 
-    if template == "classico":
+    if template == "classico" and not contrast:
         if not dark:
             p = app.style().standardPalette()
             p.setColor(QPalette.PlaceholderText, QColor(85, 85, 85))
@@ -186,7 +201,7 @@ def palette(template: str, dark: bool, app):
                  (QPalette.Link, QColor(110, 168, 255)), (QPalette.PlaceholderText, mid), (QPalette.Mid, mid)]
         disabled = QColor(110, 110, 110)
     else:
-        c = colors(template, dark)
+        c = colors(template, dark, contrast)
         p = QPalette()
         roles = [(QPalette.Window, QColor(c["bg"])), (QPalette.WindowText, QColor(c["text"])),
                  (QPalette.Base, QColor(c["card"])), (QPalette.AlternateBase, QColor(c["panel"])),
@@ -240,10 +255,11 @@ def apply(look: Look, app=None) -> None:
     _system_family()
     if not _base_point:                    # tamanho original do sistema: a escala não se acumula
         _base_point.append(app.font().pointSizeF() if app.font().pointSizeF() > 0 else 10.0)
-    dark = is_dark(look.theme)
-    app.setPalette(palette(look.template, dark, app))
+    dark, contrast = is_dark(look.theme), look.theme == "contrast"
+    app.setPalette(palette(look.template, dark, app, contrast))
     app.setFont(app_font(look, _base_point[0]))
-    app.setStyleSheet(stylesheet(dark, template=look.template, scale=look.scale, mono=mono_family()))
+    app.setStyleSheet(stylesheet(dark, template=look.template, scale=look.scale, mono=mono_family(),
+                                 contrast=contrast))
     app.setProperty("markinho_template", look.template)
 
 

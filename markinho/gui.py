@@ -891,8 +891,8 @@ class SettingsPanel(QWidget):
             lambda _i: (self.settings.setValue("ui/template", self.template.currentData()), self.look_changed.emit()))
         af.addRow(tr("Modelo da janela:"), self.template)
         self.theme = QComboBox()
-        for val, lbl in (("system", tr("Do sistema")), ("light", tr("Claro")), ("dark", tr("Escuro"))):
-            self.theme.addItem(lbl, val)
+        for val in _ap.THEMES:
+            self.theme.addItem(_ap.theme_label(val), val)
         self.theme.setCurrentIndex(max(0, self.theme.findData(self.settings.value("theme", "system"))))
         self.theme.currentIndexChanged.connect(
             lambda _i: (self.settings.setValue("theme", self.theme.currentData()),
@@ -2303,18 +2303,13 @@ class MainWindow(QMainWindow):
                         (self.act_remove, "trash-2"), (self.act_clear, "list-x"), (self.act_merge, "files")):
             a.setIcon(_ic.icon(name))
         self._icon_names = {self.act_convert: "play", self.act_save: "save"}
-        for a, name in self._icon_names.items():     # começam em destaque (azul): ícone branco
-            a.setIcon(_ic.icon(name, "#ffffff"))
         self._toolbar = tb
-        # botões principais em destaque (azul): “Converter” e, depois de converter, “Salvar”
+        # botões principais em destaque (azul; amarelo no alto contraste): “Converter” e, depois, “Salvar”
         for a in (self.act_convert, self.act_save):
             w_ = tb.widgetForAction(a)
             if w_ is not None:
                 w_.setObjectName("primaryButton")
-        tb.setStyleSheet(
-            "QToolButton#primaryButton:enabled { background: #1565C0; color: white; border-radius: 6px;"
-            " padding: 3px 10px; font-weight: 600; }"
-            "QToolButton#primaryButton:enabled:hover { background: #0D47A1; }")
+        self._style_primary(appearance.Look.load(self.settings).theme)
         self._secondary = [self.act_paste, self.act_cancel, self.act_copy, self.act_ai, self.act_save_all]
         from PySide6.QtWidgets import QMenu
 
@@ -3716,7 +3711,8 @@ class MainWindow(QMainWindow):
         actions = {1: "add", 2: "convert", 3: "save"}
         from . import icons as _ic
 
-        accent = "#6ea8ff" if _ic.is_dark() else "#1565c0"
+        accent = ("#ffff00" if appearance.Look.load(self.settings).theme == "contrast"
+                  else "#6ea8ff" if _ic.is_dark() else "#1565c0")
         parts = []
         for k, n in enumerate(names, 1):
             if k == step:
@@ -3743,16 +3739,30 @@ class MainWindow(QMainWindow):
             done = self._done_entries()
             (self.save_all if len(done) > 1 else self.save_current)()
 
+    def _style_primary(self, theme: str) -> None:
+        bg, fg, hover = appearance.primary_colors(theme)
+        self._primary_fg = fg
+        self._toolbar.setStyleSheet(
+            f"QToolButton#primaryButton:enabled {{ background: {bg}; color: {fg}; border-radius: 6px;"
+            f" padding: 3px 10px; font-weight: 600; }}"
+            f"QToolButton#primaryButton:enabled:hover {{ background: {hover}; }}")
+        from . import icons
+
+        for act, name in self._icon_names.items():
+            w_ = self._toolbar.widgetForAction(act)
+            on = w_ is not None and w_.objectName() == "primaryButton"
+            act.setIcon(icons.icon(name, fg) if on else icons.icon(name))
+
     def _set_primary(self, act, on: bool) -> None:
         w_ = self._toolbar.widgetForAction(act) if hasattr(self, "_toolbar") else None
         if w_ is None or (w_.objectName() == "primaryButton") == on:
             return
         w_.setObjectName("primaryButton" if on else "")
         name = getattr(self, "_icon_names", {}).get(act)
-        if name:                                  # no botão azul o ícone fica branco; fora dele, cor do texto
+        if name:                                  # no botão de destaque o ícone tem a cor do texto dele
             from . import icons
 
-            act.setIcon(icons.icon(name, "#ffffff") if on else icons.icon(name))
+            act.setIcon(icons.icon(name, getattr(self, "_primary_fg", "#ffffff")) if on else icons.icon(name))
         w_.style().unpolish(w_)
         w_.style().polish(w_)
 
@@ -4810,6 +4820,8 @@ class MainWindow(QMainWindow):
     def apply_look(self, look) -> None:
         """Aplica na hora (sem reabrir) e deixa menus e painel de acordo."""
         appearance.apply(look)
+        if hasattr(self, "_toolbar"):
+            self._style_primary(look.theme)
         self.apply_template(look.template)
         self._sync_look_menu()
         if hasattr(self.panel, "sync_look"):
