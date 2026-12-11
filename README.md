@@ -124,31 +124,32 @@ clients, patients or employees, that collides with professional secrecy, the LGP
 
 ### Measured quality
 
-On the public [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) test (Allen AI), the
-STANDARD edition — which runs on any computer, without AI, at about 0.5 s per page of a digital PDF — scored
-**53.0%** (measured on 4 Dec 2026, with formulas read from the math fonts; it was 47.4% just before that and
-42.5% on 27 Nov, before the header, column and small-print improvements). The COMPLETE edition, with a layout AI
-running on your own computer, scored **53.5%** on 27 Nov — before the formula improvement and with a defect that
-has since been fixed; it has not been measured again, so its current score is unknown. Where it gets ahead is in
-the categories below (columns, tables, headers).
+Measured on 10 Dec 2026 with two public tests (Markinho's own runs, with each test's public scoring; the
+documents and results stay outside this repository and are never used to train anything):
 
-| Test category | STANDARD | COMPLETE |
+| | [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (1,403 PDFs, Allen AI) | [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) (200 PDFs) |
 |---|:---:|:---:|
-| Not losing text (baseline) | 99.5% | — |
-| Headers and footers (cleaning turned on) | 79.2% | 90.8% |
-| Small print | 74.0% | 67.6% |
-| Multiple columns | 59.0% | 75.2% |
-| Tables | 46.3% | 68.4% |
-| Old scans | 21.5% | 26.4% |
-| Formulas in papers (digital PDF) | 44.8% | 53.8% without the pack · 62.2% with the Formulas pack* |
-| Formulas in old scans | 0% | 30.7% with the Formulas pack |
+| STANDARD (no AI, any computer, ~0.5 s per digital PDF page) | **54.2%** | **0.863** |
+| COMPLETE (layout AI running on your own computer) | **58.7%** | **0.9185** |
 
-The COMPLETE edition's 53.5% was measured without the Formulas pack. Since 4 Dec 2026, formulas in digital PDFs
-(papers written in LaTeX) are recognized from the file's **math fonts**, without AI and in every edition: in
-STANDARD, the "formulas in papers" category went from 0% to 44.8% (2,927 tests), with no change in the other
-categories. \*COMPLETE was measured on a 30-page sample of the same category (where STANDARD scores 53.8%): 53.8%
-without the pack and 62.2% with it (previously 0% and 17.3%). The pack helps with large multi-line formulas and
-makes conversion slower.
+On opendataloader-bench, the COMPLETE edition's 0.9185 is above the 0.9066 of the first place in the published
+ranking (opendataloader-hybrid). It is our own measurement with their public scorer, not an entry in the official
+ranking.
+
+| olmOCR-bench category | STANDARD | COMPLETE |
+|---|:---:|:---:|
+| Not losing text (baseline) | 99.5% | 99.4% |
+| Headers and footers (cleaning turned on) | 79.2% | 89.9% |
+| Small print | 75.1% | 67.9% |
+| Multiple columns | 61.1% | 75.3% |
+| Tables | 49.0% | 68.4% |
+| Old scans | 24.7% | 26.4% |
+| Formulas in papers (digital PDF) | 45.1% | 42.0% |
+| Formulas in old scans | 0% | 0% |
+
+Formulas in digital PDFs (papers written in LaTeX) are recognized from the file's **math fonts**, without AI and in
+every edition. The optional **Formulas pack** (COMPLETE) helps with large multi-line formulas and makes conversion
+slower: on a 30-page sample of the "formulas in papers" category it went from 53.8% to 62.2%.
 
 The top of the official ranking (72% to 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU,
 Mistral OCR…) uses large AI models that need a **graphics card** or **send the document to a cloud service**.
@@ -1017,31 +1018,32 @@ dados de clientes, pacientes ou funcionários, isso esbarra no sigilo profission
 
 ### Qualidade medida
 
-No teste público [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (Allen AI), a edição
-PADRÃO, que roda em qualquer computador sem IA a cerca de 0,5 s por página de PDF digital, tirou **53,0%**
-(medido em 04/12/2026, já com as fórmulas lidas pelas fontes de matemática; era 47,4% logo antes disso e 42,5%
-em 27/11, antes das melhorias de cabeçalhos, colunas e letra miúda). A COMPLETA, com IA de layout rodando no
-próprio computador, tirou **53,5%** em 27/11 — antes da melhoria das fórmulas e com um defeito já corrigido; ela
-não foi medida de novo, então a nota atual dela não é conhecida. Onde ela vai mais longe é nas categorias abaixo
-(colunas, tabelas, cabeçalhos).
+Medido em 10/12/2026 com dois testes públicos (medição nossa, com o avaliador público de cada teste; os
+documentos e os resultados ficam fora deste repositório e nunca são usados para treinar nada):
 
-| Categoria do teste | PADRÃO | COMPLETA |
+| | [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (1.403 PDFs, Allen AI) | [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) (200 PDFs) |
 |---|:---:|:---:|
-| Não perder texto (base) | 99,5% | — |
-| Cabeçalhos e rodapés (com a limpeza ligada) | 79,2% | 90,8% |
-| Letra miúda | 74,0% | 67,6% |
-| Várias colunas | 59,0% | 75,2% |
-| Tabelas | 46,3% | 68,4% |
-| Escaneados antigos | 21,5% | 26,4% |
-| Fórmulas em artigos (PDF digital) | 44,8% | 53,8% sem o pacote · 62,2% com o pacote Fórmulas* |
-| Fórmulas em escaneados antigos | 0% | 30,7% com o pacote Fórmulas |
+| PADRÃO (sem IA, qualquer computador, ~0,5 s por página de PDF digital) | **54,2%** | **0,863** |
+| COMPLETA (IA de layout rodando no seu próprio computador) | **58,7%** | **0,9185** |
 
-Os 53,5% da COMPLETA foram medidos sem o pacote Fórmulas. Desde 04/12/2026 as fórmulas de PDF digital (artigos
-feitos em LaTeX) são reconhecidas pelas **fontes de matemática** do arquivo, sem IA e em qualquer edição: na
-PADRÃO, a categoria de fórmulas em artigos foi de 0% para 44,8% (2.927 testes), sem mudar as outras categorias.
-\*Na COMPLETA, medida numa amostra de 30 páginas da mesma categoria (onde a PADRÃO tira 53,8%): 53,8% sem o
-pacote e 62,2% com ele (antes, 0% e 17,3%). O pacote ajuda nas fórmulas grandes, de várias linhas, e deixa a
-conversão mais lenta.
+No opendataloader-bench, os 0,9185 da COMPLETA ficam acima dos 0,9066 do primeiro colocado do ranking publicado
+(opendataloader-hybrid). É medição nossa com o avaliador público deles, não uma entrada no ranking oficial.
+
+| Categoria do olmOCR-bench | PADRÃO | COMPLETA |
+|---|:---:|:---:|
+| Não perder texto (base) | 99,5% | 99,4% |
+| Cabeçalhos e rodapés (com a limpeza ligada) | 79,2% | 89,9% |
+| Letra miúda | 75,1% | 67,9% |
+| Várias colunas | 61,1% | 75,3% |
+| Tabelas | 49,0% | 68,4% |
+| Escaneados antigos | 24,7% | 26,4% |
+| Fórmulas em artigos (PDF digital) | 45,1% | 42,0% |
+| Fórmulas em escaneados antigos | 0% | 0% |
+
+As fórmulas de PDF digital (artigos feitos em LaTeX) são reconhecidas pelas **fontes de matemática** do arquivo,
+sem IA e em qualquer edição. O **pacote Fórmulas** (opcional, COMPLETA) ajuda nas fórmulas grandes, de várias
+linhas, e deixa a conversão mais lenta: numa amostra de 30 páginas da categoria “fórmulas em artigos”, foi de
+53,8% para 62,2%.
 
 Os primeiros colocados do ranking oficial (72% a 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker,
 MinerU, Mistral OCR…) usam modelos grandes de IA que precisam de **placa de vídeo** ou **mandam o documento para

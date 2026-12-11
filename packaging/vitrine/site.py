@@ -124,9 +124,10 @@ HOME = {
         "who": ["Lawyers and courts", "Public servants", "Accountants and HR", "Health professionals",
                 "Researchers and students", "Obsidian and note-taking", "Developers and AI agents"],
         "quality_h": "Measured, not promised",
-        "quality": "On the public olmOCR-bench test, the STANDARD edition (no AI, any computer) scored 53% "
-                   "(99.5% in the “not losing text” category). The COMPLETE edition, with a layout AI that runs on your own "
-                   "computer, goes further on tables, columns and headers. Details in the README.",
+        "quality": "On the public olmOCR-bench test, the STANDARD edition (no AI, any computer) scored 54.2% "
+                   "(99.5% in the “not losing text” category) and the COMPLETE edition, with a layout AI that runs on your "
+                   "own computer, 58.7%. On opendataloader-bench, COMPLETE scored 0.9185 (our measurement with their "
+                   "public scorer). Details in the README.",
         "faq": [
             ("Can I install it on several computers?", "Yes, on as many as you want, at home or at work. There is "
              "no license key, activation or seat limit."),
@@ -214,8 +215,9 @@ HOME = {
                 "Desenvolvedores e agentes de IA"],
         "quality_h": "Qualidade medida, não prometida",
         "quality": "No teste público olmOCR-bench, a edição PADRÃO (sem IA, em qualquer computador) tira "
-                   "53% (99,5% na categoria “não perder texto”). A COMPLETA, com IA de layout rodando no seu próprio computador, "
-                   "vai além em tabelas, colunas e cabeçalhos. Detalhes no README.",
+                   "54,2% (99,5% na categoria “não perder texto”) e a COMPLETA, com IA de layout rodando no seu próprio "
+                   "computador, 58,7%. No opendataloader-bench, a COMPLETA tira 0,9185 (medição nossa com o avaliador "
+                   "público deles). Detalhes no README.",
         "faq": [
             ("Posso instalar em vários computadores?", "Sim, em quantos quiser, em casa ou no trabalho. Não há chave "
              "de licença, ativação nem limite de máquinas."),
@@ -308,8 +310,9 @@ HOME = {
                 "Investigación y estudiantes", "Obsidian y notas", "Desarrolladores y agentes de IA"],
         "quality_h": "Calidad medida, no prometida",
         "quality": "En la prueba pública olmOCR-bench, la edición ESTÁNDAR (sin IA, en cualquier equipo) obtiene "
-                   "el 53% (99,5% en la categoría “no perder texto”). La COMPLETA, con una IA de diseño que funciona en su propio "
-                   "equipo, llega más lejos en tablas, columnas y encabezados. Detalles en el README.",
+                   "el 54,2% (99,5% en la categoría “no perder texto”) y la COMPLETA, con una IA de diseño que funciona en "
+                   "su propio equipo, el 58,7%. En opendataloader-bench, la COMPLETA obtiene 0,9185 (medición nuestra con "
+                   "el evaluador público de ellos). Detalles en el README.",
         "faq": [
             ("¿Puedo instalarlo en varios equipos?", "Sí, en cuantos quiera, en casa o en el trabajo. No hay clave "
              "de licencia, activación ni límite de equipos."),

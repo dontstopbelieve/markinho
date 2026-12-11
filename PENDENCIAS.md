@@ -10,8 +10,6 @@ possível, num Mac) → publicar a v3.0.0.
 
 ## Agora (antes de publicar)
 
-- [~] **Teste público olmOCR-bench**: PADRÃO 53,0% (06/12/2026, número do README e do site). Falta medir de novo
-      a COMPLETA (os 53,5% de 27/11 foram com o limite de núcleos que zerava as fórmulas). Medições em HISTORICO.md.
 - [ ] **Busca opcional**: variação de som “Marquinho” nas classes 9 e 42.
 - [ ] **Registro da marca “Markinho” no INPI** (opcional; tem taxa, com desconto para pessoa física
       e microempresa). O subtítulo “Conversor Markdown” é descritivo e não se registra.
