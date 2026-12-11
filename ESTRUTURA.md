@@ -22,7 +22,8 @@ markinho/
                    fix_cids: “(cid:N)” das fontes de símbolos do TeX (CMEX/txex/MSAM/xy-pic) → símbolo ou nada;
                    enrich_docling completa o texto/fórmulas do Docling e unescape_math desfaz o \_ dele
   omml.py          equações do Word/PowerPoint (OMML) → LaTeX; postprocess.protect_math guarda $…$ do mdformat
-  anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas)
+  anydoc_engine.py AnyDoc: modelo do documento → Markdown (imagens, tabelas mescladas, notas); RTF: rtf_heading_levels
+                   dá o nível aos títulos que só têm o nome do estilo (LibreOffice)
   perf.py          quanto da máquina usar: grupo único de trabalhadores do OCR (páginas em paralelo, na ordem);
                    padrão = núcleos − 1; MARKINHO_WORKERS / set_workers(n); perfis “Uso do computador”
                    (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)

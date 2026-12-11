@@ -66,4 +66,5 @@ possível, num Mac) → publicar a v3.0.0.
   de símbolos do TeX resolvido em 11/12/2026 (273 → 56 páginas com sobra no olmOCR-bench); o que sobra vem de
   outras fontes (ex.: Cambria) e continua.
 - No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte.
-- RTF convertido pelo AnyDoc pode perder o nível dos títulos.
+- ~~RTF convertido pelo AnyDoc pode perder o nível dos títulos~~: resolvido em 11/12/2026 (estilo só com o nome,
+  “Heading 1”/“Título 2”, ganha o nível; ver HISTORICO).

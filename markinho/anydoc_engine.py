@@ -56,12 +56,63 @@ def convert(path: Path, opts: dict[str, Any], sink=None) -> str:
         from .revisoes import rtf_without_deleted
 
         data, _n = rtf_without_deleted(data)
+        data = rtf_heading_levels(data)
     fmt = "csv" if path.suffix.lower() == ".csv" else None
     try:
         doc = nat.to_document(data, fmt)
     except Exception:  # noqa: BLE001  - formato sem modelo nesta versão: usa o Markdown pronto
         return nat.to_markdown(str(path))
     return Renderer(doc, sink, tables_html=bool(opts.get("tables_html", True))).render()
+
+
+_HEADING_NAME = re.compile(r"(?i)^\s*(?:heading|t[ií]tulo|titre|titolo|[uü]berschrift|kop)\s*([1-9])\s*$")
+
+
+def _rtf_name(raw: str) -> str:
+    """Nome do estilo como texto: tira as palavras de controle e decodifica \\'xx (cp1252)."""
+    raw = re.sub(r"\\'([0-9a-fA-F]{2})", lambda m: bytes([int(m.group(1), 16)]).decode("cp1252", "replace"), raw)
+    raw = re.sub(r"\\[a-zA-Z]+-?\d* ?", "", raw)
+    return raw.replace("{", "").replace("}", "").strip()
+
+
+def rtf_heading_levels(data: bytes) -> bytes:
+    """Títulos de RTF que só dizem o nome do estilo (“Heading 1”, “Título 2”, como grava o LibreOffice) ganham o
+    nível (\\outlinelevel), que é o que o AnyDoc lê; sem isso viravam só negrito. Estilo que já tem nível não muda."""
+    text = data.decode("latin-1")
+    start = text.find("{\\stylesheet")
+    if start < 0:
+        return data
+    # fim do grupo da folha de estilos (chaves escapadas \\{ \\} não contam)
+    depth, i, end = 0, start, -1
+    while i < len(text):
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+        i += 1
+    if end < 0:
+        return data
+    sheet = text[start:end + 1]
+    out, pos, changed = [], 0, False
+    for m in re.finditer(r"\{(\\s(\d+)\b[^{}]*?);\}", sheet):     # estilo de parágrafo simples: {\\sN ... nome;}
+        body = m.group(1)
+        lvl = _HEADING_NAME.match(_rtf_name(body))
+        if lvl is None or "\\outlinelevel" in body:
+            continue
+        cut = m.start(1) + 2 + len(m.group(2))
+        out.append(sheet[pos:cut] + f"\\outlinelevel{int(lvl.group(1)) - 1}")
+        pos, changed = cut, True
+    if not changed:
+        return data
+    out.append(sheet[pos:])
+    return (text[:start] + "".join(out) + text[end + 1:]).encode("latin-1")
 
 
 class Renderer:

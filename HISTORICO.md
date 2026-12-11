@@ -189,6 +189,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 11/12/2026 — títulos de RTF do LibreOffice
+
+- RTF cujo estilo de título só tem o nome (“Heading 1”, “Título 2”, “Titre 3”…, sem `\outlinelevel`, como grava o
+  LibreOffice) saía com os títulos em negrito. Antes de entregar ao AnyDoc, a folha de estilos ganha o nível
+  (`anydoc_engine.rtf_heading_levels`; leitura linear, chaves escapadas respeitadas). RTF do Word não muda.
+
 ## Feito em 11/12/2026 — símbolos do TeX sem tradução (“(cid:N)”)
 
 - Fontes de símbolos do TeX (CMEX, txex, pxex, Latin Modern Math Extension; MSAM; pontas de seta do xy-pic) muitas

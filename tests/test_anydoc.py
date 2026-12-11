@@ -72,3 +72,23 @@ def test_scanned_pdf_message(tmp_path):
 
     with pytest.raises(ConversionError, match="OCR"):
         convert(make_scanned_pdf(tmp_path / "s.pdf"), "anydoc")
+
+
+def test_rtf_titulos_so_com_o_nome_do_estilo(tmp_path):
+    """RTF do LibreOffice e afins: o estilo diz só “Heading 1” / “Título 2” (sem \\outlinelevel) — antes virava negrito."""
+    from markinho.anydoc_engine import rtf_heading_levels
+
+    rtf = (r"{\rtf1\ansi\deff0{\fonttbl{\f0 X;}}"
+           r"{\stylesheet{\s0 Normal;}{\s1\b\fs36 Heading 1;}{\s2 \b T\'edtulo 2;}{\s4\outlinelevel3 Heading 1;}"
+           r"{\s5 Corpo {\b x};}}"
+           "\n" r"\pard\plain\s1\b\fs36 Capitulo um\par" "\n" r"\pard\plain\s0 Texto \{ com chave \}.\par"
+           "\n" r"\pard\plain\s2\b Se\'e7\'e3o\par" "\n" r"\pard\plain\s4 Nivel quatro\par}")
+    fixed = rtf_heading_levels(rtf.encode("latin-1")).decode("latin-1")
+    assert r"{\s1\outlinelevel0\b\fs36 Heading 1;}" in fixed and r"{\s2\outlinelevel1 \b" in fixed
+    assert r"{\s4\outlinelevel3 Heading 1;}" in fixed                # já tinha nível: não muda
+    assert fixed.split("{\\stylesheet")[0] == rtf.split("{\\stylesheet")[0]
+    assert rtf_heading_levels(b"{\\rtf1 sem estilos}") == b"{\\rtf1 sem estilos}"
+    f = tmp_path / "lo.rtf"
+    f.write_bytes(rtf.encode("latin-1"))
+    md = convert(f, "anydoc", {}, None, OutputOptions(images="none")).markdown
+    assert "# Capitulo um" in md and "## Seção" in md and "#### Nivel quatro" in md and "{ com chave }" in md
