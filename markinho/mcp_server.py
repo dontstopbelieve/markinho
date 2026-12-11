@@ -36,30 +36,22 @@ MAX_FILE_MB = 300
 # Configuração (pastas autorizadas)
 # --------------------------------------------------------------------------- #
 def config_path() -> Path:
-    from .models import user_data_dir
+    from .selo import data_dir
 
-    return user_data_dir() / "mcp.json"
+    return data_dir() / "mcp.json"
 
 
 _SEAL = "selo"
 _PERMS = ("folders", "allow_write", "anonymize")
 
 
-def _key_path() -> Path:
-    return config_path().with_name("mcp.key")
-
-
-def _seal(cfg: dict[str, Any], key: bytes) -> str:
-    import hashlib
-    import hmac
-
-    body = json.dumps({k: cfg.get(k) for k in _PERMS}, ensure_ascii=False, sort_keys=True)
-    return hmac.new(key, body.encode("utf-8"), hashlib.sha256).hexdigest()
+def _sealed_body(cfg: dict[str, Any]) -> str:
+    return json.dumps({k: cfg.get(k) for k in _PERMS}, ensure_ascii=False, sort_keys=True)
 
 
 def read_config_file() -> tuple[dict[str, Any], bool]:
     """(o que está no arquivo, selo confere). Arquivo ausente conta como selado (nada autorizado)."""
-    import hmac
+    from . import selo
 
     try:
         raw = json.loads(config_path().read_text(encoding="utf-8"))
@@ -69,11 +61,7 @@ def read_config_file() -> tuple[dict[str, Any], bool]:
         return {}, False
     if not isinstance(raw, dict):
         return {}, False
-    try:
-        key = _key_path().read_bytes()
-    except OSError:
-        return raw, False
-    return raw, bool(key) and hmac.compare_digest(str(raw.get(_SEAL, "")), _seal(raw, key))
+    return raw, selo.verify(selo.key(), _sealed_body(raw), raw.get(_SEAL))
 
 
 def _env_on(name: str) -> bool:
@@ -112,31 +100,15 @@ def _inside_any(path: str, folders: list[str]) -> bool:
         return False
 
 
-def seal_key(create: bool = False) -> bytes:
-    """Chave do selo (``mcp.key``, só o usuário lê). ``create`` só a janela usa: é o usuário quem decide."""
-    import secrets
-
-    kp = _key_path()
-    try:
-        key = kp.read_bytes()
-    except OSError:
-        key = b""
-    if len(key) < 32 and create:
-        kp.parent.mkdir(parents=True, exist_ok=True)
-        key = secrets.token_hex(32).encode("ascii")
-        kp.write_bytes(key)
-        with contextlib.suppress(OSError):
-            os.chmod(kp, 0o600)
-    return key if len(key) >= 32 else b""
-
-
 def save_config(folders: list[str], allow_write: bool, anonymize: bool = False) -> Path:
     """Grava as permissões com o selo. Só a janela do Markinho chama isto (é o usuário quem decide)."""
 
     p = config_path()
-    key = seal_key(create=True)
+    from . import selo
+
+    key = selo.key(create=True)
     cfg = {"folders": list(folders), "allow_write": bool(allow_write), "anonymize": bool(anonymize)}
-    cfg[_SEAL] = _seal(cfg, key)
+    cfg[_SEAL] = selo.sign(key, _sealed_body(cfg))
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, p)
@@ -145,10 +117,11 @@ def save_config(folders: list[str], allow_write: bool, anonymize: bool = False) 
 
 def protected_dirs() -> list[Path]:
     """Pastas (e os arquivos de permissão) do próprio Markinho: o assistente nunca lê nem grava nelas."""
+    from . import selo
     from .models import models_dir, user_data_dir
 
-    out = [user_data_dir(), models_dir(), Path(__file__).resolve().parent, config_path(), _key_path(),
-           config_path().with_name("alertas.json")]
+    out = [user_data_dir(), models_dir(), Path(__file__).resolve().parent, config_path(), selo.key_path(),
+           selo.data_dir() / "alertas.json"]
     if getattr(sys, "frozen", False):
         out.append(Path(sys.executable).resolve().parent)
     with contextlib.suppress(Exception):

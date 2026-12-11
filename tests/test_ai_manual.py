@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture
 def cfg(tmp_path, monkeypatch):
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     for v in ("MARKINHO_MCP_FOLDERS", "MARKINHO_MCP_ALLOW_WRITE", "MARKINHO_MCP_ANONYMIZE"):
         monkeypatch.delenv(v, raising=False)
     return tmp_path

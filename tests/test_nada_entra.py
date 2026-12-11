@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def casa(tmp_path, monkeypatch):
     from markinho import models
 
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "dados" / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path / "dados")
     monkeypatch.setattr(models, "user_data_dir", lambda: tmp_path / "dados")
     for v in ("MARKINHO_MCP_FOLDERS", "MARKINHO_MCP_ALLOW_WRITE", "MARKINHO_MCP_ANONYMIZE"):
         monkeypatch.delenv(v, raising=False)
@@ -198,3 +198,16 @@ def test_documento_nao_da_ordens(casa, monkeypatch):
     assert not tentativas
     assert sorted(p.name for p in (casa / "docs").iterdir()) == antes      # nada gravado
     assert mcp_server.load_config()["folders"] == []                         # nada autorizado
+
+
+def test_selo_so_confere_com_a_chave(tmp_path, monkeypatch):
+    """Selo: sem chave nunca confere; texto ou selo mexido não confere; a chave só nasce quando pedida."""
+    from markinho import selo
+
+    monkeypatch.setattr(selo, "data_dir", lambda: tmp_path / "d")
+    assert selo.key() == b"" and not selo.key_path().exists()
+    assert not selo.verify(b"", "x", selo.sign(b"k" * 32, "x"))
+    k = selo.key(create=True)
+    assert len(k) >= 32 and selo.key() == k
+    s = selo.sign(k, "pastas: A")
+    assert selo.verify(k, "pastas: A", s) and not selo.verify(k, "pastas: B", s) and not selo.verify(k, "pastas: A", "0")

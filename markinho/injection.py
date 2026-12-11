@@ -1362,17 +1362,13 @@ def file_sha256(path: Path) -> str:
 
 
 def decisions_path() -> Path:
-    from .mcp_server import config_path
+    from .selo import data_dir
 
-    return config_path().with_name("alertas.json")
+    return data_dir() / "alertas.json"
 
 
-def _decision_seal(key: bytes, sha: str, choice: str, ignored=()) -> str:
-    import hashlib
-    import hmac
-
-    msg = f"alerta|{sha}|{choice}|{','.join(sorted(ignored))}"
-    return hmac.new(key, msg.encode(), hashlib.sha256).hexdigest()
+def _sealed_text(sha: str, choice: str, ignored=()) -> str:
+    return f"alerta|{sha}|{choice}|{','.join(sorted(ignored))}"
 
 
 def _read_decisions() -> dict[str, Any]:
@@ -1388,11 +1384,9 @@ def _read_decisions() -> dict[str, Any]:
 def remembered(path: Path) -> tuple[str, frozenset] | None:
     """(decisão, alertas ignorados) que o usuário escolheu na janela para este conteúdo; só vale com o selo
     (mexido por fora → nenhuma)."""
-    import hmac
+    from . import selo
 
-    from .mcp_server import seal_key
-
-    key = seal_key()
+    key = selo.key()
     if not key:
         return None
     try:
@@ -1405,7 +1399,7 @@ def remembered(path: Path) -> tuple[str, frozenset] | None:
     ignored = entry.get("ignored", [])
     if not isinstance(ignored, list) or not all(isinstance(k, str) for k in ignored):
         return None
-    ok = hmac.compare_digest(str(entry.get("selo", "")), _decision_seal(key, sha, entry["choice"], ignored))
+    ok = selo.verify(key, _sealed_text(sha, entry["choice"], ignored), entry.get("selo"))
     return (entry["choice"], frozenset(ignored)) if ok else None
 
 
@@ -1419,14 +1413,14 @@ MAX_DECISIONS = 5000
 
 def remember_decision(path: Path, choice: str, ignored=()) -> None:
     """Grava (atômico, com selo). Só a janela do Markinho chama: é o usuário quem decide."""
-    from .mcp_server import seal_key
+    from . import selo
 
-    key = seal_key(create=True)
+    key = selo.key(create=True)
     sha = file_sha256(path)
     data = {k: v for k, v in _read_decisions().items() if isinstance(v, dict)}
     data.pop(sha, None)
     ign = sorted(ignored)
-    data[sha] = {"choice": choice, "ignored": ign, "selo": _decision_seal(key, sha, choice, ign)}
+    data[sha] = {"choice": choice, "ignored": ign, "selo": selo.sign(key, _sealed_text(sha, choice, ign))}
     while len(data) > MAX_DECISIONS:
         data.pop(next(iter(data)))
     _write_decisions(data)

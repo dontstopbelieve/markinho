@@ -237,7 +237,7 @@ def test_image_metadata_webp_and_broken_files():
 def test_mcp_config_from_environment(tmp_path, monkeypatch):
     from markinho import mcp_server
 
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     (tmp_path / "mcp.json").write_text("{quebrado", encoding="utf-8")
     monkeypatch.delenv("MARKINHO_MCP_FOLDERS", raising=False)
     monkeypatch.delenv("MARKINHO_MCP_ALLOW_WRITE", raising=False)
@@ -331,7 +331,7 @@ def test_mcp_tools_info_list_and_export_rules(tmp_path, monkeypatch):
     (allowed / "sub").mkdir(parents=True)
     (allowed / "sub" / "nota.txt").write_text("olá")
     (allowed / ".oculta.txt").write_text("x")
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     monkeypatch.delenv("MARKINHO_MCP_FOLDERS", raising=False)
     monkeypatch.delenv("MARKINHO_MCP_ALLOW_WRITE", raising=False)
     mcp_server.save_config([str(allowed)], allow_write=True)

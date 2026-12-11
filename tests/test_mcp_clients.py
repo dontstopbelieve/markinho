@@ -113,7 +113,7 @@ def test_janela_liga_e_desliga(casa, tmp_path, monkeypatch):
     from markinho import mcp_server
     from markinho.gui import McpDialog
 
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     monkeypatch.delenv("MARKINHO_MCP_FOLDERS", raising=False)
     (casa / ".cursor").mkdir()
     dlg = McpDialog(None)

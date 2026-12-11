@@ -24,7 +24,7 @@ def setup(tmp_path, monkeypatch):
     shutil.copy(ROOT / "exemplos" / "relatorio.docx", allowed / "relatorio.docx")
     shutil.copy(FX / "antigo.doc", allowed / "antigo.doc")
     (tmp_path / "secreta" / "senhas.txt").write_text("segredo")
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     monkeypatch.delenv("MARKINHO_MCP_FOLDERS", raising=False)
     monkeypatch.delenv("MARKINHO_MCP_ALLOW_WRITE", raising=False)
     mcp_server.save_config([str(allowed)], allow_write=False)
@@ -127,7 +127,7 @@ def test_stdio_subprocess(setup, tmp_path):
     _, allowed = setup
     dados = tmp_path / "dados"                     # a configuração selada pela janela, onde o servidor procura
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(mcp_server, "config_path", lambda: dados / "markinho" / "mcp.json")
+        mp.setattr("markinho.selo.data_dir", lambda: dados / "markinho")
         mcp_server.save_config([str(allowed)], allow_write=False)
     params = StdioServerParameters(command=sys.executable, args=["-m", "markinho", "--mcp"], cwd=str(ROOT),
                                    env={"XDG_DATA_HOME": str(dados), "PYTHONPATH": str(ROOT),

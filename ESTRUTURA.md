@@ -38,6 +38,7 @@ markinho/
   naming.py        padrões de nome de saída ({nome} {n} {titulo} {data}…)
   presets.py       modos Rápido / Equilibrado / Máxima qualidade
   exporter.py      Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
+  selo.py          selo HMAC (mcp.key) do que só a janela decide: pastas do MCP e decisões de alerta
   mcp_server.py    servidor MCP local (pastas autorizadas); "sempre anonimizar" (mcp.json anonymize: o assistente não desliga)
   mcp_clients.py   ligar/desligar o MCP com um clique: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex
                    (TOML), LM Studio; mexe só na entrada "markinho", .bak e gravação atômica; comando do Claude Code

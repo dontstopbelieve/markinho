@@ -146,7 +146,7 @@ def pasta(tmp_path, monkeypatch):
     allowed.mkdir()
     shutil.copy(ROOT / "exemplos" / "relatorio.docx", allowed / "relatorio.docx")
     (allowed / "peticao.md").write_text(PESSOAL, encoding="utf-8")
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     for v in ("MARKINHO_MCP_FOLDERS", "MARKINHO_MCP_ALLOW_WRITE", "MARKINHO_MCP_ANONYMIZE"):
         monkeypatch.delenv(v, raising=False)
     mcp_server.save_config([str(allowed)], allow_write=False)

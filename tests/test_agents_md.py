@@ -75,10 +75,9 @@ def test_terminal_sumario_secao_busca(tmp_path, capsys):
 
 def test_janela_instrucoes(tmp_path, monkeypatch):
     pytest.importorskip("PySide6")
-    from markinho import mcp_server
     from markinho.gui import McpDialog
 
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     dlg = McpDialog(None)
     dlg._agents_global()

@@ -656,3 +656,14 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   avisado (as versões anteriores continuam dentro do arquivo e vão junto se ele for compartilhado).
 - **Documento pendente**: na janela, com alerta vermelho ou item amarelo sem decisão, nada é salvo, copiado ou
   exportado; o popup único decide e libera (`decisoes.py`).
+
+### 11/12/2026 — Arrumação do código: portão único e selo (`tests/test_pendencias.py`, `tests/test_nada_entra.py`)
+
+- **Botão direito e pasta monitorada gravavam com item amarelo sem decisão** (tarja, riscado, comentários…): a
+  janela, o terminal e o MCP já paravam. Agora todos passam pelo mesmo portão (`decisoes.blocked`/`gate`); sem
+  decisão, nada é gravado e o arquivo vai para a janela. O “não perguntar de novo” continua valendo.
+- **Selo num módulo só** (`selo.py`: chave `mcp.key`, assinar, conferir em tempo constante). O detector de alertas
+  não depende mais do servidor MCP para conferir as decisões gravadas. Formato do selo e arquivos iguais aos de
+  antes (as permissões e decisões já gravadas continuam valendo). Testes de acesso negado e de “nada entra”
+  passando; teste novo do selo (sem chave não confere; texto ou selo mexido não confere).
+

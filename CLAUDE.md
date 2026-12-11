@@ -63,7 +63,7 @@ markinho/  conversão: core (convert) · engines (motores) · converters (DOCX/X
              figtext · tablemodel · ppocr · omml · anydoc_engine · ocr · perf · assets · postprocess · textfix
            saída e IA: exporter · tables · abnt · chunker · splitter · aitools · skillpack · agent_skill · ai_manual ·
              mcp_server · mcp_clients · docnav · describe · models · cli_json · errors · callouts
-           proteção: safety · sanitize · anonymize · injection · coverage · diagnostics
+           proteção: safety · sanitize · anonymize · injection · selo · decisoes · coverage · diagnostics
            interface: gui (gigante: ~5 mil linhas) · gui_tools · gui_central · gui_simple · appearance · icons · i18n ·
              quick · single · paste · watch · winshell · pagesync · outline · compare · guide_search
            outros: batch · naming · presets · packs · edition · credits · report · updates · feedback · support · privacy

@@ -168,7 +168,7 @@ def test_alerta_chega_ao_assistente_e_ao_json(tmp_path, monkeypatch):
     from markinho import docnav, mcp_server, models
     from markinho.__main__ import cli
 
-    monkeypatch.setattr(mcp_server, "config_path", lambda: tmp_path / "dados" / "mcp.json")
+    monkeypatch.setattr("markinho.selo.data_dir", lambda: tmp_path / "dados")
     monkeypatch.setattr(models, "user_data_dir", lambda: tmp_path / "dados")
     for v in ("MARKINHO_MCP_FOLDERS", "MARKINHO_MCP_ALLOW_WRITE", "MARKINHO_MCP_ANONYMIZE"):
         monkeypatch.delenv(v, raising=False)
