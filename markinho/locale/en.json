@@ -745,7 +745,6 @@
 "Por título (seções)": "By heading (sections)",
 "PowerPoint (.pptx) — um slide por título": "PowerPoint (.pptx) — one slide per heading",
 "Precisa da edição COMPLETA (motor Docling).": "Requires the COMPLETE edition (Docling engine).",
-"Precisa do Tesseract (OCR), que já vem no Markinho para Windows. No Mac e no Linux, instale o Tesseract do sistema (brew install tesseract ou apt install tesseract-ocr).": "Requires Tesseract (OCR), which comes with Markinho for Windows. On Mac and Linux, install the system Tesseract (brew install tesseract or apt install tesseract-ocr).",
 "Preparando…": "Preparing…",
 "Preservar original": "Keep original",
 "Principal": "Main",
@@ -1718,5 +1717,6 @@
 "1 imagem SVG tinha código ou links para fora: retirados (o desenho continua).": "1 SVG image had code or outside links: removed (the drawing stays the same).",
 "{0} imagens SVG tinham código ou links para fora: retirados (o desenho continua).": "{0} SVG images had code or outside links: removed (the drawing stays the same).",
 "1 link disfarçado: o texto mostra “{0}”, mas leva a {1}. É um golpe comum (página falsa de login); não clique sem conferir.": "1 disguised link: the text shows “{0}”, but it goes to {1}. This is a common scam (fake login page); do not click without checking.",
-"{2} links disfarçados: o texto mostra um site e o link leva a outro (ex.: “{0}” leva a {1}). É um golpe comum (página falsa de login); não clique sem conferir.": "{2} disguised links: the text shows one site and the link goes to another (e.g. “{0}” goes to {1}). This is a common scam (fake login page); do not click without checking."
+"{2} links disfarçados: o texto mostra um site e o link leva a outro (ex.: “{0}” leva a {1}). É um golpe comum (página falsa de login); não clique sem conferir.": "{2} disguised links: the text shows one site and the link goes to another (e.g. “{0}” goes to {1}). This is a common scam (fake login page); do not click without checking.",
+"Usa o Tesseract (OCR), que já vem no Markinho para Windows, macOS e Linux.": "Uses Tesseract (OCR), which already comes with Markinho for Windows, macOS and Linux."
 }

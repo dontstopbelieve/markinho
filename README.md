@@ -264,16 +264,14 @@ offers this. On Windows 11 the menu is under **Show more options** (the new menu
 package). Windows does not let programs pin themselves to the taskbar: open Markinho, right-click its icon on the
 taskbar and choose **Pin to taskbar**.
 
-On **Windows**, OCR (Tesseract) is already inside the installer. On **Linux**, the `.deb` installs the system
-Tesseract automatically. On **macOS** (and with the AppImage/tar.gz), install Tesseract separately. Both editions
+OCR (Tesseract) is already inside the installer on **Windows, macOS and Linux** (all of them: .exe, .dmg, .deb,
+AppImage, tar.gz) — built by the project from the official code, without the parts that could reach the internet.
+Both editions
 also include **Latin PP-OCR** (PaddleOCR models, Apache-2.0, run by Markinho's own code on OpenCV), which works without installing anything,
 keeps accents and reads **small print** better: in automatic OCR mode, Markinho uses Tesseract and switches to
 PP-OCR on clean pages with small print (measured on olmOCR-bench). From source, download the model once with
-`markinho --download-models ppocr`. For Tesseract on the Mac:
-
-```bash
-brew install tesseract tesseract-lang
-```
+`markinho --download-models ppocr`. Running from source on a Mac, install Tesseract with
+`brew install tesseract`.
 
 ### From source
 
@@ -398,8 +396,7 @@ After installing the languages, Markinho **detects the language** of each scanne
 `auto`, the default): it reads in English and Portuguese and, if the script is Cyrillic, Arabic or Chinese — or the
 text is clearly Spanish, French or German —, reads it again in the right language. Without the pack, it tells you
 which one to install. To fix a language: *Settings* › **OCR languages**, joined with `+` (e.g. `eng+spa`); in the
-terminal, `--opt ocr_lang=eng+spa`. On Mac and Linux the language pack needs the system Tesseract (which can also
-get languages from the system's own package manager). Running from source, use *Engines* > **Download models** (or
+terminal, `--opt ocr_lang=eng+spa`. Running from source, use *Engines* > **Download models** (or
 `markinho --download-models docling`) once, on a computer with internet.
 
 ## Output file names
@@ -1178,16 +1175,14 @@ O assistente da primeira abertura também oferece essa opção. No Windows 11 o 
 paga). O Windows não deixa programas se fixarem sozinhos na barra de tarefas: abra o Markinho, clique com o
 botão direito no ícone dele na barra e escolha **Fixar na barra de tarefas**.
 
-No **Windows**, o OCR (Tesseract) já vem dentro do instalador. No **Linux**, o `.deb` instala o Tesseract do sistema automaticamente. No
-**macOS** (e no AppImage/tar.gz), instale o Tesseract à parte. As duas edições trazem também o **PP-OCR latino**
+O OCR (Tesseract) já vem dentro do instalador no **Windows, no macOS e no Linux** (todos: .exe, .dmg, .deb,
+AppImage, tar.gz) — montado pelo projeto a partir do código oficial, sem as partes que poderiam acessar a internet.
+As duas edições trazem também o **PP-OCR latino**
 (modelos do PaddleOCR, Apache-2.0, rodando no OpenCV com código do próprio Markinho), que funciona sem instalar nada, mantém acentos e lê melhor **letra
 miúda**: no modo automático do OCR, o Markinho usa o Tesseract e troca para o PP-OCR em páginas limpas com letra
 pequena (medido no olmOCR-bench). Pelo código-fonte, baixe o modelo uma vez com
-`markinho --download-models ppocr`. Para o Tesseract no Mac:
-
-```bash
-brew install tesseract tesseract-lang
-```
+`markinho --download-models ppocr`. Rodando pelo código-fonte no Mac, instale o Tesseract com
+`brew install tesseract`.
 
 ### Pelo código-fonte
 
@@ -1312,8 +1307,7 @@ Depois de instalar os idiomas, o Markinho **reconhece sozinho** o idioma de cada
 OCR em `auto`, o padrão): lê em português e inglês e, se a escrita for cirílica, árabe ou chinesa — ou o texto
 for claramente espanhol, francês ou alemão —, lê de novo no idioma certo. Sem o pacote, ele avisa qual instalar.
 Para fixar um idioma: *Configurações* › **Idiomas do OCR**, juntando com `+` (ex.: `por+spa`); no terminal,
-`--opt ocr_lang=por+spa`. No Mac e no Linux o pacote de idiomas precisa do
-Tesseract do sistema (que lá também pode receber idiomas pelo próprio gerenciador de pacotes).
+`--opt ocr_lang=por+spa`.
 Rodando pelo código-fonte, use *Motores* > **Baixar modelos** (ou
 `markinho --download-models docling`) uma vez, num computador com internet.
 

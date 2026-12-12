@@ -18,6 +18,13 @@ possível, num Mac) → publicar a v3.0.0.
       termos; sem venda, o risco é menor, mas vale (opcional) um advogado revisar antes de divulgar.
       Também revisar PRIVACIDADE.md (LGPD).
 - [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e, se possível, num Mac de verdade.
+- [ ] **Mac: dois problemas de montagem achados em 12/12/2026** (não são do Tesseract, que passou nos dois Macs):
+      (1) Apple Silicon: o OpenCV travado em `restricoes.txt` (5.0.0.93, roda desde o macOS 13) traz no Mac bibliotecas
+      de vídeo e rede (libssh, libzmq, librist, libsrt, libX11, libtesseract com conexão) — a conferência
+      `sem_telemetria` para a montagem, com razão. Em 05/12 o Mac usava o 5.1.0.95, enxuto, mas que só roda no macOS 15+.
+      Decidir: outra versão/compilação do OpenCV só para o Mac ou registrar cada uma (nenhuma é usada).
+      (2) Mac Intel: a `cryptography` não acha `SSL_get0_group_name` na libssl que o PyInstaller juntou (OpenSSL do
+      Python mais antigo) — o programa não abre PDF. Linux e Windows não têm esses problemas.
       PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
       **macOS gerado em 02/12/2026** (execução 46773109132): PADRÃO e COMPLETA, Apple (arm64) e Intel, com os 4
       testes do Actions aprovados (assinatura, abre, converte, OCR). Falta testar num Mac de verdade.
@@ -64,6 +71,7 @@ possível, num Mac) → publicar a v3.0.0.
   HISTORICO). Resta: fonte sem tradução com OCR desligado continua ilegível (o Markinho avisa). “(cid:N)” das fontes
   de símbolos do TeX resolvido em 11/12/2026 (273 → 56 páginas com sobra no olmOCR-bench); o que sobra vem de
   outras fontes (ex.: Cambria) e continua.
-- No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte.
+- ~~No macOS e no AppImage/tar.gz do Linux, o OCR com acentos precisa do Tesseract instalado à parte~~: resolvido em
+  12/12/2026 (Tesseract próprio embutido em todos os instaladores; ver HISTORICO).
 - ~~RTF convertido pelo AnyDoc pode perder o nível dos títulos~~: resolvido em 11/12/2026 (estilo só com o nome,
   “Heading 1”/“Título 2”, ganha o nível; ver HISTORICO).

@@ -745,7 +745,6 @@
 "Por título (seções)": "Por título (secciones)",
 "PowerPoint (.pptx) — um slide por título": "PowerPoint (.pptx) — una diapositiva por título",
 "Precisa da edição COMPLETA (motor Docling).": "Requiere la edición COMPLETA (motor Docling).",
-"Precisa do Tesseract (OCR), que já vem no Markinho para Windows. No Mac e no Linux, instale o Tesseract do sistema (brew install tesseract ou apt install tesseract-ocr).": "Requiere Tesseract (OCR), que ya viene con Markinho para Windows. En Mac y Linux, instale el Tesseract del sistema (brew install tesseract o apt install tesseract-ocr).",
 "Preparando…": "Preparando…",
 "Preservar original": "Conservar original",
 "Principal": "Principal",
@@ -1718,5 +1717,6 @@
 "1 imagem SVG tinha código ou links para fora: retirados (o desenho continua).": "1 imagen SVG tenía código o enlaces externos: retirados (el dibujo se mantiene).",
 "{0} imagens SVG tinham código ou links para fora: retirados (o desenho continua).": "{0} imágenes SVG tenían código o enlaces externos: retirados (el dibujo se mantiene).",
 "1 link disfarçado: o texto mostra “{0}”, mas leva a {1}. É um golpe comum (página falsa de login); não clique sem conferir.": "1 enlace disfrazado: el texto muestra “{0}”, pero lleva a {1}. Es una estafa común (página falsa de inicio de sesión); no haga clic sin comprobar.",
-"{2} links disfarçados: o texto mostra um site e o link leva a outro (ex.: “{0}” leva a {1}). É um golpe comum (página falsa de login); não clique sem conferir.": "{2} enlaces disfrazados: el texto muestra un sitio y el enlace lleva a otro (ej.: “{0}” lleva a {1}). Es una estafa común (página falsa de inicio de sesión); no haga clic sin comprobar."
+"{2} links disfarçados: o texto mostra um site e o link leva a outro (ex.: “{0}” leva a {1}). É um golpe comum (página falsa de login); não clique sem conferir.": "{2} enlaces disfrazados: el texto muestra un sitio y el enlace lleva a otro (ej.: “{0}” lleva a {1}). Es una estafa común (página falsa de inicio de sesión); no haga clic sin comprobar.",
+"Usa o Tesseract (OCR), que já vem no Markinho para Windows, macOS e Linux.": "Usa Tesseract (OCR), que ya viene con Markinho para Windows, macOS y Linux."
 }

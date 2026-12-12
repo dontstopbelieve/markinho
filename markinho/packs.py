@@ -74,8 +74,7 @@ _TEXTS = {
                "internacionais, imigração, traduções, pesquisa)."),
         skip=tr("Dispensável para: documentos digitais (PDF com texto, Word, Excel…) em qualquer idioma, que não "
                 "usam OCR, e para escaneados só em português ou inglês, que já vêm no Markinho."),
-        need=tr("Precisa do Tesseract (OCR), que já vem no Markinho para Windows. No Mac e no Linux, instale o "
-                "Tesseract do sistema (brew install tesseract ou apt install tesseract-ocr)."),
+        need=tr("Usa o Tesseract (OCR), que já vem no Markinho para Windows, macOS e Linux."),
     ),
     "nomes": lambda: dict(
         name=tr("Nomes (anonimização)"),

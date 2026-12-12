@@ -189,6 +189,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — Tesseract próprio nos instaladores de Linux e macOS (conferido)
+
+- Linux, Mac Apple Silicon e Mac Intel: o Tesseract montado (estático) passou na conferência sem rede — só as
+  bibliotecas básicas do sistema (`libc`/`libm`; `libSystem`/`libc++`), nenhuma função de rede, OCR “Contrato de teste:
+  ação” certo; no Mac, assinado junto com o app. No Linux o programa empacotado leu um PDF com ele, rede desligada.
+- README, texto do pacote de idiomas e limitações atualizados: o OCR vem junto em todos os instaladores.
+- Na mesma rodada apareceram dois problemas antigos de montagem do Mac, sem relação com o Tesseract (ver PENDENCIAS).
+
 ## Feito em 12/12/2026 — imagens do site e do README em WebP
 
 - Telas e animações de `docs/img` passaram de PNG/GIF para **WebP sem perda** (pixel por pixel iguais; animação com
