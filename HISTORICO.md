@@ -189,6 +189,14 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — o programa não baixa modelos
+
+- Pedido do dono: nenhuma ordem do usuário muda o funcionamento do Markinho. Saíram o botão “Baixar modelos”, o
+  comando `--download-models` e a variável `MARKINHO_MODELS`; mensagens agora dizem que os modelos vêm na COMPLETA.
+- Código de download (Docling, PP-OCR, Nomes, SLANet-plus) movido para `packaging/baixar_modelos.py` (fora dos
+  instaladores); `build.py` e o CI usam esse arquivo. Teste novo confere que `markinho/` não tem código de download.
+- Privacidade (pt/en/es), README, ESTRUTURA, SEGURANCA e site: “não usa a internet para nada”.
+
 ## Feito em 12/12/2026 — privacidade: contato, site e legislação; página no site
 
 - `privacy.py` (pt/en/es) ganhou a seção “Contato, site e legislação”: e-mail markinhoconverter@gmail.com (conta Gmail,

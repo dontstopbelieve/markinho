@@ -159,7 +159,7 @@ def test_engines_dialog_use_button(win):
     assert d.use_btns["auto"].text() == "✓ Em uso"
     d._use("native")
     assert w.panel.engine_id() == "native" and d.use_btns["native"].text() == "✓ Em uso"
-    assert "marker" not in d.use_btns and "marker" not in d.btns       # não instalado: sem botões
+    assert "marker" not in d.use_btns       # não instalado: sem botão
 
 
 def test_ollama_missing_shows_inline_help_without_freezing(win, monkeypatch):

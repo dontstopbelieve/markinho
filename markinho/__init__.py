@@ -8,7 +8,7 @@ import os as _os
 # antes de qualquer importação dele, por isso fica aqui e não pode ser desligada por fora (ver SEGURANCA.md).
 _os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 # Bibliotecas de IA (Hugging Face, Transformers, Docling): nunca procurar nada na internet nem mandar estatística.
-# Só o download que a pessoa pede (``--download-models``) libera a rede, e só durante ele (models.download_models).
+# O programa não baixa modelos; só a montagem dos instaladores baixa (packaging/baixar_modelos.py, fora do programa).
 for _k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY",
            "DO_NOT_TRACK", "DISABLE_TELEMETRY", "HF_HUB_DISABLE_IMPLICIT_TOKEN"):
     _os.environ[_k] = "1"

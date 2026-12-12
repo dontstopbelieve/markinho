@@ -75,12 +75,15 @@ def test_download_confere_cada_arquivo(tmp_path, monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlretrieve", fake)
     monkeypatch.setattr(tm, "split", lambda target: None)
+    from conftest import baixar_modelos
+
+    bm = baixar_modelos()
     monkeypatch.setattr(tm, "MODEL_FILES", {"inference.onnx": hashlib.sha256(b"inference.onnx").hexdigest()})
-    assert (tm.download(tmp_path / "m") / "inference.onnx").read_bytes() == b"inference.onnx"
-    tm.download(tmp_path / "m")                                                # já está: não baixa de novo
+    assert (bm.slanet(tmp_path / "m") / "inference.onnx").read_bytes() == b"inference.onnx"
+    bm.slanet(tmp_path / "m")                                                  # já está: não baixa de novo
     monkeypatch.setattr(tm, "MODEL_FILES", {"inference.yml": "0" * 64})
     with pytest.raises(RuntimeError):
-        tm.download(tmp_path / "m")
+        bm.slanet(tmp_path / "m")
     assert not (tmp_path / "m" / "inference.yml").exists()
     assert not (tmp_path / "m" / "inference.yml.part").exists()
 

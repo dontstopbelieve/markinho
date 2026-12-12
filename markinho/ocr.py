@@ -343,30 +343,6 @@ def _rapid():
     return PPOCR(det, d / PPOCR_REC, d / PPOCR_DICT, det_conf=conf)
 
 
-def download_ppocr(target: Path) -> Path:
-    """Baixa o PP-OCR latino oficial (Hugging Face, Apache-2.0) em versões fixas e confere cada arquivo.
-    Usado só na montagem dos instaladores ou quando a pessoa pede (``--download-models ppocr``)."""
-    import hashlib
-    import urllib.request
-
-    import yaml
-
-    target.mkdir(parents=True, exist_ok=True)
-    for name, (url, sha) in PPOCR_FILES.items():
-        dest = target / name
-        if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha:
-            continue
-        part = target / (name + ".part")
-        urllib.request.urlretrieve(url, part)
-        if hashlib.sha256(part.read_bytes()).hexdigest() != sha:
-            part.unlink()
-            raise RuntimeError(f"PP-OCR: {name} não confere (SHA-256)")
-        os.replace(part, dest)
-    conf = yaml.safe_load((target / "rec.yml").read_text(encoding="utf-8"))
-    (target / PPOCR_DICT).write_text("\n".join(conf["PostProcess"]["character_dict"]), encoding="utf-8")
-    return target
-
-
 def skew_angle(gray, limit: float = 5.0, step: float = 0.5) -> float:
     """Inclinação (graus) de uma página escaneada torta, só com o Pillow.
 

@@ -429,8 +429,8 @@ class DoclingEngine(Engine):
             if local is None:
                 # sem os modelos no computador o Docling iria buscá-los na internet: o Markinho não deixa
                 raise RuntimeError(tr("Os modelos do Docling não estão neste computador. Eles vêm com a edição "
-                                      "COMPLETA; para instalar à parte: markinho --download-models docling."))
-            po.artifacts_path = str(local)          # modelos embutidos ou baixados antes: funciona offline
+                                      "COMPLETA."))
+            po.artifacts_path = str(local)          # modelos embutidos ou de pacote oficial: funciona offline
             if hasattr(po, "enable_remote_services"):
                 po.enable_remote_services = False   # nunca usar serviços remotos (APIs de IA na nuvem)
             po.do_ocr = bool(opts.get("ocr", True))

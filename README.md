@@ -270,7 +270,7 @@ Both editions
 also include **Latin PP-OCR** (PaddleOCR models, Apache-2.0, run by Markinho's own code on OpenCV), which works without installing anything,
 keeps accents and reads **small print** better: in automatic OCR mode, Markinho uses Tesseract and switches to
 PP-OCR on clean pages with small print (measured on olmOCR-bench). From source, download the model once with
-`markinho --download-models ppocr`. Running from source on a Mac, install Tesseract with
+`python packaging/baixar_modelos.py ppocr`. Running from source on a Mac, install Tesseract with
 `brew install tesseract`.
 
 ### From source
@@ -396,8 +396,7 @@ After installing the languages, Markinho **detects the language** of each scanne
 `auto`, the default): it reads in English and Portuguese and, if the script is Cyrillic, Arabic or Chinese — or the
 text is clearly Spanish, French or German —, reads it again in the right language. Without the pack, it tells you
 which one to install. To fix a language: *Settings* › **OCR languages**, joined with `+` (e.g. `eng+spa`); in the
-terminal, `--opt ocr_lang=eng+spa`. Running from source, use *Engines* > **Download models** (or
-`markinho --download-models docling`) once, on a computer with internet.
+terminal, `--opt ocr_lang=eng+spa`.
 
 ## Output file names
 
@@ -1181,7 +1180,7 @@ As duas edições trazem também o **PP-OCR latino**
 (modelos do PaddleOCR, Apache-2.0, rodando no OpenCV com código do próprio Markinho), que funciona sem instalar nada, mantém acentos e lê melhor **letra
 miúda**: no modo automático do OCR, o Markinho usa o Tesseract e troca para o PP-OCR em páginas limpas com letra
 pequena (medido no olmOCR-bench). Pelo código-fonte, baixe o modelo uma vez com
-`markinho --download-models ppocr`. Rodando pelo código-fonte no Mac, instale o Tesseract com
+`python packaging/baixar_modelos.py ppocr`. Rodando pelo código-fonte no Mac, instale o Tesseract com
 `brew install tesseract`.
 
 ### Pelo código-fonte
@@ -1308,8 +1307,6 @@ OCR em `auto`, o padrão): lê em português e inglês e, se a escrita for cirí
 for claramente espanhol, francês ou alemão —, lê de novo no idioma certo. Sem o pacote, ele avisa qual instalar.
 Para fixar um idioma: *Configurações* › **Idiomas do OCR**, juntando com `+` (ex.: `por+spa`); no terminal,
 `--opt ocr_lang=por+spa`.
-Rodando pelo código-fonte, use *Motores* > **Baixar modelos** (ou
-`markinho --download-models docling`) uma vez, num computador com internet.
 
 ## Nomes dos arquivos de saída
 

@@ -246,7 +246,7 @@ def test_docling_sem_modelos_recusa_em_vez_de_baixar(monkeypatch):
     eng = ENGINES["docling"]
     monkeypatch.setattr(markinho.models, "docling_artifacts", lambda: None)
     monkeypatch.setattr(eng, "_cache", {})
-    with pytest.raises(RuntimeError, match="download-models"):
+    with pytest.raises(RuntimeError, match="COMPLETA"):
         eng._converter({})
 
 
@@ -259,16 +259,33 @@ def test_bibliotecas_de_ia_sem_internet():
         assert os.environ[k] == "1", k
 
 
-def test_download_pedido_libera_a_rede_so_durante(monkeypatch):
+def test_download_da_montagem_libera_a_rede_so_durante():
     import os
 
-    from markinho import models
+    from conftest import baixar_modelos
 
-    visto = {}
-    monkeypatch.setattr(models, "_download", lambda which, progress: visto.update(
-        offline=os.environ["HF_HUB_OFFLINE"]) or "ok")
-    assert models.download_models("docling") == "ok"
-    assert visto["offline"] == "0" and os.environ["HF_HUB_OFFLINE"] == "1"
+    with baixar_modelos().online_for_download():
+        assert os.environ["HF_HUB_OFFLINE"] == "0"
+    assert os.environ["HF_HUB_OFFLINE"] == "1"
+
+
+def test_programa_nao_baixa_modelos():
+    """Decidido em 12/12/2026: nenhuma ordem do usuário muda o funcionamento do Markinho. Não há botão, comando
+    nem variável para baixar ou apontar modelos; o código de download fica só em packaging/ (fora do programa)."""
+    import re
+    from pathlib import Path
+
+    import markinho
+    from markinho import __main__ as cli
+
+    pasta = Path(markinho.__file__).parent
+    for f in pasta.glob("*.py"):
+        texto = f.read_text(encoding="utf-8")
+        assert not re.search(r"urlretrieve|urlopen|snapshot_download|hf_hub_download|model_downloader", texto), f.name
+        assert "MARKINHO_MODELS" not in texto, f.name
+        assert "download_models" not in texto, f.name
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["--download-models", "docling"])
 
 
 def test_trava_de_montagem_acha_telemetria(tmp_path):

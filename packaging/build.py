@@ -41,6 +41,7 @@ PKG = ROOT / "packaging"
 BUILD = ROOT / "build"
 RELEASE = ROOT / "release"
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from markinho import __version__ as VERSION  # noqa: E402
 
 # O console do Windows (cp1252) não mostra "→" nem acentos: força UTF-8 na saída
@@ -251,15 +252,10 @@ def build_models() -> Path:
         return target
     target.mkdir(parents=True, exist_ok=True)
     print(f"Baixando modelos do Docling para {target} …", flush=True)
-    from docling.utils.model_downloader import download_models
+    # só o que o Markinho usa: layout e tabelas (~500 MB). Fórmulas (~600 MB) vão no pacote Fórmulas
+    import baixar_modelos
 
-    # só o que o Markinho usa: layout e tabelas (~500 MB). Fórmulas (~600 MB) e classificador de figuras ficam
-    # de fora — quem quiser fórmulas baixa em Motores > Baixar modelos (pedido pela própria pessoa)
-    from markinho.models import online_for_download
-
-    with online_for_download():     # o Markinho fica sem internet; só a montagem baixa (como --download-models)
-        download_models(output_dir=target, progress=False, with_layout=True, with_tableformer=True,
-                        with_code_formula=False, with_picture_classifier=False, with_rapidocr=False)
+    baixar_modelos.docling(target, layout=True, formula=False)
     for extra in target.glob("*-onnx"):          # cópia ONNX do modelo de layout (não usada)
         shutil.rmtree(extra, ignore_errors=True)
     return target
@@ -272,19 +268,17 @@ def _pack_sources() -> Path:
     src = BUILD / "models" / "pacotes"
     if EDITION == "completa" and not any((src / "docling").glob("*CodeFormula*")):
         print(f"Baixando o modelo de fórmulas do Docling para {src / 'docling'} …", flush=True)
-        from docling.utils.model_downloader import download_models
+        import baixar_modelos
 
-        from markinho.models import online_for_download
-
-        with online_for_download():
-            download_models(output_dir=src / "docling", progress=False, with_layout=False, with_tableformer=False,
-                            with_code_formula=True, with_picture_classifier=False, with_rapidocr=False)
+        baixar_modelos.docling(src / "docling", layout=False, formula=True)
     nomes_dir = src / "nomes" / "anonimato-ner-ptbr"            # pacote Nomes (Apache-2.0): pesos para o NumPy
     if not (nomes_dir / "pesos.npz").is_file():
         from markinho import nomes
 
         print(f"Baixando e convertendo {nomes.MODEL_REPO} …", flush=True)
-        nomes.convert(nomes.download(BUILD / "models" / "nomes-original"), nomes_dir)
+        import baixar_modelos
+
+        nomes.convert(baixar_modelos.nomes(BUILD / "models" / "nomes-original"), nomes_dir)
     htr_dir = src / "manuscrito" / "htr-por"                 # pacote Manuscrito: modelo próprio, já no repositório
     from markinho import manuscrito
 
@@ -310,19 +304,21 @@ def _pack_sources() -> Path:
 def build_ppocr() -> Path:
     """OCR PP-OCR latino (Apache-2.0): detector e reconhecedor oficiais da PaddlePaddle (Hugging Face, versões fixas,
     SHA-256), embutidos no programa; rodam em markinho/ppocr.py (OpenCV), sem ONNX Runtime."""
-    from markinho.ocr import download_ppocr
+    import baixar_modelos
 
     target = PKG / "vendor" / "ppocr"
-    download_ppocr(target)
+    baixar_modelos.ppocr(target)
     print("PP-OCR latino:", sorted(f.name for f in target.iterdir()))
     return target
 
 
 def build_slanet() -> Path:
     """Estrutura de tabelas SLANet-plus (Apache-2.0, ~7,8 MB): versão fixa do Hugging Face, conferida por SHA-256."""
-    from markinho.tablemodel import MODEL_DIRNAME, download
+    import baixar_modelos
 
-    target = download(PKG / "vendor" / MODEL_DIRNAME)
+    from markinho.tablemodel import MODEL_DIRNAME
+
+    target = baixar_modelos.slanet(PKG / "vendor" / MODEL_DIRNAME)
     print("SLANet-plus:", sorted(f.name for f in target.iterdir()))
     return target
 

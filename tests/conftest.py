@@ -62,3 +62,18 @@ def pytest_sessionfinish(session, exitstatus):
             pass
     QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     QCoreApplication.processEvents()
+
+
+def baixar_modelos():
+    """Carrega packaging/baixar_modelos.py (downloads da montagem, fora do programa) para os testes."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    if "baixar_modelos" not in sys.modules:
+        path = Path(__file__).resolve().parents[1] / "packaging" / "baixar_modelos.py"
+        spec = importlib.util.spec_from_file_location("baixar_modelos", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["baixar_modelos"] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules["baixar_modelos"]

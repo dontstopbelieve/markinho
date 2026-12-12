@@ -28,7 +28,7 @@ def test_modelos_embutidos_no_windows_linux_e_mac(tmp_path, monkeypatch):
 
     from markinho import models
 
-    monkeypatch.delenv("MARKINHO_MODELS", raising=False)
+    monkeypatch.setenv("MARKINHO_MODELS", str(tmp_path / "de-fora"))   # ignorada: não aponta outra pasta
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     win = tmp_path / "Markinho"
     (win / "models").mkdir(parents=True)

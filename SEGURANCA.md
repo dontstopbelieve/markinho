@@ -491,6 +491,17 @@ reescrito por nós ou removido. Desligar a telemetria por variável não basta.
   quando pedido), links de Ajuda/Críticas/Pacotes (abrem o navegador; o Markinho não baixa nada) e a descrição de
   imagens pelo Ollama (só aceita `localhost`).
 
+### 12/12/2026 — O programa não baixa modelos
+
+- **Decisão do dono:** o usuário não pode dar ordem para o Markinho mudar o próprio funcionamento. Saíram o botão
+  “Baixar modelos” (janela Motores), o comando `--download-models` e a variável `MARKINHO_MODELS` (apontava outra
+  pasta de modelos).
+- **Sem código de download no programa:** os downloads da montagem (Docling, PP-OCR, Nomes, SLANet-plus) foram para
+  `packaging/baixar_modelos.py`, que não vai nos instaladores. Os modelos só vêm embutidos ou em pacotes oficiais
+  conferidos pelo SHA-256 gravado no build; cada versão publica `SHA256SUMS.txt`.
+- **Teste:** `tests/test_safety.py::test_programa_nao_baixa_modelos` confere que nenhum arquivo de `markinho/` tem
+  `urlretrieve`/`urlopen`/downloader do Hugging Face nem lê `MARKINHO_MODELS`, e que o terminal recusa `--download-models`.
+
 ## Cuidados ao divulgar — revisão dos textos públicos (05/12/2026)
 
 Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévia social, `pyproject.toml`,

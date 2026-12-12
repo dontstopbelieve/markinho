@@ -1659,26 +1659,6 @@ class ExportDialog(QDialog):
 # --------------------------------------------------------------------------- #
 # Diálogo "Motores"
 # --------------------------------------------------------------------------- #
-class _ModelSignals(QObject):
-    done = Signal(str, str)     # nome, mensagem
-
-
-class _ModelTask(QRunnable):
-    def __init__(self, which: str):
-        super().__init__()
-        self.which = which
-        self.signals = _ModelSignals()
-
-    def run(self):
-        from .models import download_models
-
-        try:
-            target = download_models(self.which, progress=lambda *_: None)
-            self.signals.done.emit(self.which, tr('Modelos baixados em {0}').format(target))
-        except Exception as exc:  # noqa: BLE001
-            self.signals.done.emit(self.which, tr('Erro: {0}').format(exc))
-
-
 class EnginesDialog(QDialog):
     """Lista os motores e deixa escolher qual usar (botão “Usar”)."""
 
@@ -1753,21 +1733,11 @@ class EnginesDialog(QDialog):
         if ai:
             st = status()
             lines.append(tr('<b>Modelos de IA</b> (pasta: {0}): ').format(html.escape(str(models_dir())))
-                         + "; ".join(f"{w.capitalize()} — {html.escape(st[w])}" for w in ai)
-                         + tr(". Para usar <b>sem internet</b>, baixe-os aqui uma vez."))
+                         + "; ".join(f"{w.capitalize()} — {html.escape(st[w])}" for w in ai) + ".")
         extra = QLabel("<br>".join(lines))
         extra.setWordWrap(True)
         extra.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lay.addWidget(extra)
-        row = QHBoxLayout()
-        self.btns = {}
-        for which in ai:                       # só aparece o que dá para usar nesta edição
-            b = QPushButton(tr('Baixar modelos do {0}').format(which.capitalize()))
-            b.clicked.connect(lambda _c=False, w=which: self._download(w))
-            row.addWidget(b)
-            self.btns[which] = b
-        row.addStretch()
-        lay.addLayout(row)
         self.msg = QLabel()
         self.msg.setWordWrap(True)
         lay.addWidget(self.msg)
@@ -1775,7 +1745,6 @@ class EnginesDialog(QDialog):
         bb.button(QDialogButtonBox.Close).setText(tr("Fechar"))
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
-        self._task = None
 
     def _current_engine(self) -> str:
         panel = getattr(self.main, "panel", None)
@@ -1797,20 +1766,6 @@ class EnginesDialog(QDialog):
         self._refresh_use()
         name = tr("Automático") if eid == AUTO else ENGINES[eid].name
         self.msg.setText(tr('Motor escolhido: <b>{0}</b>. Vale para as próximas conversões; use “Reconverter” para aplicar aos arquivos já convertidos.').format(html.escape(name)))
-
-    def _download(self, which: str):
-        self.btns[which].setEnabled(False)
-        self.msg.setText(tr('Baixando modelos do {0}… isso pode levar vários minutos.').format(which.capitalize()))
-        self._task = _ModelTask(which)
-        self._task.setAutoDelete(False)
-        self._task.signals.done.connect(self._downloaded)
-        QThreadPool.globalInstance().start(self._task)
-
-    def _downloaded(self, which: str, message: str):
-        if which in self.btns:
-            self.btns[which].setEnabled(True)
-        self.msg.setText(message)
-
 
 # --------------------------------------------------------------------------- #
 # Diálogo "Assistentes de IA" (servidor MCP local)

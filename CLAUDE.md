@@ -108,7 +108,7 @@ python packaging/build.py --edition padrao app zip deb           # instaladores 
 - Função nova = teste novo (a cobertura mínima trava o CI). Regras de negócio (textfix, chunker, exporter,
   anonymize, mcp_server) devem ficar ≥ 90%; `quick.py` é testado também em subprocesso (não entra na conta).
 - Tesseract do sistema: `apt-get install tesseract-ocr tesseract-ocr-por`.
-- Modelos do Docling: `python -m markinho --download-models docling` (precisa de acesso ao
+- Modelos do Docling: `python packaging/build.py models` (só a montagem baixa: o programa não tem código de download; precisa de acesso ao
   Hugging Face; no ambiente de nuvem do projeto os hosts já estão liberados, exceto modelscope.cn).
 - Acervo de documentos reais para teste: `git clone --depth 1 --filter=blob:none --sparse
   https://github.com/docling-project/docling` + `git sparse-checkout set tests/data`

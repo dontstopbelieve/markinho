@@ -6,8 +6,9 @@
 
 O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
 tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
-(não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
-de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
+(não “conta” o que você faz) e não procura atualizações sozinho. **Ele não usa a internet para nada**:
+não baixa modelos nem atualizações. Os modelos de IA vêm dentro do instalador ou em pacotes extras oficiais,
+conferidos pela impressão digital (SHA-256), e nenhuma ordem de fora muda o funcionamento do programa.
 Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou compartilhar.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum

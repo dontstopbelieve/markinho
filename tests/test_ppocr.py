@@ -57,7 +57,7 @@ def test_automatico_troca_para_pp_ocr_em_letra_miuda(monkeypatch):
 
 def test_le_com_acentos_de_verdade():
     if not ocr.ppocr_ready():
-        pytest.skip("modelos do PP-OCR não baixados (markinho --download-models ppocr)")
+        pytest.skip("modelos do PP-OCR não baixados (python packaging/baixar_modelos.py ppocr)")
     from PIL import Image, ImageDraw, ImageFont
 
     img = Image.new("RGB", (1400, 160), "white")
@@ -130,11 +130,14 @@ def test_download_confere_os_modelos(tmp_path, monkeypatch):
     onnx = hashlib.sha256(b"modelo").hexdigest()
     monkeypatch.setattr("urllib.request.urlretrieve", fake)
     monkeypatch.setattr(ocr, "PPOCR_FILES", {"rec.onnx": ("u/inference.onnx", onnx), "rec.yml": ("u/inference.yml", yml)})
-    out = ocr.download_ppocr(tmp_path / "pp")
+    from conftest import baixar_modelos
+
+    bm = baixar_modelos()
+    out = bm.ppocr(tmp_path / "pp")
     assert (out / ocr.PPOCR_DICT).read_text(encoding="utf-8") == "a\nb"
     monkeypatch.setattr(ocr, "PPOCR_FILES", {"det.onnx": ("u/inference.onnx", "0" * 64)})
     with pytest.raises(RuntimeError):
-        ocr.download_ppocr(tmp_path / "pp")
+        bm.ppocr(tmp_path / "pp")
     assert not (tmp_path / "pp" / "det.onnx").exists()
 
 

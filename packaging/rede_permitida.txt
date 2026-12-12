@@ -12,7 +12,7 @@ Python | Python no macOS (mesmo motivo)
 _socket*.pyd | Python no Windows: módulo socket (mesmo motivo)
 _socket*.so | Python no Linux/macOS: módulo socket em arquivo separado (mesmo motivo)
 select*.pyd | Python no Windows: espera em arquivos e no canal local
-_ssl*.pyd | Python no Windows: conexão segura, só no download que a pessoa pede (--download-models)
+_ssl*.pyd | Python no Windows: conexão segura, só na montagem dos instaladores (packaging/baixar_modelos.py)
 _overlapped*.pyd | Python no Windows: entrada e saída assíncrona (servidor MCP por stdin/stdout)
 _asyncio*.pyd | Python no Windows: entrada e saída assíncrona (servidor MCP por stdin/stdout)
 _multiprocessing*.pyd | Python no Windows: comunicação entre processos do próprio Markinho

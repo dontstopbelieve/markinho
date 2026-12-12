@@ -378,7 +378,7 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
             msg = tr('{0} falhou ao converter {1}: {2}').format(eng.name, path.name, exc)
             if eng.heavy and any(k in f"{type(exc).__name__} {exc}" for k in
                                  ("403", "Proxy", "Connect", "Timeout", "resolve", "HfHub", "LocalEntryNotFound")):
-                msg += (tr(' — Não foi possível baixar os modelos de IA. Na primeira execução o {0} precisa de internet para baixá-los (ou use “Baixar modelos” em Motores, num computador com internet, e copie a pasta de modelos).').format(eng.name))
+                msg += (tr(' — Os modelos de IA do {0} não estão neste computador, e o Markinho não os baixa. Eles vêm com a edição COMPLETA.').format(eng.name))
             from .errors import classify
 
             raise ConversionError(msg, classify(exc)) from exc

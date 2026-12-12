@@ -113,8 +113,6 @@ def build_parser() -> argparse.ArgumentParser:
                             "páginas a revisar, erros); sem -o, o texto vai dentro do JSON. Saída 0 = tudo certo, "
                             "1 = algum arquivo falhou"))
     ap.add_argument("--engines", action="store_true", help=tr("lista motores, OCR e formatos disponíveis"))
-    ap.add_argument("--download-models", choices=["docling", "marker", "ppocr"],
-                    help=tr("baixa os modelos de IA para uso offline"))
     ap.add_argument("--gui", action="store_true", help=tr("abre a interface gráfica"))
     ap.add_argument("--mcp", action="store_true",
                     help=tr("inicia o servidor MCP local (para Claude Desktop, Cursor, VS Code…)"))
@@ -324,15 +322,6 @@ def cli(argv: list[str]) -> int:
         else:
             print(tr("Markinho desligado de {0} ({1}).").format(mc.CLIENTS[cid].name, mc.uninstall(cid)),
                   file=sys.stderr)
-        return 0
-    if args.download_models:
-        from .models import download_models
-
-        try:
-            download_models(args.download_models, progress=lambda m: print(m, file=sys.stderr))
-        except Exception as exc:  # noqa: BLE001
-            print(tr('erro: {0}').format(exc), file=sys.stderr)
-            return 1
         return 0
     if args.engines and args.json:
         import json as _json

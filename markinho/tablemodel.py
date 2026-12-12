@@ -82,27 +82,6 @@ def available() -> bool:
     return model_dir() is not None
 
 
-def download(target: Path) -> Path:
-    """Baixa o modelo (só na montagem dos instaladores) e confere cada arquivo; arquivo diferente é apagado."""
-    import hashlib
-    import os
-    import urllib.request
-
-    target.mkdir(parents=True, exist_ok=True)
-    for name, sha in MODEL_FILES.items():
-        dest = target / name
-        if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha:
-            continue
-        part = target / (name + ".part")
-        urllib.request.urlretrieve(MODEL_URL + name, part)
-        if hashlib.sha256(part.read_bytes()).hexdigest() != sha:
-            part.unlink()
-            raise RuntimeError(f"SLANet-plus: {name} não confere (SHA-256)")
-        os.replace(part, dest)
-    split(target)
-    return target
-
-
 def split(target: Path) -> None:
     """Divide o modelo baixado em codificador (OpenCV) e pesos do decodificador (NumPy). Só na montagem dos
     instaladores: usa o pacote ``onnx`` (Apache-2.0), que não vai junto com o programa."""

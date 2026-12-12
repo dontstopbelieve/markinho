@@ -43,7 +43,7 @@ jobs:
       - name: Modelos do OCR e de tabelas
         if: runner.os == 'Linux'
         run: |
-          python -m markinho --download-models ppocr
+          python packaging/baixar_modelos.py ppocr
           python packaging/build.py slanet
           echo "MARKINHO_SLANET=$PWD/packaging/vendor/slanet_plus" >> "$GITHUB_ENV"
       - name: Testes e cobertura

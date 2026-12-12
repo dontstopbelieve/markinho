@@ -223,26 +223,6 @@ def finder() -> Finder | None:
 
 
 # --------------------------------------------------------------------------- montagem do pacote (só no build)
-def download(target: Path) -> Path:
-    """Baixa o modelo na versão fixa e confere cada arquivo (só na montagem do pacote, nunca no programa)."""
-    import hashlib
-    import os
-    import urllib.request
-
-    target.mkdir(parents=True, exist_ok=True)
-    for name, sha in MODEL_FILES.items():
-        dest = target / name
-        if dest.is_file() and (sha is None or hashlib.sha256(dest.read_bytes()).hexdigest() == sha):
-            continue
-        part = target / (name + ".part")
-        urllib.request.urlretrieve(MODEL_URL + name, part)
-        if sha is not None and hashlib.sha256(part.read_bytes()).hexdigest() != sha:
-            part.unlink()
-            raise RuntimeError(f"{MODEL_REPO}: {name} não confere (SHA-256)")
-        os.replace(part, dest)
-    return target
-
-
 def convert(src: Path, out: Path) -> Path:
     """Tira os pesos do ONNX (int8 + escala por coluna) para ``pesos.npz`` e o vocabulário para ``vocab.json``.
     Usa o pacote ``onnx`` (Apache-2.0), que só a montagem precisa."""

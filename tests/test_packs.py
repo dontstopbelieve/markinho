@@ -19,7 +19,7 @@ def env(tmp_path, monkeypatch):
     bundled = tmp_path / "programa" / "models"
     (bundled / "docling" / "docling-project--docling-layout-heron").mkdir(parents=True)
     (bundled / "docling" / "docling-project--docling-layout-heron" / "model.bin").write_bytes(b"layout")
-    monkeypatch.setenv("MARKINHO_MODELS", str(bundled))
+    monkeypatch.setattr("markinho.models.bundled_models_dir", lambda: bundled)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "usuario"))
     monkeypatch.setattr(packs, "docling_available", lambda: True)
     monkeypatch.setattr(packs, "tesseract_available", lambda: True)

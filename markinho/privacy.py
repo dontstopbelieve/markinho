@@ -13,8 +13,9 @@ TEXT = """# Privacidade e relatório de erro
 
 O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
 tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
-(não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
-de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
+(não “conta” o que você faz) e não procura atualizações sozinho. **Ele não usa a internet para nada**:
+não baixa modelos nem atualizações. Os modelos de IA vêm dentro do instalador ou em pacotes extras oficiais,
+conferidos pela impressão digital (SHA-256), e nenhuma ordem de fora muda o funcionamento do programa.
 Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou compartilhar.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
@@ -135,8 +136,9 @@ TEXT_EN = """# Privacy and error report
 
 Markinho was made to convert everything **on your computer**, with no need for the internet. It has
 no feature that sends documents, text, images or file names, has no telemetry (it does not “count”
-what you do) and does not check for updates on its own. It only uses the internet when **you ask**, for example to download the AI
-models of an optional engine — and even then no document is sent.
+what you do) and does not check for updates on its own. **It does not use the internet for anything**:
+it downloads neither models nor updates. The AI models come inside the installer or in official extra packs,
+checked by their fingerprint (SHA-256), and no outside command changes how the program works.
 Since your documents never reach us, there is nothing to sell, rent or share.
 
 - Image description uses the **Ollama installed on your computer** (a local address); no online
@@ -256,8 +258,9 @@ TEXT_ES = """# Privacidad e informe de error
 
 Markinho se hizo para convertir todo **en su equipo**, sin necesidad de internet. No tiene ninguna
 función que envíe documentos, textos, imágenes ni nombres de archivos, no tiene telemetría (no
-“cuenta” lo que usted hace) y no busca actualizaciones por su cuenta. Solo usa internet cuando **usted lo pide**, por ejemplo para descargar los modelos de
-IA de un motor opcional — e incluso entonces no se envía ningún documento.
+“cuenta” lo que usted hace) y no busca actualizaciones por su cuenta. **No usa internet para nada**:
+no descarga modelos ni actualizaciones. Los modelos de IA vienen dentro del instalador o en paquetes extra oficiales,
+verificados por su huella digital (SHA-256), y ninguna orden externa cambia el funcionamiento del programa.
 Como sus documentos nunca llegan a nosotros, no hay nada que vender, alquilar ni compartir.
 
 - La descripción de imágenes usa el **Ollama instalado en su equipo** (una dirección local); no se
