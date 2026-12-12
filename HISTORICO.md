@@ -189,6 +189,12 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — imagens do site e do README em WebP
+
+- Telas e animações de `docs/img` passaram de PNG/GIF para **WebP sem perda** (pixel por pixel iguais; animação com
+  os mesmos 4 quadros e tempos): 2,5 MB → 1,3 MB (telas 42–49% do tamanho, animações 62%). Site regerado e conferido
+  num navegador; `gif.py` já grava também o `.webp`. `icon.png` e `social_preview.png` continuam PNG (o GitHub exige).
+
 ## Feito em 12/12/2026 — quatro proteções novas (imagens e links)
 
 - **SVG com código escondido**: ao guardar as imagens de um documento, o SVG perde `<script>`, `<foreignObject>`,

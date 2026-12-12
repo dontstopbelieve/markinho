@@ -136,7 +136,7 @@ Críticas são muito bem-vindas.
 
 ### 3.3 TabNews (pt) — título: `Markinho: conversor de documentos para Markdown que funciona sem internet`
 Use o texto do r/brdev e acrescente um parágrafo contando **por que** fez o programa e o que aprendeu
-(o TabNews valoriza a história). Inclua a animação `docs/img/demo_pt.gif`.
+(o TabNews valoriza a história). Inclua a animação `docs/img/demo_pt.webp` (se o site pedir GIF, gere com `python packaging/vitrine/gif.py`).
 
 ### 3.4 LinkedIn (pt)
 ```

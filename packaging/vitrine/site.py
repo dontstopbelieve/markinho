@@ -630,7 +630,7 @@ def footer(lang: str) -> str:
 
 def img(lang: str, name: str, alt: str) -> str:
     up = "../" if PREFIX[lang] else ""
-    return f'<img class="shot" src="{up}img/{name}_{lang}.png" alt="{e(alt)}" loading="lazy" width="1000">'
+    return f'<img class="shot" src="{up}img/{name}_{lang}.webp" alt="{e(alt)}" loading="lazy" width="1000">'
 
 
 def home_page(lang: str) -> str:
@@ -659,7 +659,7 @@ def home_page(lang: str) -> str:
 {''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['more'])}
 </div></section>
 <section class="demo-sec"><div class="wrap">
-<img class="demo" src="{up}img/demo_{lang}.gif" alt="{e(h['h1'])}" width="1000">
+<img class="demo" src="{up}img/demo_{lang}.webp" alt="{e(h['h1'])}" width="1000">
 </div></section>
 <section id="unique"><div class="wrap">
 <h2>{e(h['unique_h'])}</h2>

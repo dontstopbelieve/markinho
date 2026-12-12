@@ -81,7 +81,7 @@
   RTF, HTML, EPUB, images… Simple mode with 4 big buttons, or Full mode with every option.
 
 <p align="center">
-  <img src="docs/img/demo_en.gif" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
+  <img src="docs/img/demo_en.webp" width="860" alt="Markinho converting a PDF contract to Markdown, showing it next to the original and hiding personal data">
 </p>
 
 **How people use it**
@@ -176,7 +176,7 @@ Markinho brings together in a single program ideas from [markitdown](https://git
 [Pandoc](https://pandoc.org) and [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm), without copying their code.
 The [Common problems](#common-problems-and-how-markinho-solves-them) table shows what it solves.
 
-<p align="center"><img src="docs/img/lado_a_lado_en.png" width="820" alt="Markinho showing the original PDF side by side with the converted text"></p>
+<p align="center"><img src="docs/img/lado_a_lado_en.webp" width="820" alt="Markinho showing the original PDF side by side with the converted text"></p>
 
 ## Editions
 
@@ -874,7 +874,7 @@ Thanks to everyone who develops them.
 Tick **Anonymize personal data** in the settings (**Options…** button to choose what) or use **Tools > Anonymize a
 Markdown file…** for an already saved .md. Everything happens on your computer, using rules only:
 
-<p align="center"><img src="docs/img/anonimizado_en.png" width="760" alt="Converted contract with names, IDs, e-mail and phone replaced by [NAME 1], [CPF 1], [E-MAIL 1], [PHONE 1]"></p>
+<p align="center"><img src="docs/img/anonimizado_en.webp" width="760" alt="Converted contract with names, IDs, e-mail and phone replaced by [NAME 1], [CPF 1], [E-MAIL 1], [PHONE 1]"></p>
 
 - **Numbers with a verified check digit** (ordinary numbers are not erased): Brazilian CPF, CNPJ (including the new
   alphanumeric CNPJ), PIS/NIS, voter ID, credit cards — and documents from other countries: SSN (USA), National
@@ -997,7 +997,7 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
   LibreOffice, RTF, HTML, EPUB, imagens… Modo Simples com 4 botões grandes, ou Completo com todas as opções.
 
 <p align="center">
-  <img src="docs/img/demo_pt.gif" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
+  <img src="docs/img/demo_pt.webp" width="860" alt="Markinho convertendo um contrato em PDF para Markdown, mostrando ao lado do original e escondendo dados pessoais">
 </p>
 
 **Como as pessoas usam**
@@ -1088,7 +1088,7 @@ O Markinho junta num só programa ideias do [markitdown](https://github.com/micr
 [Pandoc](https://pandoc.org) e do [PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm), sem copiar código deles.
 A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra o que ele resolve.
 
-<p align="center"><img src="docs/img/lado_a_lado_pt.png" width="820" alt="Markinho mostrando o PDF original ao lado do texto convertido"></p>
+<p align="center"><img src="docs/img/lado_a_lado_pt.webp" width="820" alt="Markinho mostrando o PDF original ao lado do texto convertido"></p>
 
 ## Edições
 
@@ -1832,7 +1832,7 @@ a esses projetos. Obrigado a quem desenvolve cada um deles.
 Marque **Anonimizar dados pessoais** nas configurações (botão **Opções…** para escolher o quê) ou use
 **Ferramentas > Anonimizar um arquivo Markdown…** para um .md já salvo. Tudo no computador, só com regras:
 
-<p align="center"><img src="docs/img/anonimizado_pt.png" width="760" alt="Contrato convertido com nomes, CPF, e-mail e telefone trocados por [NOME 1], [CPF 1], [E-MAIL 1], [TELEFONE 1]"></p>
+<p align="center"><img src="docs/img/anonimizado_pt.webp" width="760" alt="Contrato convertido com nomes, CPF, e-mail e telefone trocados por [NOME 1], [CPF 1], [E-MAIL 1], [TELEFONE 1]"></p>
 
 - **Números com dígito verificador conferido** (não apaga números comuns): CPF, CNPJ (inclusive o novo
   CNPJ com letras), PIS/NIS, título de eleitor, cartão de crédito — e documentos de outros países: SSN (EUA),
