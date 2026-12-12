@@ -94,4 +94,24 @@ Se você escolher mandá-lo ao suporte, ele será usado **apenas para entender e
 problema**, e você pode pedir que seja apagado. Confira o texto antes de enviar: se algum nome de
 arquivo for confidencial, marque “Esconder os nomes dos arquivos”.
 
+## Contato, site e legislação
+
+**Contato sobre seus dados.** O Markinho não recebe dados de quem usa: seus documentos e configurações ficam no seu
+computador. Se você nos escrever pelo e-mail **markinhoconverter@gmail.com** ou abrir uma *issue* no GitHub, o seu
+contato será usado só para responder. Esse e-mail é uma conta do **Gmail**: as mensagens ficam guardadas nos
+servidores do Google e são tratadas também conforme a Política de Privacidade do Google
+(https://policies.google.com/privacy?hl=pt-BR). As *issues* do GitHub são **públicas** e seguem as regras do GitHub:
+não coloque nelas dados pessoais nem trechos de documentos sigilosos — para isso, prefira o e-mail.
+
+**Site e downloads.** O site do Markinho e os arquivos para baixar ficam no **GitHub** (GitHub Pages e Releases), que
+registra dados de acesso como qualquer site — por exemplo, o endereço de internet de quem visita —, conforme a
+Declaração de Privacidade do GitHub
+(https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement). O site não usa cookies,
+contadores de visita nem rastreadores.
+
+**Legislação aplicada.** Este texto e o funcionamento do Markinho foram preparados com base na legislação brasileira,
+em especial a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Quem usa o Markinho em outro país é responsável
+por observar as leis de proteção de dados e as demais normas vigentes nesse lugar, quando forem mais restritivas.
+Se alguma norma do lugar onde você está proibir ou restringir o uso do Markinho, não o use.
+
 *Este texto descreve como o programa funciona; não é uma orientação jurídica.*

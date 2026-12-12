@@ -189,6 +189,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — privacidade: contato, site e legislação; página no site
+
+- `privacy.py` (pt/en/es) ganhou a seção “Contato, site e legislação”: e-mail markinhoconverter@gmail.com (conta Gmail,
+  mensagens tratadas também pela Política de Privacidade do Google); issues do GitHub são públicas (não colocar dados
+  pessoais); site e downloads no GitHub (que registra dados de acesso), sem cookies, contadores ou rastreadores;
+  feito com base na LGPD — em outro país o usuário se adequa às normas locais e, se alguma norma proibir ou restringir
+  o uso, não usa o Markinho. Textos aprovados pelo dono. `PRIVACIDADE.md` regenerado.
+- Site: página de privacidade em cada idioma (texto do próprio `privacy.py` + termos AGPL “como está”), link no rodapé
+  e no sitemap. Conferido no navegador: sem recursos externos.
+
 ## Feito em 12/12/2026 — Tesseract próprio nos instaladores de Linux e macOS (conferido)
 
 - Linux, Mac Apple Silicon e Mac Intel: o Tesseract montado (estático) passou na conferência sem rede — só as

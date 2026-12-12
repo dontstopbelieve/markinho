@@ -26,6 +26,26 @@ SLUGS = {
     "ai": {"en": "documents-for-ai", "pt": "documentos-para-ia", "es": "documentos-para-ia"},
 }
 
+# página de privacidade e termos (texto do próprio programa: markinho/privacy.py)
+PRIV = {"en": "privacy", "pt": "privacidade", "es": "privacidad"}
+PRIV_LABEL = {"en": "Privacy and terms", "pt": "Privacidade e termos", "es": "Privacidad y términos"}
+TERMS = {
+    "en": "## Terms of use\n\nMarkinho is free software under the **GNU AGPL-3.0** license "
+          f"([full text]({REPO}/blob/main/LICENSE)), provided **“as is”, without warranty of any kind**. It is a personal "
+          "project: there is no obligation of updates, fixes or support. Always review the result of conversions and "
+          "anonymization before using or sharing them. The Windows installer shows the full terms before installing.",
+    "pt": "## Termos de uso\n\nO Markinho é software livre sob a licença **GNU AGPL-3.0** "
+          f"([texto completo]({REPO}/blob/main/LICENSE)), fornecido **“como está”, sem garantia de qualquer tipo**. É um "
+          "projeto pessoal: não há obrigação de atualizações, correções ou suporte. Revise sempre o resultado das "
+          "conversões e da anonimização antes de usar ou compartilhar. O instalador do Windows mostra os termos completos "
+          "antes de instalar.",
+    "es": "## Términos de uso\n\nMarkinho es software libre bajo la licencia **GNU AGPL-3.0** "
+          f"([texto completo]({REPO}/blob/main/LICENSE)), ofrecido **“tal cual”, sin garantía de ningún tipo**. Es un "
+          "proyecto personal: no hay obligación de actualizaciones, correcciones ni soporte. Revise siempre el resultado de "
+          "las conversiones y de la anonimización antes de usarlo o compartirlo. El instalador de Windows muestra los "
+          "términos completos antes de instalar.",
+}
+
 UI = {
     "en": {
         "nav_features": "Features", "nav_privacy": "Privacy", "nav_faq": "FAQ", "nav_download": "Download",
@@ -553,14 +573,18 @@ TOPIC_LABEL = {
 e = html.escape
 
 
+def _slug(key: str, lang: str) -> str:
+    return PRIV[lang] if key == "privacy" else SLUGS[key][lang]
+
+
 def url(lang: str, key: str | None) -> str:
-    return SITE + PREFIX[lang] + (SLUGS[key][lang] + ".html" if key else "")
+    return SITE + PREFIX[lang] + (_slug(key, lang) + ".html" if key else "")
 
 
 def rel(lang_from: str, lang_to: str, key: str | None) -> str:
     """Caminho relativo da página atual (idioma lang_from) para outra página."""
     up = "../" if PREFIX[lang_from] else ""
-    return up + PREFIX[lang_to] + (SLUGS[key][lang_to] + ".html" if key else "")
+    return up + PREFIX[lang_to] + (_slug(key, lang_to) + ".html" if key else "")
 
 
 def head(lang: str, key: str | None, title: str, desc: str, extra: str = "") -> str:
@@ -620,7 +644,7 @@ def footer(lang: str) -> str:
     fb = REPO + "/issues/new?template=sugestao.yml"
     return f"""<footer><div class="wrap">
 <p>{links}</p>
-<p><a href="{REPO}">GitHub</a> · <a href="{fb}">{u['contact']}</a> · markinhoconverter@gmail.com</p>
+<p><a href="{rel(lang, lang, 'privacy')}">{PRIV_LABEL[lang]}</a> · <a href="{REPO}">GitHub</a> · <a href="{fb}">{u['contact']}</a> · markinhoconverter@gmail.com</p>
 <p class="muted small">{u['footer']}</p>
 </div></footer>
 </body>
@@ -717,6 +741,29 @@ def topic_page(lang: str, key: str) -> str:
     return out + footer(lang)
 
 
+def privacy_page(lang: str) -> str:
+    """Privacidade (o mesmo texto do programa, Ajuda › Privacidade) e termos de uso."""
+    import re
+    import sys
+
+    sys.path.insert(0, str(ROOT.parent))
+    from markinho import privacy
+    from markinho.exporter import markdown_to_html
+
+    text = {"en": privacy.TEXT_EN, "pt": privacy.TEXT, "es": privacy.TEXT_ES}[lang]
+    text = re.sub(r"\((https://[^)\s]+)\)", r"(<\1>)", text)          # endereços entre parênteses viram links
+    body = markdown_to_html(text + "\n\n" + TERMS[lang])
+    body = body[body.find("<body>") + 6:body.rfind("</body>")] if "<body>" in body else body
+    title = f"{PRIV_LABEL[lang]} — Markinho"
+    out = head(lang, "privacy", title, PRIV_LABEL[lang]) + header(lang, "privacy")
+    out += f"""<main><section><div class="wrap prose">
+<p class="crumb"><a href="{rel(lang, lang, None)}">{UI[lang]['home']}</a> › {PRIV_LABEL[lang]}</p>
+{body}
+</div></section></main>
+"""
+    return out + footer(lang)
+
+
 CSS = """:root{--bg:#fff;--fg:#1d2433;--muted:#5b6475;--brand:#0d47a1;--brand2:#1565c0;--band:#f3f6fb;--card:#fff;
 --line:#dde3ee;--ok:#2e7d32}
 @media (prefers-color-scheme:dark){:root{--bg:#10141c;--fg:#e6eaf2;--muted:#9aa4b5;--brand:#64a0ff;--brand2:#8ab8ff;
@@ -764,6 +811,7 @@ background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:7
 .note{border-left:4px solid #f9a825;padding:6px 12px;background:var(--band)}
 .crumb{font-size:14px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
+.prose{max-width:820px}.prose h1{font-size:34px}.prose h2{margin-top:34px}.prose li{margin:4px 0}
 @media (max-width:760px){nav a:not(.btn){display:none}.two{grid-template-columns:1fr}.bar{gap:10px}
 .lead{font-size:18px}h2{font-size:25px}}
 """
@@ -786,6 +834,8 @@ def main() -> None:
         for key in SLUGS:
             (d / f"{SLUGS[key][lang]}.html").write_text(topic_page(lang, key), encoding="utf-8")
             pages.append(url(lang, key))
+        (d / f"{PRIV[lang]}.html").write_text(privacy_page(lang), encoding="utf-8")
+        pages.append(url(lang, "privacy"))
     sm = "".join(f"<url><loc>{p}</loc></url>" for p in pages)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/'
                                       f'schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")

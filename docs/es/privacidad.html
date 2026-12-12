@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad y términos — Markinho</title>
+<meta name="description" content="Privacidad y términos">
+<link rel="canonical" href="https://dontstopbelieve.github.io/markinho/es/privacidad.html">
+<link rel="alternate" hreflang="en" href="https://dontstopbelieve.github.io/markinho/privacy.html"><link rel="alternate" hreflang="pt-BR" href="https://dontstopbelieve.github.io/markinho/pt/privacidade.html"><link rel="alternate" hreflang="es" href="https://dontstopbelieve.github.io/markinho/es/privacidad.html"><link rel="alternate" hreflang="x-default" href="https://dontstopbelieve.github.io/markinho/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacidad y términos — Markinho">
+<meta property="og:description" content="Privacidad y términos">
+<meta property="og:url" content="https://dontstopbelieve.github.io/markinho/es/privacidad.html">
+<meta property="og:image" content="https://dontstopbelieve.github.io/markinho/img/social_preview.png">
+<meta property="og:locale" content="es">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="../es/"><img src="../img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
+<nav><a href="../es/#features">Funciones</a><a href="../es/#privacy">Privacidad</a><a href="../es/#faq">Preguntas</a>
+<a class="btn small" href="https://github.com/dontstopbelieve/markinho/releases">Descargar</a></nav>
+<div class="langs"><a href="../privacy.html" hreflang="en">EN</a> <a href="../pt/privacidade.html" hreflang="pt-BR">PT</a> <a href="../es/privacidad.html" aria-current=page hreflang="es">ES</a></div>
+</div></header>
+<main><section><div class="wrap prose">
+<p class="crumb"><a href="../es/">Inicio</a> › Privacidad y términos</p>
+<h1>Privacidad e informe de error</h1>
+<h2>Funciona sin acceder a nada fuera de su equipo</h2>
+<p>Markinho se hizo para convertir todo <strong>en su equipo</strong>, sin necesidad de internet. No tiene ninguna
+función que envíe documentos, textos, imágenes ni nombres de archivos, no tiene telemetría (no
+“cuenta” lo que usted hace) y no busca actualizaciones por su cuenta. Solo usa internet cuando <strong>usted lo pide</strong>, por ejemplo para descargar los modelos de
+IA de un motor opcional — e incluso entonces no se envía ningún documento.</p>
+<ul>
+<li>La descripción de imágenes usa el <strong>Ollama instalado en su equipo</strong> (una dirección local); no se
+  llama a ningún servicio en línea.</li>
+<li><strong>Paquetes extra</strong> (p. ej., Idiomas extra del OCR; Fórmulas, en la COMPLETA): usted descarga el .zip con el navegador, o el
+  instalador de Windows lo descarga si marca la opción — solo se descarga el paquete, no se envía nada.
+  Markinho solo verifica y descomprime el archivo, sin acceder a internet.</li>
+<li>El servidor para asistentes de IA (MCP) solo abre las carpetas que usted autorizó y solo escribe
+  si usted lo permite.</li>
+<li>Como no busca actualizaciones, Markinho <strong>le recuerda cada 2 meses</strong> que consulte la página de
+  versiones en GitHub (Ayuda &gt; Buscar actualizaciones…). La página solo se abre si usted hace clic; el
+  recordatorio se puede desactivar.</li>
+<li>Su configuración (motor, opciones, últimas carpetas usadas) se guarda solo en su equipo, en la
+  configuración de usuario del sistema. Markinho <strong>no guarda la lista de archivos abiertos ni los nombres
+  de los documentos</strong>; solo recuerda las últimas <strong>carpetas</strong> usadas, su lista de nombres para anonimizar y
+  cuál es su lista estándar. Para borrarlo: <strong>Ayuda › Olvidar carpetas y listas guardadas…</strong>.</li>
+<li>Markinho cuenta, solo en su equipo, cuántos documentos ha convertido, para mostrar un
+  agradecimiento <strong>una sola vez</strong> a los 100 y a los 1.000 documentos (con la opción “No volver a
+  mostrar”). Ese número nunca se envía a nadie.</li>
+<li><strong>Copiar para IA</strong> y <strong>Exportar como skill para IA</strong> solo preparan el texto o los archivos en su
+  equipo. Cuando <strong>usted</strong> pega ese texto o usa la skill en un asistente en línea (ChatGPT,
+  Claude.ai, Gemini…), el contenido va a ese servicio, según sus propias reglas. Para documentos
+  confidenciales, anonimice antes o use un asistente que se ejecute en su equipo.</li>
+<li><strong>Lo que queda fuera del control de Markinho:</strong> lo que pasa con los archivos después de guardados
+  depende de su equipo y de otros programas — por ejemplo carpetas sincronizadas con la nube
+  (OneDrive, Google Drive, iCloud, Dropbox), copias de seguridad, antivirus o un correo que usted
+  envíe. Para documentos confidenciales, guarde el resultado en una carpeta que no se sincronice.</li>
+<li>Para <strong>reanudar lotes interrumpidos</strong>, Markinho guarda, en su carpeta interna (no en su carpeta), un
+  registro con huellas (SHA-256) de los archivos y de la configuración — sin el nombre ni la ruta de los
+  archivos originales y sin el texto de los errores. <strong>Cuando el lote termina, el registro se borra.</strong> La cola que faltaba convertir
+  queda en la configuración del usuario hasta que el lote termina.</li>
+</ul>
+<h2>Anonimizar</h2>
+<p>La opción <strong>Anonimizar datos personales</strong> reemplaza CPF, CNPJ, correos, teléfonos, nombres de su
+lista y otros datos por marcadores, y quita el autor, las fechas y los datos ocultos de las
+imágenes. Se ejecuta en su equipo y solo guarda la relación entre “[PESSOA 1]” y el nombre real si usted lo
+pide (opción “Guardar la tabla de correspondencia”, en un archivo aparte que debe guardar en un lugar seguro). Las
+reglas de detección están hechas para documentos brasileños (CPF, CNPJ, PIS, título de elector,
+número de proceso del CNJ, teléfonos de Brasil); los correos, las tarjetas de crédito y su propia
+lista funcionan en cualquier idioma.</p>
+<p>En <strong>su lista</strong>, mayúsculas, minúsculas y acentos no importan (“josé”, “JOSÉ” y “Jose” son
+iguales), pero <strong>hay que escribir cada variante</strong>: “Juan Pérez” no oculta “Juan”, “Sr. Pérez” ni
+“J. Pérez”. Escriba todas las formas, una por línea.</p>
+<p><strong>Aviso:</strong> la anonimización automática nunca es 100 %. Markinho no se responsabiliza por datos que
+no se encuentren o que se reemplacen por error; <strong>le corresponde al usuario revisar el archivo
+anonimizado antes de cualquier uso o difusión.</strong> Reemplazar nombres por marcadores es
+<em>seudonimización</em> — según las leyes de protección de datos (como el RGPD o la LGPD de Brasil), el
+texto puede seguir siendo un dato personal si el contexto muestra de quién se trata.</p>
+<h2>El informe de error</h2>
+<p>Cuando una conversión falla, Markinho guarda el error <strong>en memoria, solo mientras el programa está
+abierto</strong>. No se escribe nada en el disco ni se envía nada automáticamente. En <strong>Ayuda &gt; Generar
+informe de error…</strong> usted ve el informe completo, puede ocultar los nombres de los archivos y
+decide si lo guarda, lo copia o lo envía al soporte.</p>
+<p><strong>Qué contiene el informe</strong></p>
+<ul>
+<li>Versión y edición de Markinho; versiones de Python y Qt.</li>
+<li>Sistema operativo, número de procesadores, memoria, idioma del sistema, tamaño y escala de la
+  pantalla.</li>
+<li>Motores de conversión disponibles (instalados o no).</li>
+<li>Lo que está activado: cuántas carpetas puede usar el asistente de IA (MCP) — <strong>sin las rutas</strong> —, si
+  puede guardar, paquetes adicionales instalados y cuántas decisiones de alerta de IA se recuerdan.</li>
+<li>Su configuración de Markinho, <strong>sin carpetas ni rutas</strong> (de la anonimización, solo las opciones; la lista
+  de nombres que usted escribió nunca entra).</li>
+<li>Un resumen de cada documento abierto en la ventana, <strong>solo con números y tipos</strong>: motor, tiempo, tamaño
+  del resultado, cantidad de avisos y de páginas a revisar, cobertura del texto, correcciones de
+  caracteres, anonimización y la alerta de manipulación de la IA (cuántas alertas, de qué tipo y su
+  decisión). <strong>Los fragmentos de las alertas y el texto de los avisos no entran.</strong></li>
+<li>Para cada error desde que se abrió el programa: hora, nombre del archivo (puede cambiarse por
+  “arquivo1.pdf”), tipo y tamaño, el mensaje de error, detalles técnicos (dónde falló el programa)
+  y la configuración usada en esa conversión (motor, opciones, imágenes, perfil).</li>
+<li>Los últimos mensajes internos del programa, sin rutas y sin el nombre del usuario del equipo.</li>
+</ul>
+<p><strong>Qué nunca contiene el informe</strong></p>
+<ul>
+<li>El contenido de sus documentos (texto, tablas, imágenes).</li>
+<li>Carpetas y rutas completas de los archivos.</li>
+<li>Su nombre de usuario en el equipo.</li>
+</ul>
+<h2>¿Tengo que aceptar algo?</h2>
+<p>No hay recopilación automática: el informe solo existe en la pantalla hasta que usted decida qué
+hacer con él. Si decide enviarlo al soporte, se usará <strong>solo para entender y corregir el
+problema</strong>, y usted puede pedir que se borre. Revise el texto antes de enviarlo: si algún nombre de
+archivo es confidencial, marque “Ocultar los nombres de los archivos”.</p>
+<h2>Contacto, sitio web y legislación</h2>
+<p><strong>Contacto sobre sus datos.</strong> Markinho no recibe datos de quienes lo usan: sus documentos y su configuración quedan en
+su equipo. Si nos escribe a <strong>markinhoconverter@gmail.com</strong> o abre una <em>issue</em> en GitHub, su contacto se usará solo
+para responder. Esa dirección es una cuenta de <strong>Gmail</strong>: los mensajes se guardan en los servidores de Google y también
+se tratan según la Política de Privacidad de Google (<a href="https://policies.google.com/privacy?hl=es">https://policies.google.com/privacy?hl=es</a>). Las <em>issues</em> de
+GitHub son <strong>públicas</strong> y siguen las reglas de GitHub: no ponga en ellas datos personales ni fragmentos de documentos
+confidenciales; para eso, prefiera el correo.</p>
+<p><strong>Sitio web y descargas.</strong> El sitio de Markinho y los archivos de descarga están en <strong>GitHub</strong> (GitHub Pages y
+Releases), que registra datos de acceso como cualquier sitio — por ejemplo, la dirección de internet de quien lo
+visita —, según la Declaración de Privacidad de GitHub
+(<a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement</a>). El sitio no usa cookies,
+contadores de visitas ni rastreadores.</p>
+<p><strong>Legislación aplicada.</strong> Este texto y el funcionamiento de Markinho se prepararon con base en la legislación
+brasileña, en especial la Ley General de Protección de Datos (LGPD, Ley n.º 13.709/2018). Quien use Markinho en otro
+país es responsable de cumplir las leyes de protección de datos y las demás normas vigentes en ese lugar, cuando sean
+más estrictas. Si alguna norma del lugar donde usted está prohíbe o restringe el uso de Markinho, no lo use.</p>
+<p><em>Este texto describe cómo funciona el programa; no es asesoramiento jurídico.</em></p>
+<h2>Términos de uso</h2>
+<p>Markinho es software libre bajo la licencia <strong>GNU AGPL-3.0</strong> (<a href="https://github.com/dontstopbelieve/markinho/blob/main/LICENSE">texto completo</a>), ofrecido <strong>“tal cual”, sin garantía de ningún tipo</strong>. Es un proyecto personal: no hay obligación de actualizaciones, correcciones ni soporte. Revise siempre el resultado de las conversiones y de la anonimización antes de usarlo o compartirlo. El instalador de Windows muestra los términos completos antes de instalar.</p>
+</div></section></main>
+<footer><div class="wrap">
+<p><a href="../es/pdf-a-markdown.html">PDF a Markdown</a> · <a href="../es/pdf-escaneado-a-texto.html">PDF escaneado a texto (OCR)</a> · <a href="../es/anonimizar-documentos.html">Anonimizar documentos</a> · <a href="../es/documentos-para-ia.html">Documentos para IA</a></p>
+<p><a href="../es/privacidad.html">Privacidad y términos</a> · <a href="https://github.com/dontstopbelieve/markinho">GitHub</a> · <a href="https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml">Comentarios</a> · markinhoconverter@gmail.com</p>
+<p class="muted small">Gratuito y de código abierto (AGPL-3.0). Hecho en Brasil. Markinho es independiente y no está afiliado a los proyectos que menciona.</p>
+</div></footer>
+</body>
+</html>

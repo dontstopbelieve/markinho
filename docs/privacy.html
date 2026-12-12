@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and terms — Markinho</title>
+<meta name="description" content="Privacy and terms">
+<link rel="canonical" href="https://dontstopbelieve.github.io/markinho/privacy.html">
+<link rel="alternate" hreflang="en" href="https://dontstopbelieve.github.io/markinho/privacy.html"><link rel="alternate" hreflang="pt-BR" href="https://dontstopbelieve.github.io/markinho/pt/privacidade.html"><link rel="alternate" hreflang="es" href="https://dontstopbelieve.github.io/markinho/es/privacidad.html"><link rel="alternate" hreflang="x-default" href="https://dontstopbelieve.github.io/markinho/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy and terms — Markinho">
+<meta property="og:description" content="Privacy and terms">
+<meta property="og:url" content="https://dontstopbelieve.github.io/markinho/privacy.html">
+<meta property="og:image" content="https://dontstopbelieve.github.io/markinho/img/social_preview.png">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href=""><img src="img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
+<nav><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+<a class="btn small" href="https://github.com/dontstopbelieve/markinho/releases">Download</a></nav>
+<div class="langs"><a href="privacy.html" aria-current=page hreflang="en">EN</a> <a href="pt/privacidade.html" hreflang="pt-BR">PT</a> <a href="es/privacidad.html" hreflang="es">ES</a></div>
+</div></header>
+<main><section><div class="wrap prose">
+<p class="crumb"><a href="">Home</a> › Privacy and terms</p>
+<h1>Privacy and error report</h1>
+<h2>Works without accessing anything outside your computer</h2>
+<p>Markinho was made to convert everything <strong>on your computer</strong>, with no need for the internet. It has
+no feature that sends documents, text, images or file names, has no telemetry (it does not “count”
+what you do) and does not check for updates on its own. It only uses the internet when <strong>you ask</strong>, for example to download the AI
+models of an optional engine — and even then no document is sent.</p>
+<ul>
+<li>Image description uses the <strong>Ollama installed on your computer</strong> (a local address); no online
+  service is called.</li>
+<li><strong>Extra packs</strong> (e.g. OCR extra languages; Formulas, in the COMPLETE edition): you download the .zip in your browser, or the
+  Windows installer downloads it if you tick the option — only the pack is downloaded, nothing is sent.
+  Markinho only checks and unpacks the file, without going online.</li>
+<li>The server for AI assistants (MCP) only opens the folders you authorized and only writes if you
+  allow it.</li>
+<li>Since it does not check for updates, Markinho <strong>reminds you every 2 months</strong> to look at the releases
+  page on GitHub (Help &gt; Check for updates…). The page only opens if you click; the reminder can be
+  turned off.</li>
+<li>Your settings (engine, options, last folders used) are saved only on your computer, in the
+  system user settings. Markinho <strong>does not keep a list of opened files or the names of your documents</strong>;
+  it only remembers the last <strong>folders</strong> used, your list of names to anonymize and which file is your
+  standard list. To erase that: <strong>Help › Forget saved folders and lists…</strong>.</li>
+<li>Markinho counts, only on your computer, how many documents you have converted, to show a thank
+  you <strong>only once</strong> at 100 and at 1,000 documents (with a “Don't show again” option). This number
+  is never sent to anyone.</li>
+<li><strong>Copy for AI</strong> and <strong>Export as AI skill</strong> only prepare the text or the files on your computer.
+  When <strong>you</strong> paste that text or use the skill in an online assistant (ChatGPT, Claude.ai,
+  Gemini…), the content goes to that service, under its own rules. For confidential documents,
+  anonymize first or use an assistant that runs on your computer.</li>
+<li><strong>What is outside Markinho's control:</strong> what happens to files after they are saved depends on your
+  computer and other programs — for example folders synced to the cloud (OneDrive, Google Drive,
+  iCloud, Dropbox), backups, antivirus or an e-mail you send. For confidential documents, save the
+  result in a folder that is not synced.</li>
+<li>To <strong>resume interrupted batches</strong>, Markinho writes, in its own internal folder (not in your folder), a
+  record with fingerprints (SHA-256) of the files and settings — without the names or paths of the
+  original files and without the error texts. <strong>When the batch finishes, the record is deleted.</strong> The queue still to be converted stays in the user
+  settings until the batch finishes.</li>
+</ul>
+<h2>Anonymize</h2>
+<p>The <strong>Anonymize personal data</strong> option replaces CPF, CNPJ, e-mails, phone numbers, names from your
+list and other data with markers, and removes author, dates and hidden data from images. It runs on
+your computer and only keeps the link between “[PESSOA 1]” and the real name if you ask (“Save the
+mapping table” option, in a separate file that you should keep somewhere safe). The detection
+rules are made for Brazilian documents (CPF, CNPJ, PIS, voter ID, CNJ case numbers, Brazilian phone
+numbers); e-mails, credit cards and your own list work for any language.</p>
+<p>In <strong>your list</strong>, upper case, lower case and accents make no difference (“joão”, “JOÃO” and “Joao”
+are the same), but <strong>each variation must be written</strong>: “João da Silva” does not hide “João”,
+“Sr. Silva” or “J. Silva”. Write all the forms, one per line.</p>
+<p><strong>Disclaimer:</strong> automatic anonymization is never 100%. Markinho is not responsible for data that is
+not found or that is replaced by mistake; <strong>it is up to the user to review the anonymized file
+before any use or sharing.</strong> Replacing names with markers is <em>pseudonymization</em> — under data
+protection laws (such as Brazil's LGPD or the GDPR), the text may still be personal data if the
+context shows who it is about.</p>
+<h2>The error report</h2>
+<p>When a conversion fails, Markinho keeps the error <strong>in memory, only while the program is open</strong>.
+Nothing is written to disk or sent automatically. In <strong>Help &gt; Generate error report…</strong> you see the
+whole report, can hide the file names and decide whether to save it, copy it or send it to
+support.</p>
+<p><strong>What the report contains</strong></p>
+<ul>
+<li>Markinho version and edition; Python and Qt versions.</li>
+<li>Operating system, number of processors, memory, system language, screen size and scale.</li>
+<li>Available conversion engines (installed or not).</li>
+<li>What is turned on: how many folders the AI assistant (MCP) can use — <strong>without the paths</strong> —, whether it
+  can write, installed extra packs and how many AI-alert decisions are remembered.</li>
+<li>Your Markinho settings, <strong>without folders and paths</strong> (for anonymization, only the options; the list of
+  names you typed never goes in).</li>
+<li>A summary of each document open in the window, <strong>numbers and types only</strong>: engine, time, result size,
+  number of warnings and pages to review, text coverage, character fixes, anonymization and the AI
+  manipulation alert (how many alerts, of which kind, and your decision). <strong>The alert passages and the
+  text of the warnings are not included.</strong></li>
+<li>For each error since the program was opened: time, file name (it can be replaced with
+  “arquivo1.pdf”), type and size, the error message, technical details (where the program failed)
+  and the settings used in that conversion (engine, options, images, profile).</li>
+<li>The program's latest internal messages, with paths and the computer user name left out.</li>
+</ul>
+<p><strong>What the report never contains</strong></p>
+<ul>
+<li>The content of your documents (text, tables, images).</li>
+<li>Full folders and file paths.</li>
+<li>Your user name on the computer.</li>
+</ul>
+<h2>Do I need to agree to anything?</h2>
+<p>There is no automatic collection: the report only exists on the screen until you decide what to do
+with it. If you choose to send it to support, it will be used <strong>only to understand and fix the
+problem</strong>, and you can ask for it to be deleted. Check the text before sending: if a file name is
+confidential, tick “Hide file names”.</p>
+<h2>Contact, website and applicable law</h2>
+<p><strong>Contact about your data.</strong> Markinho does not receive data from its users: your documents and settings stay on your
+computer. If you write to us at <strong>markinhoconverter@gmail.com</strong> or open an <em>issue</em> on GitHub, your contact details
+will be used only to reply. That address is a <strong>Gmail</strong> account: messages are stored on Google's servers and are also
+handled under Google's Privacy Policy (<a href="https://policies.google.com/privacy?hl=en">https://policies.google.com/privacy?hl=en</a>). GitHub <em>issues</em> are <strong>public</strong> and
+follow GitHub's rules: do not put personal data or excerpts of confidential documents in them — use e-mail instead.</p>
+<p><strong>Website and downloads.</strong> Markinho's website and downloads are hosted on <strong>GitHub</strong> (GitHub Pages and Releases),
+which records access data like any website — for example, the visitor's internet address — under the GitHub General
+Privacy Statement (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</a>). The
+website uses no cookies, visit counters or trackers.</p>
+<p><strong>Applicable law.</strong> This text and the way Markinho works were prepared under Brazilian law, in particular the General
+Data Protection Law (LGPD, Law No. 13,709/2018). Anyone using Markinho in another country is responsible for complying
+with the data protection laws and other rules in force there, where they are stricter. If any rule where you are
+prohibits or restricts the use of Markinho, do not use it.</p>
+<p><em>This text describes how the program works; it is not legal advice.</em></p>
+<h2>Terms of use</h2>
+<p>Markinho is free software under the <strong>GNU AGPL-3.0</strong> license (<a href="https://github.com/dontstopbelieve/markinho/blob/main/LICENSE">full text</a>), provided <strong>“as is”, without warranty of any kind</strong>. It is a personal project: there is no obligation of updates, fixes or support. Always review the result of conversions and anonymization before using or sharing them. The Windows installer shows the full terms before installing.</p>
+</div></section></main>
+<footer><div class="wrap">
+<p><a href="pdf-to-markdown.html">PDF to Markdown</a> · <a href="scanned-pdf-to-text.html">Scanned PDF to text (OCR)</a> · <a href="anonymize-documents.html">Anonymize documents</a> · <a href="documents-for-ai.html">Documents for AI</a></p>
+<p><a href="privacy.html">Privacy and terms</a> · <a href="https://github.com/dontstopbelieve/markinho">GitHub</a> · <a href="https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml">Feedback</a> · markinhoconverter@gmail.com</p>
+<p class="muted small">Free and open source (AGPL-3.0). Made in Brazil. Markinho is independent and not affiliated with the projects it mentions.</p>
+</div></footer>
+</body>
+</html>
