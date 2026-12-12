@@ -69,7 +69,7 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [ ] Depois da 1ª versão — Pandoc como pacote extra “Exportação extra”
 - [ ] Velocidade, próximos passos (medidos, ainda não feitos):
 - [ ] CLI-Hub
-- [ ] Doações — GitHub Sponsors
+- [x] Doações — GitHub Sponsors (página ativa em 12/12/2026; `FUNDING.yml` e README atualizados)
 - [ ] Assinatura digital gratuita
 - [~] Idiomas
 

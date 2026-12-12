@@ -819,7 +819,7 @@ Do not attach confidential documents. Ideas are very welcome, but code contribut
 ## Support Markinho
 
 Markinho is free and will stay free. If it was useful and you want to say thanks, you can make a donation of any
-amount through **Pix** (Brazilian instant payment). Donations are **optional** and **create no obligation** of
+amount through **[GitHub Sponsors](https://github.com/sponsors/dontstopbelieve)** (monthly or one-time) or **Pix** (Brazilian instant payment). Donations are **optional** and **create no obligation** of
 support, fixes or new versions: the project remains "as is". The Pix QR code and key are in the
 [Portuguese section](#apoie-o-markinho). In the program: **Help > Support Markinho**. Other ways to help (no money):
 report problems, suggest features and recommend Markinho (see [CONTRIBUTING.md](CONTRIBUTING.md)).
@@ -1725,7 +1725,7 @@ Não anexe documentos sigilosos. Ideias são muito bem-vindas, mas contribuiçõ
 ## Apoie o Markinho
 
 O Markinho é gratuito e continuará gratuito. Se ele foi útil e você quiser agradecer, pode fazer
-uma doação de qualquer valor por **Pix**. A doação é **opcional** e **não cria nenhuma obrigação**
+uma doação de qualquer valor pelo **[GitHub Sponsors](https://github.com/sponsors/dontstopbelieve)** (mensal ou única) ou por **Pix**. A doação é **opcional** e **não cria nenhuma obrigação**
 de suporte, correções ou novas versões: o projeto continua “como está”.
 
 <img src="markinho/resources/apoie-pix.png" alt="QR Code do Pix para apoiar o Markinho" width="200">
