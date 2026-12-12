@@ -141,8 +141,19 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
+      # Duas versões diferentes das travadas em restricoes.txt, só no Mac (o resto fica como está):
+      # - OpenCV 5.1.0.95: o 5.0.0.93 traz no Mac ~100 bibliotecas de vídeo e rede (libssh, libzmq, libsrt, librist, gnutls…)
+      #   e a conferência sem_telemetria para a montagem; o 5.1.0.95 traz só 16 (as mesmas já justificadas em
+      #   rede_permitida.txt). Preço: o Markinho no Mac passa a pedir macOS 15 ou mais novo.
+      # - cryptography 48.0.1 só no Mac Intel: a 49+ não tem mais pacote pronto para Intel; sem ele o pip compila e liga à
+      #   libssl do sistema, diferente da que o PyInstaller junta (“SSL_get0_group_name” não achado, o PDF não abre).
       - name: Dependências
-        run: pip install -c packaging/atualizar/restricoes.txt -r requirements-completa.txt pyinstaller "onnx>=1.17" "pyelftools>=0.31" "pefile>=2023.2"
+        run: |
+          grep -v -e '^cryptography==' -e '^opencv-python-headless==' packaging/atualizar/restricoes.txt > "$RUNNER_TEMP/restricoes.txt"
+          echo "opencv-python-headless==5.1.0.95" >> "$RUNNER_TEMP/restricoes.txt"
+          if [ "$(uname -m)" = "x86_64" ]; then echo "cryptography==48.0.1" >> "$RUNNER_TEMP/restricoes.txt"
+          else grep '^cryptography==' packaging/atualizar/restricoes.txt >> "$RUNNER_TEMP/restricoes.txt"; fi
+          pip install -c "$RUNNER_TEMP/restricoes.txt" -r requirements-completa.txt pyinstaller "onnx>=1.17" "pyelftools>=0.31" "pefile>=2023.2"
       # Tesseract do Markinho (como no Windows): código oficial, sem libcurl/libarchive/visualizador, tudo num
       # executável só. A montagem fica guardada e só refaz se packaging/tesseract mudar
       - name: Tesseract do Markinho (guardado)

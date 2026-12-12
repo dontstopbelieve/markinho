@@ -205,7 +205,7 @@ Download the file for your system from the
 | **Windows** | `Markinho-…-windows-x64-setup.exe` | **Recommended.** Installer in English, Portuguese or Spanish (choose when it opens; Markinho starts in that language). It asks what kind of documents you convert and offers the extra packs that help, with shortcuts, a **Markinho** right-click menu ("Convert to Markdown here" and "Open in Markinho") and an uninstaller. No administrator password needed |
 | Windows | `Markinho-…-windows-x64.msi` | Companies and deployment to many machines (GPO, Intune) |
 | Windows | `Markinho-…-windows-x64-portatil.zip` | Portable folder: unzip and open `Markinho.exe` |
-| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) or `…-macos-x64.dmg` (Intel) | Drag to Applications. The first time: right-click the app > **Open** (the app is not signed by Apple) |
+| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) or `…-macos-x64.dmg` (Intel) | Drag to Applications. The first time: right-click the app > **Open** (the app is not signed by Apple). Requires macOS 15 or newer |
 | **Linux** | `markinho_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho_…_amd64.deb` |
 | Linux | `Markinho-…-x86_64.AppImage` | Any distribution: `chmod +x` and open |
 | Linux | `Markinho-…-linux-x64.tar.gz` | Portable folder |
@@ -1084,7 +1084,7 @@ Baixe o arquivo do seu sistema na página
 | **Windows** | `Markinho-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma) que pergunta o tipo de documento e oferece os pacotes extras que ajudam, com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
 | Windows | `Markinho-…-windows-x64.msi` | Empresas e implantação em várias máquinas (GPO, Intune) |
 | Windows | `Markinho-…-windows-x64-portatil.zip` | Pasta portátil: descompacte e abra `Markinho.exe` |
-| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) ou `…-macos-x64.dmg` (Intel) | Arraste para Aplicativos. Na primeira vez: botão direito no app > **Abrir** (o app não é assinado pela Apple) |
+| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) ou `…-macos-x64.dmg` (Intel) | Arraste para Aplicativos. Na primeira vez: botão direito no app > **Abrir** (o app não é assinado pela Apple). Pede macOS 15 ou mais novo |
 | **Linux** | `markinho_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho_…_amd64.deb` |
 | Linux | `Markinho-…-x86_64.AppImage` | Qualquer distribuição: `chmod +x` e abra |
 | Linux | `Markinho-…-linux-x64.tar.gz` | Pasta portátil |

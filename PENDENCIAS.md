@@ -23,13 +23,15 @@ possível, num Mac) → publicar a v3.0.0.
       termos; sem venda, o risco é menor, mas vale (opcional) um advogado revisar antes de divulgar.
       Também revisar PRIVACIDADE.md (LGPD).
 - [ ] **Instaladores: falta** terminar o teste no computador do dono (Windows) e, se possível, num Mac de verdade.
-- [ ] **Mac: dois problemas de montagem achados em 12/12/2026** (não são do Tesseract, que passou nos dois Macs):
-      (1) Apple Silicon: o OpenCV travado em `restricoes.txt` (5.0.0.93, roda desde o macOS 13) traz no Mac bibliotecas
-      de vídeo e rede (libssh, libzmq, librist, libsrt, libX11, libtesseract com conexão) — a conferência
-      `sem_telemetria` para a montagem, com razão. Em 05/12 o Mac usava o 5.1.0.95, enxuto, mas que só roda no macOS 15+.
-      Decidir: outra versão/compilação do OpenCV só para o Mac ou registrar cada uma (nenhuma é usada).
-      (2) Mac Intel: a `cryptography` não acha `SSL_get0_group_name` na libssl que o PyInstaller juntou (OpenSSL do
-      Python mais antigo) — o programa não abre PDF. Linux e Windows não têm esses problemas.
+- [ ] **Mac: dois problemas de montagem (12/12/2026) — correção feita, falta rodar o Actions** (não são do Tesseract):
+      (1) Apple Silicon: o OpenCV 5.0.0.93 trazia ~100 bibliotecas de vídeo e rede e a conferência `sem_telemetria` parava a
+      montagem. Agora o job do Mac usa o 5.1.0.95 (só 16 bibliotecas, as já justificadas em `rede_permitida.txt`);
+      preço: o Markinho no Mac pede **macOS 15 ou mais novo** (README avisa). Testes de PP-OCR/tabelas passam com ele no Linux.
+      (2) Mac Intel: a `cryptography` 49+ não tem mais pacote para Intel (só Apple Silicon), então o pip compilava e ligava
+      à libssl do sistema, diferente da juntada pelo PyInstaller. O job do Mac Intel usa a 48.0.1 (última universal).
+      As duas trocas são só no job do Mac (`release.yml`, passo “Dependências”); `restricoes.txt` não mudou.
+      Conferir: Actions > Instaladores > Run workflow > Sistemas `macos` + Mac Intel. Se passar, passar a trava dessas
+      duas versões pelo portão (`packaging/atualizar`) para o `travar.py` não desfazer.
       PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
       **macOS gerado em 02/12/2026** (execução 46773109132): PADRÃO e COMPLETA, Apple (arm64) e Intel, com os 4
       testes do Actions aprovados (assinatura, abre, converte, OCR). Falta testar num Mac de verdade.
