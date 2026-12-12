@@ -28,6 +28,15 @@ teste nenhum. Foi assim que o ONNX Runtime 1.29, que manda telemetria para a Mic
 5. Dono aprova → `portao.py ... --aceitar` (guarda as notas novas como referência) → `python packaging/atualizar/travar.py`
    → commit com o relatório do portão resumido.
 
+## Pacotes extras e versões do programa (regra de 12/12/2026)
+
+- Cada pacote tem **versão própria** (`Pack.version` em `markinho/packs.py`); pacote que não mudou sai igual, byte a byte.
+- Mudou um pacote → aumente a versão dele **e** `PACKS_CATALOG`, rode o workflow “Pacotes extras” e **lance junto uma
+  versão nova do programa**. Nunca publique pacote sozinho: o programa grava a versão atual de cada pacote, e é assim
+  que ele avisa, sem internet, quem tem um pacote mais antigo (uma vez por versão, ao abrir).
+- A montagem de uma versão publicada (tag) **para** se algum pacote atual ainda não estiver na página de pacotes.
+- Quem atualiza instala o programa por cima: configurações e pacotes ficam na pasta do usuário e são mantidos.
+
 ## Roteiro para as nossas ferramentas (ajuste e treino)
 
 Itens `interno:*` do mapa (regra do OCR automático, conferências do modelo de tabelas, modo híbrido, texto dos

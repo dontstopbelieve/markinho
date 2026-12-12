@@ -42,10 +42,13 @@ from .i18n import tr
 MANIFEST = "markinho-pacote.json"
 FORMAT = 1
 RELEASES = "https://github.com/dontstopbelieve/markinho/releases"
-# Os pacotes têm página própria nas Releases, separada das versões do programa: são publicados uma vez
-# (workflow "Pacotes extras") e servem a várias versões do Markinho. Mudou o conteúdo → aumente o número.
-PACKS_VERSION = "3"                # 2: entrou o pacote Nomes; 3: o pacote Manuscrito (11/12/2026)
-PACKS_TAG = f"pacotes-{PACKS_VERSION}"
+# Cada pacote tem versão própria (Pack.version): só se baixa de novo o que mudou. Todos ficam numa página
+# própria das Releases ("catálogo", tag pacotes-<número>), publicada pelo workflow "Pacotes extras".
+# Regra (12/12/2026): pacote novo sai sempre junto com uma versão nova do programa, que grava a versão atual de
+# cada pacote; mudou um pacote → aumente a versão dele E o número do catálogo, e publique os dois juntos.
+# O Markinho não usa a internet: o aviso de pacote antigo compara o instalado com o que esta versão do programa traz.
+PACKS_CATALOG = "3"                # 2: entrou o pacote Nomes; 3: o pacote Manuscrito (11/12/2026)
+PACKS_TAG = f"pacotes-{PACKS_CATALOG}"
 PACKS_PAGE = f"{RELEASES}/tag/{PACKS_TAG}"
 PACKS_SUMS_URL = f"{RELEASES}/download/{PACKS_TAG}/SHA256SUMS.txt"
 MAX_TOTAL = 6 * 1024 ** 3          # nenhum pacote passa de 6 GB descompactado
@@ -108,6 +111,7 @@ class Pack:
     size_mb: int
     requires: str                    # "docling", "tesseract" ou "" (nada além do próprio Markinho)
     editions: tuple[str, ...]        # edições cujo instalador do Windows oferece o pacote
+    version: str                     # versão do conteúdo; aumenta só quando o pacote muda
 
     def _t(self, key: str) -> str:
         return _TEXTS[self.id]()[key]
@@ -118,21 +122,21 @@ class Pack:
     skip = property(lambda self: self._t("skip"))
     need = property(lambda self: self._t("need"))
 
-    def file_name(self, version: str = PACKS_VERSION) -> str:
-        return f"Markinho-Pacote-{self.file_title}-{version}.zip"
+    def file_name(self) -> str:
+        return f"Markinho-Pacote-{self.file_title}-{self.version}.zip"
 
-    def url(self, version: str = PACKS_VERSION) -> str:
-        return f"{RELEASES}/download/pacotes-{version}/{self.file_name(version)}"
+    def url(self) -> str:
+        return f"{RELEASES}/download/{PACKS_TAG}/{self.file_name()}"
 
 
 OCR_LANGS = ("spa", "fra", "deu", "rus", "chi_sim", "chi_sim_vert", "ara")
 PACKS: tuple[Pack, ...] = (
-    Pack("formulas", "Formulas", ("docling/docling-project--CodeFormulaV2",), 640, "docling", ("completa",)),
+    Pack("formulas", "Formulas", ("docling/docling-project--CodeFormulaV2",), 640, "docling", ("completa",), "3"),
     Pack("idiomas", "Idiomas-OCR",
          tuple(f"{d}/{x}.traineddata" for d in ("tessdata", "tessdata_best") for x in OCR_LANGS),
-         95, "tesseract", ("padrao", "completa")),
-    Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", ("padrao", "completa")),
-    Pack("manuscrito", "Manuscrito", ("manuscrito/htr-por",), 11, "", ("padrao", "completa")),
+         95, "tesseract", ("padrao", "completa"), "3"),
+    Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", ("padrao", "completa"), "3"),
+    Pack("manuscrito", "Manuscrito", ("manuscrito/htr-por",), 11, "", ("padrao", "completa"), "3"),
 )
 PACKS_BY_ID = {p.id: p for p in PACKS}
 
@@ -301,7 +305,7 @@ def _refresh_ocr() -> None:
 
 
 # ---------------------------------------------------------------- criar (usado pelo build)
-def build_pack(pack: Pack, models: Path, out_dir: Path, version: str = PACKS_VERSION) -> Path:
+def build_pack(pack: Pack, models: Path, out_dir: Path) -> Path:
     """Gera o .zip do pacote a partir de uma pasta de modelos (com docling/, tessdata/…). Sempre igual."""
     files: dict[str, dict] = {}
     entries: list[tuple[str, Path]] = []
@@ -319,9 +323,9 @@ def build_pack(pack: Pack, models: Path, out_dir: Path, version: str = PACKS_VER
             arc = f.relative_to(models).as_posix()
             files[arc] = {"sha256": _sha256(f), "tamanho": f.stat().st_size}
             entries.append((arc, f))
-    manifest = {"formato": FORMAT, "pacote": pack.id, "versao": version, "arquivos": files}
+    manifest = {"formato": FORMAT, "pacote": pack.id, "versao": pack.version, "arquivos": files}
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / pack.file_name(version)
+    target = out_dir / pack.file_name()
     tmp = target.with_name(".~" + target.name)
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED, allowZip64=True) as zf:   # modelos não comprimem
         def add(name: str) -> zipfile.ZipInfo:
@@ -474,8 +478,70 @@ def install_from_zip(path: Path | str, progress: Callable[[int, int], None] | No
             raise PackError(tr("o pacote está danificado; baixe-o de novo")) from exc
         finally:
             shutil.rmtree(stage, ignore_errors=True)
+    _write_record(pack, str(data.get("versao") or ""))
     _refresh_ocr()
     return pack
+
+
+# ---------------------------------------------------------------- versão instalada × versão desta versão do programa
+RECORDS = ".pacotes"                 # <pasta de modelos>/.pacotes/<id>.json: a versão de cada pacote instalado
+
+
+def _record_path(pack: Pack) -> Path:
+    return models_root() / RECORDS / f"{pack.id}.json"
+
+
+def _write_record(pack: Pack, version: str) -> None:
+    p = _record_path(pack)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps({"pacote": pack.id, "versao": version}), encoding="utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        pass
+
+
+def installed_version(pack: Pack) -> str | None:
+    """Versão do pacote instalado na pasta do usuário; None se não está lá ou foi instalado antes do registro."""
+    if not removable(pack):
+        return None
+    try:
+        data = json.loads(_record_path(pack).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    v = data.get("versao") if isinstance(data, dict) else None
+    return v if isinstance(v, str) and v else None
+
+
+def _vkey(v: str) -> tuple[int, ...]:
+    try:
+        return tuple(int(x) for x in v.split("."))
+    except ValueError:
+        return (0,)
+
+
+def outdated(pack: Pack) -> bool:
+    """O pacote instalado é mais antigo que o que esta versão do Markinho traz (sem internet: a lista vem no programa)."""
+    v = installed_version(pack)
+    return v is not None and _vkey(v) < _vkey(pack.version)
+
+
+def outdated_packs() -> list[Pack]:
+    return [pk for pk in PACKS if outdated(pk)]
+
+
+def version_text(pack: Pack) -> str:
+    """Situação do pacote para mostrar na janela e no terminal."""
+    if not installed(pack):
+        return tr("Não instalado")
+    v = installed_version(pack)
+    if v is None:
+        return tr("Instalado") if not removable(pack) else tr("Instalado (versão não registrada)")
+    if outdated(pack):
+        return tr("Instalado: versão {0}. Esta versão do Markinho traz a versão {1}; baixe a nova na página de "
+                  "pacotes.").format(v, pack.version)
+    return tr("Instalado: versão {0} (atual)").format(v)
 
 
 def uninstall(pack: Pack) -> bool:
@@ -487,6 +553,10 @@ def uninstall(pack: Pack) -> bool:
         if _real(p):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
             removed = True
+    try:
+        _record_path(pack).unlink()
+    except OSError:
+        pass
     _refresh_ocr()
     return removed
 

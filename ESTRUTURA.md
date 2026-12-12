@@ -52,7 +52,8 @@ markinho/
   models.py        modelos de IA offline: só embutidos ou de pacote oficial (SHA-256); o programa não baixa nada nem aceita
                    pasta/variável de fora (12/12/2026); downloads da montagem em packaging/baixar_modelos.py
   packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e
-                   instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece
+                   instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece;
+                   versão própria por pacote (registro em .pacotes/; aviso sem internet de pacote antigo ao abrir)
   edition.py       edições PADRÃO / COMPLETA (marca gravada no build)
   credits.py       créditos e textos de licença (Ajuda > Sobre)
   gui.py           interface: fila, comparar com original, configurações, exportar, MCP…

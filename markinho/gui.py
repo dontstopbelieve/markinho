@@ -2447,6 +2447,7 @@ class MainWindow(QMainWindow):
         # avisos da abertura: só com a janela na tela (nunca por trás nem depois de fechada)
         QTimer.singleShot(300, self, lambda: self.isVisible() and self.offer_resume())     # lote que não terminou
         QTimer.singleShot(2500, self, lambda: self.isVisible() and self.remind_updates())  # a cada 2 meses
+        QTimer.singleShot(3000, self, lambda: self.isVisible() and self.remind_old_packs())
 
         center = QWidget()
         cv = QVBoxLayout(center)
@@ -4884,6 +4885,27 @@ class MainWindow(QMainWindow):
             from .gui_tools import UpdateDialog
 
             UpdateDialog(self, self.settings, reminder=True).exec()
+
+    def remind_old_packs(self) -> None:
+        """Depois de atualizar o programa: avisa uma vez (por versão) dos pacotes instalados mais antigos que os que
+        esta versão traz. Sem internet: a lista de versões atuais vem dentro do próprio programa."""
+        from . import __version__
+        from .packs import outdated_packs
+
+        if QApplication.activeModalWidget() is not None or self.settings.value("packs/checked") == __version__:
+            return
+        old = outdated_packs()
+        self.settings.setValue("packs/checked", __version__)
+        if not old:
+            return
+        names = "".join(f"<li>{html.escape(pk.name)}</li>" for pk in old)
+        box = QMessageBox(QMessageBox.Information, tr("Pacotes extras"),
+                          tr("Esta versão do Markinho traz uma versão nova destes pacotes que você já tem:"
+                             "<ul>{0}</ul>Os que estão instalados continuam funcionando. Para usar a versão nova, "
+                             "baixe o .zip na página de pacotes e instale em Ferramentas › Pacotes extras.").format(names),
+                          QMessageBox.Ok, self)
+        box.setTextFormat(Qt.RichText)
+        box.open()
 
     def feedback(self) -> None:
         from .gui_tools import FeedbackDialog

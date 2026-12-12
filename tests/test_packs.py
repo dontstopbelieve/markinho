@@ -34,16 +34,22 @@ def env(tmp_path, monkeypatch):
     return tmp_path, src
 
 
+def _v(pack, version):
+    import dataclasses
+
+    return dataclasses.replace(pack, version=version)
+
+
 def _pack(env_):
     tmp, src = env_
-    return build_pack(PACKS_BY_ID["formulas"], src, tmp / "rel", "9.9.9")
+    return build_pack(_v(PACKS_BY_ID["formulas"], "9.9.9"), src, tmp / "rel")
 
 
 def test_gera_e_instala(env):
     pk = PACKS_BY_ID["formulas"]
     z = _pack(env)
     assert z.name == "Markinho-Pacote-Formulas-9.9.9.zip"
-    assert pk.url("9.9.9").endswith("/download/pacotes-9.9.9/Markinho-Pacote-Formulas-9.9.9.zip")
+    assert _v(pk, "9.9.9").url().endswith(f"/download/{packs.PACKS_TAG}/Markinho-Pacote-Formulas-9.9.9.zip")
     assert pk.url() == f"{packs.RELEASES}/download/{packs.PACKS_TAG}/{pk.file_name()}"
     assert not packs.installed(pk)
     seen = []
@@ -67,8 +73,8 @@ def test_gera_e_instala(env):
 
 def test_sempre_igual(env):
     tmp, src = env
-    a = build_pack(PACKS_BY_ID["formulas"], src, tmp / "a", "1").read_bytes()
-    b = build_pack(PACKS_BY_ID["formulas"], src, tmp / "b", "1").read_bytes()
+    a = build_pack(_v(PACKS_BY_ID["formulas"], "1"), src, tmp / "a").read_bytes()
+    b = build_pack(_v(PACKS_BY_ID["formulas"], "1"), src, tmp / "b").read_bytes()
     assert a == b                   # o SHA-256 do instalador bate com o da página de versões
 
 
@@ -150,14 +156,14 @@ def test_recusa_outra_versao_arquivo_invalido_e_edicao(env, tmp_path, monkeypatc
         install_from_zip(z)
     monkeypatch.setattr(packs, "tesseract_available", lambda: False)
     with pytest.raises(PackError, match="Tesseract"):
-        install_from_zip(build_pack(PACKS_BY_ID["idiomas"], env[1], tmp_path / "i", "9.9.9"))
+        install_from_zip(build_pack(_v(PACKS_BY_ID["idiomas"], "9.9.9"), env[1], tmp_path / "i"))
 
 
 def test_build_sem_modelo(env, tmp_path):
     with pytest.raises(PackError):
-        build_pack(PACKS_BY_ID["formulas"], tmp_path / "vazio", tmp_path / "o", "1")
+        build_pack(_v(PACKS_BY_ID["formulas"], "1"), tmp_path / "vazio", tmp_path / "o")
     with pytest.raises(PackError):
-        build_pack(PACKS_BY_ID["idiomas"], tmp_path / "vazio", tmp_path / "o", "1")
+        build_pack(_v(PACKS_BY_ID["idiomas"], "1"), tmp_path / "vazio", tmp_path / "o")
 
 
 def test_textos_explicam_para_quem_serve():
@@ -218,7 +224,7 @@ def test_idiomas_juntam_com_os_do_tesseract(env, tmp_path, monkeypatch):
     pk = PACKS_BY_ID["idiomas"]
     assert packs.merged_tessdata(base) is None              # sem pacote: fica a pasta do sistema
     assert not packs.installed(pk) and not packs.removable(pk)
-    install_from_zip(build_pack(pk, env[1], tmp_path / "rel", "9.9.9"))
+    install_from_zip(build_pack(_v(pk, "9.9.9"), env[1], tmp_path / "rel"))
     assert packs.installed(pk) and packs.removable(pk)
     merged = packs.merged_tessdata(base)
     names = {f.name for f in merged.iterdir()}
@@ -237,7 +243,7 @@ def test_ocr_usa_pasta_juntada(env, tmp_path, monkeypatch):
 
     if ocr.tesseract_cmd() is None:
         pytest.skip("sem Tesseract")
-    install_from_zip(build_pack(PACKS_BY_ID["idiomas"], env[1], tmp_path / "rel", "9.9.9"))
+    install_from_zip(build_pack(_v(PACKS_BY_ID["idiomas"], "9.9.9"), env[1], tmp_path / "rel"))
     try:
         ocr.refresh()
         import os
@@ -272,7 +278,7 @@ def test_pacote_ignora_rascunhos_do_download(env):
     cache = src / "docling" / FOLDER / ".cache" / "huggingface"
     cache.mkdir(parents=True)
     (cache / "arvore.json").write_text("{}")
-    z = build_pack(PACKS_BY_ID["formulas"], src, tmp / "limpo", "1")
+    z = build_pack(_v(PACKS_BY_ID["formulas"], "1"), src, tmp / "limpo")
     import zipfile as _z
 
     assert not any(".cache" in n for n in _z.ZipFile(z).namelist())
@@ -304,3 +310,32 @@ def test_janela_pede_confirmacao_para_pacote_nao_oficial(env, monkeypatch):
     assert not d.install(pk, str(z)) and "não é um dos pacotes publicados" in perguntas[0]
     monkeypatch.setattr(gui_tools.QMessageBox, "question", lambda *a, **k: gui_tools.QMessageBox.Yes)
     assert d.install(pk, str(z))
+
+
+def test_versao_propria_de_cada_pacote_e_catalogo():
+    """Cada pacote tem versão própria; a página de pacotes (catálogo) nunca fica atrás de nenhum deles."""
+    for pk in packs.PACKS:
+        assert pk.version and pk.file_name() == f"Markinho-Pacote-{pk.file_title}-{pk.version}.zip"
+        assert pk.url() == f"{packs.RELEASES}/download/pacotes-{packs.PACKS_CATALOG}/{pk.file_name()}"
+        assert packs._vkey(packs.PACKS_CATALOG) >= packs._vkey(pk.version), pk.id
+
+
+def test_registro_da_versao_instalada_e_aviso_de_pacote_antigo(env):
+    """Sem internet: o aviso compara o pacote instalado com a versão que este programa traz."""
+    import dataclasses
+
+    pk = PACKS_BY_ID["formulas"]
+    assert packs.installed_version(pk) is None and packs.version_text(pk) == "Não instalado"
+    install_from_zip(_pack(env))                                   # versão 9.9.9
+    assert packs.installed_version(pk) == "9.9.9"
+    assert not packs.outdated(pk) and packs.outdated_packs() == []    # 9.9.9 > versão atual do programa
+    assert "9.9.9" in packs.version_text(pk) and "atual" in packs.version_text(pk)
+    newer = dataclasses.replace(pk, version="10")
+    assert packs.outdated(newer) and "versão 10" in packs.version_text(newer)
+    packs._record_path(pk).unlink()                                # instalado antes do registro existir
+    assert packs.installed_version(pk) is None and not packs.outdated(pk)
+    assert packs.version_text(pk) == "Instalado (versão não registrada)"
+    packs._write_record(pk, "1")
+    assert packs.outdated_packs() == [pk]
+    assert packs.uninstall(pk) and not packs._record_path(pk).exists()
+    assert packs._vkey("x") == (0,)

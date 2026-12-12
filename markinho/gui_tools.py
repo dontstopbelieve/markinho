@@ -561,11 +561,15 @@ class PacksDialog(QDialog):
         self.refresh()
 
     def refresh(self) -> None:
-        from .packs import PACKS, installed, removable
+        from .packs import PACKS, installed, outdated, removable, version_text
 
         for pk in PACKS:
-            ok = installed(pk)
-            self.status[pk.id].setText(tr("✔ <b>Instalado</b>") if ok else tr("Não instalado"))
+            text = html.escape(version_text(pk))
+            if outdated(pk):
+                text = "⚠ " + text
+            elif installed(pk):
+                text = "✔ <b>" + text + "</b>"
+            self.status[pk.id].setText(text)
             self.remove_btn[pk.id].setEnabled(removable(pk))
 
     def open_page(self, pk) -> None:

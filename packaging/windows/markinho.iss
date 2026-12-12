@@ -504,7 +504,7 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Mark
 ; (ex.: IA da COMPLETA ao voltar para a PADRÃO). As configurações do usuário ficam na pasta do perfil
 ; (não aqui) e são mantidas.
 Type: filesandordirs; Name: "{app}\_internal"
-; modelos de IA embutidos (COMPLETA); os baixados pelo usuário ficam na pasta do perfil e não são apagados
+; modelos de IA embutidos (COMPLETA); os pacotes extras ficam na pasta do perfil e não são apagados
 Type: filesandordirs; Name: "{app}\models"
 
 [UninstallDelete]

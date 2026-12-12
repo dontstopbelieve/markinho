@@ -1105,7 +1105,6 @@
 "⚠ O pacote do MCP não está instalado (pip install mcp). A configuração é salva, mas o servidor não vai iniciar.": "⚠ El paquete de MCP no está instalado (pip install mcp). La configuración se guarda, pero el servidor no se iniciará.",
 "✓ Em uso": "✓ En uso",
 "✓ {0}. Cole no assistente com Ctrl+V.": "✓ {0}. Péguelo en el asistente con Ctrl+V.",
-"✔ <b>Instalado</b>": "✔ <b>Instalado</b>",
 "✔ Configuração copiada para a área de transferência.": "✔ Configuración copiada al portapapeles.",
 "✔ Skill instalada em {0}. <b>Abra o Claude Code de novo</b> e peça, por exemplo: “converta o relatorio.pdf com o Markinho e extraia as tabelas”.": "✔ Skill instalada en {0}. <b>Abra Claude Code de nuevo</b> y pida, por ejemplo: “convierte informe.pdf con Markinho y extrae las tablas”.",
 "Cobertura do texto: {0}% das palavras do original estão no resultado.": "Cobertura del texto: el {0}% de las palabras del original está en el resultado.",
@@ -1703,5 +1702,9 @@
 " — Os modelos de IA do {0} não estão neste computador, e o Markinho não os baixa. Eles vêm com a edição COMPLETA.": " — Los modelos de IA de {0} no están en este equipo, y Markinho no los descarga. Vienen con la edición COMPLETA.",
 "Os modelos do Docling não estão neste computador. Eles vêm com a edição COMPLETA.": "Los modelos de Docling no están en este equipo. Vienen con la edición COMPLETA.",
 "instalados ({0:.0f} MB) em {1}": "instalados ({0:.0f} MB) en {1}",
-"não instalados": "no instalados"
+"não instalados": "no instalados",
+"Instalado (versão não registrada)": "Instalado (versión no registrada)",
+"Instalado: versão {0}. Esta versão do Markinho traz a versão {1}; baixe a nova na página de pacotes.": "Instalado: versión {0}. Esta versión de Markinho trae la versión {1}; descargue la nueva en la página de paquetes.",
+"Instalado: versão {0} (atual)": "Instalado: versión {0} (actual)",
+"Esta versão do Markinho traz uma versão nova destes pacotes que você já tem:<ul>{0}</ul>Os que estão instalados continuam funcionando. Para usar a versão nova, baixe o .zip na página de pacotes e instale em Ferramentas › Pacotes extras.": "Esta versión de Markinho trae una versión nueva de estos paquetes que usted ya tiene:<ul>{0}</ul>Los instalados siguen funcionando. Para usar la versión nueva, descargue el .zip en la página de paquetes e instálelo en Herramientas › Paquetes extra."
 }

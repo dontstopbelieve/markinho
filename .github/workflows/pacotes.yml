@@ -1,9 +1,9 @@
 name: Pacotes extras
 
 # Publica os pacotes extras (Idiomas do OCR, Fórmulas e código) numa página própria das Releases
-# (tag pacotes-<número>), separada das versões do programa. Basta rodar UMA vez: os instaladores de
-# qualquer versão do Markinho baixam daqui. Só rode de novo se o conteúdo dos pacotes mudar (aí aumente
-# PACKS_VERSION em markinho/packs.py antes).
+# (tag pacotes-<número>), separada das versões do programa. Cada pacote tem versão própria (Pack.version);
+# pacote que não mudou sai igual, byte a byte. Regra: mudou um pacote → aumente a versão dele e PACKS_CATALOG em
+# markinho/packs.py, rode este workflow e lance junto uma versão nova do programa (que grava as versões atuais).
 # Como rodar: aba Actions > Pacotes extras > Run workflow.
 on:
   workflow_dispatch:
@@ -35,7 +35,7 @@ jobs:
         run: python packaging/build.py --edition completa pacotes
       - name: Número da página de pacotes
         id: v
-        run: echo "tag=pacotes-$(python -c 'from markinho.packs import PACKS_VERSION;print(PACKS_VERSION)')" >> "$GITHUB_OUTPUT"
+        run: echo "tag=pacotes-$(python -c 'from markinho.packs import PACKS_CATALOG;print(PACKS_CATALOG)')" >> "$GITHUB_OUTPUT"
       - name: Somas SHA-256
         run: cd release && sha256sum Markinho-Pacote-*.zip > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -la
       - uses: softprops/action-gh-release@40c2ca6ddd77ba2a30bbea8f67409c0f76868d67  # v3

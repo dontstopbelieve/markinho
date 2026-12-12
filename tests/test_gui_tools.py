@@ -485,3 +485,33 @@ def test_botao_instalar_skill(win, tmp_path, monkeypatch):
     d._install_skill()
     assert (tmp_path / ".claude" / "skills" / "markinho" / "SKILL.md").is_file()
     assert "Skill instalada" in d.msg.text()
+
+
+def test_aviso_de_pacote_antigo_uma_vez_por_versao(win, monkeypatch):
+    """Depois de atualizar o programa: avisa uma vez dos pacotes mais antigos que os desta versão (sem internet)."""
+    from markinho import __version__, packs
+
+    app, w = win
+    w.settings.remove("packs/checked")
+    monkeypatch.setattr(packs, "outdated_packs", lambda: [packs.PACKS_BY_ID["manuscrito"]])
+    w.remind_old_packs()
+    boxes = [b for b in w.findChildren(QtWidgets.QMessageBox) if b.isVisible()]
+    assert boxes and "Manuscrito" in boxes[-1].text()
+    assert w.settings.value("packs/checked") == __version__
+    for b in boxes:
+        b.close()
+    w.remind_old_packs()                                   # mesma versão do programa: não avisa de novo
+    assert not [b for b in w.findChildren(QtWidgets.QMessageBox) if b.isVisible()]
+
+
+def test_janela_de_pacotes_mostra_a_versao(win, monkeypatch):
+    from markinho import packs
+    from markinho.gui_tools import PacksDialog
+
+    app, w = win
+    monkeypatch.setattr(packs, "version_text", lambda pk: f"Instalado: versão 1 ({pk.id})")
+    monkeypatch.setattr(packs, "outdated", lambda pk: pk.id == "nomes")
+    monkeypatch.setattr(packs, "installed", lambda pk: True)
+    d = PacksDialog(w)
+    assert d.status["nomes"].text().startswith("⚠") and "versão 1" in d.status["nomes"].text()
+    assert d.status["manuscrito"].text().startswith("✔")

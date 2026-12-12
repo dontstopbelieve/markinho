@@ -224,10 +224,10 @@ def cli(argv: list[str]) -> int:
         print(tr("O Markinho não acessa a internet. Para ver se há versão nova: {0}").format(RELEASES_URL))
         return 0
     if args.pacotes:
-        from .packs import PACKS, available, installed
+        from .packs import PACKS, available, version_text
 
         for pk in PACKS:
-            state = tr("Instalado") if installed(pk) else tr("Não instalado")
+            state = version_text(pk)
             print(f"{pk.name} (~{pk.size_mb} MB): {state}")
             print("  " + pk.what)
             print("  " + pk.who)

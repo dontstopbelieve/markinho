@@ -189,6 +189,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — versão própria para cada pacote e aviso de pacote antigo
+
+- `Pack.version` por pacote (todos começam em 3, os mesmos arquivos já publicados); `PACKS_CATALOG` é o número da
+  página de pacotes e nunca fica atrás de nenhum (teste). Ao instalar, a versão vai para `<modelos>/.pacotes/<id>.json`.
+- Ao abrir depois de atualizar, o Markinho avisa uma vez (por versão do programa) os pacotes instalados mais antigos
+  que os desta versão — sem internet: a lista vem no próprio programa. Janela Pacotes extras e `--pacotes` mostram a
+  versão instalada; instalados antes do registro aparecem como “versão não registrada”.
+- Regra: pacote novo só junto com versão nova do programa. A montagem de uma versão publicada para se faltar pacote
+  atual na página de pacotes. Roteiro em `packaging/atualizar/LEIA-ME.md`.
+
 ## Feito em 12/12/2026 — o programa não baixa modelos
 
 - Pedido do dono: nenhuma ordem do usuário muda o funcionamento do Markinho. Saíram o botão “Baixar modelos”, o

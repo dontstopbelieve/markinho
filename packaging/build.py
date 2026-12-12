@@ -189,6 +189,15 @@ def write_official_packs() -> Path:
     out = BUILD / "pacotes-oficiais.txt"
     BUILD.mkdir(exist_ok=True)
     sums = _pack_sums()
+    from markinho.packs import PACKS, PACKS_TAG
+
+    missing = [pk.file_name() for pk in PACKS if pk.file_name() not in sums]
+    if missing:
+        msg = (f"pacotes que esta versão grava como atuais e ainda não estão em {PACKS_TAG}: {', '.join(missing)}. "
+               "Regra: pacote novo sai junto com a versão do programa — rode antes o workflow “Pacotes extras”.")
+        if os.environ.get("GITHUB_REF_TYPE") == "tag":      # versão publicada: não sai com a lista errada
+            raise SystemExit(msg)
+        print("aviso:", msg)
     out.write_text("".join(f"{sha}  {name}\n" for name, sha in sorted(sums.items())), encoding="utf-8")
     print(f"→ {out} ({len(sums)} pacote(s) oficial(is))")
     return out
