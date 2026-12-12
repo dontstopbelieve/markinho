@@ -155,6 +155,9 @@ packaging/atualizar/ mapa de atualização: mapa.json (tudo de fora + nossas fer
                    licença, qualidade nos benchmarks locais, sem viés de treino → veredito), travar.py → restricoes.txt
 packaging/tesseract/ Tesseract do Markinho no Windows: montar.py (código oficial, versões fixas em versao.json, sem
                    libcurl/visualizador/treino) e VERSAO.md (o que montamos, o que usamos dele, roteiro de atualização)
+packaging/baixar_modelos.py  downloads da montagem (fora do programa), todos em commit fixado (FIXOS)
+packaging/versoes.py  VERSOES.md de cada montagem (programas, modelos @ commit, pacotes, bibliotecas) e notas da
+                   release (notas_release.md + pacotes atuais)
 packaging/sem_telemetria.py  trava da montagem: procura endereços de telemetria em todos os arquivos do programa e lista,
                    pelas importações (pyelftools/pefile/nm, só na montagem), quem é capaz de acessar a rede; cada um
                    precisa de motivo em packaging/rede_permitida.txt, senão a montagem para (--inventario só lista)

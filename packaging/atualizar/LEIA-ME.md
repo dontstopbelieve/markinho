@@ -36,6 +36,11 @@ teste nenhum. Foi assim que o ONNX Runtime 1.29, que manda telemetria para a Mic
   que ele avisa, sem internet, quem tem um pacote mais antigo (uma vez por versão, ao abrir).
 - A montagem de uma versão publicada (tag) **para** se algum pacote atual ainda não estiver na página de pacotes.
 - Quem atualiza instala o programa por cima: configurações e pacotes ficam na pasta do usuário e são mantidos.
+- **Versões de tudo em cada release:** a montagem gera `VERSOES.md` (`packaging/versoes.py`): programas embutidos,
+  modelos de IA (repositório @ commit), pacotes atuais (versão e SHA-256) e bibliotecas Python. Vai na pasta do
+  programa e na release (`<arquivo>-versoes.md`); as notas da release saem de `packaging/notas_release.md` + pacotes.
+- **Nada sem versão fixa:** tudo o que a montagem baixa (Docling, idiomas do Tesseract, PP-OCR, SLANet, Nomes) tem
+  commit fixado (`packaging/baixar_modelos.py`, `FIXOS`). Trocar um commit = candidato no portão, como uma biblioteca.
 
 ## Roteiro para as nossas ferramentas (ajuste e treino)
 

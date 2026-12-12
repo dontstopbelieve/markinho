@@ -20,6 +20,23 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+# Versões fixas (commit) de tudo o que a montagem baixa de fora. Mudar aqui = item novo no portão
+# (packaging/atualizar): testes, rede, licença e benchmarks antes de entrar numa versão do programa.
+FIXOS = {
+    "docling-layout": ("docling-project/docling-layout-heron", "8f39ad3c0b4c58e9c2d2c84a38465abf757272d8"),
+    "docling-tabelas": ("docling-project/docling-models", "fc0f2d45e2218ea24bce5045f58a389aed16dc23"),   # tag v2.3.0
+    "docling-formulas": ("docling-project/CodeFormulaV2", "ecedbe111d15c2dc60bfd4a823cbe80127b58af4"),
+    "tessdata_fast": ("tesseract-ocr/tessdata_fast", "87416418657359cb625c412a48b6e1d6d41c29bd"),
+    "tessdata_best": ("tesseract-ocr/tessdata_best", "e12c65a915945e4c28e237a9b52bc4a8f39a0cec"),
+}
+
+
+def tessdata_url(kind: str, lang: str) -> str:
+    """Endereço de um idioma do Tesseract no commit fixado (kind: "fast" ou "best")."""
+    repo, commit = FIXOS[f"tessdata_{kind}"]
+    return f"https://raw.githubusercontent.com/{repo}/{commit}/{lang}.traineddata"
+
+
 def fetch_checked(files: dict[str, tuple[str, str | None]], target: Path, label: str) -> Path:
     """Baixa cada arquivo (nome → (endereço, SHA-256)) e confere; arquivo diferente é apagado e a montagem para."""
     import urllib.request
@@ -61,12 +78,17 @@ class online_for_download:
 
 
 def docling(target: Path, *, layout: bool, formula: bool) -> Path:
-    """Modelos do Docling: layout e tabelas (embutidos na COMPLETA) e/ou fórmulas (pacote Fórmulas)."""
-    from docling.utils.model_downloader import download_models
+    """Modelos do Docling nos commits fixados: layout e tabelas (embutidos na COMPLETA) e/ou fórmulas (pacote
+    Fórmulas). Cada um vai para a pasta com o nome que o Docling procura (repo com "--")."""
+    from docling.models.utils.hf_model_download import download_hf_model
 
+    keys = (["docling-layout", "docling-tabelas"] if layout else []) + (["docling-formulas"] if formula else [])
+    target.mkdir(parents=True, exist_ok=True)
     with online_for_download():
-        download_models(output_dir=target, progress=False, with_layout=layout, with_tableformer=layout,
-                        with_code_formula=formula, with_picture_classifier=False, with_rapidocr=False)
+        for key in keys:
+            repo, commit = FIXOS[key]
+            download_hf_model(repo_id=repo, revision=commit, local_dir=target / repo.replace("/", "--"),
+                              progress=False)
     return target
 
 

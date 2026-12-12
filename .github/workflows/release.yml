@@ -309,10 +309,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install build && python packaging/build.py wheel
+      # notas da release: texto fixo (packaging/notas_release.md) + pacotes atuais e onde ver as versões de tudo
+      - run: mkdir -p notas && python packaging/versoes.py notas > notas/NOTAS.md && cat notas/NOTAS.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: markinho-python
           path: release/*
+          retention-days: 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: notas-da-release
+          path: notas/NOTAS.md
           retention-days: 2
 
   release:
@@ -326,7 +333,12 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           path: release
+          pattern: markinho-*
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: notas-da-release
+          path: notas
       - run: ls -la release
       # Somas de verificação: quem baixa confere que o arquivo é o original (o Markinho não tem assinatura digital)
       - name: Somas SHA-256
@@ -335,40 +347,4 @@ jobs:
         with:
           files: release/*
           generate_release_notes: true
-          body: |
-            ## Escolha a edição
-
-            | Edição | O que traz |
-            |---|---|
-            | **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda) para escaneados e fotos, Pandoc (21 formatos de exportação), anonimização de dados pessoais, só as tabelas para Excel/CSV, correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows, guia de uso (F1) |
-            | **COMPLETA** | PADRÃO + IA de layout (Docling, funciona offline) + MarkItDown |
-
-            **Qual escolher?**
-            - **PADRÃO** (recomendada): para quase tudo — arquivos digitais, escaneados, fotos de documentos e prints, exportação para 21 formatos.
-            - **COMPLETA**: PDFs difíceis (artigos, tabelas complicadas, fórmulas), com IA de layout que funciona sem internet. Instalador grande e conversão mais lenta.
-
-            As duas edições: interface em português, inglês e espanhol. Tudo roda no seu computador: não precisa acessar nada fora dele (funciona sem internet).
-
-            Para mudar de edição, instale a outra por cima: as configurações são mantidas.
-            **Pacotes extras (opcionais):** Idiomas do OCR (espanhol, francês, alemão, russo, chinês e árabe; as duas edições)
-            e Fórmulas e código (COMPLETA) ficam na página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-1).
-            O instalador do Windows pergunta que tipo de documento você mais vai converter e marca os pacotes que ajudam;
-            nos outros sistemas, o assistente da primeira abertura recomenda o pacote e abre Ferramentas › Pacotes extras.
-
-            ## Escolha o arquivo
-
-            | Sistema | Arquivo |
-            |---|---|
-            | Windows | `Markinho-<Edição>-…-windows-x64-setup.exe` (recomendado) · `.msi` (empresas) · `-portatil.zip` / `-portatil.exe` |
-            | macOS | `Markinho-<Edição>-…-macos-arm64.dmg` (Apple Silicon) ou `…-macos-x64.dmg` (Intel). Na 1ª vez: botão direito > Abrir |
-            | Linux | `markinho-<edição>_…_amd64.deb` (`sudo apt install ./arquivo.deb`) · `.AppImage` · `.tar.gz` |
-            | Python | `pip install "markinho[padrao]"` ou `"markinho[completa]"` a partir do `.whl` |
-
-            ## Conferir o arquivo baixado (opcional)
-
-            O arquivo `SHA256SUMS.txt` traz a "impressão digital" de cada instalador. Para conferir no
-            Windows, abra o PowerShell na pasta do download e rode `Get-FileHash .\nome-do-arquivo` —
-            o resultado deve ser igual ao da lista. No Linux/macOS: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
-
-            Software livre (AGPL-3.0), fornecido "como está", sem garantia. Projeto pessoal, sem garantia de
-            atualizações ou suporte.
+          body_path: notas/NOTAS.md   # gerado por packaging/versoes.py (texto fixo + versões desta release)

@@ -189,6 +189,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — versões de tudo em cada release; modelos com commit fixado
+
+- Modelos do Docling (layout, tabelas, fórmulas) e idiomas do Tesseract (fast/best) passaram a ser baixados num
+  commit fixo (`packaging/baixar_modelos.py`, `FIXOS`); antes a montagem pegava o mais novo (`main`). Mapa de
+  atualização sem nenhum item “NÃO FIXADO”; entraram os modelos dos pacotes Fórmulas e Nomes.
+- Cada montagem gera `VERSOES.md` (programas, modelos @ commit, pacotes atuais com SHA-256, bibliotecas Python com
+  licença), dentro do programa e na release como `<arquivo>-versoes.md`.
+- Notas da release geradas (`packaging/notas_release.md` + tabela dos pacotes atuais); corrigido o link antigo
+  para `pacotes-1`. Testes em `tests/test_versoes.py`.
+
 ## Feito em 12/12/2026 — versão própria para cada pacote e aviso de pacote antigo
 
 - `Pack.version` por pacote (todos começam em 3, os mesmos arquivos já publicados); `PACKS_CATALOG` é o número da

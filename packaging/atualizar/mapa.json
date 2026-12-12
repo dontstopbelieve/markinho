@@ -444,7 +444,7 @@
    "id": "modelo:docling-layout",
    "tipo": "hf",
    "repo": "docling-project/docling-layout-heron",
-   "fixado_em": "NÃO FIXADO (packaging/build.py baixa a mais nova)",
+   "fixado_em": "packaging/baixar_modelos.py (FIXOS, commit)",
    "usado_em": "COMPLETA",
    "portoes": [
     "qualidade_pdf",
@@ -456,7 +456,7 @@
    "id": "modelo:docling-tableformer",
    "tipo": "hf",
    "repo": "docling-project/docling-models",
-   "fixado_em": "NÃO FIXADO (packaging/build.py)",
+   "fixado_em": "packaging/baixar_modelos.py (FIXOS, commit)",
    "usado_em": "COMPLETA",
    "portoes": [
     "qualidade_pdf"
@@ -467,7 +467,7 @@
    "id": "modelo:tessdata_fast",
    "tipo": "git",
    "repo": "https://github.com/tesseract-ocr/tessdata_fast",
-   "fixado_em": "NÃO FIXADO (packaging/build.py usa raw/main)",
+   "fixado_em": "packaging/baixar_modelos.py (FIXOS, commit)",
    "usado_em": "OCR padrão (por, eng, osd)",
    "portoes": [
     "qualidade_ocr"
@@ -478,7 +478,7 @@
    "id": "modelo:tessdata_best",
    "tipo": "git",
    "repo": "https://github.com/tesseract-ocr/tessdata_best",
-   "fixado_em": "NÃO FIXADO (packaging/build.py usa raw/main)",
+   "fixado_em": "packaging/baixar_modelos.py (FIXOS, commit)",
    "usado_em": "modo Máxima qualidade",
    "portoes": [
     "qualidade_ocr"
@@ -615,6 +615,33 @@
     "sem_vies"
    ],
    "risco": "dados de treino nunca dos benchmarks"
+  },
+  {
+   "id": "modelo:docling-formulas",
+   "tipo": "hf",
+   "repo": "docling-project/CodeFormulaV2",
+   "fixado_em": "packaging/baixar_modelos.py (FIXOS, commit)",
+   "usado_em": "pacote Fórmulas (COMPLETA)",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca",
+    "qualidade_pdf"
+   ],
+   "risco": "modelo grande; muda a saída das fórmulas"
+  },
+  {
+   "id": "modelo:nomes",
+   "tipo": "hf",
+   "repo": "inples-tech/anonimato-ner-ptbr",
+   "fixado_em": "markinho/nomes.py (MODEL_REVISION)",
+   "usado_em": "pacote Nomes (anonimização)",
+   "portoes": [
+    "testes",
+    "rede",
+    "licenca"
+   ],
+   "risco": "muda quais nomes a anonimização acha"
   }
  ]
 }

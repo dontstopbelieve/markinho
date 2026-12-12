@@ -43,6 +43,7 @@ RELEASE = ROOT / "release"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from markinho import __version__ as VERSION  # noqa: E402
+import baixar_modelos  # noqa: E402  (downloads da montagem, nos commits fixados)
 
 # O console do Windows (cp1252) não mostra "→" nem acentos: força UTF-8 na saída
 for _stream in (sys.stdout, sys.stderr):
@@ -89,16 +90,12 @@ def ensure_app() -> None:
 
 
 # --------------------------------------------------------------------------- #
-def collect_licenses() -> Path:
-    """Copia LICENSE/COPYING/NOTICE de todas as bibliotecas da edição para o pacote
-    (exigência das licenças MIT, BSD, Apache, LGPL…)."""
+def edition_distributions() -> list[str]:
+    """Nomes de todas as bibliotecas Python da edição (as dos requirements e as que elas puxam)."""
     from importlib.metadata import PackageNotFoundError, distribution
 
     from packaging.requirements import Requirement
 
-    target = BUILD / f"licenses-{EDITION}" / "third_party"
-    shutil.rmtree(target.parent, ignore_errors=True)
-    target.mkdir(parents=True)
     roots = []
     for line in (ROOT / f"requirements-{EDITION}.txt").read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].strip()
@@ -127,7 +124,18 @@ def collect_licenses() -> Path:
     for spec in roots:
         r = Requirement(spec)
         walk(r.name, frozenset(r.extras))
-    names = sorted({k for k, _ in seen})
+    return sorted({k for k, _ in seen})
+
+
+def collect_licenses() -> Path:
+    """Copia LICENSE/COPYING/NOTICE de todas as bibliotecas da edição para o pacote
+    (exigência das licenças MIT, BSD, Apache, LGPL…)."""
+    from importlib.metadata import PackageNotFoundError, distribution
+
+    target = BUILD / f"licenses-{EDITION}" / "third_party"
+    shutil.rmtree(target.parent, ignore_errors=True)
+    target.mkdir(parents=True)
+    names = edition_distributions()
     count = 0
     for name in names:
         try:
@@ -203,9 +211,39 @@ def write_official_packs() -> Path:
     return out
 
 
+def write_versions() -> Path:
+    """VERSOES.md: versão exata de tudo o que vai dentro desta montagem (vai no programa e na release)."""
+    import datetime
+    from importlib.metadata import PackageNotFoundError, distribution
+
+    import versoes
+
+    from markinho.engines import pandoc_version
+
+    dists = []
+    for name in edition_distributions():
+        try:
+            d = distribution(name)
+        except PackageNotFoundError:
+            continue
+        lic = d.metadata.get("License-Expression") or (d.metadata.get("License") or "").split("\n")[0][:60]
+        dists.append((d.metadata.get("Name") or name, d.version, lic))
+    text = versoes.markdown(version=VERSION, edition=EDITION, system=f"{OS}-{ARCH}",
+                            built=datetime.date.today().isoformat(), pandoc=pandoc_version(), dists=dists,
+                            sums=_pack_sums())
+    out = BUILD / "VERSOES.md"
+    BUILD.mkdir(exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    RELEASE.mkdir(exist_ok=True)
+    shutil.copy2(out, RELEASE / f"{base_name()}-versoes.md")
+    print(f"→ {out} ({len(dists)} bibliotecas)")
+    return out
+
+
 def build_app(onefile: bool = False) -> Path:
     collect_licenses()
     write_official_packs()
+    write_versions()
     from markinho.ocr import PPOCR_DET
 
     if not (PKG / "vendor" / "ppocr" / PPOCR_DET).is_file():       # OCR PP-OCR latino (as duas edições)
@@ -262,8 +300,6 @@ def build_models() -> Path:
     target.mkdir(parents=True, exist_ok=True)
     print(f"Baixando modelos do Docling para {target} …", flush=True)
     # só o que o Markinho usa: layout e tabelas (~500 MB). Fórmulas (~600 MB) vão no pacote Fórmulas
-    import baixar_modelos
-
     baixar_modelos.docling(target, layout=True, formula=False)
     for extra in target.glob("*-onnx"):          # cópia ONNX do modelo de layout (não usada)
         shutil.rmtree(extra, ignore_errors=True)
@@ -277,16 +313,12 @@ def _pack_sources() -> Path:
     src = BUILD / "models" / "pacotes"
     if EDITION == "completa" and not any((src / "docling").glob("*CodeFormula*")):
         print(f"Baixando o modelo de fórmulas do Docling para {src / 'docling'} …", flush=True)
-        import baixar_modelos
-
         baixar_modelos.docling(src / "docling", layout=False, formula=True)
     nomes_dir = src / "nomes" / "anonimato-ner-ptbr"            # pacote Nomes (Apache-2.0): pesos para o NumPy
     if not (nomes_dir / "pesos.npz").is_file():
         from markinho import nomes
 
         print(f"Baixando e convertendo {nomes.MODEL_REPO} …", flush=True)
-        import baixar_modelos
-
         nomes.convert(baixar_modelos.nomes(BUILD / "models" / "nomes-original"), nomes_dir)
     htr_dir = src / "manuscrito" / "htr-por"                 # pacote Manuscrito: modelo próprio, já no repositório
     from markinho import manuscrito
@@ -304,7 +336,7 @@ def _pack_sources() -> Path:
         for lang in OCR_LANGS:
             dest = folder / f"{lang}.traineddata"
             if not dest.exists():
-                url = f"https://github.com/tesseract-ocr/tessdata_{kind}/raw/main/{lang}.traineddata"
+                url = baixar_modelos.tessdata_url(kind, lang)
                 print("baixando", url, flush=True)
                 urllib.request.urlretrieve(url, dest)
     return src
@@ -313,8 +345,6 @@ def _pack_sources() -> Path:
 def build_ppocr() -> Path:
     """OCR PP-OCR latino (Apache-2.0): detector e reconhecedor oficiais da PaddlePaddle (Hugging Face, versões fixas,
     SHA-256), embutidos no programa; rodam em markinho/ppocr.py (OpenCV), sem ONNX Runtime."""
-    import baixar_modelos
-
     target = PKG / "vendor" / "ppocr"
     baixar_modelos.ppocr(target)
     print("PP-OCR latino:", sorted(f.name for f in target.iterdir()))
@@ -323,8 +353,6 @@ def build_ppocr() -> Path:
 
 def build_slanet() -> Path:
     """Estrutura de tabelas SLANet-plus (Apache-2.0, ~7,8 MB): versão fixa do Hugging Face, conferida por SHA-256."""
-    import baixar_modelos
-
     from markinho.tablemodel import MODEL_DIRNAME
 
     target = baixar_modelos.slanet(PKG / "vendor" / MODEL_DIRNAME)
@@ -454,12 +482,12 @@ def build_tessdata() -> Path:
         dest = tessdata / f"{lang}.traineddata"
         if dest.exists():
             continue
-        url = f"https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"
+        url = baixar_modelos.tessdata_url("fast", lang)
         print("baixando", url, flush=True)
         urllib.request.urlretrieve(url, dest)
     osd = tessdata / "osd.traineddata"      # orientação da página (o Tesseract do Markinho vem sem idiomas)
     if not osd.exists():
-        url = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/osd.traineddata"
+        url = baixar_modelos.tessdata_url("fast", "osd")
         print("baixando", url, flush=True)
         urllib.request.urlretrieve(url, osd)
     # remove idiomas que não pertencem à edição (mantém osd, usado para detectar orientação)
@@ -474,7 +502,7 @@ def build_tessdata() -> Path:
     for lang in OCR_LANGS[EDITION]:
         dest = best / f"{lang}.traineddata"
         if not dest.exists():
-            url = f"https://github.com/tesseract-ocr/tessdata_best/raw/main/{lang}.traineddata"
+            url = baixar_modelos.tessdata_url("best", lang)
             print("baixando", url, flush=True)
             urllib.request.urlretrieve(url, dest)
     print("modelos best:", sorted(f.stem for f in best.glob("*.traineddata")))
