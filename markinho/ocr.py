@@ -195,7 +195,7 @@ def refresh() -> None:
 def tessdata_best_dir() -> str | None:
     """Pasta com os modelos "best" (mais precisos e mais lentos), se instalada.
 
-    Vem no instalador do Windows (PADRÃO/COMPLETA) em ``tesseract/tessdata_best``; em outros
+    Vem no instalador em ``tesseract/tessdata_best``; em outros
     sistemas pode ser indicada pela variável MARKINHO_TESSDATA_BEST."""
     from .packs import merged_tessdata
 

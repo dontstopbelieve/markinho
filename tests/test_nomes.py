@@ -183,7 +183,7 @@ def test_pacote_nomes_gera_instala_e_tira(monkeypatch, tmp_path):
     from markinho import packs
 
     pk = packs.PACKS_BY_ID["nomes"]
-    assert packs.available(pk) and set(pk.editions) == {"padrao", "completa"} and pk.name
+    assert packs.available(pk) and pk.name
     src = tmp_path / "src" / "nomes" / "anonimato-ner-ptbr"
     src.mkdir(parents=True)
     _pesos_pequenos(src / "pesos.npz")

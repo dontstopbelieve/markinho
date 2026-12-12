@@ -19,7 +19,7 @@ def _msi_version(v: str) -> str:
     return ".".join((parts + ["0", "0", "0"])[:3])
 
 
-def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path, edition: str = "PADRÃO") -> Path:
+def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path) -> Path:
     src = Path(src).resolve()
     files = sorted(f for f in src.rglob("*") if f.is_file())
     comps = []
@@ -32,9 +32,9 @@ def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path,
         comps.append(f'      <Component Guid="{guid}"{sub_attr}><File Source={quoteattr(str(f))} /></Component>')
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Markinho {edition}" Manufacturer="dontstopbelieve" Version="{_msi_version(version)}"
+  <Package Name="Markinho" Manufacturer="dontstopbelieve" Version="{_msi_version(version)}"
            UpgradeCode="{UPGRADE_CODE}" Language="1046" Codepage="1252" Scope="perMachine">
-    <SummaryInformation Description="Markinho {edition} {version} — Conversor Markdown" />
+    <SummaryInformation Description="Markinho {version} — Conversor Markdown" />
     <!-- mesmo UpgradeCode nas duas edições: instalar outra edição (mesmo da mesma versão) substitui a atual -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="Uma versão mais nova do Markinho já está instalada." />

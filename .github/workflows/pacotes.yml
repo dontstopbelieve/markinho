@@ -32,7 +32,7 @@ jobs:
           pip install -c packaging/atualizar/restricoes.txt torch torchvision --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
           pip install -c packaging/atualizar/restricoes.txt -r requirements-completa.txt "onnx>=1.17"
       - name: Gerar os pacotes
-        run: python packaging/build.py --edition completa pacotes
+        run: python packaging/build.py pacotes
       - name: Número da página de pacotes
         id: v
         run: echo "tag=pacotes-$(python -c 'from markinho.packs import PACKS_CATALOG;print(PACKS_CATALOG)')" >> "$GITHUB_OUTPUT"

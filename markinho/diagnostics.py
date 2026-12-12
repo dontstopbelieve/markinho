@@ -2,7 +2,7 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """“Gerar relatório de erro”: um texto para o usuário enviar ao suporte, se quiser.
 
-Contém versão, edição, sistema, motores disponíveis, recursos ligados (MCP, pacotes, decisões de alerta),
+Contém versão, sistema, motores disponíveis, recursos ligados (MCP, pacotes, decisões de alerta),
 configurações (sem pastas), um resumo de cada documento aberto (motor, tempo, avisos, cobertura, alerta de
 manipulação da IA com tipos e decisão — só contagens) e os últimos erros e registros — **sem o conteúdo dos
 documentos** (nem os trechos dos alertas). Caminhos de arquivos aparecem só pelo nome,
@@ -314,7 +314,7 @@ def report_text(settings=None, hide_names: bool = False) -> str:
 
     lines = ["# Relatório de erro do Markinho", "",
              f"Gerado em: {dt.datetime.now():%d/%m/%Y %H:%M}",
-             f"Versão: {__version__} — edição {label()}",
+             f"Versão: {__version__} ({label()})",
              f"Python: {platform.python_version()}{' (instalador)' if getattr(sys, 'frozen', False) else ''}"]
     lines += system_info() + [""]
     try:

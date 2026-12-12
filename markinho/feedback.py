@@ -2,7 +2,7 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Críticas e sugestões: os dois caminhos para falar com o Markinho (GitHub ou e-mail).
 
-Os dois levam só a versão, a edição e o sistema — nunca conteúdo, nomes de arquivos ou configurações. Nada é
+Os dois levam só a versão e o sistema — nunca conteúdo, nomes de arquivos ou configurações. Nada é
 enviado pelo programa: ele só abre o navegador ou o programa de e-mail, e a pessoa decide se envia.
 """
 from __future__ import annotations
@@ -38,7 +38,7 @@ def system_name() -> str:
 
 
 def app_info() -> str:
-    """“3.0.0 · PADRÃO · Windows 11” — o que ajuda a entender o pedido, sem nada pessoal."""
+    """“3.0.0 · programa instalado · Windows 11” — o que ajuda a entender o pedido, sem nada pessoal."""
     from . import __version__
     from .edition import label
 

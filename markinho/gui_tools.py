@@ -328,15 +328,15 @@ class UpdateDialog(QDialog):
         from .i18n import language
 
         when = (built.strftime("%d/%m/%Y") if language() in ("pt", "es") else built.isoformat()) if built else ""
-        version = tr("Versão instalada: <b>{0}</b> · edição {1}").format(__version__, label())
+        version = tr("Versão instalada: <b>{0}</b> ({1})").format(__version__, label())
         if when:
             version += tr(" · de {0}").format(when)
         head = tr("<h3>Hora de conferir se há uma versão nova</h3>") if reminder else tr("<h3>Procurar atualizações</h3>")
         lay.addWidget(QLabel(head + version))
         lay.addWidget(_hint(tr("Por cuidado com a sua privacidade, o Markinho <b>não acessa a internet sozinho</b> — por isso ele "
                                "não sabe sozinho se saiu uma versão nova (com correções e melhorias). Confira de vez em "
-                               "quando a página de versões do projeto no GitHub; para atualizar, baixe o instalador da "
-                               "mesma edição e instale por cima: as suas configurações são mantidas.")))
+                               "quando a página de versões do projeto no GitHub; para atualizar, baixe o instalador e "
+                               "instale por cima: as suas configurações e pacotes extras são mantidos.")))
         link = QLabel(f"<a href='{RELEASES_URL}'>{RELEASES_URL}</a>")
         link.setTextInteractionFlags(Qt.TextBrowserInteraction)
         link.linkActivated.connect(lambda _u: self.open_page())
@@ -785,7 +785,7 @@ class ErrorReportDialog(QDialog):
         self.setWindowTitle(tr("Relatório de erro"))
         self.resize(720, 560)
         lay = QVBoxLayout(self)
-        lay.addWidget(_hint(tr("<b>O que este relatório contém:</b> versão e edição do Markinho; sistema, processador, "
+        lay.addWidget(_hint(tr("<b>O que este relatório contém:</b> versão do Markinho; sistema, processador, "
                             "memória, idioma e tela; motores disponíveis; recursos ligados (MCP, pacotes extras, decisões "
                             "de alerta lembradas); suas configurações (sem pastas); um resumo de cada documento aberto "
                             "(motor, tempo, quantidade de avisos, cobertura do texto, correções, anonimização e o alerta "
@@ -853,9 +853,8 @@ def pack_advice(kind: str) -> str:
     for pk, st in packs.suggestions(kind):
         if st == "falta":
             lines.append(tr("• <b>{0}</b> (~{1} MB): {2}").format(pk.name, pk.size_mb, pk.what))
-        elif st == "edicao":
-            lines.append(tr("• <b>{0}</b>: precisa da edição <b>COMPLETA</b> do Markinho (a IA de layout). "
-                            "Instale-a por cima desta; as configurações continuam.").format(pk.name))
+        elif st == "indisponivel":
+            lines.append(tr("• <b>{0}</b>: {1}").format(pk.name, pk.need))
     return "<br>".join(lines)
 
 
@@ -925,7 +924,7 @@ class FirstRunDialog(QDialog):
         from . import packs
 
         if kind in ("cientificos", "tudo") and packs.docling_available():
-            self.settings.setValue("mode", "qualidade")      # IA de layout + fórmulas (COMPLETA)
+            self.settings.setValue("mode", "qualidade")      # IA de layout + fórmulas (se o pacote estiver instalado)
         self.settings.setValue("ui/mode", "simple" if self.simple.isChecked() else "complete")
         self.settings.setValue("ui/first_run_done", True)
         if self.shell.isVisible() and self.shell.isChecked():

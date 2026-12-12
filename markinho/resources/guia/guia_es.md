@@ -91,8 +91,8 @@ En la configuración hay tres **modos**:
 
 - **Rápido**: para muchos archivos digitales (que ya tienen texto). No lee escaneados.
 - **Equilibrado** (predeterminado): el mejor para la mayoría de los documentos.
-- **Máxima calidad**: más lento, para PDF difíciles (tablas complicadas, artículos científicos). En la
-  edición COMPLETA usa una IA de diseño que se ejecuta en su equipo.
+- **Máxima calidad**: más lento, para PDF difíciles (tablas complicadas, artículos científicos). Con el paquete
+  **IA de diseño** instalado, usa una IA que se ejecuta en su equipo.
 
 Los **motores** son las distintas "máquinas" de conversión. Déjelo en **Automático**: Markinho elige el mejor
 para cada archivo. Los motores que no vienen con Markinho aparecen atenuados en la lista.
@@ -265,29 +265,15 @@ texto automáticamente.
   se modifica fuera del programa (por ejemplo, por una IA), Markinho lo ignora y la ventana avisa: revise las
   carpetas y haga clic en **Guardar**.
 
-## Ediciones: PADRÃO y COMPLETA
-
-Markinho tiene **dos ediciones**, ambas gratuitas. Para saber cuál tiene: **Ayuda › Acerca de Markinho**.
-
-- **PADRÃO** (estándar, recomendada): todo para el día a día — PDF, Word, Excel, PowerPoint, páginas web,
-  libros electrónicos, **escaneados, fotos y capturas** (OCR), anonimización, exportación a 21 formatos,
-  Para IA y el clic derecho de Windows.
-- **COMPLETA**: todo lo de la PADRÃO **más la IA de diseño**, que entiende páginas difíciles (artículos
-  científicos, tablas complicadas, fórmulas) y funciona sin internet. El instalador es mucho más grande y la
-  conversión de PDF es más lenta.
-
-**Ejemplo:** convierte contratos, hojas de cálculo y documentos escaneados → **PADRÃO**. Convierte artículos
-científicos llenos de tablas y fórmulas → **COMPLETA**.
-
-Para cambiar, instale la otra edición **encima**: su configuración se conserva.
-
 ## Paquetes extra
 
 Algunas funciones que usan pocas personas vienen aparte, para que el instalador sea más pequeño
 (**Herramientas › Paquetes extra…**):
 
+- **IA de diseño**: activa el motor Docling, que entiende páginas difíciles (artículos científicos, tablas
+  complicadas, varias columnas). La conversión es más lenta; para Word, Excel y PDF simples no hace falta.
 - **Idiomas extra del OCR**: leer escaneados en español, francés, alemán, ruso, chino y árabe.
-- **Fórmulas y código** (edición COMPLETA): convertir ecuaciones en texto editable (LaTeX).
+- **Fórmulas y código** (necesita la IA de diseño): convertir ecuaciones en texto editable (LaTeX).
 - **Nombres**: en la anonimización, encontrar también nombres de personas sin pista (vea "Anonimizar datos personales").
 - **Manuscrito**: leer letra manuscrita antigua en portugués (vea "Documentos escaneados y fotos (OCR)").
 
@@ -296,11 +282,11 @@ funciona sin internet. El instalador de Windows también ofrece estos paquetes d
 
 **¿Cuál instalar?** En la instalación (Windows) y al abrir el programa por primera vez, Markinho pregunta **qué
 tipo de documento va a convertir más** y recomienda el paquete adecuado: escaneados en otros idiomas → Idiomas
-del OCR; artículos científicos con fórmulas → Fórmulas (edición COMPLETA). Para contratos, expedientes e
+del OCR; artículos científicos con fórmulas → IA de diseño y Fórmulas. Para contratos, expedientes e
 informes no hace falta ninguno. Puede responder de nuevo en **Herramientas › Asistente inicial**.
 
 **Ejemplo:** convierte artículos de física para estudiar. Responda "Artículos científicos": Markinho activa la
-Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en texto editable.
+Máxima calidad e indica los paquetes IA de diseño y Fórmulas, que convierten las ecuaciones en texto editable.
 
 ## Apariencia y accesibilidad
 
@@ -338,14 +324,14 @@ Máxima calidad e indica el paquete Fórmulas, que convierte las ecuaciones en t
   Compruebe en la configuración que el OCR esté activado y pruebe el modo **Máxima calidad**.
 - **Letras cambiadas o sin acento**: abra la pestaña **Correcciones** y revise; en escaneados, la calidad de
   la imagen cuenta mucho.
-- **La tabla salió desordenada**: pruebe el modo **Máxima calidad** (en la edición COMPLETA la IA de diseño
+- **La tabla salió desordenada**: pruebe el modo **Máxima calidad** (con el paquete IA de diseño
   acierta más tablas) o exporte **solo las tablas** a Excel.
 - **Tardó en abrir la primera vez**: es normal justo después de instalar (el antivirus de Windows revisa los
   archivos). Haga clic una vez y espere la ventanita "Abriendo Markinho…".
 - **Ecuaciones**: las de Word, PowerPoint y LibreOffice salen en LaTeX (`$x^2$` dentro del texto,
-  `$$…$$` cuando van destacadas), en cualquier edición. En PDF digital (hecho en la computadora, como artículos de
-  LaTeX), Markinho reconoce las fórmulas por las fuentes matemáticas, en cualquier edición; las grandes, de varias
-  líneas, y las de PDF escaneado salen mejor en la COMPLETA con el paquete **Fórmulas**.
+  `$$…$$` cuando van destacadas). En PDF digital (hecho en la computadora, como artículos de
+  LaTeX), Markinho reconoce las fórmulas por las fuentes matemáticas; las grandes, de varias
+  líneas, y las de PDF escaneado salen mejor con los paquetes **IA de diseño** y **Fórmulas**.
 - **¿Quiere una versión nueva?** **Ayuda › Buscar actualizaciones…** abre la página con las versiones.
 
 ## Críticas y sugerencias

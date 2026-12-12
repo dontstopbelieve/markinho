@@ -246,7 +246,7 @@ def test_docling_sem_modelos_recusa_em_vez_de_baixar(monkeypatch):
     eng = ENGINES["docling"]
     monkeypatch.setattr(markinho.models, "docling_artifacts", lambda: None)
     monkeypatch.setattr(eng, "_cache", {})
-    with pytest.raises(RuntimeError, match="COMPLETA"):
+    with pytest.raises(RuntimeError, match="IA de layout"):
         eng._converter({})
 
 

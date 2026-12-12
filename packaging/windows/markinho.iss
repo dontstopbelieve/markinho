@@ -1,6 +1,7 @@
 ﻿; Instalador do Markinho para Windows (Inno Setup 6).
-; Gere com: python packaging/build.py --edition padrao inno
-; As edições usam o mesmo AppId: instalar uma edição por cima de outra a substitui.
+; Gere com: python packaging/build.py inno
+; Instalador único (12/12/2026). Mesmo AppId de sempre: instalar por cima substitui a versão anterior (inclusive
+; as antigas edições PADRÃO e COMPLETA).
 
 #ifndef AppVersion
   #define AppVersion "3.0.0"
@@ -11,9 +12,6 @@
 #ifndef OutputDir
   #define OutputDir "..\..\release"
 #endif
-#ifndef Edition
-  #define Edition "PADRÃO"
-#endif
 #ifndef OutputName
   #define OutputName "Markinho-" + AppVersion + "-setup"
 #endif
@@ -21,7 +19,7 @@
   #define IconFile "..\icons\markinho.ico"
 #endif
 
-#if defined(PackFormulasFile) || defined(PackIdiomasFile) || defined(PackNomesFile) || defined(PackManuscritoFile)
+#if defined(PackLayoutFile) || defined(PackFormulasFile) || defined(PackIdiomasFile) || defined(PackNomesFile) || defined(PackManuscritoFile)
   #define HasPacks
 #endif
 
@@ -30,7 +28,7 @@ AppId={{6F1C2B9E-3D4A-4E8B-9C7D-2A5F0E1B3C4D}
 AppName=Markinho
 AppComments=Conversor Markdown
 AppVersion={#AppVersion}
-AppVerName=Markinho {#Edition} {#AppVersion}
+AppVerName=Markinho {#AppVersion}
 AppPublisher=dontstopbelieve
 AppPublisherURL=https://github.com/dontstopbelieve/markinho
 AppSupportURL=https://github.com/dontstopbelieve/markinho/issues
@@ -81,18 +79,27 @@ english.FinishedLabel=Markinho has been installed.%n%nTip: to pin it to the task
     #define TxtIdiomasEn ""
     #define TxtIdiomasEs ""
   #endif
+  #ifdef PackLayoutFile
+    #define TxtLayoutPt "IA de layout: liga o motor Docling, que entende a página (colunas, tabelas complexas) e acerta mais em PDFs difíceis. Vale a pena para artigos, relatórios com muitas tabelas e revistas; dispensável para Word, Excel e PDFs simples.%n%n"
+    #define TxtLayoutEn "Layout AI: turns on the Docling engine, which understands the page (columns, complex tables) and does better on hard PDFs. Worth it for papers, table-heavy reports and magazines; not needed for Word, Excel and simple PDFs.%n%n"
+    #define TxtLayoutEs "IA de diseño: activa el motor Docling, que entiende la página (columnas, tablas complejas) y acierta más en PDF difíciles. Vale la pena para artículos, informes con muchas tablas y revistas; prescindible para Word, Excel y PDF simples.%n%n"
+  #else
+    #define TxtLayoutPt ""
+    #define TxtLayoutEn ""
+    #define TxtLayoutEs ""
+  #endif
   #ifdef PackFormulasFile
     #define TxtFormulasPt "Fórmulas e código: converte equações em texto editável (LaTeX) e reconhece código de programação. Vale a pena para artigos científicos, teses e apostilas de exatas; dispensável para contratos, processos, relatórios e documentos de escritório.%n%n"
     #define TxtFormulasEn "Formulas and code: turns equations into editable text (LaTeX) and recognizes programming code. Worth it for scientific papers, theses and STEM material; not needed for contracts, reports and office documents.%n%n"
     #define TxtFormulasEs "Fórmulas y código: convierte ecuaciones en texto editable (LaTeX) y reconoce código de programación. Vale la pena para artículos científicos, tesis y apuntes de ciencias; prescindible para contratos, expedientes, informes y documentos de oficina.%n%n"
   #else
-    #define TxtFormulasPt "Artigos científicos com fórmulas: use a edição COMPLETA (traz a IA de layout e o pacote Fórmulas).%n%n"
-    #define TxtFormulasEn "Scientific papers with formulas: use the COMPLETE edition (it brings the layout AI and the Formulas pack).%n%n"
-    #define TxtFormulasEs "Artículos científicos con fórmulas: use la edición COMPLETA (trae la IA de diseño y el paquete Fórmulas).%n%n"
+    #define TxtFormulasPt ""
+    #define TxtFormulasEn ""
+    #define TxtFormulasEs ""
   #endif
-brazilianportuguese.SelectComponentsLabel2=Que tipo de documento você mais vai converter? Escolha na lista acima e o instalador marca os pacotes extras que ajudam (ou escolha à mão). Os pacotes são opcionais: instale só o que for usar. Cada um fica no computador e funciona sem internet; dá para instalar depois em Ferramentas > Pacotes extras.%n%n{#TxtIdiomasPt}{#TxtFormulasPt}Os pacotes marcados são baixados do GitHub agora (só o pacote: nenhum documento seu é enviado). Sem internet? Coloque o arquivo .zip do pacote na mesma pasta deste instalador.
-english.SelectComponentsLabel2=What kind of document will you convert the most? Choose it in the list above and the installer ticks the extra packs that help (or choose them yourself). The packs are optional: install only what you will use. Each one stays on your computer and works offline; you can also install them later in Tools > Extra packs.%n%n{#TxtIdiomasEn}{#TxtFormulasEn}Ticked packs are downloaded from GitHub now (only the pack: none of your documents is sent). Offline? Put the pack's .zip file in the same folder as this installer.
-spanish.SelectComponentsLabel2=¿Qué tipo de documento va a convertir más? Elíjalo en la lista de arriba y el instalador marca los paquetes extra que ayudan (o elíjalos a mano). Los paquetes son opcionales: instale solo lo que vaya a usar. Cada uno queda en el equipo y funciona sin internet; también puede instalarlos después en Herramientas > Paquetes extra.%n%n{#TxtIdiomasEs}{#TxtFormulasEs}Los paquetes marcados se descargan de GitHub ahora (solo el paquete: no se envía ninguno de sus documentos). ¿Sin internet? Ponga el archivo .zip del paquete en la misma carpeta que este instalador.
+brazilianportuguese.SelectComponentsLabel2=Que tipo de documento você mais vai converter? Escolha na lista acima e o instalador marca os pacotes extras que ajudam (ou escolha à mão). Os pacotes são opcionais: instale só o que for usar. Cada um fica no computador e funciona sem internet; dá para instalar depois em Ferramentas > Pacotes extras.%n%n{#TxtLayoutPt}{#TxtIdiomasPt}{#TxtFormulasPt}Os pacotes marcados são baixados do GitHub agora (só o pacote: nenhum documento seu é enviado). Sem internet? Coloque o arquivo .zip do pacote na mesma pasta deste instalador.
+english.SelectComponentsLabel2=What kind of document will you convert the most? Choose it in the list above and the installer ticks the extra packs that help (or choose them yourself). The packs are optional: install only what you will use. Each one stays on your computer and works offline; you can also install them later in Tools > Extra packs.%n%n{#TxtLayoutEn}{#TxtIdiomasEn}{#TxtFormulasEn}Ticked packs are downloaded from GitHub now (only the pack: none of your documents is sent). Offline? Put the pack's .zip file in the same folder as this installer.
+spanish.SelectComponentsLabel2=¿Qué tipo de documento va a convertir más? Elíjalo en la lista de arriba y el instalador marca los paquetes extra que ayudan (o elíjalos a mano). Los paquetes son opcionales: instale solo lo que vaya a usar. Cada uno queda en el equipo y funciona sin internet; también puede instalarlos después en Herramientas > Paquetes extra.%n%n{#TxtLayoutEs}{#TxtIdiomasEs}{#TxtFormulasEs}Los paquetes marcados se descargan de GitHub ahora (solo el paquete: no se envía ninguno de sus documentos). ¿Sin internet? Ponga el archivo .zip del paquete en la misma carpeta que este instalador.
 #endif
 
 #ifdef HasPacks
@@ -106,7 +113,7 @@ spanish.SelectComponentsLabel2=¿Qué tipo de documento va a convertir más? El�
 #else
   #define TIdi ""
 #endif
-#ifdef PackFormulasFile
+#if defined(PackFormulasFile) || defined(PackLayoutFile)
   #define TCien "ciencia "
 #else
   #define TCien ""
@@ -116,14 +123,17 @@ Name: "diaadia"; Description: "{cm:TypeEveryday}"
 #ifdef PackIdiomasFile
 Name: "idiomas"; Description: "{cm:TypeLanguages}"
 #endif
-#ifdef PackFormulasFile
+#if defined(PackFormulasFile) || defined(PackLayoutFile)
 Name: "ciencia"; Description: "{cm:TypeScience}"
 #endif
 Name: "tudo"; Description: "{cm:TypeAll}"
 Name: "escolher"; Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
-Name: "programa"; Description: "{cm:CompProgram,{#Edition}}"; Types: diaadia {#TIdi}{#TCien}tudo escolher; Flags: fixed
+Name: "programa"; Description: "{cm:CompProgram}"; Types: diaadia {#TIdi}{#TCien}tudo escolher; Flags: fixed
+#ifdef PackLayoutFile
+Name: "layout"; Description: "{cm:CompLayout,{#PackLayoutSize}}"; Types: ciencia tudo
+#endif
 #ifdef PackIdiomasFile
 Name: "idiomas"; Description: "{cm:CompIdiomas,{#PackIdiomasSize}}"; Types: idiomas tudo
 #endif
@@ -501,10 +511,10 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.markdown\shell\Mark
 [InstallDelete]
 ; Atualizar ou trocar de edição: o instalador substitui a versão atual no mesmo lugar (mesmo AppId).
 ; Antes de copiar, apaga a pasta interna do programa anterior, para não sobrar biblioteca de outra edição
-; (ex.: IA da COMPLETA ao voltar para a PADRÃO). As configurações do usuário ficam na pasta do perfil
+; (ex.: sobras das antigas edições). As configurações do usuário ficam na pasta do perfil
 ; (não aqui) e são mantidas.
 Type: filesandordirs; Name: "{app}\_internal"
-; modelos de IA embutidos (COMPLETA); os pacotes extras ficam na pasta do perfil e não são apagados
+; modelos embutidos de versões antigas (COMPLETA); os pacotes extras ficam na pasta do perfil e não são apagados
 Type: filesandordirs; Name: "{app}\models"
 
 [UninstallDelete]
@@ -529,9 +539,12 @@ spanish.TypeAll=Un poco de todo (todos los paquetes extra)
 brazilianportuguese.TypeCustom=Escolher os pacotes à mão
 english.TypeCustom=Choose the packs myself
 spanish.TypeCustom=Elegir los paquetes a mano
-brazilianportuguese.CompProgram=Markinho %1 (obrigatório)
-english.CompProgram=Markinho %1 (required)
-spanish.CompProgram=Markinho %1 (obligatorio)
+brazilianportuguese.CompProgram=Markinho (obrigatório)
+english.CompProgram=Markinho (required)
+spanish.CompProgram=Markinho (obligatorio)
+brazilianportuguese.CompLayout=IA de layout: motor Docling para PDFs difíceis (~%1 MB)
+english.CompLayout=Layout AI: Docling engine for hard PDFs (~%1 MB)
+spanish.CompLayout=IA de diseño: motor Docling para PDF difíciles (~%1 MB)
 brazilianportuguese.CompIdiomas=Idiomas extras do OCR: espanhol, francês, alemão, russo, chinês e árabe (~%1 MB)
 english.CompIdiomas=OCR extra languages: Spanish, French, German, Russian, Chinese and Arabic (~%1 MB)
 spanish.CompIdiomas=Idiomas extra del OCR: español, francés, alemán, ruso, chino y árabe (~%1 MB)
@@ -593,7 +606,7 @@ end;
 #ifdef HasPacks
 var
   DownloadPage: TDownloadWizardPage;
-  ZipIdiomas, ZipFormulas, ZipNomes, ZipManuscrito: string;
+  ZipLayout, ZipIdiomas, ZipFormulas, ZipNomes, ZipManuscrito: string;
 
 procedure InitializeWizard;
 begin
@@ -616,6 +629,9 @@ begin
   Result := True;
   if CurPageID <> wpReady then exit;
   DownloadPage.Clear;
+#ifdef PackLayoutFile
+  ZipLayout := PickZip('layout', '{#PackLayoutFile}', '{#PackLayoutUrl}', '{#PackLayoutSha}');
+#endif
 #ifdef PackIdiomasFile
   ZipIdiomas := PickZip('idiomas', '{#PackIdiomasFile}', '{#PackIdiomasUrl}', '{#PackIdiomasSha}');
 #endif
@@ -628,7 +644,7 @@ begin
 #ifdef PackManuscritoFile
   ZipManuscrito := PickZip('manuscrito', '{#PackManuscritoFile}', '{#PackManuscritoUrl}', '{#PackManuscritoSha}');
 #endif
-  if ((ZipIdiomas = '') or FileExists(ZipIdiomas)) and ((ZipFormulas = '') or FileExists(ZipFormulas)) and
+  if ((ZipLayout = '') or FileExists(ZipLayout)) and ((ZipIdiomas = '') or FileExists(ZipIdiomas)) and ((ZipFormulas = '') or FileExists(ZipFormulas)) and
      ((ZipNomes = '') or FileExists(ZipNomes)) and ((ZipManuscrito = '') or FileExists(ZipManuscrito)) then exit;
   DownloadPage.Show;
   try
@@ -655,6 +671,7 @@ end;
 
 procedure InstallPacks;
 begin
+  InstallZip(ZipLayout);              { antes do Fórmulas, que usa a IA de layout }
   InstallZip(ZipIdiomas);
   InstallZip(ZipFormulas);
   InstallZip(ZipNomes);

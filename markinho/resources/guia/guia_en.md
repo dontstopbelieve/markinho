@@ -88,8 +88,8 @@ The settings have three **modes**:
 
 - **Fast**: for many digital files (that already have text). Does not read scans.
 - **Balanced** (default): the best for most documents.
-- **Maximum quality**: slower, for difficult PDFs (complicated tables, scientific papers). In the COMPLETE
-  edition it uses a layout AI that runs on your computer.
+- **Maximum quality**: slower, for difficult PDFs (complicated tables, scientific papers). With the **Layout AI**
+  pack installed, it uses an AI that runs on your computer.
 
 **Engines** are the different conversion "machines". Leave it on **Automatic**: Markinho picks the best one
 for each file. Engines that do not come with Markinho appear greyed out in the list.
@@ -257,28 +257,14 @@ automatically.
   file is changed outside the program (for example, by an AI), Markinho ignores it and the window warns you: check
   the folders and click **Save**.
 
-## Editions: STANDARD (PADRÃO) and COMPLETE
-
-Markinho has **two editions**, both free. To see which one you have: **Help › About Markinho**.
-
-- **STANDARD** (PADRÃO, recommended): everything for everyday use — PDF, Word, Excel, PowerPoint, web pages,
-  e-books, **scans, photos and screenshots** (OCR), anonymization, export to 21 formats, For AI and the
-  Windows right-click.
-- **COMPLETE** (COMPLETA): everything in STANDARD **plus the layout AI**, which understands difficult pages
-  (scientific papers, complicated tables, formulas) and works offline. The installer is much bigger and PDF
-  conversion is slower.
-
-**Example:** you convert contracts, spreadsheets and scanned documents → **STANDARD**. You convert scientific
-papers full of tables and formulas → **COMPLETE**.
-
-To switch, install the other edition **over** the current one: your settings are kept.
-
 ## Extra packs
 
 Some features used by few people come separately, to keep the installer smaller (**Tools › Extra packs…**):
 
+- **Layout AI**: turns on the Docling engine, which understands difficult pages (scientific papers, complicated
+  tables, several columns). Conversion gets slower; not needed for Word, Excel and simple PDFs.
 - **OCR extra languages**: reading scans in Spanish, French, German, Russian, Chinese and Arabic.
-- **Formulas and code** (COMPLETE edition): turning equations into editable text (LaTeX).
+- **Formulas and code** (needs Layout AI): turning equations into editable text (LaTeX).
 - **Names**: in anonymization, also find people's names without hints (see "Anonymizing personal data").
 - **Handwriting**: reading old Portuguese handwriting (see "Scanned documents and photos (OCR)").
 
@@ -287,11 +273,11 @@ offline. The Windows installer also offers these packs during installation.
 
 **Which one to install?** During installation (Windows) and when you first open the program, Markinho asks
 **what kind of document you will convert the most** and recommends the right pack: scans in other languages →
-OCR languages; scientific papers with formulas → Formulas (COMPLETE edition). Contracts, case files and reports
+OCR languages; scientific papers with formulas → Layout AI and Formulas. Contracts, case files and reports
 need none. You can answer again in **Tools › Setup assistant**.
 
 **Example:** you convert physics papers to study. Answer "Scientific papers": Markinho turns on Maximum quality
-and points you to the Formulas pack, which turns equations into editable text.
+and points you to the Layout AI and Formulas packs, which turn equations into editable text.
 
 ## Appearance and accessibility
 
@@ -327,14 +313,14 @@ and points you to the Formulas pack, which turns equations into editable text.
 - **"No text recognized"**: the file is a scan and OCR is off, or the image is too poor. Check in the
   settings that OCR is on and try **Maximum quality** mode.
 - **Wrong or missing accents**: open the **Fixes** tab and check; for scans, image quality matters a lot.
-- **The table came out messy**: try **Maximum quality** (in the COMPLETE edition the layout AI gets more
+- **The table came out messy**: try **Maximum quality** (with the Layout AI pack it gets more
   tables right) or export **tables only** to Excel.
 - **It took long to open the first time**: that is normal right after installing (Windows antivirus checks
   the files). Click once and wait for the small "Opening Markinho…" window.
 - **Equations**: those from Word, PowerPoint and LibreOffice come out in LaTeX (`$x^2$` inside the text,
-  `$$…$$` when displayed), in any edition. In digital PDFs (made on a computer, like LaTeX papers),
-  Markinho recognizes formulas by their math fonts, in any edition; large multi-line ones and those in scanned PDFs
-  come out better in the COMPLETE edition with the **Formulas** pack.
+  `$$…$$` when displayed). In digital PDFs (made on a computer, like LaTeX papers),
+  Markinho recognizes formulas by their math fonts; large multi-line ones and those in scanned PDFs
+  come out better with the **Layout AI** and **Formulas** packs.
 - **Want a new version?** **Help › Check for updates…** opens the page with the versions.
 
 ## Feedback and suggestions

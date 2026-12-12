@@ -20,7 +20,7 @@ Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
   serviço on-line é chamado.
-- **Pacotes extras** (ex.: Idiomas extras do OCR; Fórmulas, na COMPLETA): você baixa o .zip pelo navegador, ou o instalador do
+- **Pacotes extras** (ex.: IA de layout; Idiomas extras do OCR; Fórmulas): você baixa o .zip pelo navegador, ou o instalador do
   Windows baixa se você marcar a opção — só o pacote é baixado, nada é enviado. O Markinho apenas confere
   e descompacta o arquivo, sem acessar a internet.
 - O servidor para assistentes de IA (MCP) só abre as pastas que você autorizou e só grava se você
@@ -74,7 +74,7 @@ ou manda para o suporte.
 
 **O que o relatório contém**
 
-- Versão e edição do Markinho; versão do Python e do Qt.
+- Versão do Markinho; versão do Python e do Qt.
 - Sistema operacional, quantidade de processadores, memória, idioma do sistema, tamanho e escala
   da tela.
 - Motores de conversão disponíveis (instalados ou não).
@@ -143,7 +143,7 @@ Since your documents never reach us, there is nothing to sell, rent or share.
 
 - Image description uses the **Ollama installed on your computer** (a local address); no online
   service is called.
-- **Extra packs** (e.g. OCR extra languages; Formulas, in the COMPLETE edition): you download the .zip in your browser, or the
+- **Extra packs** (e.g. Layout AI; OCR extra languages; Formulas): you download the .zip in your browser, or the
   Windows installer downloads it if you tick the option — only the pack is downloaded, nothing is sent.
   Markinho only checks and unpacks the file, without going online.
 - The server for AI assistants (MCP) only opens the folders you authorized and only writes if you
@@ -199,7 +199,7 @@ support.
 
 **What the report contains**
 
-- Markinho version and edition; Python and Qt versions.
+- Markinho version; Python and Qt versions.
 - Operating system, number of processors, memory, system language, screen size and scale.
 - Available conversion engines (installed or not).
 - What is turned on: how many folders the AI assistant (MCP) can use — **without the paths** —, whether it
@@ -265,7 +265,7 @@ Como sus documentos nunca llegan a nosotros, no hay nada que vender, alquilar ni
 
 - La descripción de imágenes usa el **Ollama instalado en su equipo** (una dirección local); no se
   llama a ningún servicio en línea.
-- **Paquetes extra** (p. ej., Idiomas extra del OCR; Fórmulas, en la COMPLETA): usted descarga el .zip con el navegador, o el
+- **Paquetes extra** (p. ej., IA de diseño; Idiomas extra del OCR; Fórmulas): usted descarga el .zip con el navegador, o el
   instalador de Windows lo descarga si marca la opción — solo se descarga el paquete, no se envía nada.
   Markinho solo verifica y descomprime el archivo, sin acceder a internet.
 - El servidor para asistentes de IA (MCP) solo abre las carpetas que usted autorizó y solo escribe
@@ -322,7 +322,7 @@ decide si lo guarda, lo copia o lo envía al soporte.
 
 **Qué contiene el informe**
 
-- Versión y edición de Markinho; versiones de Python y Qt.
+- Versión de Markinho; versiones de Python y Qt.
 - Sistema operativo, número de procesadores, memoria, idioma del sistema, tamaño y escala de la
   pantalla.
 - Motores de conversión disponibles (instalados o no).

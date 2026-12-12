@@ -33,21 +33,21 @@ def _hf(url: str) -> str:
     return f"{m.group(1)} @ {m.group(2)[:12]}" if m else url
 
 
-def modelos(edition: str) -> list[tuple[str, str, str]]:
-    """(modelo, de onde vem e versão fixada, onde fica) de cada modelo embutido na edição."""
+def modelos() -> list[tuple[str, str, str]]:
+    """(modelo, de onde vem e versão fixada, onde fica) de cada modelo: embutido ou em pacote extra."""
     import baixar_modelos as bm
     from markinho import ocr, tablemodel
 
     out = [(f"PP-OCR ({nome})", _hf(url), "embutido") for nome, (url, _sha) in sorted(ocr.PPOCR_FILES.items())
            if nome.endswith(".onnx")]
     out.append(("SLANet-plus (tabelas)", _hf(tablemodel.MODEL_URL), "embutido"))
-    for kind in ("fast", "best"):
+    for kind, onde in (("fast", "embutido (português e inglês) e pacote Idiomas"), ("best", "embutido e pacote Idiomas")):
         repo, commit = bm.FIXOS[f"tessdata_{kind}"]
-        out.append((f"Idiomas do Tesseract ({kind})", f"{repo} @ {commit[:12]}", "embutido"))
-    if edition == "completa":
-        for key in ("docling-layout", "docling-tabelas"):
-            repo, commit = bm.FIXOS[key]
-            out.append((f"Docling ({key.split('-', 1)[1]})", f"{repo} @ {commit[:12]}", "embutido"))
+        out.append((f"Idiomas do Tesseract ({kind})", f"{repo} @ {commit[:12]}", onde))
+    for key, onde in (("docling-layout", "pacote IA de layout"), ("docling-tabelas", "pacote IA de layout"),
+                      ("docling-formulas", "pacote Fórmulas")):
+        repo, commit = bm.FIXOS[key]
+        out.append((f"Docling ({key.split('-', 1)[1]})", f"{repo} @ {commit[:12]}", onde))
     return out
 
 
@@ -68,16 +68,16 @@ def programas(pandoc: str | None) -> list[tuple[str, str]]:
     return out
 
 
-def markdown(*, version: str, edition: str, system: str, built: str, pandoc: str | None,
+def markdown(*, version: str, system: str, built: str, pandoc: str | None,
              dists: list[tuple[str, str, str]], sums: dict[str, str]) -> str:
     """Texto do VERSOES.md."""
-    lines = [f"# Markinho {version} — edição {edition.upper()} — {system}", "",
+    lines = [f"# Markinho {version} — {system}", "",
              f"Montado em {built}. Tudo abaixo vai dentro desta versão; nada é baixado depois.", "",
              "## Programas embutidos", "", "| Programa | Versão |", "|---|---|"]
     lines += [f"| {a} | {b} |" for a, b in programas(pandoc)]
-    lines += ["", "## Modelos de IA embutidos (versão fixada por commit)", "", "| Modelo | Origem @ commit | Onde |",
+    lines += ["", "## Modelos de IA (versão fixada por commit)", "", "| Modelo | Origem @ commit | Onde |",
               "|---|---|---|"]
-    lines += [f"| {a} | {b} | {c} |" for a, b, c in modelos(edition)]
+    lines += [f"| {a} | {b} | {c} |" for a, b, c in modelos()]
     lines += ["", "## Pacotes extras atuais desta versão", "",
               "Instalados à parte (Ferramentas › Pacotes extras). Ao abrir, o Markinho avisa se o seu pacote for mais "
               "antigo que estes.", "", "| Pacote | Versão | Arquivo | SHA-256 |", "|---|---|---|---|"]

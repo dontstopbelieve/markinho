@@ -6,24 +6,28 @@ def test_source_run_has_no_edition():
     assert edition.upgrade_hint("docling") == ""
 
 
-def test_marker_and_hints(tmp_path, monkeypatch):
+def test_instalador_unico_e_dica_do_pacote(tmp_path, monkeypatch):
+    """Um instalador só (12/12/2026): sem edições; o que falta é um pacote extra, nunca outra edição."""
     marker = tmp_path / "edition.txt"
     monkeypatch.setattr(edition, "_marker", lambda: marker)
-    marker.write_text("padrao")
-    assert edition.current() is edition.PADRAO
-    assert edition.upgrade_hint("pandoc") == "" and "COMPLETA" in edition.upgrade_hint("docling")
     marker.write_text("completa")
-    assert edition.upgrade_hint("docling") == ""
+    assert edition.current() is edition.MARKINHO and edition.label() == "programa instalado"
+    assert "IA de layout" in edition.upgrade_hint("docling") and "Pacotes extras" in edition.upgrade_hint("docling")
+    assert edition.upgrade_hint("pandoc") == "" and edition.upgrade_hint("ocr") == ""
+    marker.write_text("")
+    assert edition.current() is None
 
 
-def test_editions_are_cumulative():
-    assert set(edition.PADRAO.features) < set(edition.COMPLETA.features)
-    assert list(edition.EDITIONS) == ["padrao", "completa"]
-    assert any("OCR" in f for f in edition.PADRAO.features) and any("Pandoc" in f for f in edition.PADRAO.features)
+def test_recursos_do_programa():
+    assert list(edition.EDITIONS) == ["markinho"]
+    feats = edition.MARKINHO.features
+    assert any("OCR" in f for f in feats) and any("Pandoc" in f for f in feats) and any("Docling" in f for f in feats)
+    assert not any("COMPLETA" in f or "PADRÃO" in f for f in feats)
 
 
 def test_modelos_embutidos_no_windows_linux_e_mac(tmp_path, monkeypatch):
-    """COMPLETA: modelos ao lado do programa (Windows/Linux) ou em Markinho.app/Contents/Resources (macOS)."""
+    """Versões antigas (COMPLETA) traziam modelos ao lado do programa (Windows/Linux) ou em Markinho.app/Contents/
+    Resources (macOS); continuam sendo achados se existirem."""
     import sys
 
     from markinho import models

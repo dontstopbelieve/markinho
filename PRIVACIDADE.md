@@ -13,7 +13,7 @@ Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
   serviço on-line é chamado.
-- **Pacotes extras** (ex.: Idiomas extras do OCR; Fórmulas, na COMPLETA): você baixa o .zip pelo navegador, ou o instalador do
+- **Pacotes extras** (ex.: IA de layout; Idiomas extras do OCR; Fórmulas): você baixa o .zip pelo navegador, ou o instalador do
   Windows baixa se você marcar a opção — só o pacote é baixado, nada é enviado. O Markinho apenas confere
   e descompacta o arquivo, sem acessar a internet.
 - O servidor para assistentes de IA (MCP) só abre as pastas que você autorizou e só grava se você
@@ -67,7 +67,7 @@ ou manda para o suporte.
 
 **O que o relatório contém**
 
-- Versão e edição do Markinho; versão do Python e do Qt.
+- Versão do Markinho; versão do Python e do Qt.
 - Sistema operacional, quantidade de processadores, memória, idioma do sistema, tamanho e escala
   da tela.
 - Motores de conversão disponíveis (instalados ou não).

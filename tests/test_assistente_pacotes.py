@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve — Markinho
-"""Assistente inicial: pergunta o tipo de documento e recomenda o pacote extra que ajuda (Idiomas do OCR,
-Fórmulas) — ou avisa que fórmulas pedem a edição COMPLETA."""
+"""Assistente inicial: pergunta o tipo de documento e recomenda os pacotes extras que ajudam (IA de layout,
+Idiomas do OCR, Fórmulas…) — ou avisa o que falta para usar um pacote."""
 import pytest
 from PySide6.QtCore import QSettings
 
@@ -25,19 +25,21 @@ def test_sugestoes_por_tipo(monkeypatch):
     _situacao(monkeypatch, set(), docling=False)
     assert packs.suggestions("dia_a_dia") == []
     assert [(p.id, s) for p, s in packs.suggestions("idiomas")] == [("idiomas", "falta")]
-    assert [(p.id, s) for p, s in packs.suggestions("cientificos")] == [("formulas", "edicao")]   # PADRÃO
+    assert [(p.id, s) for p, s in packs.suggestions("cientificos")] == [("layout", "indisponivel"),
+                                                                         ("formulas", "indisponivel")]   # sem Docling
     _situacao(monkeypatch, {"idiomas"}, docling=True)
-    assert [(p.id, s) for p, s in packs.suggestions("tudo")] == [("idiomas", "ok"), ("formulas", "falta"),
-                                                                 ("nomes", "falta"), ("manuscrito", "falta")]
+    assert [(p.id, s) for p, s in packs.suggestions("tudo")] == [("layout", "falta"), ("idiomas", "ok"),
+                                                                 ("formulas", "falta"), ("nomes", "falta"),
+                                                                 ("manuscrito", "falta")]
     assert {k for k, _ in DOC_KIND_LABELS()} == set(packs.DOC_KINDS)
 
 
 def test_texto_do_aviso(monkeypatch):
     _situacao(monkeypatch, set(), docling=False)
     assert pack_advice("dia_a_dia") == ""
-    assert "COMPLETA" in pack_advice("cientificos")
+    assert "IA de layout" in pack_advice("cientificos") and "COMPLETA" not in pack_advice("cientificos")
     _situacao(monkeypatch, set(), docling=True)
-    assert "MB" in pack_advice("cientificos") and "COMPLETA" not in pack_advice("cientificos")
+    assert "MB" in pack_advice("cientificos") and "IA de layout (Docling)" in pack_advice("cientificos")
 
 
 def test_assistente_grava_o_tipo_e_o_modo(monkeypatch, cfg):

@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Receita do PyInstaller. Gere com:  python packaging/build.py --edition padrao app
-#   MARKINHO_EDITION = padrao | completa   (padrão: padrao)
+# Receita do PyInstaller. Gere com:  python packaging/build.py app
+#   Instalador único (12/12/2026): sempre com o código do Docling; os modelos dele vêm no pacote “IA de layout”.
+#   MARKINHO_EDITION = completa (padrão) | padrao (sem Docling: só para testar a montagem mais rápido)
 #   MARKINHO_ONEFILE = 1  -> um único executável portátil (só a interface)
 import os
 import sys
@@ -9,7 +10,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).parent
-EDITION = os.environ.get("MARKINHO_EDITION", "padrao")
+EDITION = os.environ.get("MARKINHO_EDITION", "completa")
 ONEFILE = os.environ.get("MARKINHO_ONEFILE") == "1"
 ICON = str(ROOT / "packaging" / "icons" / ("markinho.ico" if sys.platform == "win32" else "markinho.icns"))
 EDITION = "padrao" if EDITION == "leve" else EDITION      # a LEVE foi juntada à PADRÃO (27/11/2026)

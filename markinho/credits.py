@@ -162,7 +162,7 @@ def _present(module: str) -> bool:
 
 
 def included_here() -> list[tuple[Credit, bool]]:
-    """Componentes e se estão presentes nesta instalação (depende da edição)."""
+    """Componentes e se estão presentes nesta instalação."""
     return [(c, _present(c.module)) for c in INCLUDED]
 
 

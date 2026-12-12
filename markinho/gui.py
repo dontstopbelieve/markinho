@@ -936,7 +936,7 @@ class SettingsPanel(QWidget):
 
         saved = self.settings.value("engine", AUTO)
         if saved in ENGINES and not ENGINES[saved].available()[0]:
-            saved = AUTO                    # motor de antes não está instalado nesta edição: volta ao automático
+            saved = AUTO                    # motor de antes não está disponível aqui: volta ao automático
             self.settings.setValue("engine", AUTO)
         i = self.engine.findData(saved)
         self.engine.setCurrentIndex(max(i, 0))
@@ -994,7 +994,7 @@ class SettingsPanel(QWidget):
         """Tirar (on) ou manter (off, o padrão) cabeçalhos, rodapés, números de página e carimbos do PDF."""
         for key in CLEAN_OPTIONS:
             self.settings.setValue(f"opt/native/{key}", on)
-        self.settings.setValue("opt/docling/pdf_strip_headers", on)        # Máxima qualidade (COMPLETA)
+        self.settings.setValue("opt/docling/pdf_strip_headers", on)        # Máxima qualidade (Docling)
         self._set_custom()
         self._build_options()
 
@@ -1016,7 +1016,7 @@ class SettingsPanel(QWidget):
         engine, _, _ = resolve(pid)
         text = PRESETS[pid].description
         if pid == "qualidade" and engine != "docling":
-            text += tr(" — Docling não instalado (edição COMPLETA): usando o motor nativo com o OCR mais preciso nas páginas escaneadas.")
+            text += tr(" — sem o pacote IA de layout (Docling): usando o motor nativo com o OCR mais preciso nas páginas escaneadas.")
         self.mode_info.setText(text)
 
     def _mode_selected(self) -> None:
@@ -1665,24 +1665,12 @@ class EnginesDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         from . import ocr
-        from .edition import EDITIONS, current
         from .models import models_dir, status
 
         self.setWindowTitle(tr("Motores de conversão"))
         self.resize(900, 560)
         self.main = parent
         lay = QVBoxLayout(self)
-        ed = current()
-        if ed is not None:
-            nxt = {"padrao": EDITIONS["completa"]}.get(ed.id)
-            more = ""
-            if nxt is not None:
-                extra_feats = [f for f in nxt.features if f not in ed.features]
-                more = (tr('<br><b>A edição {0} acrescenta:</b> ').format(nxt.name) + "; ".join(html.escape(f) for f in extra_feats)
-                        + tr(". Basta instalá-la por cima desta."))
-            head = QLabel(tr('<b>Sua edição: {0}</b> — {1}{2}').format(ed.name, html.escape(ed.summary), more))
-            head.setWordWrap(True)
-            lay.addWidget(head)
         how = QLabel(tr("<b>Escolha o motor:</b> clique em <b>Usar</b> na linha desejada. <b>Automático</b> escolhe "
                      "sozinho o melhor para cada tipo de arquivo (recomendado). A escolha também fica no painel "
                      "Configurações › Motor de conversão."))
@@ -2062,7 +2050,7 @@ class AboutDialog(QDialog):
         logo = f'<img src="{ip.as_uri()}" width="96" height="96">' if ip else ""
         engines = ", ".join(e.name for e in ENGINES.values() if e.available()[0])
         about.setHtml(
-            tr('<table><tr><td>{0}</td><td style="padding-left:16px"><h1 style="margin:0">Markinho</h1><h3 style="margin:2px 0 8px 0;color:gray">Conversor Markdown</h3>Versão {1} · edição {2}</td></tr></table><p>Converte documentos <b>para Markdown</b> (PDF, Word, Excel, PowerPoint, OpenDocument, HTML, EPUB, imagens com OCR, Office antigo…) e Markdown <b>para outros formatos</b>. <b>Tudo roda no seu computador</b>: não precisa acessar nada fora dele (funciona sem internet).</p><p><b>Motores disponíveis:</b> {3}<br><b>Formatos de exportação:</b> {4}</p><p><a href="https://github.com/dontstopbelieve/markinho">github.com/dontstopbelieve/markinho</a></p><p><b>Software livre e gratuito</b>, sob a licença GNU AGPL-3.0, fornecido “como está”, sem garantia de qualquer tipo. Projeto pessoal, sem garantia de atualizações ou suporte. Copyright © 2026 dontstopbelieve.</p><p>Feito com a ajuda de muitos projetos de código aberto — veja a aba <b>Créditos</b>. Obrigado a todos os desenvolvedores e desenvolvedoras!</p><p style="color:gray;font-size:small">{5}</p>').format(logo, __version__, html.escape(edition_label()), html.escape(engines), len(available_formats()), html.escape(DISCLAIMER)))
+            tr('<table><tr><td>{0}</td><td style="padding-left:16px"><h1 style="margin:0">Markinho</h1><h3 style="margin:2px 0 8px 0;color:gray">Conversor Markdown</h3>Versão {1} ({2})</td></tr></table><p>Converte documentos <b>para Markdown</b> (PDF, Word, Excel, PowerPoint, OpenDocument, HTML, EPUB, imagens com OCR, Office antigo…) e Markdown <b>para outros formatos</b>. <b>Tudo roda no seu computador</b>: não precisa acessar nada fora dele (funciona sem internet).</p><p><b>Motores disponíveis:</b> {3}<br><b>Formatos de exportação:</b> {4}</p><p><a href="https://github.com/dontstopbelieve/markinho">github.com/dontstopbelieve/markinho</a></p><p><b>Software livre e gratuito</b>, sob a licença GNU AGPL-3.0, fornecido “como está”, sem garantia de qualquer tipo. Projeto pessoal, sem garantia de atualizações ou suporte. Copyright © 2026 dontstopbelieve.</p><p>Feito com a ajuda de muitos projetos de código aberto — veja a aba <b>Créditos</b>. Obrigado a todos os desenvolvedores e desenvolvedoras!</p><p style="color:gray;font-size:small">{5}</p>').format(logo, __version__, html.escape(edition_label()), html.escape(engines), len(available_formats()), html.escape(DISCLAIMER)))
         tabs.addTab(about, tr("Sobre"))
 
         # --- Créditos ---
@@ -2079,7 +2067,7 @@ class AboutDialog(QDialog):
         cred.setHtml(
             tr("<h3>Agradecimentos</h3><p>O Markinho usa o trabalho destas pessoas e projetos.</p>"
             "<h4>Componentes incluídos</h4>"
-            "<p style='color:gray'>✔ = presente nesta edição. Usados conforme suas licenças (textos na aba "
+            "<p style='color:gray'>✔ = presente nesta instalação. Usados conforme suas licenças (textos na aba "
             "<b>Licenças</b>).</p>"
             "<table cellspacing='0' cellpadding='4' border='1' style='border-collapse:collapse'>"
             "<tr><th></th><th>Projeto</th><th>Autores</th><th>Licença</th><th>Para quê</th></tr>")
@@ -2128,10 +2116,7 @@ class AboutDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        from .edition import current
-
-        ed = current()
-        self.setWindowTitle(tr('Markinho {0}{1} — Conversor Markdown').format(__version__, ' ' + ed.name if ed else ''))
+        self.setWindowTitle(tr('Markinho {0} — Conversor Markdown').format(__version__))
         self.resize(1320, 800)
         self.settings = QSettings("Markinho", "Markinho")
         self.pool = QThreadPool.globalInstance()

@@ -2,8 +2,9 @@
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Pacotes extras: recursos opcionais que a pessoa instala uma vez e ficam no computador.
 
-* **Fórmulas e código** (COMPLETA, ~640 MB): modelo do Docling que poucas pessoas usam; fica fora do
-  instalador para ele caber no limite de 2 GB por arquivo do GitHub.
+* **IA de layout** (~530 MB): modelos do Docling (layout e tabelas). O código do Docling já vem no instalador
+  (instalador único, 12/12/2026); sem este pacote o motor Docling fica indisponível e o resto funciona igual.
+* **Fórmulas e código** (~640 MB): modelo de fórmulas do Docling; precisa também da IA de layout.
 * **Idiomas extras do OCR** (as duas edições, ~90 MB): espanhol, francês, alemão, russo, chinês e árabe
   para o Tesseract (versões rápida e precisa).
 * **Nomes** (as duas edições, ~90 MB): modelo que acha nomes de pessoas sem pista para a anonimização
@@ -47,7 +48,7 @@ RELEASES = "https://github.com/dontstopbelieve/markinho/releases"
 # Regra (12/12/2026): pacote novo sai sempre junto com uma versão nova do programa, que grava a versão atual de
 # cada pacote; mudou um pacote → aumente a versão dele E o número do catálogo, e publique os dois juntos.
 # O Markinho não usa a internet: o aviso de pacote antigo compara o instalado com o que esta versão do programa traz.
-PACKS_CATALOG = "3"                # 2: entrou o pacote Nomes; 3: o pacote Manuscrito (11/12/2026)
+PACKS_CATALOG = "4"                # 2: Nomes; 3: Manuscrito (11/12/2026); 4: IA de layout (12/12/2026)
 PACKS_TAG = f"pacotes-{PACKS_CATALOG}"
 PACKS_PAGE = f"{RELEASES}/tag/{PACKS_TAG}"
 PACKS_SUMS_URL = f"{RELEASES}/download/{PACKS_TAG}/SHA256SUMS.txt"
@@ -56,6 +57,16 @@ MAX_FILES = 2000
 
 
 _TEXTS = {
+    "layout": lambda: dict(
+        name=tr("IA de layout (Docling)"),
+        what=tr("Liga o motor Docling: uma IA que entende a página (ordem de leitura, colunas, tabelas complexas) e "
+                "acerta mais em PDFs difíceis. Roda no computador, sem internet."),
+        who=tr("Vale a pena para: artigos científicos, relatórios com muitas tabelas, revistas e PDFs com várias "
+               "colunas ou leiaute complicado."),
+        skip=tr("Dispensável para: Word, Excel, PowerPoint e PDFs simples, que o motor nativo já lê bem, e para "
+                "escaneados comuns (o OCR já vem no Markinho). A conversão com o Docling é mais lenta."),
+        need=tr("Funciona em todos os sistemas. É preciso para o pacote Fórmulas."),
+    ),
     "formulas": lambda: dict(
         name=tr("Fórmulas e código"),
         what=tr("Converte equações em texto editável (LaTeX) e reconhece trechos de código de programação. Usado "
@@ -65,7 +76,7 @@ _TEXTS = {
                "engenharia, documentação técnica."),
         skip=tr("Dispensável para: contratos, processos, relatórios, planilhas, documentos de escritório em geral. "
                 "Sem ele, as fórmulas saem como texto simples ou imagem; o resto do documento não muda."),
-        need=tr("Precisa da edição COMPLETA (motor Docling)."),
+        need=tr("Precisa também do pacote IA de layout (motor Docling)."),
     ),
     "idiomas": lambda: dict(
         name=tr("Idiomas extras do OCR"),
@@ -110,7 +121,6 @@ class Pack:
     units: tuple[str, ...]           # o que o pacote instala, relativo à pasta de modelos (pasta ou arquivo)
     size_mb: int
     requires: str                    # "docling", "tesseract" ou "" (nada além do próprio Markinho)
-    editions: tuple[str, ...]        # edições cujo instalador do Windows oferece o pacote
     version: str                     # versão do conteúdo; aumenta só quando o pacote muda
 
     def _t(self, key: str) -> str:
@@ -131,12 +141,14 @@ class Pack:
 
 OCR_LANGS = ("spa", "fra", "deu", "rus", "chi_sim", "chi_sim_vert", "ara")
 PACKS: tuple[Pack, ...] = (
-    Pack("formulas", "Formulas", ("docling/docling-project--CodeFormulaV2",), 640, "docling", ("completa",), "3"),
+    Pack("layout", "IA-de-layout", ("docling/docling-project--docling-layout-heron",
+                                    "docling/docling-project--docling-models"), 530, "docling", "1"),
+    Pack("formulas", "Formulas", ("docling/docling-project--CodeFormulaV2",), 640, "docling", "3"),
     Pack("idiomas", "Idiomas-OCR",
          tuple(f"{d}/{x}.traineddata" for d in ("tessdata", "tessdata_best") for x in OCR_LANGS),
-         95, "tesseract", ("padrao", "completa"), "3"),
-    Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", ("padrao", "completa"), "3"),
-    Pack("manuscrito", "Manuscrito", ("manuscrito/htr-por",), 11, "", ("padrao", "completa"), "3"),
+         95, "tesseract", "3"),
+    Pack("nomes", "Nomes", ("nomes/anonimato-ner-ptbr",), 90, "", "3"),
+    Pack("manuscrito", "Manuscrito", ("manuscrito/htr-por",), 11, "", "3"),
 )
 PACKS_BY_ID = {p.id: p for p in PACKS}
 
@@ -563,19 +575,20 @@ def uninstall(pack: Pack) -> bool:
 
 # ---- pacotes sugeridos pelo tipo de documento (assistente inicial; o instalador do Windows faz o mesmo) ----
 DOC_KINDS = ("dia_a_dia", "idiomas", "cientificos", "tudo")
-_KIND_PACKS = {"dia_a_dia": (), "idiomas": ("idiomas",), "cientificos": ("formulas",), "tudo": ("idiomas", "formulas", "nomes", "manuscrito")}
+_KIND_PACKS = {"dia_a_dia": (), "idiomas": ("idiomas",), "cientificos": ("layout", "formulas"),
+               "tudo": ("layout", "idiomas", "formulas", "nomes", "manuscrito")}
 
 
 def suggestions(kind: str) -> list[tuple[Pack, str]]:
     """Pacotes que ajudam esse tipo de documento e a situação de cada um: ``ok`` (já instalado), ``falta``
-    (dá para instalar) ou ``edicao`` (precisa de outra edição — fórmulas só na COMPLETA)."""
+    (dá para instalar) ou ``indisponivel`` (falta algo que o pacote usa; rodando pelo código-fonte sem o Docling)."""
     out = []
     for pid in _KIND_PACKS.get(kind, ()):
         pk = PACKS_BY_ID[pid]
         if installed(pk):
             out.append((pk, "ok"))
         elif not available(pk):
-            out.append((pk, "edicao"))
+            out.append((pk, "indisponivel"))
         else:
             out.append((pk, "falta"))
     return out

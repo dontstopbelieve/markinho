@@ -33,17 +33,17 @@ def test_tudo_que_a_montagem_baixa_tem_commit_fixado():
 def test_lista_de_versoes_da_montagem():
     v = _load("versoes")
     sha = "a" * 64
-    texto = v.markdown(version="9.9", edition="completa", system="linux-x64", built="2026-12-12", pandoc="3.9",
+    texto = v.markdown(version="9.9", system="linux-x64", built="2026-12-12", pandoc="3.9",
                        dists=[("PySide6", "6.10.0", "LGPL-3.0"), ("anydoc", "1.0", "")],
                        sums={"Markinho-Pacote-Nomes-3.zip": sha})
-    assert "Markinho 9.9 — edição COMPLETA — linux-x64" in texto
+    assert "Markinho 9.9 — linux-x64" in texto and "edição" not in texto
     assert "| Pandoc | 3.9 |" in texto and "Tesseract | 5.5.5" in texto
     assert "docling-layout-heron @ 8f39ad3c0b4c" in texto and "tessdata_fast @ 874164186573" in texto
     assert f"`{sha}`" in texto and "(ainda não publicado)" in texto       # pacote sem SHA publicado aparece assim
     assert "| PySide6 | 6.10.0 | LGPL-3.0 |" in texto and "| anydoc | 1.0 | — |" in texto
-    padrao = v.markdown(version="9.9", edition="padrao", system="windows-x64", built="hoje", pandoc=None, dists=[],
-                        sums={})
-    assert "Docling" not in padrao and "| Pandoc | ? |" in padrao
+    assert "| pacote IA de layout |" in texto and "CodeFormulaV2 @ ecedbe111d15 | pacote Fórmulas |" in texto
+    outro = v.markdown(version="9.9", system="windows-x64", built="hoje", pandoc=None, dists=[], sums={})
+    assert "| Pandoc | ? |" in outro
 
 
 def test_notas_da_release_trazem_os_pacotes_atuais():

@@ -4,7 +4,7 @@
 
 O Markinho não baixa modelos: eles vêm só de dois lugares, ambos conferidos na montagem do instalador:
 
-1. Embutidos no instalador (ex.: Docling na edição COMPLETA), na pasta do programa (`bundled_models_dir()`).
+1. Embutidos no instalador (PP-OCR, tabelas; versões antigas traziam o Docling), na pasta do programa (`bundled_models_dir()`).
 2. Pacotes extras oficiais, conferidos pelo SHA-256 gravado no programa e instalados em `models_dir()`.
 
 Não há variável de ambiente nem botão para apontar outra pasta ou baixar outros modelos (decidido em 12/12/2026:
@@ -30,7 +30,7 @@ def user_data_dir() -> Path:
 
 
 def bundled_models_dir() -> Path | None:
-    """Modelos que vêm junto do programa (edição COMPLETA ou modo portátil): somente leitura."""
+    """Modelos que vêm junto do programa (versões antigas da COMPLETA ou modo portátil): somente leitura."""
     if getattr(sys, "frozen", False):
         exe = Path(sys.executable).parent
         # no macOS os modelos ficam em Markinho.app/Contents/Resources (a pasta MacOS é só para programas)

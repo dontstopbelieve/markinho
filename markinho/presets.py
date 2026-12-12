@@ -7,7 +7,7 @@
 * **Equilibrado**  – padrão: motor automático, layout do PDF, colunas, imagens e OCR só nas páginas
                      escaneadas.
 * **Qualidade**    – Docling (IA de layout) com tabelas no modo preciso, fórmulas e código, quando
-                     estiver instalado (edição COMPLETA); sem ele, o motor nativo com OCR em todas as
+                     estiver instalado (pacote IA de layout); sem ele, o motor nativo com OCR em todas as
                      páginas do PDF. Bem mais lento, sobretudo sem placa de vídeo.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ PRESETS: dict[str, Preset] = {p.id: p for p in (
                        "tables_html": True}},
            images="folder"),
     Preset("qualidade", tr("Máxima qualidade"), tr("Mais lento, para PDFs difíceis: tabelas complicadas, fórmulas e "
-           "escaneados ruins (usa IA de layout na edição COMPLETA)."),
+           "escaneados ruins (usa a IA de layout, se o pacote estiver instalado)."),
            "docling",
            {"docling": {"ocr": True, "tables": True, "table_accurate": True, "formulas": True, "code": True},
             # sem o Docling: OCR só nas páginas sem texto, com os modelos mais precisos. Forçar OCR em PDF

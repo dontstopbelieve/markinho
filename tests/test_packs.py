@@ -152,7 +152,7 @@ def test_recusa_outra_versao_arquivo_invalido_e_edicao(env, tmp_path, monkeypatc
     with pytest.raises(PackError):
         install_from_zip(tmp_path / "x.zip")
     monkeypatch.setattr(packs, "docling_available", lambda: False)
-    with pytest.raises(PackError, match="COMPLETA"):
+    with pytest.raises(PackError, match="IA de layout"):
         install_from_zip(z)
     monkeypatch.setattr(packs, "tesseract_available", lambda: False)
     with pytest.raises(PackError, match="Tesseract"):
@@ -269,7 +269,7 @@ def test_chines_sem_espacos():
 
 def test_textos_explicam_cada_pacote():
     for pk in packs.PACKS:
-        assert pk.need and pk.size_mb > 0 and pk.editions
+        assert pk.need and pk.size_mb > 0 and pk.version
     assert "espanhol" in PACKS_BY_ID["idiomas"].what and "por+spa" in PACKS_BY_ID["idiomas"].what
 
 

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve — Markinho
-"""Edições do Markinho: PADRÃO e COMPLETA.
+"""O que vem no Markinho instalado (instalador único desde 12/12/2026).
 
-Os instaladores são "fechados": cada um já traz os componentes da sua edição. A
-edição de um instalador fica gravada em `resources/edition.txt` na hora do build.
-Rodando pelo código-fonte, o Markinho informa o que estiver instalado.
+Antes havia duas edições (PADRÃO e COMPLETA). Agora há um instalador só, com o código do Docling dentro; os modelos
+do Docling vêm no pacote extra “IA de layout”. O instalador grava ``resources/edition.txt`` na hora do build (marca
+de “instalado”); rodando pelo código-fonte, o Markinho informa o que estiver instalado.
 
 O Markinho é software livre (AGPL-3.0). Os componentes incluídos têm licenças permissivas
 (MIT, BSD, Apache, LGPL…; veja THIRD_PARTY_LICENSES.md).
@@ -40,17 +40,14 @@ _BASE = (
     tr("OCR local para escaneados, fotos e prints: Tesseract e PP-OCR (letra miúda), com o idioma "
        "reconhecido sozinho (português e inglês; outros idiomas com o pacote extra)"),
 )
-PADRAO = Edition("padrao", "PADRÃO", tr("Tudo para o dia a dia, inclusive escaneados (OCR) e 21 formatos de exportação."),
-                 _BASE)
-COMPLETA = Edition("completa", "COMPLETA", tr("Tudo: inclui a IA de layout (Docling), funcionando offline."),
-                   PADRAO.features + (
-    tr("Docling: IA de layout (ordem de leitura, tabelas complexas, fórmulas), modelos já incluídos"),
-))
-EDITIONS = {e.id: e for e in (PADRAO, COMPLETA)}
+MARKINHO = Edition("markinho", "Markinho", tr("Tudo para o dia a dia, inclusive escaneados (OCR); IA de layout com o "
+                                              "pacote extra."),
+                   _BASE + (tr("Docling: IA de layout (ordem de leitura, tabelas complexas, fórmulas), com o pacote "
+                               "extra “IA de layout”"),))
+EDITIONS = {MARKINHO.id: MARKINHO}
 
-# o que cada edição adiciona, para a mensagem "disponível na edição X"
-REQUIRES = {"pandoc": "padrao", "ocr": "padrao", "docling": "completa",
-            "rapidocr": "padrao"}
+# recurso que depende de um pacote extra → mensagem de onde instalar
+_PACK_OF = {"docling": "layout"}
 
 
 def _marker() -> Path:
@@ -58,26 +55,22 @@ def _marker() -> Path:
 
 
 def current() -> Edition | None:
-    """Edição do instalador, ou None quando roda pelo código-fonte."""
+    """O programa instalado (qualquer marca gravada pelo build), ou None quando roda pelo código-fonte."""
     try:
-        mark = _marker().read_text(encoding="utf-8").strip().lower()
-        return EDITIONS.get(mark)
+        return MARKINHO if _marker().read_text(encoding="utf-8").strip() else None
     except OSError:
         return None
 
 
 def label() -> str:
-    ed = current()
-    return ed.name if ed else tr("código-fonte")
+    return tr("programa instalado") if current() else tr("código-fonte")
 
 
 def upgrade_hint(feature: str) -> str:
-    """Mensagem para um recurso que não veio na edição instalada."""
-    need = EDITIONS.get(REQUIRES.get(feature, ""))
-    ed = current()
-    if need is None or ed is None:
+    """Mensagem para um recurso que falta no programa instalado (vazio = nada a sugerir)."""
+    pid = _PACK_OF.get(feature)
+    if pid is None or current() is None:
         return ""
-    order = ["padrao", "completa"]
-    if order.index(ed.id) >= order.index(need.id):
-        return ""
-    return tr('Disponível na edição {0} (instale-a por cima desta; suas configurações são mantidas).').format(need.name)
+    from .packs import PACKS_BY_ID
+
+    return tr("Instale o pacote extra “{0}” em Ferramentas › Pacotes extras.").format(PACKS_BY_ID[pid].name)

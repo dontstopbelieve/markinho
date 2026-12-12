@@ -128,7 +128,7 @@ see images, table order or wrong-but-present text, so the user should still revi
 Use `--limpar` only if the user wants clean continuous text (e.g. for an AI) without headers, footers and stamps.
 
 Quality modes: `--modo rapido` (fast, no OCR), `--modo equilibrado` (default), `--modo qualidade`
-(AI layout engine, if the COMPLETA edition is installed — slower, better for complex tables).
+(AI layout engine, if the Layout AI extra pack is installed — slower, better for complex tables).
 
 ## Rules
 

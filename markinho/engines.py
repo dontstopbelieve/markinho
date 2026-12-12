@@ -104,7 +104,7 @@ class NativeEngine(Engine):
                     "Ajuda em fotos de celular e cópias escuras ou tortas.")),
         Option("ocr_model", tr("OCR: modelo do Tesseract"), "choice", "fast",
                [("fast", tr("Rápido (fast)")), ("best", tr("Mais preciso (best), mais lento"))],
-               help=tr("“Mais preciso” usa os modelos best quando instalados (Windows PADRÃO/COMPLETA); "
+               help=tr("“Mais preciso” usa os modelos best quando instalados (vêm no instalador); "
                     "sem eles, usa os normais.")),
         Option("image_mode", tr("Imagens: ler como"), "choice", "auto",
                [("auto", tr("Automático (texto com títulos)")), ("text", tr("Texto corrido")),
@@ -383,6 +383,11 @@ class DoclingEngine(Engine):
 
     def available(self) -> tuple[bool, str]:
         if _has("docling"):
+            from .packs import PACKS_BY_ID, installed
+
+            if not installed(PACKS_BY_ID["layout"]):      # código no instalador; modelos no pacote IA de layout
+                return False, tr("Faltam os modelos do Docling: instale o pacote extra “IA de layout” em "
+                                 "Ferramentas › Pacotes extras.")
             try:
                 from importlib.metadata import version
 
@@ -428,8 +433,8 @@ class DoclingEngine(Engine):
             local = docling_artifacts()
             if local is None:
                 # sem os modelos no computador o Docling iria buscá-los na internet: o Markinho não deixa
-                raise RuntimeError(tr("Os modelos do Docling não estão neste computador. Eles vêm com a edição "
-                                      "COMPLETA."))
+                raise RuntimeError(tr("Faltam os modelos do Docling: instale o pacote extra “IA de layout” em "
+                                      "Ferramentas › Pacotes extras."))
             po.artifacts_path = str(local)          # modelos embutidos ou de pacote oficial: funciona offline
             if hasattr(po, "enable_remote_services"):
                 po.enable_remote_services = False   # nunca usar serviços remotos (APIs de IA na nuvem)
@@ -441,7 +446,7 @@ class DoclingEngine(Engine):
             want_formulas = bool(opts.get("formulas"))
             want_code = bool(opts.get("code"))
             if (want_formulas or want_code) and local is not None and not any(local.glob("*CodeFormula*")):
-                # a COMPLETA vem sem o modelo de fórmulas (~600 MB, pacote extra): segue sem ele e avisa
+                # o modelo de fórmulas (~600 MB) é outro pacote extra: segue sem ele e avisa
                 from .core import warn
 
                 warn(tr("O pacote extra “Fórmulas e código” não está instalado: as fórmulas e o código saem como "

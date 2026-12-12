@@ -12,7 +12,7 @@ fonte, tamanho e posição; daí dá para montar o LaTeX:
 
 O resultado vai entre ``$…$`` no meio do texto. Linhas sem fonte de matemática não mudam (documentos
 comuns saem iguais). Frações empilhadas, matrizes e integrais grandes ocupam várias linhas e não são
-montadas aqui: para elas, a COMPLETA com o pacote Fórmulas.
+montadas aqui: para elas, os pacotes IA de layout e Fórmulas.
 """
 from __future__ import annotations
 
@@ -321,7 +321,7 @@ def line_text(ws: list[dict]) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# COMPLETA: as fórmulas no meio do texto no resultado do Docling
+# Docling (pacote IA de layout): as fórmulas no meio do texto no resultado dele
 # --------------------------------------------------------------------------- #
 _TEXT_LABELS = {"text", "paragraph", "list_item", "caption", "footnote", "section_header", "title"}
 _LEAKED_TEXT = re.compile(r"\\text\s*\{[^{}]*\}")

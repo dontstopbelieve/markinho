@@ -90,8 +90,8 @@ Nas configurações há três **modos**:
 
 - **Rápido**: para muitos arquivos digitais (que já têm texto). Não lê escaneados.
 - **Equilibrado** (padrão): o melhor para a maioria dos documentos.
-- **Máxima qualidade**: mais lento, para PDFs difíceis (tabelas complicadas, artigos científicos). Na edição
-  COMPLETA usa uma IA de layout que roda no seu computador.
+- **Máxima qualidade**: mais lento, para PDFs difíceis (tabelas complicadas, artigos científicos). Com o pacote
+  **IA de layout** instalado, usa uma IA que roda no seu computador.
 
 Os **motores** são as diferentes "máquinas" de conversão. Deixe em **Automático**: o Markinho escolhe o
 melhor para cada arquivo. Motores que não vêm no Markinho aparecem apagados na lista.
@@ -256,29 +256,15 @@ automaticamente.
   alterado fora do programa (por exemplo, por uma IA), o Markinho ignora e a janela avisa: confira as pastas e
   clique em **Salvar**.
 
-## Edições: PADRÃO e COMPLETA
-
-O Markinho tem **duas edições**, as duas gratuitas. Para saber qual você tem: **Ajuda › Sobre o Markinho**.
-
-- **PADRÃO** (recomendada): tudo para o dia a dia — PDF, Word, Excel, PowerPoint, páginas da web, e-books,
-  **escaneados, fotos e prints** (OCR), anonimização, exportação para 21 formatos, Para IA e o botão direito
-  do Windows.
-- **COMPLETA**: tudo da PADRÃO **mais a IA de layout**, que entende páginas difíceis (artigos científicos,
-  tabelas complicadas, fórmulas) e funciona sem internet. O instalador é bem maior e a conversão de PDFs é
-  mais lenta.
-
-**Exemplo:** você converte contratos, planilhas e documentos escaneados → **PADRÃO**. Você converte artigos
-científicos cheios de tabelas e fórmulas → **COMPLETA**.
-
-Para trocar, instale a outra edição **por cima**: suas configurações continuam.
-
 ## Pacotes extras
 
 Alguns recursos usados por poucas pessoas vêm à parte, para o instalador ficar menor
 (**Ferramentas › Pacotes extras…**):
 
+- **IA de layout**: liga o motor Docling, que entende páginas difíceis (artigos científicos, tabelas complicadas,
+  várias colunas). A conversão fica mais lenta; para Word, Excel e PDFs simples não precisa.
 - **Idiomas extras do OCR**: ler escaneados em espanhol, francês, alemão, russo, chinês e árabe.
-- **Fórmulas e código** (edição COMPLETA): transformar equações em texto editável (LaTeX).
+- **Fórmulas e código** (precisa da IA de layout): transformar equações em texto editável (LaTeX).
 - **Nomes**: na anonimização, achar também nomes de pessoas sem pista (veja "Anonimizar dados pessoais").
 - **Manuscrito**: ler letra de mão antiga em português (veja "Documentos escaneados e fotos (OCR)").
 
@@ -287,11 +273,11 @@ sem internet. O instalador do Windows também oferece esses pacotes durante a in
 
 **Qual instalar?** Na instalação (Windows) e na primeira abertura do programa, o Markinho pergunta **que tipo de
 documento você mais vai converter** e recomenda o pacote certo: escaneados em outros idiomas → Idiomas do OCR;
-artigos científicos com fórmulas → Fórmulas (na edição COMPLETA). Para contratos, processos e relatórios, não
+artigos científicos com fórmulas → IA de layout e Fórmulas. Para contratos, processos e relatórios, não
 precisa de nenhum. Dá para refazer a pergunta em **Ferramentas › Assistente inicial**.
 
 **Exemplo:** você converte artigos de física para estudar. Responda "Artigos científicos": o Markinho liga o
-modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações em texto editável.
+modo Máxima qualidade e indica os pacotes IA de layout e Fórmulas, que transformam as equações em texto editável.
 
 ## Aparência e acessibilidade
 
@@ -328,14 +314,14 @@ modo Máxima qualidade e indica o pacote Fórmulas, que transforma as equações
   Confira em configurações se o OCR está ligado e tente o modo **Máxima qualidade**.
 - **Letras trocadas ou sem acento**: abra a aba **Correções** e confira; se for escaneado, a qualidade da
   imagem conta muito.
-- **A tabela saiu bagunçada**: tente o modo **Máxima qualidade** (na edição COMPLETA, a IA de layout acerta
+- **A tabela saiu bagunçada**: tente o modo **Máxima qualidade** (com o pacote IA de layout, acerta
   mais tabelas) ou exporte **só as tabelas** para Excel.
 - **Demorou para abrir na primeira vez**: é normal logo depois de instalar (o antivírus do Windows examina os
   arquivos). Clique uma vez e espere a telinha "Abrindo o Markinho…".
 - **Equações**: as do Word, do PowerPoint e do LibreOffice saem em LaTeX (`$x^2$` no meio do texto,
-  `$$…$$` quando destacadas), em qualquer edição. Em PDF digital (feito no computador, como artigos do LaTeX), o
-  Markinho reconhece as fórmulas pelas fontes de matemática, em qualquer edição; as grandes, de várias linhas, e as de
-  PDF escaneado saem melhores na COMPLETA com o pacote **Fórmulas**.
+  `$$…$$` quando destacadas). Em PDF digital (feito no computador, como artigos do LaTeX), o
+  Markinho reconhece as fórmulas pelas fontes de matemática; as grandes, de várias linhas, e as de
+  PDF escaneado saem melhores com os pacotes **IA de layout** e **Fórmulas**.
 - **Quer ver uma versão nova?** **Ajuda › Procurar atualizações…** abre a página com as versões.
 
 ## Críticas e sugestões
