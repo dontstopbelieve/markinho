@@ -189,6 +189,18 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — treino do Tesseract para escaneados em português (caderno pronto)
+
+- Foco escolhido pelo dono: o que o público mais usa e onde o Markinho mais perde (escaneados antigos/ruins: 24,7% no
+  olmOCR-bench). Caderno `treino/markinho_tesseract_escaneados.ipynb` (código em `treino/treino_escaneados.py`), só
+  processador: artigos jurídicos brasileiros em PDF **CC BY 4.0** do Zenodo (995 na lista, com checksum e crédito);
+  sem 1ª página e sem linhas com e-mail, web, ORCID ou DOI; separação treino × teste **por documento**; linhas
+  desenhadas com fontes livres e estragadas (papel, sombra, carimbo, tinta, borrão, ruído, inclinação, baixa
+  resolução, JPEG, binarização); ajuste fino do `por` (tessdata_best, commit fixo); mede original × ajustado em
+  linhas estragadas e limpas. Nada dos benchmarks entra. Teste local pequeno: 8,13% → 7,84% em 54 rodadas.
+- Manuscrito v2 (Kaggle, 40 páginas de ajuste): leitor v2 pior (15,1–15,3%); leitor v1 + achador de linhas v2 13,6%
+  (hoje 14,2%) mas 4× mais lento. Não adotado por enquanto.
+
 ## Feito em 12/12/2026 — instalador único e pacote “IA de layout”
 
 - Decisão do dono: um instalador só. O código do Docling (e o PyTorch para processador) vai no programa; os modelos
