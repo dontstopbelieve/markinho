@@ -198,6 +198,11 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   desenhadas com fontes livres e estragadas (papel, sombra, carimbo, tinta, borrão, ruído, inclinação, baixa
   resolução, JPEG, binarização); ajuste fino do `por` (tessdata_best, commit fixo); mede original × ajustado em
   linhas estragadas e limpas. Nada dos benchmarks entra. Teste local pequeno: 8,13% → 7,84% em 54 rodadas.
+- **Resultado (12/12/2026): modelo descartado.** Treino de 207 min no Kaggle: erro nas linhas estragadas 6,06% → 4,61%, nas
+  limpas 0,14% → 0,15%. No olmOCR-bench (Tesseract “best”, `--limpar`): escaneados antigos 21,5% → 20,5% (modelo
+  normal e quantizado); letra miúda 66,7% → 67,2% (ruído). Não entra; os arquivos do treino ficaram só fora do
+  repositório. Decisão do dono: treino encerrado. Se for retomado, treinar com fundos e estragos mais parecidos com os
+  documentos antigos reais.
 - Manuscrito v2 (Kaggle, 40 páginas de ajuste): leitor v2 pior (15,1–15,3%); leitor v1 + achador de linhas v2 13,6%
   (hoje 14,2%) mas 4× mais lento. Não adotado por enquanto.
 
