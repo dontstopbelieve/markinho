@@ -33,6 +33,7 @@ Qt6Core.dll | QtCore no Windows: avisos de soquetes locais no laço de eventos
 QtCore | QtCore no macOS (mesmo motivo)
 libX11.so* | Linux: protocolo de tela X11 (conversa com o servidor de tela deste computador)
 libxcb*.so* | Linux: protocolo de tela X11 (mesmo motivo)
+libxcb*.dylib | macOS: vem ligada à Pillow (a biblioteca de imagens não abre sem ela), que só a usa para tirar foto da tela de um servidor X11 (ImageGrab com xdisplay); o Markinho não usa isso
 libdbus-1.so* | Linux: D-Bus, canal local do sistema (acessibilidade, tema), puxado pelo Qt
 libsystemd.so* | Linux: puxada pelo D-Bus; canal local do sistema
 libgio-2.0.so* | Linux: GLib, puxada pelo tema GTK do Qt; o Markinho não usa as funções de rede dela
