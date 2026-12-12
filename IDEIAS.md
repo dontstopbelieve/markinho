@@ -213,7 +213,7 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
       Junto com a vitrine do GitHub.
 - [x] **Pedidos de código (pull requests)**: feito em 11/12/2026 (`.github/workflows/pedidos-de-codigo.yml`): fecha
       PR de fora com resposta educada (pt/en/es) indicando as Issues e o e-mail; nada do pedido é executado.
-- [x] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026; **ativo em 12/12/2026**, `FUNDING.yml` e README atualizados; conta
+- [ ] **Doações — GitHub Sponsors** (cadastro enviado em 27/11/2026, **em análise** pelo GitHub; conta
       bancária direta, 0% de taxa; doador vê só o usuário `dontstopbelieve`). `.github/FUNDING.yml` criado em 04/12/2026 só com o Pix (botão Sponsor → seção
       “Apoie o Markinho”); quando aprovado: acrescentar `github: dontstopbelieve` nele, seção “Apoie o Markinho” no README (opcional, sem
       obrigação de suporte ou atualização) e, se o dono quiser, Ajuda > Apoie o Markinho. **Pix** (chave aleatória)
