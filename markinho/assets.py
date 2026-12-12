@@ -47,15 +47,24 @@ class AssetSink:
         self.files: dict[str, bytes] = {}
         self.enabled = enabled
         self._n = 0
+        self.cleaned = {"meta": 0, "svg": 0, "svg_removed": 0}   # o que foi limpo (vira aviso informativo)
 
     def add(self, data: bytes, ext: str = ".png", alt: str = "") -> str:
-        """Guarda a imagem e devolve `![alt](pasta/imagem_NNN.ext)` (ou "" se desligado)."""
+        """Guarda a imagem e devolve `![alt](pasta/imagem_NNN.ext)` (ou "" se desligado). Antes, a imagem é limpa:
+        foto sem GPS/câmera/data, SVG sem código (``clean_image``)."""
         if not self.enabled or not data:
             return ""
         ext = ext if ext.startswith(".") else "." + ext
         ext = {".jpeg": ".jpg", ".jpe": ".jpg", ".tif": ".tiff"}.get(ext.lower(), ext.lower())
         if ext not in _IMAGE_EXTS:          # nome vindo do documento: nunca gravar .exe, .bat…
             ext = ".png"
+        data, what = clean_image(data, ext)
+        if what:
+            self.cleaned[what] += 1
+        if data is None:                    # SVG que não dá para limpar com segurança: fica de fora
+            return f"*[{tr('imagem SVG retirada: tinha código ou estava ilegível')}]*"
+        if _is_svg(data):
+            ext = ".svg"
         # mesma imagem repetida (ex.: logotipo) reaproveita o arquivo
         for name, blob in self.files.items():
             if blob == data:
@@ -78,6 +87,91 @@ class AssetSink:
 
 def _alt(text: str) -> str:
     return re.sub(r"[\[\]\n]+", " ", text or "").strip()
+
+
+# --------------------------------------------------------------------------- #
+# Limpeza das imagens (segurança e privacidade)
+# --------------------------------------------------------------------------- #
+_SVG_NS = "http://www.w3.org/2000/svg"
+_XLINK = "http://www.w3.org/1999/xlink"
+# elementos que rodam código, embutem outra página ou disparam ações ao abrir o SVG no navegador
+_SVG_DROP = {"script", "foreignobject", "iframe", "object", "embed", "handler", "listener", "set", "animate",
+             "animatemotion", "animatetransform", "discard"}
+MAX_SVG = 20 * 1024 * 1024
+
+
+def _is_svg(data: bytes) -> bool:
+    head = data[:512].lstrip().lower()
+    return head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head) or \
+        (head.startswith(b"<!--") and b"<svg" in data[:4096].lower())
+
+
+def clean_svg(data: bytes) -> bytes | None:
+    return _clean_svg(data)[0]
+
+
+def _clean_svg(data: bytes) -> tuple[bytes | None, bool]:
+    """SVG sem código: tira <script>, <foreignObject>, animações que trocam links, atributos on…= e links que não são
+    âncora interna ou imagem embutida (javascript:, endereços da internet — abrir o desenho não acessa nada fora).
+    O desenho continua igual. Arquivo que não é SVG válido, com DOCTYPE/entidades ou grande demais: ``None``."""
+    import xml.etree.ElementTree as ET
+
+    if len(data) > MAX_SVG or b"<!doctype" in data[:4096].lower() or b"<!entity" in data.lower():
+        return None, True
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError:
+        return None, True
+    if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+        return None, True
+    changed = False
+
+    def local(tag: str) -> str:
+        return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+    def safe_ref(v: str) -> bool:
+        v = v.strip().lower()
+        return v.startswith("#") or (v.startswith("data:image/") and not v.startswith("data:image/svg"))
+
+    stack = [root]
+    while stack:
+        el = stack.pop()
+        for child in list(el):
+            if local(child.tag) in _SVG_DROP:
+                el.remove(child)
+                changed = True
+            else:
+                stack.append(child)
+        for attr in list(el.attrib):
+            name = local(attr)
+            val = el.attrib[attr]
+            squeezed = val.lower().replace(" ", "")
+            if name.startswith("on") or (name in ("href", "src") and not safe_ref(val)) \
+                    or "javascript:" in squeezed or "url(http" in squeezed:
+                del el.attrib[attr]
+                changed = True
+        if local(el.tag) == "style" and el.text and ("@import" in el.text.lower() or "url(" in el.text.lower()):
+            el.text = ""                                   # estilo que busca algo fora
+            changed = True
+    ET.register_namespace("", _SVG_NS)
+    ET.register_namespace("xlink", _XLINK)
+    if not changed:
+        return data, False                                 # sem nada perigoso: o arquivo original, intacto
+    return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="utf-8"), True
+
+
+def clean_image(data: bytes, ext: str = "") -> tuple[bytes | None, str]:
+    """Imagem pronta para gravar: SVG sem código (``"svg"``; ``None`` se não der) e foto sem GPS/câmera/data/
+    comentários, sem recompactar (``"meta"`` quando havia algo para tirar). ``""`` = nada mudou."""
+    if ext == ".svg" or _is_svg(data):
+        cleaned, changed = _clean_svg(data)
+        if cleaned is None:
+            return None, "svg_removed"
+        return cleaned, ("svg" if changed else "")
+    from .anonymize import strip_image_metadata
+
+    out = strip_image_metadata(data)
+    return out, ("meta" if out != data else "")
 
 
 # --------------------------------------------------------------------------- #

@@ -676,6 +676,16 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   entram no comando (injeção). Pedidos do dono e de ramos do próprio repositório não são fechados. O teste trava
   essas regras.
 
+### 12/12/2026 — SVG, GPS, imagem gigante e link disfarçado (`tests/test_protecoes_imagens_links.py`)
+
+- Revisão das ameaças “SVG com código, GPS nas fotos, programa disfarçado de .jpg, hospedagem grátis, zip de 100 GB,
+  PDF com login falso, imagem de 20.000 px”. Já cobertos: zip-bomba (`check_zip`), programa disfarçado (nada é
+  executado; imagem reconhecida pelo conteúdo), hospedagem grátis (o Markinho não visita links). Corrigidos: SVG
+  guardado com script (agora limpo), GPS mantido sem anonimização (agora sempre sai), imagem gigante com mensagem
+  técnica em inglês (agora limite próprio e mensagem clara), link de login falso sem aviso (agora ⚠).
+- O SVG é lido com o ElementTree (expat com proteção contra entidades em cascata) e, por garantia, arquivo com
+  DOCTYPE/ENTITY ou acima de 20 MB nem é lido.
+
 ### 11/12/2026 — Conferência com o 0security (0sec-labs, MIT/Apache-2.0), só no ambiente de desenvolvimento
 
 - Instalador lido antes de rodar (baixa das Releases deles e confere SHA-256; não mexe em arquivos do sistema).

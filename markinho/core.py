@@ -189,6 +189,37 @@ def option(key: str, default: Any = None) -> Any:
     return _OPTIONS.get().get(key, default)
 
 
+def _cleanup_notes(sink, md: str) -> list[str]:
+    """Avisos da limpeza das imagens (informativos) e dos links disfarçados (⚠: golpe do login falso)."""
+    from .safety import deceptive_links
+
+    out = []
+    n = sink.cleaned.get("meta", 0)
+    if n:
+        out.append(INFO + (tr("1 imagem tinha dados escondidos (localização GPS, câmera, data): retirados, sem perder "
+                              "qualidade.") if n == 1 else
+                           tr("{0} imagens tinham dados escondidos (localização GPS, câmera, data): retirados, sem "
+                              "perder qualidade.").format(n)))
+    n = sink.cleaned.get("svg", 0) + sink.cleaned.get("svg_removed", 0)
+    if n:
+        out.append(INFO + (tr("1 imagem SVG tinha código ou links para fora: retirados (o desenho continua).")
+                           if n == 1 else
+                           tr("{0} imagens SVG tinham código ou links para fora: retirados (o desenho continua).")
+                           .format(n)))
+    bad = deceptive_links(md)
+    if bad:
+        from urllib.parse import urlsplit
+
+        text, url = bad[0]
+        host = urlsplit(url).hostname or url
+        msg = (tr("1 link disfarçado: o texto mostra “{0}”, mas leva a {1}. É um golpe comum (página falsa de login); "
+                  "não clique sem conferir.") if len(bad) == 1 else
+               tr("{2} links disfarçados: o texto mostra um site e o link leva a outro (ex.: “{0}” leva a {1}). É um "
+                  "golpe comum (página falsa de login); não clique sem conferir."))
+        out.append(msg.format(text[:80], host, len(bad)))
+    return out
+
+
 def current_sink():
     """Destino das imagens da conversão atual (`assets.AssetSink`) ou None."""
     return _SINK.get()
@@ -377,6 +408,8 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         else:
             warnings.append(tr("Descrição de imagens: Ollama não encontrado ou sem modelo de visão "
                             "(ex.: ollama pull qwen2.5vl:3b)."))
+
+    warnings += _cleanup_notes(sink, raw)
 
     label = eng.name
     if eng.id == "native":

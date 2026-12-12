@@ -31,7 +31,8 @@ markinho/
                    letra miúda limpa no modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas)
   ppocr.py         PP-OCR no OpenCV, código nosso (sem ONNX Runtime nem RapidOCR): detector DB → recorte → leitor CTC;
                    parâmetros do detector lidos do .yml publicado com ele
-  assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML
+  assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML; clean_image ao guardar: foto sem
+                   GPS/câmera/data (sempre), SVG sem código (clean_svg; ilegível/DOCTYPE = fica de fora)
   postprocess.py   frontmatter YAML, perfis (gfm, mdformat, obsidian, llm)
   textfix.py       correção de caracteres (mojibake, acentos, ligaduras…) com relatório
   chunker.py       pedaços para RAG (JSON/JSONL)
@@ -56,7 +57,8 @@ markinho/
   gui.py           interface: fila, comparar com original, configurações, exportar, MCP…
   quick.py         botão direito “Converter para Markdown aqui” (sem a janela; configurações salvas)
   single.py        instância única: vários arquivos do botão direito → uma janela/um lote
-  safety.py        proteções: ZIP-bomba, partes grandes, páginas de PDF gigantes
+  safety.py        proteções: ZIP-bomba, partes grandes, páginas de PDF gigantes, imagem solta > 100 mi de pontos
+                   (open_image_checked), deceptive_links (texto mostra um site, link leva a outro → ⚠)
   paste.py         colar e converter (HTML/texto/imagem da área de transferência)
   aitools.py       Copiar para IA: tokens e divisão em partes
   agent_skill.py   skill “markinho” para Claude Code & cia. usarem o CLI (--instalar-skill/--mostrar-skill; botão no MCP);

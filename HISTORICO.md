@@ -189,6 +189,18 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — quatro proteções novas (imagens e links)
+
+- **SVG com código escondido**: ao guardar as imagens de um documento, o SVG perde `<script>`, `<foreignObject>`,
+  animações, atributos `on…=`, links `javascript:` e endereços da internet (abrir o desenho não acessa nada fora); o
+  desenho continua. SVG ilegível ou com DOCTYPE/entidades fica de fora. Aviso informativo.
+- **GPS nas fotos**: localização, câmera, data e comentários saem de toda foto guardada (JPEG/PNG/WebP), **mesmo sem
+  anonimizar**, sem recompactar (qualidade igual). Aviso informativo com quantas tinham.
+- **Imagem gigante**: imagem solta acima de 100 milhões de pontos (10.000 × 10.000) é recusada antes de carregar, com
+  mensagem clara do tamanho e de como diminuir (código `arquivo_recusado_seguranca`).
+- **PDF com login falso**: aviso ⚠ de **link disfarçado** — o texto mostra um site (“www.seubanco.com.br”) e o link
+  leva a outro (vale para qualquer formato). Compara o domínio principal (gov.br, jus.br, com.br… entendidos).
+
 ## Feito em 11/12/2026 — títulos de RTF do LibreOffice
 
 - RTF cujo estilo de título só tem o nome (“Heading 1”, “Título 2”, “Titre 3”…, sem `\outlinelevel`, como grava o

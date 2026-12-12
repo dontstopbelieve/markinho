@@ -1793,7 +1793,7 @@ def heif_opener() -> None:
 
 def convert_image(path: Path) -> str:
     """Imagem (PNG, JPG, TIFF…): OCR do texto + a própria imagem como ativo."""
-    from PIL import Image, ImageOps
+    from PIL import ImageOps
 
     from . import ocr
 
@@ -1801,7 +1801,9 @@ def convert_image(path: Path) -> str:
     mode, backend, lang = _ocr_settings()
     if path.suffix.lower() in (".heic", ".heif"):
         heif_opener()
-    with Image.open(path) as im:
+    from .safety import open_image_checked
+
+    with open_image_checked(path) as im:
         frames = []
         try:
             n = getattr(im, "n_frames", 1)

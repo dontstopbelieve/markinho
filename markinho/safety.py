@@ -12,6 +12,7 @@ from __future__ import annotations
 from .i18n import tr
 
 import math
+import re
 import zipfile
 from pathlib import Path
 
@@ -20,6 +21,7 @@ MAX_ENTRY = 512 * 1024 ** 2                # 512 MB por parte
 MAX_RATIO = 250                            # expansão suspeita (texto comum fica < 20×)
 MAX_ENTRIES = 50_000
 MAX_PAGE_PIXELS = 40_000_000               # ~ A3 a 300 dpi; uma A4 a 300 dpi tem 8,7 milhões
+MAX_IMAGE_PIXELS = 100_000_000            # imagem solta: 10.000 × 10.000 pontos (uma foto de celular tem ~12 milhões)
 
 
 class UnsafeFileError(Exception):
@@ -61,6 +63,32 @@ def read_zip_member(zf: zipfile.ZipFile, name, limit: int = MAX_ENTRY) -> bytes:
     if len(data) > limit:
         raise UnsafeFileError(tr("uma parte interna do pacote é grande demais"))
     return data
+
+
+def open_image_checked(path):
+    """Abre uma imagem conferindo o tamanho antes de carregar os pontos: imagem gigante (de propósito ou não) travaria
+    o computador. Passou de ``MAX_IMAGE_PIXELS``: erro com mensagem clara (código ``arquivo_recusado_seguranca``)."""
+    from PIL import Image
+
+    from .errors import CodedError
+
+    def too_big(w: int | None = None, h: int | None = None) -> CodedError:
+        size = tr("{0} × {1} pontos").format(f"{w:,}".replace(",", "."), f"{h:,}".replace(",", ".")) if w else \
+            tr("muitos milhões de pontos")
+        return CodedError("arquivo_recusado_seguranca", tr(
+            "Imagem grande demais para abrir com segurança ({0}). O limite é de 100 milhões de pontos (10.000 × "
+            "10.000), para não travar o computador. Diminua a imagem num editor (por exemplo, para a metade da "
+            "largura) e converta de novo.").format(size))
+
+    try:
+        im = Image.open(path)
+    except Image.DecompressionBombError as exc:
+        raise too_big() from exc
+    w, h = im.size
+    if w * h > MAX_IMAGE_PIXELS:
+        im.close()
+        raise too_big(w, h)
+    return im
 
 
 def safe_resolution(width_pt: float, height_pt: float, wanted: float) -> float:
@@ -149,3 +177,39 @@ def onnx_no_telemetry() -> bool:
         off()
     _QUIET = True
     return True
+
+
+# --------------------------------------------------------------------------- links disfarçados (golpe do login falso)
+_MD_LINK = re.compile(r"\[([^\]\n]{1,300})\]\((https?://[^\s)]{1,2000})\)", re.I)
+_DOMAIN_IN_TEXT = re.compile(r"(?:https?://)?((?:[a-z0-9-]{1,63}\.)+[a-z]{2,24})\b", re.I)
+_SECOND_LEVEL = {"com", "gov", "org", "net", "edu", "jus", "leg", "mp", "mil", "art", "adv", "eng", "med", "co", "ac"}
+
+
+def _base_domain(host: str) -> str:
+    """Domínio que manda no endereço: banco.com.br, exemplo.org (sem www., sem subdomínios)."""
+    parts = [p for p in host.lower().strip(".").split(".") if p]
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _SECOND_LEVEL:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def deceptive_links(md: str, limit: int = 20) -> list[tuple[str, str]]:
+    """Links cujo texto mostra um site e cujo endereço leva a outro — o “clique aqui: www.seubanco.com.br” que abre
+    uma página falsa de login. Devolve (texto, endereço) de cada um (no máximo ``limit``)."""
+    from urllib.parse import urlsplit
+
+    out: list[tuple[str, str]] = []
+    for m in _MD_LINK.finditer(md):
+        text, url = m.group(1), m.group(2)
+        shown = _DOMAIN_IN_TEXT.search(text)
+        if not shown or "@" in text:
+            continue
+        try:
+            host = urlsplit(url).hostname or ""
+        except ValueError:
+            continue
+        if host and _base_domain(shown.group(1)) != _base_domain(host):
+            out.append((text.strip(), url))
+            if len(out) >= limit:
+                break
+    return out
