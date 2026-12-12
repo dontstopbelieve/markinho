@@ -80,10 +80,8 @@ servidor MCP ignora as de fora, menos `MARKINHO_MCP_*` e `MARKINHO_LANG` (`mcp_s
 | `MARKINHO_SLANET` | pasta do modelo de tabelas (desenvolvimento, CI e benchmarks) |
 | `MARKINHO_TESSDATA_BEST` | pasta dos idiomas “best” do Tesseract |
 
-**Pendente de decisão:** `MARKINHO_PPOCR`, `MARKINHO_SLANET` e `MARKINHO_TESSDATA_BEST` apontam uma pasta de
-modelos escolhida por fora — o mesmo tipo de ordem que levou a tirar `MARKINHO_MODELS` em 12/12/2026. Hoje são
-usadas no desenvolvimento, no CI e nos benchmarks. Opções: tirar do programa instalado (valer só rodando pelo
-código-fonte) ou manter.
+**Decidido em 12/12/2026:** `MARKINHO_PPOCR`, `MARKINHO_SLANET` e `MARKINHO_TESSDATA_BEST` só valem rodando pelo
+código-fonte (desenvolvimento, CI e benchmarks); no programa instalado são ignoradas (`ocr.dev_env`).
 
 Variáveis que o Markinho **define** (não lê de fora): `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, `HF_DATASETS_OFFLINE`,
 `HF_HUB_DISABLE_TELEMETRY`, `DO_NOT_TRACK`, `DISABLE_TELEMETRY`, `HF_HUB_DISABLE_IMPLICIT_TOKEN`,

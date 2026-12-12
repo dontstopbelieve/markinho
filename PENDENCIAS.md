@@ -6,12 +6,10 @@ Lista curta do que falta, lida no início de cada sessão. **Mantenha curta**: i
 ## Onde paramos
 
 Instaladores PADRÃO e COMPLETA gerados (Windows, Linux, macOS). **Falta**: o dono testar no Windows (e, se
-possível, num Mac) → publicar a v3.0.0.
+possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Actions em 12/12; falta teste num Mac de verdade); Mac Intel fora por enquanto (sem PyTorch para Intel).
 
 ## Agora (antes de publicar)
 
-- **Decidir:** `MARKINHO_PPOCR`, `MARKINHO_SLANET`, `MARKINHO_TESSDATA_BEST` (pasta de modelos de fora) — tirar do
-  programa instalado ou manter (ver `projeto/MAPA_DAS_CHAVES.md`).
 - **Antes da próxima versão:** rodar o workflow “Pacotes extras” (publica `pacotes-4` com o pacote IA de layout) e só
   depois criar a etiqueta da versão (instalador único, 12/12/2026).
 

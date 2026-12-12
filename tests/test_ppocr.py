@@ -155,3 +155,15 @@ def test_sem_opencv_5_nao_oferece(monkeypatch):
 
     monkeypatch.setattr(cv2, "__version__", "4.10.0")
     assert ocr._opencv_ok() is False
+
+
+def test_variaveis_de_pasta_so_valem_no_codigo_fonte(monkeypatch, tmp_path):
+    """No programa instalado (frozen) as pastas de modelos vindas de fora são ignoradas."""
+    import sys
+
+    from markinho import ocr
+
+    monkeypatch.setenv("MARKINHO_PPOCR", str(tmp_path))
+    assert ocr.dev_env("MARKINHO_PPOCR") == str(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert ocr.dev_env("MARKINHO_PPOCR") is None

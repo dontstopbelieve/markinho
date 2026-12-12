@@ -58,12 +58,10 @@ class Structure:
 
 def model_dir() -> Path | None:
     """Pasta do modelo: MARKINHO_SLANET, a que vem com o programa (como o PP-OCR) ou a dos modelos do usuário."""
-    import os
-
     from .models import models_dir
-    from .ocr import _bundle_dirs
+    from .ocr import _bundle_dirs, dev_env
 
-    env = os.environ.get("MARKINHO_SLANET")
+    env = dev_env("MARKINHO_SLANET")
     cands = ([Path(env)] if env else []) + [d / MODEL_DIRNAME for d in _bundle_dirs()] + [models_dir() / MODEL_DIRNAME]
     for d in cands:
         if all((d / f).is_file() for f in (ENCODER, DECODER, VOCAB)):

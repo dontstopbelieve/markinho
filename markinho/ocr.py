@@ -160,8 +160,16 @@ def base_languages() -> set[str]:
     return {f.stem for f in base.glob("*.traineddata")} if base else set()
 
 
+def dev_env(name: str) -> str | None:
+    """Variável de pasta de modelos: só vale rodando pelo código-fonte (desenvolvimento, testes, benchmarks).
+    No programa instalado é ignorada: o Markinho não recebe ordem de fora sobre de onde carregar modelos."""
+    if getattr(sys, "frozen", False):
+        return None
+    return os.environ.get(name)
+
+
 def bundled_best_dir() -> Path | None:
-    env = os.environ.get("MARKINHO_TESSDATA_BEST")
+    env = dev_env("MARKINHO_TESSDATA_BEST")
     cands = ([Path(env)] if env else []) + [d / "tesseract" / "tessdata_best" for d in _bundle_dirs()]
     for c in cands:
         if c.is_dir() and any(c.glob("*.traineddata")):
@@ -300,7 +308,7 @@ def ppocr_dir() -> Path | None:
     """Pasta com o reconhecedor latino do PP-OCR (embutido no programa ou baixado pelo usuário)."""
     from .models import models_dir
 
-    env = os.environ.get("MARKINHO_PPOCR")
+    env = dev_env("MARKINHO_PPOCR")
     cands = ([Path(env)] if env else []) + [d / "ppocr" for d in _bundle_dirs()] + [models_dir() / "ppocr"]
     for c in cands:
         if (c / PPOCR_REC).is_file() and (c / PPOCR_DICT).is_file():

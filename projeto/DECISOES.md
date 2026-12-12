@@ -5,6 +5,7 @@ descartado). Detalhes de cada uma em `HISTORICO.md`, `CLAUDE.md` e `SEGURANCA.md
 
 | Data | Decisão | Por quê | Descartado |
 |---|---|---|---|
+| 12/12/2026 | `MARKINHO_PPOCR`, `MARKINHO_SLANET` e `MARKINHO_TESSDATA_BEST` só valem rodando pelo código-fonte; no programa instalado são ignoradas | Nada de fora escolhe de onde o Markinho carrega modelos (mesmo motivo de `MARKINHO_MODELS`) | Manter as três no programa instalado |
 | 12/12/2026 | Um instalador só; modelos do Docling viram pacote “IA de layout”; código do Docling e PyTorch ficam no instalador | Simplificar lançamento, download e atualização | Docling inteiro (com PyTorch) no pacote: programa entraria pela pasta do usuário, um pacote por sistema refeito a toda versão |
 | 12/12/2026 | Cada pacote com versão própria; pacote novo só junto com versão nova do programa; aviso de pacote antigo vem no programa | Atualizar só o que mudou, sem internet | Programa consultar a internet para saber de versão nova |
 | 12/12/2026 | Cada release traz a versão de tudo o que vai dentro; tudo que a montagem baixa tem commit fixado | Saber exatamente o que cada versão leva; nada entra sem passar pelo portão | Baixar o “mais novo” a cada montagem |
@@ -28,6 +29,4 @@ descartado). Detalhes de cada uma em `HISTORICO.md`, `CLAUDE.md` e `SEGURANCA.md
 
 ## Decisões em aberto
 
-- `MARKINHO_PPOCR`, `MARKINHO_SLANET`, `MARKINHO_TESSDATA_BEST`: tirar do programa instalado ou manter (ver
-  MAPA_DAS_CHAVES.md).
 - Assinatura digital gratuita (SignPath Foundation para código aberto): inscrever ou não.
