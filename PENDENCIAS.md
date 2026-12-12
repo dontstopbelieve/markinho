@@ -29,7 +29,9 @@ possível, num Mac) → publicar a v3.0.0.
       preço: o Markinho no Mac pede **macOS 15 ou mais novo** (README avisa). Testes de PP-OCR/tabelas passam com ele no Linux.
       (2) Mac Intel: a `cryptography` 49+ não tem mais pacote para Intel (só Apple Silicon), então o pip compilava e ligava
       à libssl do sistema, diferente da juntada pelo PyInstaller. O job do Mac Intel usa a 48.0.1 (última universal).
-      As duas trocas são só no job do Mac (`release.yml`, passo “Dependências”); `restricoes.txt` não mudou.
+      **Mac Intel fora dos instaladores (decidido em 12/12/2026)**: o `torch` 2.15.0 não tem pacote para Intel (o PyTorch parou
+      de publicar; o último, 2.2.2, exige numpy antigo). Voltar só se achar outro caminho ou criarmos algo próprio.
+      A troca do OpenCV é só no job do Mac (`release.yml`, passo “Dependências”); `restricoes.txt` não mudou.
       Conferir: Actions > Instaladores > Run workflow > Sistemas `macos` + Mac Intel. Se passar, passar a trava dessas
       duas versões pelo portão (`packaging/atualizar`) para o `travar.py` não desfazer.
       PADRÃO e COMPLETA (Windows e Linux) geradas sem erros em 29/11/2026 (execução 46304505800).
