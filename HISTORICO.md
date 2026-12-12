@@ -198,6 +198,9 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
   o uso, não usa o Markinho. Textos aprovados pelo dono. `PRIVACIDADE.md` regenerado.
 - Site: página de privacidade em cada idioma (texto do próprio `privacy.py` + termos AGPL “como está”), link no rodapé
   e no sitemap. Conferido no navegador: sem recursos externos.
+- Depois da comparação com políticas de programas AGPL conhecidos (Joplin, Mastodon, Anki, Nextcloud, Signal):
+  data da última atualização (mudanças nas notas da versão), frase “não há o que vender, alugar ou compartilhar” e
+  retirada do “pode pedir que seja apagado” do relatório de erro (decisão do dono).
 
 ## Feito em 12/12/2026 — Tesseract próprio nos instaladores de Linux e macOS (conferido)
 

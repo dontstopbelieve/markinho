@@ -7,12 +7,15 @@ O arquivo PRIVACIDADE.md na raiz do projeto é uma cópia deste texto (um teste 
 
 TEXT = """# Privacidade e relatório de erro
 
+*Última atualização: 12/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
+
 ## Funciona sem acessar nada fora do seu computador
 
 O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
 tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
 (não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
 de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
+Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou compartilhar.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
   serviço on-line é chamado.
@@ -98,7 +101,7 @@ ou manda para o suporte.
 
 Não há coleta automática: o relatório só existe na tela até você decidir o que fazer com ele.
 Se você escolher mandá-lo ao suporte, ele será usado **apenas para entender e corrigir o
-problema**, e você pode pedir que seja apagado. Confira o texto antes de enviar: se algum nome de
+problema**. Confira o texto antes de enviar: se algum nome de
 arquivo for confidencial, marque “Esconder os nomes dos arquivos”.
 
 ## Contato, site e legislação
@@ -126,12 +129,15 @@ Se alguma norma do lugar onde você está proibir ou restringir o uso do Markinh
 
 TEXT_EN = """# Privacy and error report
 
+*Last updated: 12/12/2026. When this text changes, the change appears in the release notes.*
+
 ## Works without accessing anything outside your computer
 
 Markinho was made to convert everything **on your computer**, with no need for the internet. It has
 no feature that sends documents, text, images or file names, has no telemetry (it does not “count”
 what you do) and does not check for updates on its own. It only uses the internet when **you ask**, for example to download the AI
 models of an optional engine — and even then no document is sent.
+Since your documents never reach us, there is nothing to sell, rent or share.
 
 - Image description uses the **Ollama installed on your computer** (a local address); no online
   service is called.
@@ -217,7 +223,7 @@ support.
 
 There is no automatic collection: the report only exists on the screen until you decide what to do
 with it. If you choose to send it to support, it will be used **only to understand and fix the
-problem**, and you can ask for it to be deleted. Check the text before sending: if a file name is
+problem**. Check the text before sending: if a file name is
 confidential, tick “Hide file names”.
 
 ## Contact, website and applicable law
@@ -244,12 +250,15 @@ prohibits or restricts the use of Markinho, do not use it.
 
 TEXT_ES = """# Privacidad e informe de error
 
+*Última actualización: 12/12/2026. Cuando este texto cambie, el cambio aparecerá en las notas de la versión.*
+
 ## Funciona sin acceder a nada fuera de su equipo
 
 Markinho se hizo para convertir todo **en su equipo**, sin necesidad de internet. No tiene ninguna
 función que envíe documentos, textos, imágenes ni nombres de archivos, no tiene telemetría (no
 “cuenta” lo que usted hace) y no busca actualizaciones por su cuenta. Solo usa internet cuando **usted lo pide**, por ejemplo para descargar los modelos de
 IA de un motor opcional — e incluso entonces no se envía ningún documento.
+Como sus documentos nunca llegan a nosotros, no hay nada que vender, alquilar ni compartir.
 
 - La descripción de imágenes usa el **Ollama instalado en su equipo** (una dirección local); no se
   llama a ningún servicio en línea.
@@ -337,7 +346,7 @@ decide si lo guarda, lo copia o lo envía al soporte.
 
 No hay recopilación automática: el informe solo existe en la pantalla hasta que usted decida qué
 hacer con él. Si decide enviarlo al soporte, se usará **solo para entender y corregir el
-problema**, y usted puede pedir que se borre. Revise el texto antes de enviarlo: si algún nombre de
+problema**. Revise el texto antes de enviarlo: si algún nombre de
 archivo es confidencial, marque “Ocultar los nombres de los archivos”.
 
 ## Contacto, sitio web y legislación

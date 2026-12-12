@@ -1,11 +1,14 @@
 # Privacidade e relatório de erro
 
+*Última atualização: 12/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
+
 ## Funciona sem acessar nada fora do seu computador
 
 O Markinho foi feito para converter tudo **no seu computador**, sem precisar de internet. Ele não
 tem nenhuma função que envie documentos, textos, imagens ou nomes de arquivos, não tem telemetria
 (não “conta” o que você faz) e não procura atualizações sozinho. Ele só usa a internet quando **você pede**, por exemplo para baixar modelos
 de IA de um motor opcional — e mesmo aí nenhum documento é enviado.
+Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou compartilhar.
 
 - A descrição de imagens usa o **Ollama instalado no seu computador** (endereço local); nenhum
   serviço on-line é chamado.
@@ -91,7 +94,7 @@ ou manda para o suporte.
 
 Não há coleta automática: o relatório só existe na tela até você decidir o que fazer com ele.
 Se você escolher mandá-lo ao suporte, ele será usado **apenas para entender e corrigir o
-problema**, e você pode pedir que seja apagado. Confira o texto antes de enviar: se algum nome de
+problema**. Confira o texto antes de enviar: se algum nome de
 arquivo for confidencial, marque “Esconder os nomes dos arquivos”.
 
 ## Contato, site e legislação
