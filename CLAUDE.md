@@ -15,6 +15,8 @@ para poder oferecer licença comercial no futuro).
   simples, sem jargão.
 - **Idioma**: conversa, interface, mensagens, comentários e commits em **português do Brasil**.
   Interface em pt-BR, **inglês** e **espanhol** (`i18n.tr("texto em português")`; traduções em `markinho/locale/en.json` e `es.json`).
+- Referências fixas em **`projeto/`** (design system, contrato da API, mapa das chaves, mapa de erros, plano de testes,
+  registro de decisões, plano de volta), conferidas por `tests/test_projeto.py`: mudou o código, atualize o documento.
 - Antes de começar, leia **`PENDENCIAS.md`** (lista curta do que falta). O que já foi feito/decidido está em
   `HISTORICO.md` e as ideias para depois em `IDEIAS.md`: consulte só quando precisar.
 

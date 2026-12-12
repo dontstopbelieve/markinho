@@ -50,7 +50,9 @@ markinho/
                    (Cache por caminho+data+tamanho+motor+anon); páginas pelas marcas <!-- Página N -->
   describe.py      texto alternativo via Ollama local
   models.py        modelos de IA offline: só embutidos ou de pacote oficial (SHA-256); o programa não baixa nada nem aceita
-                   pasta/variável de fora (12/12/2026); downloads da montagem em packaging/baixar_modelos.py
+                   pasta/variável de fora (12/12/2026); downloads da montagem em projeto/          documentos de referência: design system, contrato da API, mapas das chaves e de erros, plano de
+                   testes, registro de decisões, plano de volta (tests/test_projeto.py confere com o código)
+packaging/baixar_modelos.py
   packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e
                    instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece;
                    versão própria por pacote (registro em .pacotes/; aviso sem internet de pacote antigo ao abrir)

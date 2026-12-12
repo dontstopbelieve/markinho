@@ -10,6 +10,10 @@ possível, num Mac) → publicar a v3.0.0.
 
 ## Agora (antes de publicar)
 
+- **Decidir:** `MARKINHO_PPOCR`, `MARKINHO_SLANET`, `MARKINHO_TESSDATA_BEST` (pasta de modelos de fora) — tirar do
+  programa instalado ou manter (ver `projeto/MAPA_DAS_CHAVES.md`).
+- **Instalador único** com o pacote “IA de layout” (modelos do Docling): decidido em 12/12/2026, em andamento.
+
 - [ ] **Busca opcional**: variação de som “Marquinho” nas classes 9 e 42.
 - [ ] **Registro da marca “Markinho” no INPI** (opcional; tem taxa, com desconto para pessoa física
       e microempresa). O subtítulo “Conversor Markdown” é descritivo e não se registra.

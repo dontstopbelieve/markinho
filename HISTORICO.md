@@ -189,6 +189,16 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — documentos do projeto (`projeto/`)
+
+- Escritos: design system, contrato da API (`--json`, códigos de saída, ferramentas do MCP), mapa das chaves
+  (configurações, variáveis, arquivos da pasta do usuário, `mcp.key`), mapa de erros (gerado de `errors.hints`),
+  plano de testes (automático, qualidade, montagem, à mão), registro de decisões e plano de volta.
+- `tests/test_projeto.py`: índice completo; todos os códigos de erro, grupos de configuração, variáveis `MARKINHO_*`
+  e ferramentas do MCP registrados; número do `schema` do `--json` igual ao do código.
+- Achado: `MARKINHO_PPOCR`, `MARKINHO_SLANET` e `MARKINHO_TESSDATA_BEST` ainda apontam pasta de modelos de fora
+  (decisão em aberto, em PENDENCIAS.md).
+
 ## Feito em 12/12/2026 — versões de tudo em cada release; modelos com commit fixado
 
 - Modelos do Docling (layout, tabelas, fórmulas) e idiomas do Tesseract (fast/best) passaram a ser baixados num
