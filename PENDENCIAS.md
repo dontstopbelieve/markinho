@@ -12,7 +12,8 @@ possível, num Mac) → publicar a v3.0.0.
 
 - **Decidir:** `MARKINHO_PPOCR`, `MARKINHO_SLANET`, `MARKINHO_TESSDATA_BEST` (pasta de modelos de fora) — tirar do
   programa instalado ou manter (ver `projeto/MAPA_DAS_CHAVES.md`).
-- **Instalador único** com o pacote “IA de layout” (modelos do Docling): decidido em 12/12/2026, em andamento.
+- **Antes da próxima versão:** rodar o workflow “Pacotes extras” (publica `pacotes-4` com o pacote IA de layout) e só
+  depois criar a etiqueta da versão (instalador único, 12/12/2026).
 
 - [ ] **Busca opcional**: variação de som “Marquinho” nas classes 9 e 42.
 - [ ] **Registro da marca “Markinho” no INPI** (opcional; tem taxa, com desconto para pessoa física

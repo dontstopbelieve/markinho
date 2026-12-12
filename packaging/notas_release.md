@@ -1,31 +1,32 @@
-## Escolha a edição
+## O que vem no Markinho
 
-| Edição | O que traz |
-|---|---|
-| **PADRÃO** | Motor nativo (PDF, Word, Excel, PowerPoint, HTML, EPUB…), OCR (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda) para escaneados e fotos, Pandoc (21 formatos de exportação), anonimização de dados pessoais, só as tabelas para Excel/CSV, correção de caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows, guia de uso (F1) |
-| **COMPLETA** | PADRÃO + IA de layout (Docling, funciona offline) + MarkItDown |
+**Um instalador só**, gratuito, em português, inglês e espanhol: motor nativo (PDF, Word, Excel, PowerPoint, HTML,
+EPUB…), OCR para escaneados e fotos (português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda),
+Pandoc (21 formatos de exportação), anonimização de dados pessoais, só as tabelas para Excel/CSV, correção de
+caracteres, imagens, pedaços para IA, skill para assistentes de IA, servidor MCP, botão direito no Windows e guia
+de uso (F1). Tudo roda no seu computador: não precisa acessar nada fora dele (funciona sem internet).
 
-**Qual escolher?**
-- **PADRÃO** (recomendada): para quase tudo — arquivos digitais, escaneados, fotos de documentos e prints, exportação para 21 formatos.
-- **COMPLETA**: PDFs difíceis (artigos, tabelas complicadas, fórmulas), com IA de layout que funciona sem internet. Instalador grande e conversão mais lenta.
+**Pacotes extras (opcionais)**, na página de pacotes (link e versões no fim desta página):
+- **IA de layout** (~530 MB): liga o motor Docling para PDFs difíceis (artigos, tabelas complicadas, várias colunas).
+- **Fórmulas e código** (~640 MB, com a IA de layout): equações em texto editável (LaTeX).
+- **Idiomas do OCR**: escaneados em espanhol, francês, alemão, russo, chinês e árabe.
+- **Nomes**: na anonimização, acha nomes de pessoas sem pista.
+- **Manuscrito antigo**: letra de mão antiga em português.
 
-As duas edições: interface em português, inglês e espanhol. Tudo roda no seu computador: não precisa acessar nada fora dele (funciona sem internet).
-
-Para mudar de edição, instale a outra por cima: as configurações são mantidas.
-**Pacotes extras (opcionais):** Idiomas do OCR (espanhol, francês, alemão, russo, chinês e árabe), Nomes
-(anonimização), Manuscrito antigo (as duas edições) e Fórmulas e código (COMPLETA) ficam na página de pacotes
-(link e versões no fim desta página).
 O instalador do Windows pergunta que tipo de documento você mais vai converter e marca os pacotes que ajudam;
-nos outros sistemas, o assistente da primeira abertura recomenda o pacote e abre Ferramentas › Pacotes extras.
+nos outros sistemas, o assistente da primeira abertura recomenda os pacotes e abre Ferramentas › Pacotes extras.
+
+**Para atualizar:** instale por cima. Configurações e pacotes são mantidos (inclusive vindo das antigas edições
+PADRÃO e COMPLETA).
 
 ## Escolha o arquivo
 
 | Sistema | Arquivo |
 |---|---|
-| Windows | `Markinho-<Edição>-…-windows-x64-setup.exe` (recomendado) · `.msi` (empresas) · `-portatil.zip` / `-portatil.exe` |
-| macOS | `Markinho-<Edição>-…-macos-arm64.dmg` (Apple Silicon) ou `…-macos-x64.dmg` (Intel). Na 1ª vez: botão direito > Abrir |
-| Linux | `markinho-<edição>_…_amd64.deb` (`sudo apt install ./arquivo.deb`) · `.AppImage` · `.tar.gz` |
-| Python | `pip install "markinho[padrao]"` ou `"markinho[completa]"` a partir do `.whl` |
+| Windows | `Markinho-…-windows-x64-setup.exe` (recomendado) · `.msi` (empresas) · `-portatil.zip` |
+| macOS | `Markinho-…-macos-arm64.dmg` (Apple Silicon) ou `…-macos-x64.dmg` (Intel). Na 1ª vez: botão direito > Abrir |
+| Linux | `markinho_…_amd64.deb` (`sudo apt install ./arquivo.deb`) · `.AppImage` · `.tar.gz` |
+| Python | `pip install "markinho[completa]"` a partir do `.whl` |
 
 ## Conferir o arquivo baixado (opcional)
 

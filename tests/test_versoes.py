@@ -50,7 +50,7 @@ def test_notas_da_release_trazem_os_pacotes_atuais():
     from markinho.packs import PACKS, PACKS_PAGE
 
     notas = _load("versoes").notas()
-    assert notas.startswith("## Escolha a edição") and PACKS_PAGE in notas and "pacotes-1" not in notas
+    assert notas.startswith("## O que vem no Markinho") and "Escolha a edição" not in notas and PACKS_PAGE in notas and "pacotes-1" not in notas
     for pk in PACKS:
         assert f"| {pk.version} | `{pk.file_name()}` |" in notas
     wf = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")

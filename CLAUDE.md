@@ -6,8 +6,8 @@ Lido automaticamente pelo Claude Code no início de cada sessão. Mantenha curto
 
 **Markinho — Conversor Markdown** (nome definido em 13/11/2026): conversor de documentos para
 Markdown e de Markdown para outros formatos, com interface gráfica (PySide6) e linha de comando.
-**Tudo roda no computador do usuário; nenhum documento vai para a internet.** Duas edições: PADRÃO e
-COMPLETA. **Decidido em 16/11/2026:** gratuito e aberto sob **AGPL-3.0** (aplicada: LICENSE, cabeçalho SPDX nos .py),
+**Tudo roda no computador do usuário; nenhum documento vai para a internet.** Um instalador só (desde
+12/12/2026; antes, PADRÃO e COMPLETA): o código do Docling vai junto e os modelos dele vêm no pacote extra “IA de layout”. **Decidido em 16/11/2026:** gratuito e aberto sob **AGPL-3.0** (aplicada: LICENSE, cabeçalho SPDX nos .py),
 “como está”, sem obrigação de atualizações; **não aceita código de terceiros** (o dono é o único autor,
 para poder oferecer licença comercial no futuro).
 
@@ -100,7 +100,7 @@ QT_QPA_PLATFORM=offscreen python -m pytest -q --cov               # cobertura (m
 python run.py                                                    # interface
 python -m markinho arquivo.pdf -o saida.md                        # terminal
 vulture markinho --min-confidence 61 && python -m pyflakes markinho tests   # código/importações sem uso
-python packaging/build.py --edition padrao app zip deb           # instaladores (alvos: --help)
+python packaging/build.py app zip deb                            # instaladores (alvos: --help)
 ```
 
 - Testes de interface rodam sem tela com `QT_QPA_PLATFORM=offscreen`.

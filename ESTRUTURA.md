@@ -56,7 +56,7 @@ packaging/baixar_modelos.py
   packs.py         pacotes extras (Idiomas do OCR; Fórmulas na COMPLETA): .zip nas Releases, conferido (SHA-256) e
                    instalado na pasta do usuário; junta com os embutidos/do sistema (atalhos); instalador do Windows oferece;
                    versão própria por pacote (registro em .pacotes/; aviso sem internet de pacote antigo ao abrir)
-  edition.py       edições PADRÃO / COMPLETA (marca gravada no build)
+  edition.py       o que o programa instalado traz (instalador único desde 12/12/2026; marca gravada no build)
   credits.py       créditos e textos de licença (Ajuda > Sobre)
   gui.py           interface: fila, comparar com original, configurações, exportar, MCP…
   quick.py         botão direito “Converter para Markdown aqui” (sem a janela; configurações salvas)

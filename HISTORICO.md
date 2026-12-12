@@ -189,6 +189,18 @@ interface nova (UX A+B) e as 7 correções da anonimização — falta o teste n
       sem falhas; Docling em modo offline quando os modelos estão no computador e sem serviços remotos.
       Riscos aceitos: appimagetool (versão “continuous”) e pacotes do Chocolatey sem versão fixa no CI.
 
+## Feito em 12/12/2026 — instalador único e pacote “IA de layout”
+
+- Decisão do dono: um instalador só. O código do Docling (e o PyTorch para processador) vai no programa; os modelos
+  dele (layout heron + tabelas, ~530 MB) viram o pacote extra `layout` (versão 1; catálogo `pacotes-4`). O motor
+  Docling só fica disponível com o pacote; sem ele, “Máxima qualidade” usa o nativo com o OCR mais preciso.
+- Montagem: sem `--edition`; nomes sem edição (`Markinho-<v>-<so>-<arq>…`, `markinho_<v>_amd64.deb`, que substitui
+  os antigos `markinho-padrao`/`markinho-completa`); sem EXE portátil de arquivo único (ficou grande demais);
+  `embed_models`/`build_models` saíram; workflows `release.yml` e `pacotes.yml` sem matriz de edição.
+- Instalador do Windows: caixinha “IA de layout” (tipos “científicos” e “tudo”), instalada antes do Fórmulas.
+- `edition.py`: um produto só (`MARKINHO`); `upgrade_hint("docling")` aponta o pacote. Janela, guia (seção
+  “Edições” retirada nos três idiomas), privacidade, site, README, notas da release e traduções sem edições.
+
 ## Feito em 12/12/2026 — documentos do projeto (`projeto/`)
 
 - Escritos: design system, contrato da API (`--json`, códigos de saída, ferramentas do MCP), mapa das chaves

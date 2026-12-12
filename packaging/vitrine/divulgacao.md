@@ -148,7 +148,7 @@ conteúdo para o ChatGPT ou o Claude depois de esconder CPF, nomes e endereços,
 
 ✔ Totalmente grátis — sem versão paga, sem cadastro
 ✔ Privacidade: não precisa acessar nada fora do seu computador
-✔ Instale só o que precisar (edição leve ou completa, pacotes opcionais)
+✔ Instale só o que precisar (um instalador só, pacotes opcionais como a IA de layout)
 ✔ Instale em quantos computadores quiser — sem chave, sem limite
 ✔ Você no controle: do modo simples (arrastar e soltar) às configurações avançadas
 ✔ No seu idioma: português, inglês e espanhol (e o OCR lê mais 6 idiomas com o pacote extra)

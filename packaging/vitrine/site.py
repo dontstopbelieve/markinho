@@ -85,12 +85,12 @@ HOME = {
         "lead": "Markinho turns contracts, reports, court filings and scanned pages into clean, editable text you can "
                 "save, paste into ChatGPT or Claude, or export to Word, PDF and Excel. "
                 "<b>No internet needed: everything is processed on your computer.</b>",
-        "trust": [("Totally free", "No price, no trial, no ads, no “Pro” version, no account. Every feature, in "
-                   "both editions. Open source (AGPL-3.0)."),
+        "trust": [("Totally free", "No price, no trial, no ads, no “Pro” version, no account. Every feature, "
+                   "one installer. Open source (AGPL-3.0)."),
                   ("Private: needs nothing outside", "Works with the internet off. No server, no cloud AI, no "
                    "telemetry, no sign-in. Tested offline on every change."),
-                  ("Install only what you need", "STANDARD (~300 MB) runs on any laptop, no graphics card. COMPLETE "
-                   "adds a layout AI. Extra packs are optional — even from a .zip, offline."),
+                  ("Install only what you need", "One installer that runs on any laptop, no graphics card. The layout AI "
+                   "and other extra packs are optional — even from a .zip, offline."),
                   ("As many computers as you want", "No license key, no seat limit, no activation. At home, at the "
                    "office or on every machine in the company.")],
         "more": [("You're in control", "Start simple — drag, drop, four big buttons — and go as deep as you want: "
@@ -144,9 +144,9 @@ HOME = {
         "who": ["Lawyers and courts", "Public servants", "Accountants and HR", "Health professionals",
                 "Researchers and students", "Obsidian and note-taking", "Developers and AI agents"],
         "quality_h": "Measured, not promised",
-        "quality": "On the public olmOCR-bench test, the STANDARD edition (no AI, any computer) scored 54.2% "
-                   "(99.5% in the “not losing text” category) and the COMPLETE edition, with a layout AI that runs on your "
-                   "own computer, 58.7%. On opendataloader-bench, COMPLETE scored 0.9185 (our measurement with their "
+        "quality": "On the public olmOCR-bench test, Markinho without AI (any computer) scored 54.2% "
+                   "(99.5% in the “not losing text” category) and, with the Layout AI pack running on your "
+                   "own computer, 58.7%. On opendataloader-bench, with the Layout AI it scored 0.9185 (our measurement with their "
                    "public scorer). Details in the README.",
         "faq": [
             ("Can I install it on several computers?", "Yes, on as many as you want, at home or at work. There is "
@@ -162,8 +162,8 @@ HOME = {
              "(signing costs money). Click “More info” › “Run anyway”. The source code is public."),
             ("What is Markdown?", "A simple text format with headings, lists and tables that opens anywhere and is the "
              "favorite format of AI assistants, Obsidian and documentation sites."),
-            ("STANDARD or COMPLETE?", "STANDARD (~300 MB) handles everyday documents and scans. COMPLETE (~1.2 GB) adds "
-             "a layout AI for difficult PDFs such as scientific papers."),
+            ("Do I need the Layout AI pack?", "Only for difficult PDFs such as scientific papers or table-heavy reports. "
+             "Everyday documents and scans work without it."),
         ],
     },
     "pt": {
@@ -175,11 +175,11 @@ HOME = {
                 "salva, cola no ChatGPT ou no Claude, ou exporta para Word, PDF e Excel. "
                 "<b>Não precisa de internet: tudo é processado no seu computador.</b>",
         "trust": [("Totalmente grátis", "Sem preço, sem período de teste, sem anúncios, sem versão “Pro”, sem "
-                   "cadastro. Todos os recursos, nas duas edições. Código aberto (AGPL-3.0)."),
+                   "cadastro. Todos os recursos, num instalador só. Código aberto (AGPL-3.0)."),
                   ("Privacidade: não precisa acessar nada de fora", "Funciona com a internet desligada. Sem servidor, sem "
                    "IA na nuvem, sem coleta de dados, sem login. Testado sem internet a cada mudança."),
-                  ("Instale só o que precisar", "A PADRÃO (~300 MB) roda em qualquer notebook, sem placa de vídeo. A "
-                   "COMPLETA traz IA de layout. Pacotes extras são opcionais — até por .zip, sem internet."),
+                  ("Instale só o que precisar", "Um instalador só, que roda em qualquer notebook, sem placa de vídeo. A "
+                   "IA de layout e os outros pacotes extras são opcionais — até por .zip, sem internet."),
                   ("Em quantos computadores quiser", "Sem chave de licença, sem limite de máquinas, sem ativação. Em "
                    "casa, no escritório ou em todos os computadores da empresa.")],
         "more": [("Você no controle", "Comece no simples — arrastar, soltar, quatro botões grandes — e vá tão fundo "
@@ -234,9 +234,9 @@ HOME = {
                 "Profissionais de saúde", "Pesquisa e estudantes (ABNT)", "Obsidian e anotações",
                 "Desenvolvedores e agentes de IA"],
         "quality_h": "Qualidade medida, não prometida",
-        "quality": "No teste público olmOCR-bench, a edição PADRÃO (sem IA, em qualquer computador) tira "
-                   "54,2% (99,5% na categoria “não perder texto”) e a COMPLETA, com IA de layout rodando no seu próprio "
-                   "computador, 58,7%. No opendataloader-bench, a COMPLETA tira 0,9185 (medição nossa com o avaliador "
+        "quality": "No teste público olmOCR-bench, o Markinho sem IA (em qualquer computador) tira "
+                   "54,2% (99,5% na categoria “não perder texto”) e, com o pacote IA de layout rodando no seu próprio "
+                   "computador, 58,7%. No opendataloader-bench, com a IA de layout, tira 0,9185 (medição nossa com o avaliador "
                    "público deles). Detalhes no README.",
         "faq": [
             ("Posso instalar em vários computadores?", "Sim, em quantos quiser, em casa ou no trabalho. Não há chave "
@@ -254,8 +254,8 @@ HOME = {
             ("O que é Markdown?", "Um formato de texto simples, com títulos, listas e tabelas, que abre em qualquer "
              "lugar e é o preferido dos assistentes de IA, do Obsidian e de sites de documentação. Se preferir, "
              "exporte para Word."),
-            ("PADRÃO ou COMPLETA?", "A PADRÃO (~300 MB) resolve documentos do dia a dia e escaneados. A COMPLETA "
-             "(~1,2 GB) acrescenta IA de layout para PDFs difíceis, como artigos científicos."),
+            ("Preciso do pacote IA de layout?", "Só para PDFs difíceis, como artigos científicos ou relatórios cheios de "
+             "tabelas. Documentos do dia a dia e escaneados funcionam sem ele."),
         ],
     },
     "es": {
@@ -267,11 +267,11 @@ HOME = {
                 "guardar, pegar en ChatGPT o Claude, o exportar a Word, PDF y Excel. "
                 "<b>No necesita internet: todo se procesa en su equipo.</b>",
         "trust": [("Totalmente gratis", "Sin precio, sin período de prueba, sin anuncios, sin versión “Pro”, sin "
-                   "registro. Todas las funciones, en las dos ediciones. Código abierto (AGPL-3.0)."),
+                   "registro. Todas las funciones, en un solo instalador. Código abierto (AGPL-3.0)."),
                   ("Privacidad: no necesita nada externo", "Funciona sin internet. Sin servidor, sin IA en la nube, "
                    "sin telemetría, sin inicio de sesión. Probado sin conexión en cada cambio."),
-                  ("Instale solo lo que necesite", "ESTÁNDAR (~300 MB) funciona en cualquier portátil, sin tarjeta "
-                   "gráfica. COMPLETA añade una IA de diseño. Los paquetes extra son opcionales — incluso desde un "
+                  ("Instale solo lo que necesite", "Un solo instalador, que funciona en cualquier portátil, sin tarjeta "
+                   "gráfica. La IA de diseño y los otros paquetes extra son opcionales — incluso desde un "
                    ".zip, sin conexión."),
                   ("En cuantos equipos quiera", "Sin clave de licencia, sin límite de equipos, sin activación. En "
                    "casa, en la oficina o en todos los equipos de la empresa.")],
@@ -329,9 +329,9 @@ HOME = {
         "who": ["Abogacía y tribunales", "Administración pública", "Contabilidad y RR. HH.", "Profesionales de la salud",
                 "Investigación y estudiantes", "Obsidian y notas", "Desarrolladores y agentes de IA"],
         "quality_h": "Calidad medida, no prometida",
-        "quality": "En la prueba pública olmOCR-bench, la edición ESTÁNDAR (sin IA, en cualquier equipo) obtiene "
-                   "el 54,2% (99,5% en la categoría “no perder texto”) y la COMPLETA, con una IA de diseño que funciona en "
-                   "su propio equipo, el 58,7%. En opendataloader-bench, la COMPLETA obtiene 0,9185 (medición nuestra con "
+        "quality": "En la prueba pública olmOCR-bench, Markinho sin IA (en cualquier equipo) obtiene "
+                   "el 54,2% (99,5% en la categoría “no perder texto”) y, con el paquete IA de diseño funcionando en "
+                   "su propio equipo, el 58,7%. En opendataloader-bench, con la IA de diseño, obtiene 0,9185 (medición nuestra con "
                    "el evaluador público de ellos). Detalles en el README.",
         "faq": [
             ("¿Puedo instalarlo en varios equipos?", "Sí, en cuantos quiera, en casa o en el trabajo. No hay clave "
@@ -347,8 +347,8 @@ HOME = {
              "es de pago). Pulse “Más información” › “Ejecutar de todas formas”. El código es público."),
             ("¿Qué es Markdown?", "Un formato de texto sencillo, con títulos, listas y tablas, que se abre en "
              "cualquier lugar y es el preferido de los asistentes de IA, Obsidian y la documentación."),
-            ("¿ESTÁNDAR o COMPLETA?", "La ESTÁNDAR (~300 MB) resuelve documentos del día a día y escaneados. La "
-             "COMPLETA (~1,2 GB) añade IA de diseño para PDF difíciles, como artículos científicos."),
+            ("¿Necesito el paquete IA de diseño?", "Solo para PDF difíciles, como artículos científicos o informes "
+             "llenos de tablas. Los documentos del día a día y los escaneados funcionan sin él."),
         ],
     },
 }

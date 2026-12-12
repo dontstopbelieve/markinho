@@ -44,11 +44,11 @@
 
 **Why Markinho?**
 
-- 💸 **Totally free** — No price, no trial, no ads, no "Pro" version, no account. Both editions, every feature.
+- 💸 **Totally free** — No price, no trial, no ads, no "Pro" version, no account. One installer, every feature.
 - 🔒 **Private: needs nothing outside your computer** — Works with the internet off. No server, no cloud AI, no
   telemetry, no sign-in: everything is processed on your own machine. Tested offline on every change.
-- 🧩 **Install only what you need** — Choose the STANDARD edition (~300 MB, runs on any PC) or the COMPLETE one
-  (layout AI, ~1.2 GB). Extra packs (more OCR languages, formulas, names for anonymization, old Portuguese handwriting) are optional, and can be installed from a .zip
+- 🧩 **Install only what you need** — One installer that runs on any PC. Extra packs (layout AI, more OCR
+  languages, formulas, names for anonymization, old Portuguese handwriting) are optional, and can be installed from a .zip
   file on computers without internet.
 - 🖥️ **Install on as many computers as you want** — No license key, no seat limit, no activation. At home, at the
   office, on the whole company's machines — for personal or professional use.
@@ -143,14 +143,14 @@ documents and results stay outside this repository and are never used to train a
 
 | | [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (1,403 PDFs, Allen AI) | [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) (200 PDFs) |
 |---|:---:|:---:|
-| STANDARD (no AI, any computer, ~0.5 s per digital PDF page) | **54.2%** | **0.863** |
-| COMPLETE (layout AI running on your own computer) | **58.7%** | **0.9185** |
+| Without AI (any computer, ~0.5 s per digital PDF page) | **54.2%** | **0.863** |
+| With the Layout AI pack (running on your own computer) | **58.7%** | **0.9185** |
 
-On opendataloader-bench, the COMPLETE edition's 0.9185 is above the 0.9066 of the first place in the published
+On opendataloader-bench, the 0.9185 with the Layout AI is above the 0.9066 of the first place in the published
 ranking (opendataloader-hybrid). It is our own measurement with their public scorer, not an entry in the official
 ranking.
 
-| olmOCR-bench category | STANDARD | COMPLETE |
+| olmOCR-bench category | Without AI | With Layout AI |
 |---|:---:|:---:|
 | Not losing text (baseline) | 99.5% | 99.4% |
 | Headers and footers (cleaning turned on) | 79.2% | 89.9% |
@@ -161,8 +161,8 @@ ranking.
 | Formulas in papers (digital PDF) | 45.1% | 42.0% |
 | Formulas in old scans | 0% | 0% |
 
-Formulas in digital PDFs (papers written in LaTeX) are recognized from the file's **math fonts**, without AI and in
-every edition. The optional **Formulas pack** (COMPLETE) helps with large multi-line formulas and makes conversion
+Formulas in digital PDFs (papers written in LaTeX) are recognized from the file's **math fonts**, without AI. The
+optional **Formulas pack** (with the Layout AI) helps with large multi-line formulas and makes conversion
 slower: on a 30-page sample of the "formulas in papers" category it went from 53.8% to 62.2%.
 
 The top of the official ranking (72% to 83%: Chandra, Infinity-Parser, olmOCR, PaddleOCR-VL, Marker, MinerU,
@@ -178,68 +178,38 @@ The [Common problems](#common-problems-and-how-markinho-solves-them) table shows
 
 <p align="center"><img src="docs/img/lado_a_lado_en.webp" width="820" alt="Markinho showing the original PDF side by side with the converted text"></p>
 
-## Editions
+## What comes in Markinho
 
-| | **STANDARD** | **COMPLETE** |
-|---|:---:|:---:|
-| Native engine: PDF (headings, tables, columns, code, images), Word, Excel, PowerPoint, HTML, EPUB, CSV… | ✔ | ✔ |
-| AnyDoc: legacy Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument (.odt/.ods/.odp), RTF | ✔ | ✔ |
-| **OCR** (scans, photos and screenshots): English and Portuguese, language detected automatically; PP-OCR for small print | ✔ | ✔ |
-| **Pandoc**: ~35 input formats and 21 export formats (Word, PDF, ODT, EPUB, LaTeX, PowerPoint…) | ✔ | ✔ |
-| Character fixes, images (folder/base64), frontmatter, profiles (GFM, Obsidian, AI…) | ✔ | ✔ |
-| **Personal data anonymization** (IDs, tax numbers, names, addresses…), with a warning about what still identifies someone | ✔ | ✔ |
-| **Tables only → Excel/CSV**, compare two versions, split and merge documents | ✔ | ✔ |
-| **User guide (F1)** with search, in English, Portuguese and Spanish | ✔ | ✔ |
-| **Chunks for RAG/AI** (JSON/JSONL), by heading, page or size | ✔ | ✔ |
-| **Local MCP server**: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex and LM Studio convert files through Markinho (one click) | ✔ | ✔ |
-| **Export as an AI skill** (index + one file per chapter for Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
-| Interface in **English, Portuguese and Spanish** | ✔ | ✔ |
-| Image descriptions with local AI (if Ollama is installed) | ✔ | ✔ |
-| **Layout AI (Docling)**, with models included so it works **offline** | | ✔ |
-| Approximate installer size | ~250–300 MB | ~1.1–1.2 GB |
-| **Extra pack: OCR languages** (Spanish, French, German, Russian, Chinese, Arabic), optional | ✔ | ✔ |
-| **Extra pack: Formulas and code** (LaTeX), optional | | ✔ |
+**One installer, free**, with everything for everyday use: native engine (PDF with headings, tables, columns,
+code and images; Word, Excel, PowerPoint, HTML, EPUB, CSV…), AnyDoc for legacy Office files (.doc, .xls, .ppt),
+OpenDocument and RTF, **OCR** for scans, photos and screenshots (English and Portuguese, language detected
+automatically; PP-OCR for small print), **Pandoc** (~35 input and 21 export formats), character fixes, images,
+profiles (GFM, Obsidian, AI), **personal data anonymization**, tables only → Excel/CSV, compare, split and merge,
+**user guide (F1)**, **chunks for RAG/AI**, the **local MCP server**, **export as an AI skill**, image descriptions
+with local AI (if Ollama is installed) and an interface in **English, Portuguese and Spanish**.
 
-### Which edition should I choose?
+The **layout AI (Docling)** code is in the installer too; its models come in the optional **Layout AI** extra pack
+(~530 MB), so only people who need it download them. With it, Docling analyzes the page to get the reading order
+right in complex layouts, tables with merged cells, formulas and code. It works **offline** and is slower on PDFs.
 
-| If you… | Edition |
-|---|---|
-| Convert everyday documents: Word, spreadsheets, PDFs, **scans, photos and screenshots** | **STANDARD** (recommended) |
-| Work with **difficult PDFs** (scientific papers, complex tables, formulas) and have a good computer | **COMPLETE** |
-
-- **STANDARD — everything for daily use.** Converts PDF (headings, tables, columns, images), Word, Excel,
-  PowerPoint, HTML, EPUB and CSV, including legacy formats (.doc, .xls, .ppt), LibreOffice files and RTF.
-  **OCR** (English and Portuguese, language detected automatically) reads scanned PDFs, photos and screenshots:
-  it cleans the image first, straightens skewed pages, rotates upside-down ones and uses a second reader
-  (PP-OCR) for small print (on Windows, *Best quality* mode uses more accurate models).
-  **Pandoc** exports to **21** formats (Word, PDF, EPUB, ODT, PowerPoint, LaTeX, RTF…). It also has character
-  fixes, chunks and skills for AI, an MCP server and the right-click menu on Windows.
-- **COMPLETE — STANDARD + layout AI.** **Docling** analyzes the page with AI to get the reading order right in
-  complex layouts, tables with merged cells, formulas and code. It works **offline**, because the models ship
-  inside the installer (hence the size). It is slower on PDFs: the AI
-  uses a lot of processor.
-
-To switch editions, install the other one **on top**: it replaces the current one and keeps your settings. Both
-editions are **free**. The bundled components have permissive licenses (MIT, BSD, Apache, LGPL…; see
+The bundled components have permissive licenses (MIT, BSD, Apache, LGPL…; see
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
 
 ## Installation
 
-Download the file for your edition and system from the
-[**Releases**](https://github.com/dontstopbelieve/markinho/releases) page. `<Edition>` is `Padrao` (STANDARD)
-or `Completa` (COMPLETE):
+Download the file for your system from the
+[**Releases**](https://github.com/dontstopbelieve/markinho/releases) page:
 
 | System | File | For whom |
 |---|---|---|
-| **Windows** | `Markinho-<Edition>-…-windows-x64-setup.exe` | **Recommended.** Installer in English, Portuguese or Spanish (choose when it opens; Markinho starts in that language). It asks what kind of documents you convert and offers the extra packs that help, with shortcuts, a **Markinho** right-click menu ("Convert to Markdown here" and "Open in Markinho") and an uninstaller. No administrator password needed |
-| Windows | `Markinho-<Edition>-…-windows-x64.msi` | Companies and deployment to many machines (GPO, Intune) |
-| Windows | `Markinho-<Edition>-…-windows-x64-portatil.zip` | Portable folder: unzip and open `Markinho.exe` |
-| Windows | `Markinho-<Edition>-…-windows-x64-portatil.exe` | A single file, no installation (STANDARD). Starts more slowly |
-| **macOS** | `Markinho-<Edition>-…-macos-arm64.dmg` (M1/M2/M3…) or `…-macos-x64.dmg` (Intel) | Drag to Applications. The first time: right-click the app > **Open** (the app is not signed by Apple) |
-| **Linux** | `markinho-<edition>_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho-padrao_…_amd64.deb` |
-| Linux | `Markinho-<Edition>-…-x86_64.AppImage` | Any distribution: `chmod +x` and open |
-| Linux | `Markinho-<Edition>-…-linux-x64.tar.gz` | Portable folder |
-| **Python** | `markinho-…-py3-none-any.whl` | `pipx install "markinho[padrao]"` or `"markinho[completa]"` from the file |
+| **Windows** | `Markinho-…-windows-x64-setup.exe` | **Recommended.** Installer in English, Portuguese or Spanish (choose when it opens; Markinho starts in that language). It asks what kind of documents you convert and offers the extra packs that help, with shortcuts, a **Markinho** right-click menu ("Convert to Markdown here" and "Open in Markinho") and an uninstaller. No administrator password needed |
+| Windows | `Markinho-…-windows-x64.msi` | Companies and deployment to many machines (GPO, Intune) |
+| Windows | `Markinho-…-windows-x64-portatil.zip` | Portable folder: unzip and open `Markinho.exe` |
+| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) or `…-macos-x64.dmg` (Intel) | Drag to Applications. The first time: right-click the app > **Open** (the app is not signed by Apple) |
+| **Linux** | `markinho_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho_…_amd64.deb` |
+| Linux | `Markinho-…-x86_64.AppImage` | Any distribution: `chmod +x` and open |
+| Linux | `Markinho-…-linux-x64.tar.gz` | Portable folder |
+| **Python** | `markinho-…-py3-none-any.whl` | `pipx install "markinho[completa]"` from the file |
 
 The installers **have no digital signature** (signing costs money). So, the first time, **Windows** may show
 "Windows protected your PC": click **More info** > **Run anyway**. On **macOS**: right-click the app > **Open** >
@@ -275,8 +245,8 @@ PP-OCR on clean pages with small print (measured on olmOCR-bench). From source, 
 
 ### From source
 
-Requires Python 3.10 or newer. Choose the edition with the requirements file (`requirements-padrao.txt` or
-`requirements-completa.txt`):
+Requires Python 3.10 or newer. `requirements-completa.txt` installs everything (with Docling);
+`requirements-padrao.txt` installs it without Docling, lighter:
 
 ```bash
 pip install -r requirements-padrao.txt
@@ -322,10 +292,10 @@ check the [Releases](https://github.com/dontstopbelieve/markinho/releases) page 
 and the reminder can be turned off. At any time: **Help > Check for updates…** (or `markinho --version` in the
 terminal).
 
-**Updating or switching editions:** just run the new installer. It replaces the installed version in the same
-place (no duplicate program), first deletes the internal files of the previous version and keeps your settings.
-This works for updating (3.0 → 3.1) and for moving up or down an edition (STANDARD ↔ COMPLETE). The `.msi` and
-`.deb` work the same way.
+**Updating:** just run the new installer. It replaces the installed version in the same place (no duplicate
+program), first deletes the internal files of the previous version and keeps your settings and extra packs — also
+when coming from the old STANDARD and COMPLETE editions. The `.msi` and `.deb` work the same way. If a pack you
+have is older than the one this version brings, Markinho tells you once when it opens.
 
 ## Common problems and how Markinho solves them
 
@@ -335,10 +305,10 @@ This works for updating (3.0 → 3.1) and for moving up or down an edition (STAN
 | **Broken tables** | Tables with lines drawn in the PDF are rebuilt. **Merged** cells (DOCX, PPTX, XLSX) become an HTML table with `rowspan`/`colspan`, which Markdown accepts. Docling (AI) for difficult tables |
 | **Lost images** | Extracted from DOCX, PPTX and PDF: into a `<name>_assets/` folder next to the `.md`, **embedded** (base64) or removed. Optional: automatic descriptions (alt text) with local AI through **Ollama** |
 | **Scans and screenshots** | Automatic **local OCR** on pages without text and on images (Tesseract, which keeps accents; or PP-OCR for small print). Docling and Marker have their own OCR |
-| **Phone photos and poor copies** | Before OCR the image is cleaned: grayscale, automatic contrast, skewed pages straightened and sideways or upside-down pages rotated. In **Best quality** mode, Windows (STANDARD/COMPLETE) uses Tesseract's more accurate *best* models |
+| **Phone photos and poor copies** | Before OCR the image is cleaned: grayscale, automatic contrast, skewed pages straightened and sideways or upside-down pages rotated. In **Best quality** mode, Markinho uses Tesseract's more accurate *best* models |
 | **Multiple columns** | The PDF reader finds the gap between columns and reads one whole column before the next |
 | **Headers and footers** | **Kept by default** (the file comes out complete). If you want, removes lines repeated at the top/bottom of pages and page numbers (Native engine options or `--limpar`) and/or crops a fixed margin (%) |
-| **Code and formulas** | Text in a monospaced font becomes a code block with indentation preserved. Equations from Word, PowerPoint and LibreOffice become LaTeX (`$…$` and `$$…$$`) in every edition; before, they vanished. In digital PDFs, formulas are recognized from the math fonts, in every edition; large formulas and scanned ones: COMPLETE with the Formulas pack |
+| **Code and formulas** | Text in a monospaced font becomes a code block with indentation preserved. Equations from Word, PowerPoint and LibreOffice become LaTeX (`$…$` and `$$…$$`) always; before, they vanished. In digital PDFs, formulas are recognized from the math fonts; large formulas and scanned ones: Layout AI and Formulas packs |
 | **Words stuck together** | PDFs generated by LaTeX (scientific papers) and newspapers use very narrow spaces; Markinho measures the gap against the letter size and splits words correctly |
 | **Garbled characters** | Fixes mojibake (`Ã§` → `ç`), stray accents, ligatures, hyphenation and more, with a before-and-after report |
 | **Markdown dialects** | Output profiles: GitHub (GFM), normalized (mdformat), **Obsidian** and **Text for AI** (no images or comments, to save tokens) |
@@ -347,43 +317,44 @@ This works for updating (3.0 → 3.1) and for moving up or down an edition (STAN
 
 ## Conversion engines
 
-| Engine | Strength | License | Edition |
+| Engine | Strength | License | Included |
 |---|---|---|---|
-| **Native** | Fast, no AI: PDF layout, columns, code, images, OCR, merged tables | MIT | all |
-| **AnyDoc** | Very fast (Rust). **Legacy** Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument, RTF, footnotes, equations. Markinho uses only its local mode | MIT | all |
-| **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter and dozens of others | GPL-2.0 (separate program) | STANDARD and COMPLETE |
-| **Docling** | Layout AI: reading order, tables, formulas, OCR | MIT | COMPLETE |
+| **Native** | Fast, no AI: PDF layout, columns, code, images, OCR, merged tables | MIT | yes |
+| **AnyDoc** | Very fast (Rust). **Legacy** Word/Excel/PowerPoint (.doc, .xls, .ppt), OpenDocument, RTF, footnotes, equations. Markinho uses only its local mode | MIT | yes |
+| **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter and dozens of others | GPL-2.0 (separate program) | yes |
+| **Docling** | Layout AI: reading order, tables, formulas, OCR | MIT | yes; models in the Layout AI pack |
 | **MarkItDown** | Microsoft; broad support for Office, HTML and Outlook (.msg) | MIT | not included: it requires ONNX Runtime, which sends telemetry to Microsoft (users may install it; Markinho turns that telemetry off) |
 | **Marker** | High-accuracy PDF with OCR and equations | Apache-2.0 (code) + models with commercial restrictions | not included (users may install it) |
 | **PyMuPDF4LLM** | Very fast PDF on CPU | **AGPL-3.0** | not included (users may install it) |
 
-**Offline use:** the COMPLETE edition already includes Docling's layout and table models and works without
-internet.
+**Offline use:** with the Layout AI pack installed, Docling works without internet (Markinho never downloads
+models on its own).
 
 ### Extra packs
 
-Features few people use come **separately**, to keep the installer smaller (GitHub accepts at most 2 GB per file).
+Features few people use come **separately**, to keep the installer smaller and updates light.
 Install them only if you need them; once installed, the pack stays on your computer and works offline.
 
 | Pack | Size | What it does | Worth it for | Not needed for |
 |---|---|---|---|---|
-| **Extra OCR languages** (`Markinho-Pacote-Idiomas-OCR-….zip`), STANDARD and COMPLETE | ~95 MB | Reads scans, photos and screenshots in Spanish (`spa`), French (`fra`), German (`deu`), Russian (`rus`), Simplified Chinese (`chi_sim`, vertical: `chi_sim_vert`) and Arabic (`ara`); fast and accurate versions | Scanned documents in those languages (international contracts, immigration, translations) | Digital documents (PDF with text, Word…), which do not use OCR, and scans in English/Portuguese |
-| **Formulas and code** (`Markinho-Pacote-Formulas-….zip`), COMPLETE only | ~640 MB | Turns equations into editable text (LaTeX) and recognizes programming code | Scientific papers, theses, math course notes, technical documentation | Contracts, court filings, reports, office documents |
-| **Names** (`Markinho-Pacote-Nomes-….zip`), STANDARD and COMPLETE | ~90 MB | In anonymization, also finds people's names without hints (“Yesterday Maria Souza showed up…”); Portuguese model run with NumPy only | Anonymizing court files, medical records and e-mails before sending them to an AI | Anyone who does not anonymize, or only hides ID numbers and phones |
-| **Handwriting** (`Markinho-Pacote-Manuscrito-….zip`), STANDARD and COMPLETE | ~10 MB | Reads old Portuguese handwriting (16th–19th century) in scans and photos; Markinho's own model; choose it in *Settings* › OCR engine. Full pages, 210 test pages: 19.5% of letters wrong (Tesseract: 76–84%) | Historians, archivists, genealogists | Printed or typed documents and modern handwriting |
+| **Layout AI** (`Markinho-Pacote-IA-de-layout-….zip`) | ~530 MB | Docling's layout and table models: turns on the AI engine for difficult PDFs | Scientific papers, table-heavy reports, magazines, multi-column PDFs | Word, Excel, simple PDFs and ordinary scans |
+| **Extra OCR languages** (`Markinho-Pacote-Idiomas-OCR-….zip`) | ~95 MB | Reads scans, photos and screenshots in Spanish (`spa`), French (`fra`), German (`deu`), Russian (`rus`), Simplified Chinese (`chi_sim`, vertical: `chi_sim_vert`) and Arabic (`ara`); fast and accurate versions | Scanned documents in those languages (international contracts, immigration, translations) | Digital documents (PDF with text, Word…), which do not use OCR, and scans in English/Portuguese |
+| **Formulas and code** (`Markinho-Pacote-Formulas-….zip`), needs Layout AI | ~640 MB | Turns equations into editable text (LaTeX) and recognizes programming code | Scientific papers, theses, math course notes, technical documentation | Contracts, court filings, reports, office documents |
+| **Names** (`Markinho-Pacote-Nomes-….zip`) | ~90 MB | In anonymization, also finds people's names without hints (“Yesterday Maria Souza showed up…”); Portuguese model run with NumPy only | Anonymizing court files, medical records and e-mails before sending them to an AI | Anyone who does not anonymize, or only hides ID numbers and phones |
+| **Handwriting** (`Markinho-Pacote-Manuscrito-….zip`) | ~10 MB | Reads old Portuguese handwriting (16th–19th century) in scans and photos; Markinho's own model; choose it in *Settings* › OCR engine. Full pages, 210 test pages: 19.5% of letters wrong (Tesseract: 76–84%) | Historians, archivists, genealogists | Printed or typed documents and modern handwriting |
 
 How to install:
 
 - **In the Windows installer** (`…-setup.exe`): the components screen asks **what kind of documents you will
   convert most** — everyday (program only, recommended), scans in other languages (+ OCR languages), scientific
-  papers with formulas (+ Formulas, in COMPLETE) or a bit of everything (all packs) — and ticks the packs that help (you can
-  choose by hand). The installer downloads the pack from the [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3)
+  papers with formulas (+ Layout AI and Formulas) or a bit of everything (all packs) — and ticks the packs that help (you can
+  choose by hand). The installer downloads the pack from the [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-4)
   page and checks its SHA-256 sum. **No internet?** Put the `.zip` in the same folder as the installer: it is used
   directly.
 - **The first time you open it, on any system**: the first-run assistant asks the same question and, if the pack
   that helps is missing, shows what it does and opens *Tools* › **Extra packs**.
 - **Later, on any system**: download the `.zip` from the
-  [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) page and use *Tools* >
+  [Extra packs](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-4) page and use *Tools* >
   **Extra packs** > *Install from a file…* (or `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
   `markinho --pacotes` shows what is installed).
 
@@ -674,7 +645,7 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   reordered paragraphs, broken tables or text inside images, and scans have no text to compare (use the OCR
   confidence warning). **It is an aid: always keep checking your document**, especially the parts that matter.
 - **Mode** (Settings panel): **Fast** (no OCR, layout or images — large batches), **Balanced** (default) or **Best
-  quality** (Docling layout AI, in the COMPLETE edition), and how many **conversions at once** (**Computer usage**
+  quality** (Docling layout AI, with the Layout AI pack), and how many **conversions at once** (**Computer usage**
   profile: Economy, Balanced, Maximum or Custom). In the terminal: `--modo rapido|equilibrado|qualidade` and
   `--nucleos N` (cores for OCR).
 - In Automatic mode, if an engine cannot read a file, Markinho **tries another engine** by itself and tells you which
@@ -759,13 +730,12 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```
 
 ```bash
-python packaging/build.py --edition padrao all
+python packaging/build.py all
 ```
 
-`--edition` accepts `padrao` (STANDARD) or `completa` (COMPLETE); install the edition's dependencies first
-(`requirements-<edition>.txt`). `all` builds everything the current system allows. You can also ask for specific
-targets: `app`, `zip`, `onefile`, `inno`, `msi`, `dmg`, `deb`, `appimage`, `tessdata`, `models`, `wheel`. `inno` needs
-Inno Setup, and `msi` needs WiX (`dotnet tool install --global wix`). For COMPLETE without a graphics card, install
+Install the dependencies first (`requirements-completa.txt`). `all` builds everything the current system allows. You can also ask for specific
+targets: `app`, `zip`, `inno`, `msi`, `dmg`, `deb`, `appimage`, `tessdata`, `pacotes`, `wheel`. `inno` needs
+Inno Setup, and `msi` needs WiX (`dotnet tool install --global wix`). Without a graphics card, install
 the CPU build of PyTorch first:
 
 ```bash
@@ -801,7 +771,7 @@ markinho/
   presets.py      Fast / Balanced / Best quality modes
   exporter.py     Markdown → DOCX/PDF/HTML/… (Pandoc or native)
   models.py       AI models for offline use
-  edition.py      STANDARD / COMPLETE editions
+  edition.py      what the installed program brings (one installer)
   credits.py      credits (bundled × inspiration) and license texts
   mcp_server.py   local MCP server (authorized folders)
   i18n.py         interface languages: tr() and locale/en.json, locale/es.json
@@ -834,7 +804,7 @@ Security: see [SEGURANCA.md](SEGURANCA.md) (checks already done and how to repor
 If something was confusing, a feature is missing or an error showed up, tell us. Criticism is welcome too.
 
 - **In the program:** **Help > Feedback and suggestions…** (also on the welcome screens). It opens the GitHub form or
-  your e-mail program with the version, edition and system already filled in; **nothing is sent by Markinho** and
+  your e-mail program with the version and system already filled in; **nothing is sent by Markinho** and
   your documents never go along. You can include the **technical report** (the one from Help > Create error report,
   with file names replaced): it is ticked if there was an error in the session; if it is too large for the link, it is
   copied for you to paste with Ctrl+V.
@@ -954,13 +924,13 @@ Testes > Artifacts > `cobertura-testes` (7 days). If coverage drops below the mi
 
 **Por que o Markinho?**
 
-- 💸 **Totalmente grátis** — Sem preço, sem período de teste, sem anúncios, sem versão “Pro” e sem cadastro. As duas
-  edições, com todos os recursos.
+- 💸 **Totalmente grátis** — Sem preço, sem período de teste, sem anúncios, sem versão “Pro” e sem cadastro. Um instalador
+  só, com todos os recursos.
 - 🔒 **Privacidade: não precisa acessar nada fora do seu computador** — Funciona com a internet desligada. Sem
   servidor, sem IA na nuvem, sem coleta de dados de uso, sem login: tudo é processado na sua própria máquina.
   Testado sem internet a cada mudança.
-- 🧩 **Instale só o que precisar** — Escolha a edição PADRÃO (~300 MB, roda em qualquer computador) ou a COMPLETA
-  (IA de layout, ~1,2 GB). Os pacotes extras (mais idiomas do OCR, fórmulas, nomes para a anonimização, manuscrito antigo em português) são opcionais e podem ser instalados
+- 🧩 **Instale só o que precisar** — Um instalador só, que roda em qualquer computador. Os pacotes extras (IA de
+  layout, mais idiomas do OCR, fórmulas, nomes para a anonimização, manuscrito antigo em português) são opcionais e podem ser instalados
   a partir de um arquivo .zip em computadores sem internet.
 - 🖥️ **Instale em quantos computadores quiser** — Sem chave de licença, sem limite de máquinas, sem ativação. Em
   casa, no escritório, em todos os computadores da empresa — para uso pessoal ou profissional.
@@ -1051,13 +1021,13 @@ documentos e os resultados ficam fora deste repositório e nunca são usados par
 
 | | [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) (1.403 PDFs, Allen AI) | [opendataloader-bench](https://github.com/opendataloader-project/opendataloader-bench) (200 PDFs) |
 |---|:---:|:---:|
-| PADRÃO (sem IA, qualquer computador, ~0,5 s por página de PDF digital) | **54,2%** | **0,863** |
-| COMPLETA (IA de layout rodando no seu próprio computador) | **58,7%** | **0,9185** |
+| Sem IA (qualquer computador, ~0,5 s por página de PDF digital) | **54,2%** | **0,863** |
+| Com o pacote IA de layout (rodando no seu próprio computador) | **58,7%** | **0,9185** |
 
-No opendataloader-bench, os 0,9185 da COMPLETA ficam acima dos 0,9066 do primeiro colocado do ranking publicado
+No opendataloader-bench, os 0,9185 com a IA de layout ficam acima dos 0,9066 do primeiro colocado do ranking publicado
 (opendataloader-hybrid). É medição nossa com o avaliador público deles, não uma entrada no ranking oficial.
 
-| Categoria do olmOCR-bench | PADRÃO | COMPLETA |
+| Categoria do olmOCR-bench | Sem IA | Com IA de layout |
 |---|:---:|:---:|
 | Não perder texto (base) | 99,5% | 99,4% |
 | Cabeçalhos e rodapés (com a limpeza ligada) | 79,2% | 89,9% |
@@ -1069,7 +1039,7 @@ No opendataloader-bench, os 0,9185 da COMPLETA ficam acima dos 0,9066 do primeir
 | Fórmulas em escaneados antigos | 0% | 0% |
 
 As fórmulas de PDF digital (artigos feitos em LaTeX) são reconhecidas pelas **fontes de matemática** do arquivo,
-sem IA e em qualquer edição. O **pacote Fórmulas** (opcional, COMPLETA) ajuda nas fórmulas grandes, de várias
+sem IA. O **pacote Fórmulas** (opcional, com a IA de layout) ajuda nas fórmulas grandes, de várias
 linhas, e deixa a conversão mais lenta: numa amostra de 30 páginas da categoria “fórmulas em artigos”, foi de
 53,8% para 62,2%.
 
@@ -1086,68 +1056,39 @@ A tabela [Problemas comuns](#problemas-comuns-e-como-o-markinho-resolve) mostra 
 
 <p align="center"><img src="docs/img/lado_a_lado_pt.webp" width="820" alt="Markinho mostrando o PDF original ao lado do texto convertido"></p>
 
-## Edições
+## O que vem no Markinho
 
-| | **PADRÃO** | **COMPLETA** |
-|---|:---:|:---:|
-| Motor nativo: PDF (títulos, tabelas, colunas, código, imagens), Word, Excel, PowerPoint, HTML, EPUB, CSV… | ✔ | ✔ |
-| AnyDoc: Word/Excel/PowerPoint antigos (.doc, .xls, .ppt), OpenDocument (.odt/.ods/.odp), RTF | ✔ | ✔ |
-| **OCR** (escaneados, fotos e prints): português e inglês, idioma reconhecido sozinho; PP-OCR para letra miúda | ✔ | ✔ |
-| **Pandoc**: ~35 formatos de entrada e 21 de exportação (Word, PDF, ODT, EPUB, LaTeX, PowerPoint…) | ✔ | ✔ |
-| Correção de caracteres, imagens (pasta/base64), frontmatter, perfis (GFM, Obsidian, IA…) | ✔ | ✔ |
-| **Anonimização de dados pessoais** (CPF, CNPJ, nomes, endereços…), com aviso do que ainda identifica | ✔ | ✔ |
-| **Só as tabelas → Excel/CSV**, comparar duas versões, dividir e juntar documentos | ✔ | ✔ |
-| **Guia de uso (F1)** com busca, em português, inglês e espanhol | ✔ | ✔ |
-| **Pedaços para RAG/IA** (JSON/JSONL), por título, página ou tamanho | ✔ | ✔ |
-| **Servidor MCP local**: Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Codex e LM Studio convertem arquivos pelo Markinho (um clique) | ✔ | ✔ |
-| **Exportar como skill para IA** (índice + um arquivo por capítulo para Claude Code, Claude.ai, Codex…) | ✔ | ✔ |
-| Interface em **português, inglês e espanhol** | ✔ | ✔ |
-| Descrição de imagens com IA local (se o Ollama estiver instalado) | ✔ | ✔ |
-| **IA de layout (Docling)**, com modelos incluídos para funcionar **sem internet** | | ✔ |
-| Tamanho aproximado do instalador | ~250–300 MB | ~1,1–1,2 GB |
-| **Pacote extra Idiomas do OCR** (espanhol, francês, alemão, russo, chinês, árabe), opcional | ✔ | ✔ |
-| **Pacote extra Fórmulas e código** (LaTeX), opcional | | ✔ |
+**Um instalador só, gratuito**, com tudo para o dia a dia: motor nativo (PDF com títulos, tabelas, colunas, código
+e imagens; Word, Excel, PowerPoint, HTML, EPUB, CSV…), AnyDoc para Office antigo (.doc, .xls, .ppt), OpenDocument
+e RTF, **OCR** para escaneados, fotos e prints (português e inglês, idioma reconhecido sozinho; PP-OCR para letra
+miúda), **Pandoc** (~35 formatos de entrada e 21 de exportação), correção de caracteres, imagens, perfis (GFM,
+Obsidian, IA), **anonimização de dados pessoais**, só as tabelas → Excel/CSV, comparar, dividir e juntar,
+**guia de uso (F1)**, **pedaços para RAG/IA**, o **servidor MCP local**, **exportar como skill para IA**, descrição
+de imagens com IA local (se o Ollama estiver instalado) e interface em **português, inglês e espanhol**.
 
-### Qual edição escolher?
+O código da **IA de layout (Docling)** também vem no instalador; os modelos dela vêm no pacote extra opcional
+**IA de layout** (~530 MB), e só quem precisa baixa. Com ele, o Docling analisa a página para acertar a ordem de
+leitura em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet** e é mais
+lento em PDFs.
 
-| Se você… | Edição |
-|---|---|
-| Converte documentos do dia a dia: Word, planilhas, PDFs, **escaneados, fotos e prints** | **PADRÃO** (recomendada) |
-| Trabalha com **PDFs difíceis** (artigos científicos, tabelas complicadas, fórmulas) e tem um computador bom | **COMPLETA** |
-
-- **PADRÃO — tudo para o dia a dia.** Converte PDF (títulos, tabelas, colunas, imagens), Word, Excel,
-  PowerPoint, HTML, EPUB e CSV, inclusive os formatos antigos (.doc, .xls, .ppt), do LibreOffice e RTF.
-  O **OCR** (português e inglês, com o idioma reconhecido sozinho) lê PDFs escaneados, fotos e prints: trata a
-  imagem antes, endireita páginas tortas, gira as de cabeça para baixo e usa um segundo leitor (PP-OCR) para
-  letra miúda (no Windows, o modo *Máxima qualidade* usa modelos mais precisos).
-  O **Pandoc** exporta para **21** formatos (Word, PDF, EPUB, ODT, PowerPoint, LaTeX, RTF…). Tem ainda
-  correção de caracteres, pedaços e skills para IA, servidor MCP e o menu do botão direito no Windows.
-- **COMPLETA — PADRÃO + IA de layout.** O **Docling** analisa a página com IA para acertar a ordem de leitura
-  em layouts complexos, tabelas com células mescladas, fórmulas e código. Funciona **sem internet**, porque os
-  modelos vêm no instalador (por isso o tamanho). É mais lenta
-  em PDFs: a IA usa muito o processador.
-
-Para mudar de edição, instale a outra **por cima**: ela substitui a atual e as configurações
-são mantidas. As duas edições são **gratuitas**. Os componentes incluídos têm licenças
-permissivas (MIT, BSD, Apache, LGPL…; veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
+Os componentes incluídos têm licenças permissivas (MIT, BSD, Apache, LGPL…; veja
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
 
 ## Instalação
 
-Baixe o arquivo da edição e do sistema na página
-[**Releases**](https://github.com/dontstopbelieve/markinho/releases). `<Edição>` é `Padrao` ou
-`Completa`:
+Baixe o arquivo do seu sistema na página
+[**Releases**](https://github.com/dontstopbelieve/markinho/releases):
 
 | Sistema | Arquivo | Para quem |
 |---|---|---|
-| **Windows** | `Markinho-<Edição>-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma) que pergunta o tipo de documento e oferece os pacotes extras que ajudam, com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
-| Windows | `Markinho-<Edição>-…-windows-x64.msi` | Empresas e implantação em várias máquinas (GPO, Intune) |
-| Windows | `Markinho-<Edição>-…-windows-x64-portatil.zip` | Pasta portátil: descompacte e abra `Markinho.exe` |
-| Windows | `Markinho-<Edição>-…-windows-x64-portatil.exe` | Um arquivo só, sem instalar (PADRÃO). Abre mais devagar |
-| **macOS** | `Markinho-<Edição>-…-macos-arm64.dmg` (M1/M2/M3…) ou `…-macos-x64.dmg` (Intel) | Arraste para Aplicativos. Na primeira vez: botão direito no app > **Abrir** (o app não é assinado pela Apple) |
-| **Linux** | `markinho-<edição>_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho-padrao_…_amd64.deb` |
-| Linux | `Markinho-<Edição>-…-x86_64.AppImage` | Qualquer distribuição: `chmod +x` e abra |
-| Linux | `Markinho-<Edição>-…-linux-x64.tar.gz` | Pasta portátil |
-| **Python** | `markinho-…-py3-none-any.whl` | `pipx install "markinho[padrao]"` ou `"markinho[completa]"` a partir do arquivo |
+| **Windows** | `Markinho-…-windows-x64-setup.exe` | **Recomendado.** Instalador em português, inglês ou espanhol (escolha ao abrir; o Markinho já abre nesse idioma) que pergunta o tipo de documento e oferece os pacotes extras que ajudam, com atalhos, menu **Markinho** no botão direito (“Converter para Markdown aqui” e “Abrir no Markinho”) e desinstalador. Não precisa de senha de administrador |
+| Windows | `Markinho-…-windows-x64.msi` | Empresas e implantação em várias máquinas (GPO, Intune) |
+| Windows | `Markinho-…-windows-x64-portatil.zip` | Pasta portátil: descompacte e abra `Markinho.exe` |
+| **macOS** | `Markinho-…-macos-arm64.dmg` (M1/M2/M3…) ou `…-macos-x64.dmg` (Intel) | Arraste para Aplicativos. Na primeira vez: botão direito no app > **Abrir** (o app não é assinado pela Apple) |
+| **Linux** | `markinho_…_amd64.deb` | Ubuntu, Debian, Mint: `sudo apt install ./markinho_…_amd64.deb` |
+| Linux | `Markinho-…-x86_64.AppImage` | Qualquer distribuição: `chmod +x` e abra |
+| Linux | `Markinho-…-linux-x64.tar.gz` | Pasta portátil |
+| **Python** | `markinho-…-py3-none-any.whl` | `pipx install "markinho[completa]"` a partir do arquivo |
 
 Os instaladores **não têm assinatura digital** (que é paga). Por isso, na primeira vez, o
 **Windows** pode mostrar “O Windows protegeu o computador”: clique em **Mais informações** >
@@ -1185,8 +1126,8 @@ pequena (medido no olmOCR-bench). Pelo código-fonte, baixe o modelo uma vez com
 
 ### Pelo código-fonte
 
-Precisa do Python 3.10 ou mais recente. Escolha a edição pelo arquivo de dependências
-(`requirements-padrao.txt` ou `requirements-completa.txt`):
+Precisa do Python 3.10 ou mais recente. O `requirements-completa.txt` instala tudo (com o Docling); o
+`requirements-padrao.txt` instala sem o Docling, mais leve:
 
 ```bash
 pip install -r requirements-padrao.txt
@@ -1232,10 +1173,10 @@ lembra você de conferir a página [Releases](https://github.com/dontstopbelieve
 página só abre se você clicar, e o lembrete pode ser desligado. A qualquer momento: **Ajuda > Procurar
 atualizações…** (ou `markinho --version` no terminal).
 
-**Atualizar ou trocar de edição:** basta rodar o instalador novo. Ele substitui a versão instalada no
-mesmo lugar (não fica um programa duplicado), apaga antes os arquivos internos da versão anterior e
-mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir ou descer de edição
-(PADRÃO ↔ COMPLETA). No `.msi` e no `.deb` funciona do mesmo jeito.
+**Atualizar:** basta rodar o instalador novo. Ele substitui a versão instalada no mesmo lugar (não fica um
+programa duplicado), apaga antes os arquivos internos da versão anterior e mantém as suas configurações e os
+pacotes extras — inclusive vindo das antigas edições PADRÃO e COMPLETA. No `.msi` e no `.deb` funciona do mesmo
+jeito. Se um pacote seu for mais antigo que o desta versão, o Markinho avisa uma vez ao abrir.
 
 ## Problemas comuns e como o Markinho resolve
 
@@ -1245,10 +1186,10 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 | **Tabelas quebradas** | Tabelas com linhas desenhadas no PDF são reconstruídas. Células **mescladas** (DOCX, PPTX, XLSX) viram tabela HTML com `rowspan`/`colspan`, que o Markdown aceita. Docling (IA) para tabelas difíceis |
 | **Imagens perdidas** | Extraídas de DOCX, PPTX e PDF: numa pasta `<nome>_assets/` ao lado do `.md`, **embutidas** (base64) ou removidas. Opcional: descrição automática (texto alternativo) com IA local via **Ollama** |
 | **Escaneados e prints** | **OCR local** automático nas páginas sem texto e em imagens (Tesseract, que mantém os acentos; ou PP-OCR para letra miúda). Docling e Marker têm OCR próprio |
-| **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Windows (PADRÃO/COMPLETA) usa os modelos *best* do Tesseract, mais precisos |
+| **Fotos de celular e cópias ruins** | Antes do OCR a imagem é tratada: tons de cinza, contraste automático, página torta endireitada e página de lado ou de cabeça para baixo girada. No modo **Máxima qualidade**, o Markinho usa os modelos *best* do Tesseract, mais precisos |
 | **Várias colunas** | O leitor de PDF acha o espaço entre as colunas e lê uma coluna inteira antes da outra |
 | **Cabeçalhos e rodapés** | **Ficam por padrão** (o arquivo sai completo). Se você quiser, tira as linhas repetidas no topo/rodapé das páginas e os números de página (opções do motor Nativo ou `--limpar`) e/ou corta uma margem fixa (%) |
-| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) em qualquer edição; antes, elas sumiam. Em PDF digital, fórmulas reconhecidas pelas fontes de matemática, em qualquer edição; fórmulas grandes e de escaneados: COMPLETA com o pacote Fórmulas |
+| **Código e fórmulas** | Texto em fonte monoespaçada vira bloco de código com a indentação preservada. Equações do Word, do PowerPoint e do LibreOffice viram LaTeX (`$…$` e `$$…$$`) sempre; antes, elas sumiam. Em PDF digital, fórmulas reconhecidas pelas fontes de matemática; fórmulas grandes e de escaneados: pacotes IA de layout e Fórmulas |
 | **Palavras grudadas** | PDFs gerados pelo LaTeX (artigos científicos) e jornais usam espaços muito estreitos; o Markinho mede o espaço pelo tamanho da letra e separa as palavras certo |
 | **Caracteres trocados** | Correção de mojibake (`Ã§` → `ç`), acentos soltos, ligaduras, hifenização e mais, com relatório do antes e depois |
 | **Dialetos de Markdown** | Perfis de saída: GitHub (GFM), padronizado (mdformat), **Obsidian** e **Texto para IA** (sem imagens nem comentários, para economizar tokens) |
@@ -1257,43 +1198,44 @@ mantém as suas configurações. Vale para atualizar (3.0 → 3.1) e para subir 
 
 ## Motores de conversão
 
-| Motor | Ponto forte | Licença | Edição |
+| Motor | Ponto forte | Licença | Incluído |
 |---|---|---|---|
-| **Nativo** | Rápido, sem IA: layout de PDF, colunas, código, imagens, OCR, tabelas mescladas | MIT | todas |
-| **AnyDoc** | Muito rápido (Rust). Word/Excel/PowerPoint **antigos** (.doc, .xls, .ppt), OpenDocument, RTF, notas de rodapé, equações. O Markinho usa só o modo local | MIT | todas |
-| **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter e dezenas de outros | GPL-2.0 (programa separado) | PADRÃO e COMPLETA |
-| **Docling** | IA de layout: ordem de leitura, tabelas, fórmulas, OCR | MIT | COMPLETA |
+| **Nativo** | Rápido, sem IA: layout de PDF, colunas, código, imagens, OCR, tabelas mescladas | MIT | sim |
+| **AnyDoc** | Muito rápido (Rust). Word/Excel/PowerPoint **antigos** (.doc, .xls, .ppt), OpenDocument, RTF, notas de rodapé, equações. O Markinho usa só o modo local | MIT | sim |
+| **Pandoc** | DOCX, ODT, EPUB, LaTeX, RST, RTF, Jupyter e dezenas de outros | GPL-2.0 (programa separado) | sim |
+| **Docling** | IA de layout: ordem de leitura, tabelas, fórmulas, OCR | MIT | sim; modelos no pacote IA de layout |
 | **MarkItDown** | Microsoft; amplo suporte a Office, HTML e Outlook (.msg) | MIT | não incluído: exige o ONNX Runtime, que manda telemetria para a Microsoft (o usuário pode instalar; o Markinho desliga essa telemetria) |
 | **Marker** | PDF de alta precisão com OCR e equações | Apache-2.0 (código) + modelos com restrição comercial | não incluído (o usuário pode instalar) |
 | **PyMuPDF4LLM** | PDF muito rápido em CPU | **AGPL-3.0** | não incluído (o usuário pode instalar) |
 
-**Uso offline:** a edição COMPLETA já traz os modelos do Docling de layout e de tabelas e funciona sem
-internet.
+**Uso offline:** com o pacote IA de layout instalado, o Docling funciona sem internet (o Markinho nunca baixa
+modelos sozinho).
 
 ### Pacotes extras
 
-Recursos que poucas pessoas usam vêm **à parte**, para o instalador ficar menor (o GitHub aceita no
-máximo 2 GB por arquivo). Instale só se for usar; depois de instalado, o pacote fica no computador e
+Recursos que poucas pessoas usam vêm **à parte**, para o instalador ficar menor e as atualizações
+leves. Instale só se for usar; depois de instalado, o pacote fica no computador e
 funciona sem internet.
 
 | Pacote | Tamanho | Para que serve | Vale a pena para | Dispensável para |
 |---|---|---|---|---|
-| **Idiomas extras do OCR** (`Markinho-Pacote-Idiomas-OCR-….zip`), PADRÃO e COMPLETA | ~95 MB | Lê escaneados, fotos e prints em espanhol (`spa`), francês (`fra`), alemão (`deu`), russo (`rus`), chinês simplificado (`chi_sim`, vertical: `chi_sim_vert`) e árabe (`ara`); versões rápida e precisa | Documentos escaneados nesses idiomas (contratos internacionais, imigração, traduções) | Documentos digitais (PDF com texto, Word…), que não usam OCR, e escaneados em português/inglês |
-| **Fórmulas e código** (`Markinho-Pacote-Formulas-….zip`), só COMPLETA | ~640 MB | Converte equações em texto editável (LaTeX) e reconhece código de programação | Artigos científicos, teses, apostilas de exatas, documentação técnica | Contratos, processos, relatórios, documentos de escritório |
-| **Nomes** (`Markinho-Pacote-Nomes-….zip`), PADRÃO e COMPLETA | ~90 MB | Na anonimização, acha também nomes de pessoas sem pista (“Ontem Maria Souza compareceu…”); modelo em português que roda só com NumPy | Anonimizar processos, prontuários e e-mails antes de mandar para uma IA | Quem não anonimiza, ou só esconde CPF e telefone |
-| **Manuscrito** (`Markinho-Pacote-Manuscrito-….zip`), PADRÃO e COMPLETA | ~10 MB | Lê letra de mão antiga em português (séculos XVI a XIX) em escaneados e fotos; modelo próprio do Markinho; escolha em *Configurações* › Motor de OCR. Página inteira, 210 páginas de teste: erra 19,5% das letras (Tesseract: 76–84%) | Historiadores, arquivistas, genealogistas | Documentos impressos ou digitados e letra de mão atual |
+| **IA de layout** (`Markinho-Pacote-IA-de-layout-….zip`) | ~530 MB | Modelos de layout e de tabelas do Docling: liga o motor de IA para PDFs difíceis | Artigos científicos, relatórios cheios de tabelas, revistas, PDFs em várias colunas | Word, Excel, PDFs simples e escaneados comuns |
+| **Idiomas extras do OCR** (`Markinho-Pacote-Idiomas-OCR-….zip`) | ~95 MB | Lê escaneados, fotos e prints em espanhol (`spa`), francês (`fra`), alemão (`deu`), russo (`rus`), chinês simplificado (`chi_sim`, vertical: `chi_sim_vert`) e árabe (`ara`); versões rápida e precisa | Documentos escaneados nesses idiomas (contratos internacionais, imigração, traduções) | Documentos digitais (PDF com texto, Word…), que não usam OCR, e escaneados em português/inglês |
+| **Fórmulas e código** (`Markinho-Pacote-Formulas-….zip`), precisa da IA de layout | ~640 MB | Converte equações em texto editável (LaTeX) e reconhece código de programação | Artigos científicos, teses, apostilas de exatas, documentação técnica | Contratos, processos, relatórios, documentos de escritório |
+| **Nomes** (`Markinho-Pacote-Nomes-….zip`) | ~90 MB | Na anonimização, acha também nomes de pessoas sem pista (“Ontem Maria Souza compareceu…”); modelo em português que roda só com NumPy | Anonimizar processos, prontuários e e-mails antes de mandar para uma IA | Quem não anonimiza, ou só esconde CPF e telefone |
+| **Manuscrito** (`Markinho-Pacote-Manuscrito-….zip`) | ~10 MB | Lê letra de mão antiga em português (séculos XVI a XIX) em escaneados e fotos; modelo próprio do Markinho; escolha em *Configurações* › Motor de OCR. Página inteira, 210 páginas de teste: erra 19,5% das letras (Tesseract: 76–84%) | Historiadores, arquivistas, genealogistas | Documentos impressos ou digitados e letra de mão atual |
 
 Como instalar:
 
 - **No instalador do Windows** (`…-setup.exe`): a tela de componentes pergunta **que tipo de documento você
   mais vai converter** — dia a dia (só o programa, recomendado), escaneados em outros idiomas (+ Idiomas do
-  OCR), artigos científicos com fórmulas (+ Fórmulas, na COMPLETA) ou um pouco de tudo (todos os pacotes) — e marca os pacotes
-  que ajudam (dá para escolher à mão). O instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
+  OCR), artigos científicos com fórmulas (+ IA de layout e Fórmulas) ou um pouco de tudo (todos os pacotes) — e marca os pacotes
+  que ajudam (dá para escolher à mão). O instalador baixa o pacote da página [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-4) e confere a soma SHA-256. **Sem internet?** Coloque o `.zip`
   na mesma pasta do instalador: ele é usado direto.
 - **Na primeira abertura, em qualquer sistema**: o assistente inicial faz a mesma pergunta e, se faltar o pacote
   que ajuda, mostra o que ele faz e abre *Ferramentas* › **Pacotes extras**.
 - **Depois, em qualquer sistema**: baixe o `.zip` na página
-  [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-3) e use *Ferramentas* > **Pacotes extras** >
+  [Pacotes extras](https://github.com/dontstopbelieve/markinho/releases/tag/pacotes-4) e use *Ferramentas* > **Pacotes extras** >
   *Instalar de um arquivo…* (ou `markinho --instalar-pacote Markinho-Pacote-Formulas-….zip`;
   `markinho --pacotes` mostra o que está instalado).
 
@@ -1609,7 +1551,7 @@ precisar de LaTeX), HTML e TXT.
   comparar (use o aviso de confiança do OCR). **É uma ajuda: mantenha sempre a conferência do seu documento**,
   principalmente nos trechos importantes.
 - **Modo** (painel Configurações): **Rápido** (sem OCR, layout e imagens — lotes grandes),
-  **Equilibrado** (padrão) ou **Máxima qualidade** (IA de layout Docling, na edição COMPLETA), e
+  **Equilibrado** (padrão) ou **Máxima qualidade** (IA de layout Docling, com o pacote IA de layout), e
   quantas **conversões ao mesmo tempo** (perfil **Uso do computador**: Econômico, Equilibrado, Máximo ou
   Personalizado). No terminal: `--modo rapido|equilibrado|qualidade` e `--nucleos N` (núcleos para o OCR).
 - No modo Automático, se um motor não conseguir ler um arquivo, o Markinho **tenta outro motor**
@@ -1696,14 +1638,13 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```
 
 ```bash
-python packaging/build.py --edition padrao all
+python packaging/build.py all
 ```
 
-`--edition` aceita `padrao` ou `completa`; instale antes as dependências da
-edição (`requirements-<edição>.txt`). `all` gera tudo o que o sistema atual permite.
-Também dá para pedir alvos específicos: `app`, `zip`, `onefile`, `inno`, `msi`, `dmg`,
-`deb`, `appimage`, `tessdata`, `models`, `wheel`. O `inno` precisa do Inno Setup, e o `msi`
-precisa do WiX (`dotnet tool install --global wix`). Para a COMPLETA sem placa de vídeo,
+Instale antes as dependências (`requirements-completa.txt`). `all` gera tudo o que o sistema atual permite.
+Também dá para pedir alvos específicos: `app`, `zip`, `inno`, `msi`, `dmg`,
+`deb`, `appimage`, `tessdata`, `pacotes`, `wheel`. O `inno` precisa do Inno Setup, e o `msi`
+precisa do WiX (`dotnet tool install --global wix`). Sem placa de vídeo,
 instale antes o PyTorch para processador:
 
 ```bash
@@ -1737,7 +1678,7 @@ markinho/
   presets.py      modos Rápido / Equilibrado / Máxima qualidade
   exporter.py     Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
   models.py       modelos de IA para uso offline
-  edition.py      edições PADRÃO / COMPLETA
+  edition.py      o que o programa instalado traz (instalador único)
   credits.py      créditos (incluídos × inspiração) e textos de licença
   mcp_server.py   servidor MCP local (pastas autorizadas)
   i18n.py         idiomas da interface: tr() e locale/en.json, locale/es.json
@@ -1769,7 +1710,7 @@ Segurança: veja [SEGURANCA.md](SEGURANCA.md) (verificações já feitas e como 
 Se algo ficou confuso, faltou uma função ou apareceu um erro, conte. Críticas também são bem-vindas.
 
 - **No programa:** **Ajuda > Críticas e sugestões…** (também nas telas de boas-vindas). Abre o formulário do
-  GitHub ou o seu programa de e-mail já com a versão, a edição e o sistema; **nada é enviado pelo Markinho**
+  GitHub ou o seu programa de e-mail já com a versão e o sistema; **nada é enviado pelo Markinho**
   e os seus documentos nunca vão junto.
   Pode levar junto o **relatório técnico** (o de Ajuda > Gerar relatório de erro, com os nomes dos arquivos
   trocados): vem marcado se houve erro na sessão; se for grande para o link, é copiado para colar com Ctrl+V.
