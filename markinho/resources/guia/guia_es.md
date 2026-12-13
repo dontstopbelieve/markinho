@@ -79,6 +79,13 @@ tiene texto.
   cartas, libros de registro), instale el paquete extra **Manuscrito** y elija **Manuscrito** en Configuración ›
   Motor de OCR. Devuelve la grafía del documento ("naõ", "Juramto"), sin modernizarla. En una página típica se
   equivoca en cerca de 1 de cada 9 letras; en páginas manchadas, más.
+- **Cómo escanear para leer mejor**: use **color de 24 bits** (o escala de grises), **300 a 400 dpi**, página
+  recta y bien iluminada, y guarde en PDF o PNG/TIFF. **No** la pase a blanco y negro ni “mejore” la imagen antes:
+  eso borra trazos finos que el lector aprovecharía. Letra pequeña o papel viejo piden 400 dpi.
+- **Tramos que no se pueden leer**: en Configuración (o `--opt ocr_ilegivel=...`) elige qué hacer con las
+  palabras de baja confianza: nada (predeterminado), cambiarlas por **[não inteligível]** (ilegible) o dejar el
+  texto leído con un comentario `<!-- [não inteligível] -->`. Markinho nunca inventa lo que no leyó y avisa qué
+  páginas tienen esos tramos.
 - **Revise siempre**: el OCR puede equivocarse, sobre todo en papel viejo, manchado o torcido. Markinho avisa
   cuando la lectura fue débil y dice qué páginas revisar.
 

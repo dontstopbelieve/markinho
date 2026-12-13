@@ -76,6 +76,13 @@ A scanned document is really a **photo** of the text. To turn it into real text,
   letters, registers), install the **Handwriting** extra pack and choose **Handwriting** in Settings › OCR
   engine. It keeps the document's own spelling ("naõ", "Juramto"), without modernizing it. On a typical page
   it gets about 1 letter in 9 wrong; more on stained pages.
+- **How to scan for better reading**: use **24-bit color** (or grayscale), **300 to 400 dpi**, a straight,
+  well-lit page, and save as PDF or PNG/TIFF. Do **not** turn it into black and white or “enhance” the image
+  beforehand: that erases thin strokes the reader would use. Small print or old paper call for 400 dpi.
+- **Passages that cannot be read**: in Settings (or `--opt ocr_ilegivel=...`) you choose what to do with
+  low-confidence words: nothing (default), replace them with **[não inteligível]** (unintelligible) or keep the
+  text read with a comment `<!-- [não inteligível] -->`. Markinho never invents what it could not read and tells
+  you which pages have such passages.
 - **Always review**: OCR can get letters wrong, especially on old, stained or crooked paper. Markinho warns
   you when the reading was weak and tells you which pages to check.
 

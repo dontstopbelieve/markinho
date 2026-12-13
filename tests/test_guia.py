@@ -117,3 +117,10 @@ def test_janela_com_busca():
     d._do_search()
     assert d.results is None and d.topics.count() == len(d.sections)
     d.close()
+
+
+@pytest.mark.parametrize("lang", ["pt", "en", "es"])
+def test_guia_orienta_a_escanear_e_explica_nao_inteligivel(lang):
+    md = guide_markdown(lang)
+    assert "24" in md and "300" in md and "400 dpi" in md
+    assert "[não inteligível]" in md and "ocr_ilegivel" in md

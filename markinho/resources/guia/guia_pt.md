@@ -78,6 +78,13 @@ Um documento escaneado é, na verdade, uma **foto** do texto. Para virar texto d
   livros de registro), instale o pacote extra **Manuscrito** e escolha **Manuscrito** em Configurações › Motor
   de OCR. Ele devolve a grafia do documento ("naõ", "Juramto"), sem modernizar. Numa página típica erra cerca
   de 1 letra a cada 9; em páginas manchadas, mais.
+- **Como escanear para ler melhor**: use **cor de 24 bits** (ou tons de cinza), **300 a 400 dpi**, página reta e
+  bem iluminada, e salve em PDF ou PNG/TIFF. **Não** transforme em preto e branco nem “melhore” a imagem antes:
+  isso apaga traços finos que o leitor aproveitaria. Letra miúda ou papel velho pedem 400 dpi.
+- **Trechos que não dá para ler**: em Configurações (ou `--opt ocr_ilegivel=...`) você escolhe o que fazer com
+  palavras de baixa confiança: nada (padrão), trocar por **[não inteligível]** ou manter o texto lido com um
+  comentário `<!-- [não inteligível] -->`. O Markinho nunca inventa o que não leu e avisa quais páginas têm
+  trechos assim.
 - **Revise sempre**: o OCR pode errar letras, principalmente em papel velho, manchado ou torto. O Markinho
   avisa quando a leitura ficou fraca e diz quais páginas conferir.
 
