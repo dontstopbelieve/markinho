@@ -102,9 +102,14 @@ class NativeEngine(Engine):
         Option("ocr_enhance", tr("OCR: melhorar a imagem antes"), "bool", True,
                help=tr("Tons de cinza, contraste automático, endireita páginas tortas e gira páginas de lado. "
                     "Ajuda em fotos de celular e cópias escuras ou tortas.")),
+        Option("ocr_adaptativo", tr("OCR: testar preparos da imagem nas páginas fracas"), "bool", False,
+               help=tr("Nas páginas em que a leitura ficou fraca, o Markinho lê de novo com até 3 tratamentos da imagem "
+                       "(contraste local, nitidez, fundo uniformizado, preto e branco) e fica com a leitura que o próprio "
+                       "OCR devolveu com mais letras confiáveis. Pode levar até 4 vezes mais tempo nessas páginas.")),
         Option("ocr_ilegivel", tr("OCR: trechos que não dá para ler"), "choice", "off",
                [("off", tr("Deixar como o leitor entendeu")), ("palavra", tr("Trocar por [não inteligível]")),
-                ("comentario", tr("Manter o texto e marcar com um comentário"))],
+                ("comentario", tr("Manter o texto e marcar com um comentário")),
+                ("reler", tr("Reler com outro preparo da imagem e marcar o que sobrar"))],
                help=tr("O que o leitor não consegue ler com confiança pode sair marcado como [não inteligível] em vez de "
                        "palavras erradas. O Markinho nunca completa nem adivinha trechos. Aparece um aviso com as páginas.")),
         Option("ocr_model", tr("OCR: modelo do Tesseract"), "choice", "fast",

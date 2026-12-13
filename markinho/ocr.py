@@ -604,6 +604,11 @@ def _ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: b
                     return pp
                 tried_pp = True
         data, conf, config = read(tl)
+        preparo, conf_antes = "original", conf
+        if adaptativo():                               # página fraca: relê com variantes e fica com a melhor leitura
+            from . import preparo as _prep
+
+            data, conf, preparo, conf_antes = _prep.escolher(img, data, conf, lambda im: read(tl, im)[:2])
         if lang.strip().lower() == AUTO_LANG:          # idioma automático: relê no idioma certo, se instalado
             alt = _auto_language(img, data, conf)
             if alt and alt != tl:
@@ -633,6 +638,9 @@ def _ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: b
                 if conf2 > conf:
                     data = data2
         lines = _lines_from_data(data, mark=ilegivel_mode())
+        if preparo != "original":
+            for ln in lines:
+                ln["preparo"], ln["conf_antes"] = preparo, conf_antes
         # automático: página limpa com letra miúda → o PP-OCR latino lê melhor (medido no olmOCR-bench)
         if backend == "auto" and not tried_pp and not tl.startswith(("rus", "ara", "chi")) \
                 and prefer_ppocr(lines, img.height) and ppocr_ready():
@@ -654,11 +662,16 @@ ILEGIVEL_PALAVRA = 40       # palavra do Tesseract com confiança abaixo disso n
 ILEGIVEL_LINHA = 45         # leitores que só dão a confiança da linha (PP-OCR, manuscrito): linha abaixo disso é marcada
 
 
+def adaptativo() -> bool:
+    """Preparo adaptativo da imagem (opção ``ocr_adaptativo``; também ligado por ``ocr_ilegivel=reler``)."""
+    return bool(_option("ocr_adaptativo", False)) or str(_option("ocr_ilegivel", "off")) == "reler"
+
+
 def ilegivel_mode() -> str | None:
     """Opção ``ocr_ilegivel``: None (desligada), "palavra" (troca o trecho pelo marcador) ou "comentario" (mantém o
     texto lido e acrescenta o marcador como comentário). Nada é inventado: o que não se lê fica sinalizado."""
     v = str(_option("ocr_ilegivel", "off"))
-    return v if v in ("palavra", "comentario") else None
+    return "palavra" if v == "reler" else v if v in ("palavra", "comentario") else None
 
 
 def mark_words(words: list[str], confs: list[float], mark: str | None) -> tuple[list[str], int]:
@@ -866,7 +879,8 @@ def ocr_segments(img, backend: str = "auto", lang: str = "por+eng", scale: float
                      # tamanho da fonte ~ altura da caixa da linha
                      "size": round(max(ln["height"] * scale * 0.95, 1), 1), "bold": False, "mono": False,
                      "conf": ln.get("conf", 100.0), "chars": ln.get("chars", len(ln["text"])),
-                     "unclear": ln.get("unclear", 0)})
+                     "unclear": ln.get("unclear", 0), "preparo": ln.get("preparo"),
+                     "conf_antes": ln.get("conf_antes")})
     return segs
 
 

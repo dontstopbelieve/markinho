@@ -1402,6 +1402,7 @@ def _layout_pdf(path: Path) -> str:
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
     unclear_pages: list[tuple[int, int]] = []
+    prep_pages: list[tuple[int, str, float, float]] = []
     empty_pages: list[int] = []
     garbled_pages: list[int] = []
     stamps: set[int] = set()
@@ -1579,7 +1580,10 @@ def _layout_pdf(path: Path) -> str:
                 unclear = sum(x.get("unclear", 0) for x in segs)
                 if unclear:
                     unclear_pages.append((i + 1, unclear))
+                prep = next((x for x in segs if x.get("preparo")), None)
                 conf = mean_confidence(segs)
+                if prep and conf is not None:
+                    prep_pages.append((i + 1, prep["preparo"], prep.get("conf_antes") or 0.0, conf))
                 if conf is not None and conf < 70:
                     weak_ocr.append((i + 1, conf))
                 elif conf is None:
@@ -1696,7 +1700,8 @@ def _layout_pdf(path: Path) -> str:
     record_stats(pages_ocr=ocr_pages, pages_text=len(pages) - ocr_pages, pages_blank_removed=len(blank_pages))
     if ocr_pages:
         word = "página reconhecida" if ocr_pages == 1 else "páginas reconhecidas"
-        parts.append(f"<!-- Markinho: {ocr_pages} {word} por OCR ({backend}) -->")
+        nota = "".join(f"; p. {n}: {nome} {antes:.0f}→{depois:.0f}%" for n, nome, antes, depois in prep_pages)
+        parts.append(f"<!-- Markinho: {ocr_pages} {word} por OCR ({backend}){nota} -->")
     return "\n\n".join(parts)
 
 

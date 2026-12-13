@@ -47,7 +47,7 @@ PRESETS: dict[str, Preset] = {p.id: p for p in (
            {"docling": {"ocr": True, "tables": True, "table_accurate": True, "formulas": True, "code": True},
             # sem o Docling: OCR só nas páginas sem texto, com os modelos mais precisos. Forçar OCR em PDF
             # digital piora o resultado (perde tamanhos de fonte, títulos e negrito).
-            "native": {"ocr": "auto", "ocr_model": "best", "pdf_layout": True, "pdf_columns": True,
+            "native": {"ocr": "auto", "ocr_model": "best", "ocr_adaptativo": True, "pdf_layout": True, "pdf_columns": True,
                        "tables_html": True}},
            images="folder"),
 )}

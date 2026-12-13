@@ -29,6 +29,7 @@ markinho/
                    (perf/profile: economico/equilibrado/maximo/personalizado → apply_settings; CLI --nucleos)
   ocr.py           Tesseract (principal) / PP-OCR latino (ppocr.py; modelos oficiais em ppocr/, versões fixas com SHA-256;
                    letra miúda limpa no modo auto: prefer_ppocr) · idioma "auto" (OSD + palavras típicas)
+  preparo.py       Preparo adaptativo da imagem no OCR: perfil da página (nitidez, contraste, fundo), variantes (clahe, nitidez, binária, fundo uniformizado) e escolha pela evidência do próprio OCR (opção `ocr_adaptativo`; ligada em “Máxima qualidade”).
   ppocr.py         PP-OCR no OpenCV, código nosso (sem ONNX Runtime nem RapidOCR): detector DB → recorte → leitor CTC;
                    parâmetros do detector lidos do .yml publicado com ele
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML; clean_image ao guardar: foto sem
