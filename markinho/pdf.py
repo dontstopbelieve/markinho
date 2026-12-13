@@ -1401,6 +1401,7 @@ def _layout_pdf(path: Path) -> str:
         table_model = tablemodel.available()
     ocr_pages = 0
     weak_ocr: list[tuple[int, float]] = []
+    unclear_pages: list[tuple[int, int]] = []
     empty_pages: list[int] = []
     garbled_pages: list[int] = []
     stamps: set[int] = set()
@@ -1575,6 +1576,9 @@ def _layout_pdf(path: Path) -> str:
                 if columns:                               # colunas da página escaneada, pelas linhas lidas
                     rivers = column_rivers([dict(x, upright=True) for x in segs if x.get("kind") == "line"],
                                            W, min_words=1)
+                unclear = sum(x.get("unclear", 0) for x in segs)
+                if unclear:
+                    unclear_pages.append((i + 1, unclear))
                 conf = mean_confidence(segs)
                 if conf is not None and conf < 70:
                     weak_ocr.append((i + 1, conf))
@@ -1635,6 +1639,11 @@ def _layout_pdf(path: Path) -> str:
                     st["future"].cancel()
         meta_title = (pdf.metadata or {}).get("Title")
         report_progress(len(idx), len(idx))
+    if unclear_pages:
+        pg = [p for p, _ in unclear_pages]
+        warn(tr("{0} trecho(s) não inteligível(is) na(s) página(s) {1}: o Markinho não leu com confiança e marcou "
+                "como [não inteligível], sem adivinhar. Dá para reler com outro preparo (Máxima qualidade) ou revisar à mão.")
+             .format(sum(n for _, n in unclear_pages), _pages_text(pg)), pg)
     if weak_ocr:
         pg = [p for p, _ in weak_ocr]
         avg = sum(c for _, c in weak_ocr) / len(weak_ocr)
@@ -1843,6 +1852,12 @@ def convert_image(path: Path) -> str:
             text = "\n".join(s["text"] for s in sorted(segs, key=lambda s: (s["top"], s["x0"])))
             parts.append(text or tr("_Nenhum texto reconhecido na imagem._"))
             continue
+        unclear = sum(s.get("unclear", 0) for s in segs)
+        if unclear:
+            from .core import warn as _warn_unclear
+
+            _warn_unclear(tr("{0} trecho(s) não inteligível(is) na imagem{1}: marcados como [não inteligível], sem adivinhar.")
+                          .format(unclear, f" {k + 1}" if len(frames) > 1 else ""), [k + 1])
         conf = ocr.mean_confidence(segs)
         if conf is not None and conf < 70:
             from .core import warn

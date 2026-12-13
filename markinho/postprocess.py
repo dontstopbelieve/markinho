@@ -250,6 +250,7 @@ def apply_profile(md: str, profile: str) -> str:
         return _IMG_RE.sub(lambda m: f"![[{Path(m.group(2)).name}]]" if not m.group(2).startswith(("http", "data:"))
                            else m.group(0), md)
     if profile == "llm":
+        md = md.replace("<!-- [não inteligível] -->", "[não inteligível]")      # o aviso vale para quem lê; os outros comentários saem
         md = strip_comments(md)                                   # comentários (marcas de página etc.)
         md = re.sub(r"\n{3,}", "\n\n", md)
         return md

@@ -538,10 +538,17 @@ def _auto_language(img, data: dict, conf: float) -> str | None:
 def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bool | None = None,
               model: str | None = None) -> list[dict]:
     """Reconhece o texto de uma imagem PIL. Devolve linhas com text, x0, x1, top, bottom
-    e height, em pixels da imagem.
+    e height, em pixels da imagem. Com a opção ``ocr_ilegivel`` ligada, o que o leitor não conseguiu ler sai como
+    ``[não inteligível]`` (``unclear`` conta os trechos da linha).
 
     ``enhance_img`` (opção ``ocr_enhance``) trata a imagem antes; ``model`` (opção ``ocr_model``)
     escolhe ``fast`` ou ``best`` (modelos mais precisos, se instalados)."""
+    mark = ilegivel_mode()
+    return [mark_line(ln, mark) for ln in _ocr_lines(img, backend, lang, enhance_img, model)]
+
+
+def _ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bool | None = None,
+               model: str | None = None) -> list[dict]:
     be = pick_backend(backend)
     if be is None:
         raise RuntimeError(describe_status())
@@ -625,7 +632,7 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
                 data2, conf2 = _tess_data(turned, tl, config)
                 if conf2 > conf:
                     data = data2
-        lines = _lines_from_data(data)
+        lines = _lines_from_data(data, mark=ilegivel_mode())
         # automático: página limpa com letra miúda → o PP-OCR latino lê melhor (medido no olmOCR-bench)
         if backend == "auto" and not tried_pp and not tl.startswith(("rus", "ara", "chi")) \
                 and prefer_ppocr(lines, img.height) and ppocr_ready():
@@ -642,8 +649,49 @@ def ocr_lines(img, backend: str = "auto", lang: str = "por+eng", enhance_img: bo
 SAMPLE_BAND = (0.35, 0.65)        # faixa da página que o Tesseract lê para decidir o leitor no automático
 
 
-def _lines_from_data(data: dict, dy: int = 0) -> list[dict]:
-    """Palavras do Tesseract agrupadas em linhas (``dy``: deslocamento vertical, para uma faixa recortada)."""
+ILEGIVEL = "[não inteligível]"
+ILEGIVEL_PALAVRA = 40       # palavra do Tesseract com confiança abaixo disso não é lida: sai marcada
+ILEGIVEL_LINHA = 45         # leitores que só dão a confiança da linha (PP-OCR, manuscrito): linha abaixo disso é marcada
+
+
+def ilegivel_mode() -> str | None:
+    """Opção ``ocr_ilegivel``: None (desligada), "palavra" (troca o trecho pelo marcador) ou "comentario" (mantém o
+    texto lido e acrescenta o marcador como comentário). Nada é inventado: o que não se lê fica sinalizado."""
+    v = str(_option("ocr_ilegivel", "off"))
+    return v if v in ("palavra", "comentario") else None
+
+
+def mark_words(words: list[str], confs: list[float], mark: str | None) -> tuple[list[str], int]:
+    """Aplica o marcador às palavras de baixa confiança (só palavras de 2+ letras/números, não pontuação solta).
+    Marcadores vizinhos viram um só. Devolve (palavras, quantos trechos ficaram sinalizados)."""
+    if not mark:
+        return words, 0
+    out: list[str] = []
+    n = 0
+    for w, c in zip(words, confs):
+        if c < ILEGIVEL_PALAVRA and sum(ch.isalnum() for ch in w) >= 2:
+            if mark == "comentario":
+                out.append(f"{w} <!-- {ILEGIVEL} -->")
+                n += 1
+            elif not out or out[-1] != ILEGIVEL:
+                out.append(ILEGIVEL)
+                n += 1
+        else:
+            out.append(w)
+    return out, n
+
+
+def mark_line(ln: dict, mark: str | None) -> dict:
+    """Marca uma linha inteira de leitor sem confiança por palavra (PP-OCR, manuscrito)."""
+    if not mark or "unclear" in ln or ln.get("conf", 100.0) >= ILEGIVEL_LINHA or not ln["text"].strip():
+        return ln
+    text = ILEGIVEL if mark == "palavra" else f"{ln['text']} <!-- {ILEGIVEL} -->"
+    return dict(ln, text=text, unclear=1)
+
+
+def _lines_from_data(data: dict, dy: int = 0, mark: str | None = None) -> list[dict]:
+    """Palavras do Tesseract agrupadas em linhas (``dy``: deslocamento vertical, para uma faixa recortada;
+    ``mark``: ver ``mark_words``)."""
     groups: dict[tuple, list[int]] = {}
     for i, word in enumerate(data["text"]):
         if not word.strip() or float(data["conf"][i]) < 0:
@@ -659,9 +707,11 @@ def _lines_from_data(data: dict, dy: int = 0) -> list[dict]:
         # altura típica das palavras (ignora letras como "g" e "j" esticando a caixa)
         heights = sorted(data["height"][i] for i in idxs)
         confs = [float(data["conf"][i]) for i in idxs]
-        lines.append({"text": cjk_join(" ".join(data["text"][i] for i in idxs)), "x0": x0, "x1": x1,
+        words, unclear = mark_words([data["text"][i] for i in idxs], confs, mark)
+        lines.append({"text": cjk_join(" ".join(words)), "x0": x0, "x1": x1,
                       "top": top, "bottom": bottom, "height": heights[len(heights) // 2],
-                      "conf": sum(confs) / len(confs), "chars": sum(len(data["text"][i]) for i in idxs)})
+                      "conf": sum(confs) / len(confs), "chars": sum(len(data["text"][i]) for i in idxs),
+                      "unclear": unclear})
     return lines
 
 
@@ -815,7 +865,8 @@ def ocr_segments(img, backend: str = "auto", lang: str = "por+eng", scale: float
                      "top": ln["top"] * scale, "bottom": ln["bottom"] * scale,
                      # tamanho da fonte ~ altura da caixa da linha
                      "size": round(max(ln["height"] * scale * 0.95, 1), 1), "bold": False, "mono": False,
-                     "conf": ln.get("conf", 100.0), "chars": ln.get("chars", len(ln["text"]))})
+                     "conf": ln.get("conf", 100.0), "chars": ln.get("chars", len(ln["text"])),
+                     "unclear": ln.get("unclear", 0)})
     return segs
 
 
