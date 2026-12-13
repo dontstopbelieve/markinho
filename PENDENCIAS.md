@@ -43,6 +43,17 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [x] **Pacotes publicados** (11/12/2026): página `pacotes-3` com Fórmulas, Idiomas, Nomes e Manuscrito (workflow
       disparado daqui pela API do GitHub). Instalador do Windows com as caixinhas dos quatro pacotes (Nomes e
       Manuscrito entram no tipo “Um pouco de tudo”; teste confere que todo pacote do programa tem caixinha).
+- [ ] **OCR adaptativo (decidido em 13/12/2026, ideia do dono; leitura de literatura, texto do dono)** — feitos 1, 2 e 3 (falta medir e ajustar limiares); faltam 4 e 5. Ordem:
+      (1) trecho sem confiança sai como `[não inteligível]` (nunca inventar texto), com alerta e escolha do usuário:
+      na palavra, como comentário ao lado ou reler; opção desligada no começo, medir e decidir o padrão; registro por
+      página (preparo usado e confiança); (2) guia de digitalização (cor 24 bits, 300–400 dpi, sem binarizar);
+      (3) cascata adaptativa: perfil da página (nitidez, contraste, ruído, inclinação) decide se testa variantes de imagem;
+      automática no “Máxima qualidade”, nos outros modos o usuário decide; escolha só pelo que o OCR devolveu;
+      (4) mais variantes: Sauvola, Niblack, canal de cor, fundo uniformizado; (5) colunas coladas em escaneado (conferir antes
+      com o PP-OCR instalado) com medida própria. **Depois, a ver:** (6) inclinação/curvatura local (dewarp);
+      (7) Tesseract de tipografia antiga (abaixo); (8) DocRes como pacote extra (licença do código e dos pesos, tamanho,
+      tempo). **Fora:** correção de OCR por LLM e “adivinhar” trechos (a literatura avisa que altera a grafia; regra 2).
+      Experimento de apoio: `treino/experimento_preparo.py` (escolha automática × teto, no olmOCR-bench).
 - [ ] **Tesseract para tipografia antiga e datilografia** (13/12/2026, pedido do dono): caderno
       `treino/markinho_tesseract_tipografia_antiga.ipynb` (script `treino/treino_tipografia_antiga.py`) rodando no Kaggle
       (`rodolfomaymone/markinho-tesseract-tipografia-antiga`, só processador, ~9 h): fontes de época e de máquina de
