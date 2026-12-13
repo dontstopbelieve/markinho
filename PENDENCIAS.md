@@ -43,6 +43,12 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [x] **Pacotes publicados** (11/12/2026): página `pacotes-3` com Fórmulas, Idiomas, Nomes e Manuscrito (workflow
       disparado daqui pela API do GitHub). Instalador do Windows com as caixinhas dos quatro pacotes (Nomes e
       Manuscrito entram no tipo “Um pouco de tudo”; teste confere que todo pacote do programa tem caixinha).
+- [ ] **Tesseract para tipografia antiga e datilografia** (13/12/2026, pedido do dono): caderno
+      `treino/markinho_tesseract_tipografia_antiga.ipynb` (script `treino/treino_tipografia_antiga.py`) rodando no Kaggle
+      (`rodolfomaymone/markinho-tesseract-tipografia-antiga`, só processador, ~9 h): fontes de época e de máquina de
+      escrever (OFL/Apache) sobre livros do Gutenberg em domínio público (autor morto até 1950), com defeitos de
+      papel de jornal e fita gasta. Depois: `python treino/medir_olmocr.py --trab <pasta fora do repo> --novo por_tipografia.traineddata`.
+      Só entra se escaneados antigos melhorarem ≥ 2 pontos e letra miúda/CER limpo não piorarem.
 - [ ] **Manuscrito, 2ª rodada no Kaggle** (11/12/2026): caderno `treino/markinho_htr_por_v2.ipynb` pronto e conferido
       aqui em miniatura (14 páginas, CPU): o leitor continua da 1ª rodada (pesos do repositório, SHA-256 fixo), com
       recortes imperfeitos, conferência por páginas separadas, alfabeto sem letras raras; achador de linhas novo (U-Net
