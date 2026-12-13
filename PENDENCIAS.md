@@ -43,7 +43,7 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [x] **Pacotes publicados** (11/12/2026): página `pacotes-3` com Fórmulas, Idiomas, Nomes e Manuscrito (workflow
       disparado daqui pela API do GitHub). Instalador do Windows com as caixinhas dos quatro pacotes (Nomes e
       Manuscrito entram no tipo “Um pouco de tudo”; teste confere que todo pacote do programa tem caixinha).
-- [ ] **OCR adaptativo (decidido em 13/12/2026, ideia do dono; leitura de literatura, texto do dono)** — feitos 1, 2 e 3 (falta medir e ajustar limiares); faltam 4 e 5. Ordem:
+- [ ] **OCR adaptativo (decidido em 13/12/2026, ideia do dono; leitura de literatura, texto do dono)** — feitos 1, 2 e 3. **MEDIDO (13/12/2026, olmOCR-bench old_scans, 98 págs.): original 21,5% · só fundo 22,4% · ampliada 22,1% · nitidez 21,9% · binária 19,8% · clahe 18,3% · ESCOLHA AUTOMÁTICA 21,3% · teto (oráculo) 25,5%. A escolha pela evidência do OCR (palavras válidas) não achou o teto: sem ganho real, por isso `ocr_adaptativo` ficou DESLIGADO também no “Máxima qualidade”. Antes do 4, achar um seletor melhor ou desistir.** Faltam 4 e 5. Ordem:
       (1) trecho sem confiança sai como `[não inteligível]` (nunca inventar texto), com alerta e escolha do usuário:
       na palavra, como comentário ao lado ou reler; opção desligada no começo, medir e decidir o padrão; registro por
       página (preparo usado e confiança); (2) guia de digitalização (cor 24 bits, 300–400 dpi, sem binarizar);

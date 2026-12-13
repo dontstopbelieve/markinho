@@ -93,8 +93,8 @@ def test_opcoes_ligam_o_adaptativo(monkeypatch):
         core._OPTIONS.reset(tok)
 
 
-def test_preset_qualidade_liga_o_adaptativo():
+def test_preset_qualidade_nao_liga_o_adaptativo_sem_prova():
+    """Medido em 13/12/2026 (olmOCR-bench, escaneados antigos): a escolha automática não superou a leitura original."""
     from markinho.presets import PRESETS
 
-    q = PRESETS["qualidade"]
-    assert q.engine_options["native"]["ocr_adaptativo"] is True
+    assert "ocr_adaptativo" not in PRESETS["qualidade"].engine_options["native"]
