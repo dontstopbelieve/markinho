@@ -47,3 +47,20 @@ def test_docs_em_dia_com_o_gerador(lang):
     f = ROOT / "docs" / site.PREFIX[lang] / "index.html"
     assert f.read_text(encoding="utf-8") == site.home_page(lang), "rode: python packaging/vitrine/site.py"
     assert site.CSS == (ROOT / "docs" / "assets" / "site.css").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("lang", ["en", "pt", "es"])
+def test_doacao_botao_no_topo_e_secao_no_corpo(lang):
+    from markinho.support import PIX_KEY, PIX_PAYLOAD
+
+    page = site.home_page(lang)
+    u = site.UI[lang]
+    home = site.rel(lang, lang, None)
+    assert f'<a class="btn small ghost" href="{home}#donate">{u["nav_donate"]}</a>' in page   # botão no topo
+    assert page.count('id="donate"') == 1                                             # seção no corpo
+    assert PIX_KEY in page and PIX_PAYLOAD in page and "apoie-pix.png" in page
+    assert (ROOT / "docs" / "img" / "apoie-pix.png").read_bytes() == \
+        (ROOT / "markinho" / "resources" / "apoie-pix.png").read_bytes()
+    assert "github.com/sponsors" not in page          # o GitHub Sponsors ainda não foi aprovado: sem link morto
+    other = site.topic_page(lang, "pdf")
+    assert f"{home}#donate" in other and "Pix" not in other      # nas outras páginas só o botão (leva à inicial)

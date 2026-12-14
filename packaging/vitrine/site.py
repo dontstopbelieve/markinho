@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from markinho.support import PIX_KEY, PIX_PAYLOAD  # noqa: E402  (a mesma chave do programa e do README)
 
 ROOT = Path(__file__).resolve().parents[2] / "docs"
 SITE = "https://dontstopbelieve.github.io/markinho/"
@@ -55,6 +59,14 @@ UI = {
         "more": "More about", "home": "Home", "footer": "Free and open source (AGPL-3.0). Made in Brazil. "
         "Markinho is independent and not affiliated with the projects it mentions.",
         "contact": "Feedback", "read_more": "Read more",
+        "nav_donate": "Donate", "donate_h": "Support Markinho",
+        "donate_p": "Markinho is free and will stay free: no paid version, no ads, no sign-up. If it was useful and you "
+                    "want to say thanks, you can donate any amount through Pix (Brazilian instant payment; it needs a "
+                    "Brazilian bank app). A donation is optional, unlocks nothing extra and creates no obligation of "
+                    "support, fixes or new versions: the project stays “as is”.",
+        "donate_key": "Pix key (random)", "donate_cc": "Pix copy and paste", "donate_copy": "Copy", "donate_done": "Copied ✓",
+        "donate_note": "The bank app shows the maintainer's name as the recipient — that is how Pix works. Other ways to "
+                       "help, with no money: report problems, suggest features and recommend Markinho.",
     },
     "pt": {
         "nav_features": "Recursos", "nav_privacy": "Privacidade", "nav_faq": "Dúvidas", "nav_download": "Baixar",
@@ -64,6 +76,14 @@ UI = {
         "more": "Mais sobre", "home": "Início", "footer": "Gratuito e de código aberto (AGPL-3.0). Feito no Brasil. "
         "O Markinho é independente e não é afiliado aos projetos citados.",
         "contact": "Críticas e sugestões", "read_more": "Saiba mais",
+        "nav_donate": "Apoiar", "donate_h": "Apoie o Markinho",
+        "donate_p": "O Markinho é gratuito e continuará gratuito: sem versão paga, sem anúncios, sem cadastro. Se ele foi "
+                    "útil e você quiser agradecer, pode fazer uma doação de qualquer valor por Pix. A doação é opcional, "
+                    "não libera nenhum recurso extra e não cria obrigação de suporte, correções ou novas versões: o "
+                    "projeto continua “como está”.",
+        "donate_key": "Chave Pix (aleatória)", "donate_cc": "Pix copia e cola", "donate_copy": "Copiar", "donate_done": "Copiado ✓",
+        "donate_note": "No aplicativo do banco aparece o nome do mantenedor como recebedor — é o padrão do Pix. Outras "
+                       "formas de ajudar, sem dinheiro: relatar problemas, sugerir funções e indicar o Markinho.",
     },
     "es": {
         "nav_features": "Funciones", "nav_privacy": "Privacidad", "nav_faq": "Preguntas", "nav_download": "Descargar",
@@ -73,6 +93,14 @@ UI = {
         "more": "Más sobre", "home": "Inicio", "footer": "Gratuito y de código abierto (AGPL-3.0). Hecho en Brasil. "
         "Markinho es independiente y no está afiliado a los proyectos que menciona.",
         "contact": "Comentarios", "read_more": "Leer más",
+        "nav_donate": "Apoyar", "donate_h": "Apoye a Markinho",
+        "donate_p": "Markinho es gratuito y seguirá siéndolo: sin versión de pago, sin anuncios, sin registro. Si le fue "
+                    "útil y quiere agradecer, puede donar cualquier monto por Pix (pago instantáneo de Brasil; requiere "
+                    "una app de banco brasileño). La donación es opcional, no desbloquea nada extra y no crea obligación "
+                    "de soporte, correcciones ni nuevas versiones: el proyecto sigue “tal como está”.",
+        "donate_key": "Clave Pix (aleatoria)", "donate_cc": "Pix copiar y pegar", "donate_copy": "Copiar", "donate_done": "Copiado ✓",
+        "donate_note": "En la app del banco aparece el nombre del mantenedor como destinatario — es lo normal en Pix. "
+                       "Otras formas de ayudar, sin dinero: informar problemas, sugerir funciones y recomendar Markinho.",
     },
 }
 
@@ -681,7 +709,7 @@ def header(lang: str, key: str | None) -> str:
     return f"""<header class="top"><div class="wrap bar">
 <a class="brand" href="{home}"><img src="{'../' if PREFIX[lang] else ''}img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
 <nav><a href="{home}#features">{u['nav_features']}</a><a href="{home}#privacy">{u['nav_privacy']}</a><a href="{home}#faq">{u['nav_faq']}</a>
-<a class="btn small" href="{RELEASES}">{u['nav_download']}</a></nav>
+<a class="btn small ghost" href="{home}#donate">{u['nav_donate']}</a><a class="btn small" href="{RELEASES}">{u['nav_download']}</a></nav>
 <div class="langs">{langs}</div>
 </div></header>
 """
@@ -734,6 +762,31 @@ _SVG = {
 def _icon(key: str) -> str:
     return ('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" '
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + _SVG[key] + "</svg>")
+
+
+def donate(lang: str) -> str:
+    """Apoio por Pix (o mesmo QR, chave e “copia e cola” do programa e do README). Opcional, sem contrapartida."""
+    u = UI[lang]
+    up = "../" if PREFIX[lang] else ""
+
+    def row(label: str, value: str) -> str:
+        return (f'<p class="plabel">{e(label)}</p><div class="pix"><code>{e(value)}</code>'
+                f'<button type="button" class="btn small ghost copy" data-v="{e(value)}" data-done="{e(u["donate_done"])}">'
+                f'{e(u["donate_copy"])}</button></div>')
+
+    return f"""<section id="donate"><div class="wrap donate">
+<img class="qr" src="{up}img/apoie-pix.png" alt="QR Code Pix" width="200" height="200" loading="lazy">
+<div>
+<h2>{e(u['donate_h'])}</h2>
+<p>{e(u['donate_p'])}</p>
+{row(u['donate_key'], PIX_KEY)}
+{row(u['donate_cc'], PIX_PAYLOAD)}
+<p class="muted small">{e(u['donate_note'])}</p>
+</div>
+<script>document.querySelectorAll(".copy").forEach(function(b){{b.addEventListener("click",function(){{var t=b.textContent;
+if(navigator.clipboard){{navigator.clipboard.writeText(b.dataset.v).then(function(){{b.textContent=b.dataset.done;
+setTimeout(function(){{b.textContent=t}},2000)}})}}}})}});</script>
+</div></section>"""
 
 
 def bento(h: dict) -> str:
@@ -801,6 +854,7 @@ def home_page(lang: str) -> str:
 <h2>{e(h['quality_h'])}</h2>
 <p>{e(h['quality'])}</p>
 </div></section>
+{donate(lang)}
 <section id="faq" class="band"><div class="wrap">
 <h2>FAQ</h2>
 {''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in h['faq'])}
@@ -921,6 +975,14 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
 .bcard h4{margin:8px 0 0;font-size:17px}.bcard p{margin:0;color:var(--muted);font-size:15px}
 .bcard details{border:0;background:none;padding:6px 0 0;margin:0}.bcard summary{font-weight:600;font-size:14px;color:var(--brand2)}
 .bcard details p{margin-top:6px}
+.donate{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:start}
+.donate .qr{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.plabel{margin:14px 0 4px;font-weight:600}.pix{display:flex;gap:10px;align-items:flex-start}
+.pix code{flex:1;word-break:break-all;background:var(--band);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.pix .btn{cursor:pointer;font:inherit;font-size:14px;padding:6px 12px;white-space:nowrap}
+@media (max-width:760px){.donate{grid-template-columns:1fr;justify-items:center}.donate>div{justify-self:stretch}}
+section{scroll-margin-top:72px}.langs{white-space:nowrap}
+@media (max-width:520px){.brand span{display:none}.bar{gap:8px}}
 """
 
 

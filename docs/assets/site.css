@@ -61,3 +61,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
 .bcard h4{margin:8px 0 0;font-size:17px}.bcard p{margin:0;color:var(--muted);font-size:15px}
 .bcard details{border:0;background:none;padding:6px 0 0;margin:0}.bcard summary{font-weight:600;font-size:14px;color:var(--brand2)}
 .bcard details p{margin-top:6px}
+.donate{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:start}
+.donate .qr{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;image-rendering:pixelated}
+.plabel{margin:14px 0 4px;font-weight:600}.pix{display:flex;gap:10px;align-items:flex-start}
+.pix code{flex:1;word-break:break-all;background:var(--band);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.pix .btn{cursor:pointer;font:inherit;font-size:14px;padding:6px 12px;white-space:nowrap}
+@media (max-width:760px){.donate{grid-template-columns:1fr;justify-items:center}.donate>div{justify-self:stretch}}
+section{scroll-margin-top:72px}.langs{white-space:nowrap}
+@media (max-width:520px){.brand span{display:none}.bar{gap:8px}}
