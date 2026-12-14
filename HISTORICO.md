@@ -774,3 +774,16 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   (letra de época sintética ≠ papel real; boa parte dos escaneados antigos do benchmark é manuscrita).
 - Preparo adaptativo da imagem (olmOCR-bench old_scans, 98 páginas): sem ganho; ver PENDENCIAS.md (“OCR adaptativo”).
 
+## Feito em 14/12/2026 — Kraken 7.3 + PP-OCRv6 `medium` medido em old_scans (só medição; nada entrou no programa)
+
+- Indicação de uma pesquisa feita pelo dono. Verificado: Kraken 7.3 (Apache-2.0) e pesos `medium` (63,8 MB, Apache-2.0, soma
+  MD5 conferida) existem no Zenodo (registro 21788410). Zero-shot, página inteira (`segment -bl ocr`), 98 páginas de old_scans:
+  **139/526 = 26,4%** contra 113/526 = 21,5% do Tesseract do Markinho (present 59 × 39, order 33 × 15, absent 47 × 59).
+  A nota do pipeline completo do Markinho com PP-OCR já ficava em 23,6–26,4%: o ganho sobre o Tesseract é real (+4,9 pontos),
+  mas não passa do que já temos com PP-OCR.
+- Custo: ambiente de 5,8 GB (PyTorch inteiro; torch, torchvision, lightning, coremltools, htrmopo), 35–144 s por página em 4 núcleos.
+- **Bloqueio de licença (regra 1):** o cartão do modelo lista no treino o IAM (só pesquisa, não comercial) e conjuntos privados
+  de proveniência desconhecida. Os pesos são Apache-2.0, a origem dos dados não está limpa: não entra no Markinho nem no
+  instalador sem decisão do dono (e parecer jurídico). Seria preciso retreinar só com dados CC-BY/CC0 (HTR-United: iForal,
+  Portuguese Handwriting 16th-19th c., FONDUE) — arquitetura e treino pelo próprio Kraken, em CPU, 16 M de parâmetros.
+
