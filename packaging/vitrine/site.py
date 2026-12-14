@@ -99,6 +99,25 @@ HOME = {
                   "OCR languages pack reads Spanish, French, German, Russian, Chinese and Arabic too."),
                  ("Batches, all at once", "Drop dozens of files or a whole folder and convert everything in one go. "
                   "Batch report, resume where it stopped, and a watched folder that converts by itself.")],
+        "pills": ["Totally free", "Works offline", "No sign-up"],
+        "stats": [("90", "file types"), ("3", "interface languages"), ("1", "single installer"),
+                  ("$0", "price, ads or sign-up")],
+        "bento_h": "What Markinho does",
+        "more_label": "More",
+        "bento": [
+            ("Convert", [("📄", "f", 0, "PDF, Word, Excel, PowerPoint, EPUB, HTML, photos…"),
+                         ("🔍", "f", 1, "Scans and phone photos, in many languages."),
+                         ("📊", "f", 2, "Multi-page tables become one; export to Excel."),
+                         ("∑", "f", 3, "Equations become LaTeX, with no AI.")]),
+            ("Hide personal data", [("🛡️", "u", 0, "CPF, CNPJ, e-mails and names — only when the check digit matches."),
+                                    ("⚖️", "u", 5, "Removes the signature strip; exports to Word in ABNT.")]),
+            ("Ready for AI", [("🤖", "f", 6, "Lean text, chunks for RAG, skills, a local MCP server."),
+                              ("🔐", "u", 4, "The AI only sees the folders you allow."),
+                              ("🚩", "f", 8, "Finds text that tries to give orders to the AI.")]),
+            ("Check the result", [("👁️", "f", 5, "The original PDF scrolls along with the text."),
+                                  ("📏", "u", 3, "How much of the original reached the text."),
+                                  ("🎛️", "f", 7, "Drag and drop, or every option.")]),
+        ],
         "unique_h": "Features that are hard to find elsewhere",
         "unique": [("Anonymization that checks the math", "CPF, CNPJ (also the new alphanumeric one), PIS and voter "
                     "IDs are hidden only when the check digit is valid — then a warning lists what still identifies "
@@ -189,6 +208,25 @@ HOME = {
                   "opcional Idiomas do OCR lê também espanhol, francês, alemão, russo, chinês e árabe."),
                  ("Lotes, todos de uma vez", "Solte dezenas de arquivos ou uma pasta inteira e converta tudo de uma vez, "
                   "poupando tempo. Relatório do lote, continua de onde parou e pasta monitorada que converte sozinha.")],
+        "pills": ["Totalmente grátis", "Funciona sem internet", "Sem cadastro"],
+        "stats": [("90", "tipos de arquivo"), ("3", "idiomas na interface"), ("1", "instalador só"),
+                  ("R$ 0", "preço, anúncios ou cadastro")],
+        "bento_h": "O que o Markinho faz",
+        "more_label": "Saiba mais",
+        "bento": [
+            ("Converter", [("📄", "f", 0, "PDF, Word, Excel, PowerPoint, EPUB, HTML, fotos…"),
+                           ("🔍", "f", 1, "Escaneados e fotos de celular, em vários idiomas."),
+                           ("📊", "f", 2, "Tabela de várias páginas vira uma só; exporte para o Excel."),
+                           ("∑", "f", 3, "Equações viram LaTeX, sem IA.")]),
+            ("Esconder dados pessoais", [("🛡️", "u", 0, "CPF, CNPJ, e-mails e nomes — só quando o dígito verificador bate."),
+                                         ("⚖️", "u", 5, "Tira a faixa de assinatura; exporta para Word em ABNT.")]),
+            ("Pronto para IA", [("🤖", "f", 6, "Texto enxuto, blocos para RAG, skills e servidor MCP local."),
+                                ("🔐", "u", 4, "A IA só vê as pastas que você autorizar."),
+                                ("🚩", "f", 8, "Acha texto que tenta dar ordens à IA.")]),
+            ("Conferir o resultado", [("👁️", "f", 5, "O PDF original rola junto com o texto."),
+                                      ("📏", "u", 3, "Quanto do original chegou ao texto."),
+                                      ("🎛️", "f", 7, "Arrastar e soltar, ou todas as opções.")]),
+        ],
         "unique_h": "Recursos difíceis de achar em outros conversores",
         "unique": [("Anonimização que confere a conta", "CPF, CNPJ (inclusive o novo, com letras), PIS e título de "
                     "eleitor só são escondidos quando o dígito verificador bate — e um aviso mostra o que ainda "
@@ -282,6 +320,25 @@ HOME = {
                   "opcional de idiomas del OCR lee también francés, alemán, ruso, chino y árabe."),
                  ("Lotes, todos a la vez", "Suelte decenas de archivos o una carpeta entera y conviértalo todo de una vez, "
                   "ahorrando tiempo. Informe del lote, continúa donde se detuvo y carpeta vigilada que convierte sola.")],
+        "pills": ["Totalmente gratis", "Funciona sin internet", "Sin registro"],
+        "stats": [("90", "tipos de archivo"), ("3", "idiomas de la interfaz"), ("1", "instalador único"),
+                  ("$0", "precio, anuncios o registro")],
+        "bento_h": "Lo que hace Markinho",
+        "more_label": "Más",
+        "bento": [
+            ("Convertir", [("📄", "f", 0, "PDF, Word, Excel, PowerPoint, EPUB, HTML, fotos…"),
+                           ("🔍", "f", 1, "Escaneados y fotos del móvil, en varios idiomas."),
+                           ("📊", "f", 2, "La tabla de varias páginas pasa a ser una; exporte a Excel."),
+                           ("∑", "f", 3, "Las ecuaciones pasan a LaTeX, sin IA.")]),
+            ("Ocultar datos personales", [("🛡️", "u", 0, "CPF, CNPJ, correos y nombres — solo cuando el dígito verificador coincide."),
+                                          ("⚖️", "u", 5, "Quita la franja de firma; exporta a Word en ABNT.")]),
+            ("Listo para IA", [("🤖", "f", 6, "Texto ligero, bloques para RAG, skills y servidor MCP local."),
+                               ("🔐", "u", 4, "La IA solo ve las carpetas que usted autorice."),
+                               ("🚩", "f", 8, "Encuentra texto que intenta dar órdenes a la IA.")]),
+            ("Revisar el resultado", [("👁️", "f", 5, "El PDF original se desplaza junto con el texto."),
+                                      ("📏", "u", 3, "Cuánto del original llegó al texto."),
+                                      ("🎛️", "f", 7, "Arrastrar y soltar, o todas las opciones.")]),
+        ],
         "unique_h": "Funciones difíciles de encontrar en otros conversores",
         "unique": [("Anonimización que verifica", "CPF, CNPJ (también el nuevo alfanumérico), PIS y título "
                     "electoral de Brasil solo se ocultan si el dígito verificador es válido — y un aviso muestra lo "
@@ -657,6 +714,43 @@ def img(lang: str, name: str, alt: str) -> str:
     return f'<img class="shot" src="{up}img/{name}_{lang}.webp" alt="{e(alt)}" loading="lazy" width="1000">'
 
 
+# ícones do mosaico (traço simples, desenhados para o Markinho; sem biblioteca de terceiros)
+_SVG = {
+    "📄": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    "🔍": '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+    "📊": '<path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/>',
+    "∑": '<path d="M18 5H6l7 7-7 7h12"/>',
+    "🛡️": '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    "⚖️": '<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 006 0zM19 8l-3 6a3 3 0 006 0z"/>',
+    "🤖": '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/>',
+    "🔐": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    "🚩": '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',
+    "👁️": '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    "📏": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+    "🎛️": '<path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="8" r="2"/>',
+}
+
+
+def _icon(key: str) -> str:
+    return ('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + _SVG[key] + "</svg>")
+
+
+def bento(h: dict) -> str:
+    """Recursos em cartões com ícone, título e uma linha; o texto completo abre em “mais”."""
+    src = {"f": h["features"], "u": h["unique"]}
+    out = []
+    for cat, cards in h["bento"]:
+        items = []
+        for icon, kind, i, short in cards:
+            title, long = src[kind][i]
+            items.append(f'<article class="bcard"><span class="ico">{_icon(icon)}</span>'
+                         f'<h4>{e(title)}</h4><p>{e(short)}</p>'
+                         f'<details><summary>{e(h["more_label"])}</summary><p>{e(long)}</p></details></article>')
+        out.append(f'<h3 class="cat">{e(cat)}</h3><div class="bento">{"".join(items)}</div>')
+    return "".join(out)
+
+
 def home_page(lang: str) -> str:
     h = HOME[lang]
     up = "../" if PREFIX[lang] else ""
@@ -674,6 +768,7 @@ def home_page(lang: str) -> str:
 <section class="hero"><div class="wrap">
 <h1>{e(h['h1'])}</h1>
 <p class="lead">{h['lead']}</p>
+<ul class="pills">{''.join(f'<li>{e(x)}</li>' for x in h['pills'])}</ul>
 {cta(lang)}
 </div></section>
 <section id="privacy" class="band"><div class="wrap grid4">
@@ -685,13 +780,12 @@ def home_page(lang: str) -> str:
 <section class="demo-sec"><div class="wrap">
 <img class="demo" src="{up}img/demo_{lang}.webp" alt="{e(h['h1'])}" width="1000">
 </div></section>
-<section id="unique"><div class="wrap">
-<h2>{e(h['unique_h'])}</h2>
-<div class="grid3">{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['unique'])}</div>
-</div></section>
+<section class="band stats-sec"><div class="wrap"><ul class="stats">
+{''.join(f'<li><b>{e(n)}</b><span>{e(t)}</span></li>' for n, t in h['stats'])}
+</ul></div></section>
 <section id="features"><div class="wrap">
-<h2>{e(h['features_h'])}</h2>
-<div class="grid3 feats">{''.join(f'<div class="feat"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in h['features'])}</div>
+<h2>{e(h['bento_h'])}</h2>
+{bento(h)}
 <div class="pair">{img(lang, 'lado_a_lado', h['features'][5][0])}{img(lang, 'anonimizado', h['features'][4][0])}</div>
 </div></section>
 <section class="band"><div class="wrap">
@@ -814,6 +908,19 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
 .prose{max-width:820px}.prose h1{font-size:34px}.prose h2{margin-top:34px}.prose li{margin:4px 0}
 @media (max-width:760px){nav a:not(.btn){display:none}.two{grid-template-columns:1fr}.bar{gap:10px}
 .lead{font-size:18px}h2{font-size:25px}}
+.pills{list-style:none;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0;margin:0 0 18px}
+.pills li{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600}
+.pills li:before{content:"✓ ";color:var(--ok)}
+.stats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:0;margin:0;text-align:center}
+.stats b{display:block;font-size:40px;line-height:1.1;color:var(--brand)}.stats span{color:var(--muted);font-size:15px}
+.stats-sec{padding:28px 0}
+.cat{margin:30px 0 12px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.bcard .ico{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--band);color:var(--brand)}
+.bcard h4{margin:8px 0 0;font-size:17px}.bcard p{margin:0;color:var(--muted);font-size:15px}
+.bcard details{border:0;background:none;padding:6px 0 0;margin:0}.bcard summary{font-weight:600;font-size:14px;color:var(--brand2)}
+.bcard details p{margin-top:6px}
 """
 
 

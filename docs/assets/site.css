@@ -48,3 +48,16 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center}
 .prose{max-width:820px}.prose h1{font-size:34px}.prose h2{margin-top:34px}.prose li{margin:4px 0}
 @media (max-width:760px){nav a:not(.btn){display:none}.two{grid-template-columns:1fr}.bar{gap:10px}
 .lead{font-size:18px}h2{font-size:25px}}
+.pills{list-style:none;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0;margin:0 0 18px}
+.pills li{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600}
+.pills li:before{content:"✓ ";color:var(--ok)}
+.stats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:0;margin:0;text-align:center}
+.stats b{display:block;font-size:40px;line-height:1.1;color:var(--brand)}.stats span{color:var(--muted);font-size:15px}
+.stats-sec{padding:28px 0}
+.cat{margin:30px 0 12px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.bcard .ico{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--band);color:var(--brand)}
+.bcard h4{margin:8px 0 0;font-size:17px}.bcard p{margin:0;color:var(--muted);font-size:15px}
+.bcard details{border:0;background:none;padding:6px 0 0;margin:0}.bcard summary{font-weight:600;font-size:14px;color:var(--brand2)}
+.bcard details p{margin-top:6px}
