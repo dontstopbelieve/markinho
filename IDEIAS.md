@@ -266,3 +266,12 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
         interface; OCR “auto” relê no idioma achado (espanhol e outros, com o pacote Idiomas do OCR). Falta só, se
         pedirem: EIN (EUA) e RFC (México). PJe, SEI e ABNT continuam (são do Brasil).
       - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.
+
+## Anotadas em 14/12/2026 (a partir de repositórios que o dono mandou ver)
+
+- [ ] **Servidor MCP: respostas longas em páginas** (ideia vista no Zword, github.com/sai2fast/zword, Apache-2.0, sem copiar
+      código): o Zword devolve respostas pequenas, paginadas, para caber no contexto da IA. Só se alguém pedir.
+- [ ] **Zword como ferramenta de conferência, só se precisar** (visto em 14/12/2026): é um descompilador de binários, não entra no
+      Markinho. Já cobrimos “o binário fala com a internet?” com `packaging/sem_telemetria.py` (tabela de importações),
+      `tests/monitor_rede.py` (strace) e `packaging/rede_permitida.txt`. Rodar o Zword num binário só se o monitor de rede
+      acusar uma conexão que não sabemos explicar (precisa compilar com o Rust 1.98.1 pedido por ele; não há versão pronta).
