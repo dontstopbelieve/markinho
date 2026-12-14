@@ -762,3 +762,15 @@ de regras são texto da Apple). Corrigido, nesta ordem:
       2/3), capítulos grandes redivididos (~6 mil tokens), trechos minúsculos juntados ao vizinho; SKILL.md com
       nome/descrição (formato Agent Skills), instruções e índice; pasta, .zip ou ~/.claude/skills.
       Depois, se pedirem: ferramenta no servidor MCP; glossário/resumo por capítulo com o Ollama local (opcional).
+
+## Feito em 13–14/12/2026 — Tesseract de tipografia antiga e datilografia: medido e descartado
+
+- Treino no Kaggle (só processador, ~9 h): fontes de época e de máquina de escrever (OFL/Apache) sobre livros do Projeto
+  Gutenberg (autor morto até 1950) + artigos modernos CC BY. CER nas linhas de teste (por → por_tipografia): impresso
+  antigo 7,75 → 4,46 · datilografia 8,68 → 5,84 · moderno sujo 1,38 → 1,01 · moderno limpo 0,11 → 0,10.
+- **olmOCR-bench, só Tesseract** (com `tesseract-ocr-por`; sem ele base e novo saem idênticos): old_scans 21,48% → 20,91% (−0,57);
+  long_tiny_text 66,74% → 66,97% (+0,23). A regra pedia ≥ +2 pontos nos escaneados antigos: **modelo descartado**
+  (`por_tipografia_int` não foi medido). Lição: o ganho em linhas desenhadas por nós não vale nos escaneados reais do benchmark
+  (letra de época sintética ≠ papel real; boa parte dos escaneados antigos do benchmark é manuscrita).
+- Preparo adaptativo da imagem (olmOCR-bench old_scans, 98 páginas): sem ganho; ver PENDENCIAS.md (“OCR adaptativo”).
+

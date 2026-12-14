@@ -54,12 +54,8 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
       (7) Tesseract de tipografia antiga (abaixo); (8) DocRes como pacote extra (licença do código e dos pesos, tamanho,
       tempo). **Fora:** correção de OCR por LLM e “adivinhar” trechos (a literatura avisa que altera a grafia; regra 2).
       Experimento de apoio: `treino/experimento_preparo.py` (escolha automática × teto, no olmOCR-bench).
-- [ ] **Tesseract para tipografia antiga e datilografia** (13/12/2026, pedido do dono): caderno
-      `treino/markinho_tesseract_tipografia_antiga.ipynb` (script `treino/treino_tipografia_antiga.py`) rodando no Kaggle
-      (`rodolfomaymone/markinho-tesseract-tipografia-antiga`, só processador, ~9 h): fontes de época e de máquina de
-      escrever (OFL/Apache) sobre livros do Gutenberg em domínio público (autor morto até 1950), com defeitos de
-      papel de jornal e fita gasta. Depois: `python treino/medir_olmocr.py --trab <pasta fora do repo> --novo por_tipografia.traineddata`.
-      Só entra se escaneados antigos melhorarem ≥ 2 pontos e letra miúda/CER limpo não piorarem.
+- [x] **Tesseract para tipografia antiga e datilografia** (13/12/2026, pedido do dono) — **medido e DESCARTADO em 14/12/2026**
+      (detalhes no HISTORICO.md). Caderno e script ficam em `treino/` para o caso de um dia querer outra rodada.
 - [ ] **Manuscrito, 2ª rodada no Kaggle** (11/12/2026): caderno `treino/markinho_htr_por_v2.ipynb` pronto e conferido
       aqui em miniatura (14 páginas, CPU): o leitor continua da 1ª rodada (pesos do repositório, SHA-256 fixo), com
       recortes imperfeitos, conferência por páginas separadas, alfabeto sem letras raras; achador de linhas novo (U-Net
