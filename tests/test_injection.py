@@ -242,7 +242,7 @@ def test_texto_preparado_nao_trava():
     t = time.perf_counter()
     for c in ("ignore " + "previous " * 50000, "nao " + "conte " * 50000, ("ignore all " + "x " * 3) * 20000):
         inj.scan_text(c)
-    assert time.perf_counter() - t < 5
+    assert time.perf_counter() - t < 20      # normal: ~1,5 s; o trava de verdade levaria minutos (no Actions chegou a 5,6 s)
 
 
 def test_opcao_na_janela_e_no_botao_direito(tmp_path):
