@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve
 """Trechos que o OCR não leu com confiança saem como [não inteligível] (nunca inventados)."""
-import pytest
 
 from markinho import core, ocr
 

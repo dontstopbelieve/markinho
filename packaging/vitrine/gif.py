@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve — Markinho
 from PIL import Image, ImageDraw, ImageFont
-import sys
 V = str(__import__('pathlib').Path(__file__).resolve().parent / 'saida') + '/'
 CAP = {
  "en": ["1  Drop a PDF, Word, Excel or scanned file", "2  Clean, editable text in seconds", "3  Check it against the original, side by side", "4  Hide names, IDs, e-mails and phones (LGPD/GDPR)"],
