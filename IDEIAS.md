@@ -267,6 +267,31 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
         pedirem: EIN (EUA) e RFC (México). PJe, SEI e ABNT continuam (são do Brasil).
       - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.
 
+## PRIORIDADE — anotadas em 16/12/2026 (a partir do estudo dos “Folio”; o dono quer ver estas primeiro)
+
+Comparação feita lendo os READMEs de Folio-OCR (vorojar), Sōta Folio (xinhuayu, AGPL: só a ideia, nada de código) e
+outros conversores chamados “Folio”. Conferido no nosso código: intervalo de páginas e “Ver original ao lado” já
+existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licença ou rede.
+
+- [ ] **PRIORIDADE 1 — Escolher páginas na tela, só para esta conversão** (ideia do Sōta Folio: testar um trecho antes do
+      livro todo). Hoje a opção `pages` (“Páginas (ex.: 1-3,5)”, `engines.py:150`, aplicada em `pdf.py:1421`) só
+      aparece no painel de opções do motor da janela Completa, vale para todo arquivo depois (fica nas configurações) e
+      **o modo Simples não tem como escolher páginas**. Fazer: campo “Páginas (opcional)” junto do arquivo/lote, nos
+      modos Simples e Completo, valendo só para a conversão atual e voltando vazio; reaproveita a opção `pages` (sem
+      mexer no motor). Conferir: numeração do resultado e do “Ver original ao lado” quando só parte das páginas é lida;
+      lote com vários PDFs (a mesma faixa vale para todos?); texto novo em `tr()` + `locale/en.json` e `es.json`;
+      testes (Simples e Completo); `ESTRUTURA.md`. Esforço: ~½ dia.
+- [ ] **PRIORIDADE 2 — Mais números no relatório do lote** (ideia do Sōta Folio: relatório da conversão). O
+      `report.py` (CSV/HTML) mostra situação, motor, caracteres, imagens, segundos, páginas, velocidade, cobertura,
+      páginas a revisar, avisos e erro. `report.metrics()` já calcula, e a dica da janela e o `--json` já usam, **páginas
+      por OCR, páginas de texto, páginas em branco retiradas, palavras e tabelas** — falta pôr no relatório. Acrescentar
+      também a contagem de trechos `[não inteligível]` (hoje só dentro do texto do aviso) e, quando o preparo adaptativo
+      for usado, quantas páginas trocaram de variante (`preparo`). Só números que já existem; sem OCR novo.
+      Conferir: cabeçalhos do CSV/HTML em pt/en/es, `projeto/` (contrato da API cita os campos; `tests/test_projeto.py`),
+      teste novo em `tests/test_report.py`. Esforço: ~½ dia.
+- Não entra: **OCR do Windows** (decisão do dono, 16/12/2026) e **modelo de visão para OCR** (Folio-OCR usa GLM-OCR via
+  Ollama; já medido/descartado: PyTorch, 0,5–1 GB, lento em PC comum — ver itens do Granite-Docling acima).
+
 ## Anotadas em 14/12/2026 (a partir de repositórios que o dono mandou ver)
 
 - [ ] **Servidor MCP: respostas longas em páginas** (ideia vista no Zword, github.com/sai2fast/zword, Apache-2.0, sem copiar

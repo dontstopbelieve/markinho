@@ -74,6 +74,9 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 
 ## Mais tarde (detalhes em IDEIAS.md)
 
+- [ ] **PRIORIDADE (16/12/2026, ideias dos “Folio”)**: (1) campo “Páginas (opcional)” na tela, nos modos Simples e
+      Completo, só para a conversão atual; (2) relatório do lote com páginas por OCR, tabelas, palavras e
+      `[não inteligível]`. Detalhes na seção PRIORIDADE de `IDEIAS.md`.
 - [ ] Aparência e acessibilidade — o que falta
 - [ ] Depois da 1ª versão — ideias da análise dos concorrentes (06/12/2026)
 - [ ] opendataloader-bench
