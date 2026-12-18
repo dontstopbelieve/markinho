@@ -279,7 +279,7 @@ tabelas (Word e PDF), listas, negrito/itálico, links, imagens, notas do apresen
 cobertura 100%; Markdown → DOCX/PDF/HTML/EPUB/ODT/RTF/PPTX; erros com código + “o que fazer” (inexistente, quebrado,
 senha, extensão estranha); lote com um arquivo ruim segue e sai com código 1; salvar/copiar/“Copiar para IA”/modo Completo.
 
-**Sugestões (ordem de valor):**
+**Sugestões (ordem de valor) — feitas em 18/12/2026: 1, 2, 3, 4, 6 e 7; não feitas: 5 e 8 (ver fim da lista):**
 1. **PDF com senha:** hoje manda abrir em outro programa. Pedir a senha na janela (e `--senha` no terminal) resolveria um caso comum.
 2. **Título do Word + “Título 1” viram os dois `#`** (mesmo nível): achata a hierarquia. Opção: Título = `#`, Título 1 = `##` quando houver os dois.
 3. **`-o arquivo.md` sobrescreve sem avisar**, enquanto `-o pasta/` acrescenta `_2`. Avisar (ou seguir `--se-existir`) evita perder um arquivo.
@@ -288,6 +288,7 @@ senha, extensão estranha); lote com um arquivo ruim segue e sai com código 1; 
 6. **Lista com marcadores seguida de lista numerada** sem linha em branco no meio: alguns leitores juntam as duas.
 7. **Planilha com fórmula sem valor guardado** (salva por programa que não calcula) sai com a célula vazia, sem aviso. Avisar “célula com fórmula sem resultado”.
 8. **PDF digital: rodapé “Página N” fica no texto** (por decisão: PDF completo por padrão). Dica na tela de que `--limpar` existe.
+   *Não feitas de propósito:* **5** (texto alternativo vazio é correto quando o Word não traz descrição; inventar “Imagem 1” polui) e **8** (dica sobre `--limpar` em toda conversão de PDF viraria ruído).
 9. Já anotadas antes e ainda valem: campo “Páginas (opcional)” e relatório do lote mais rico (ver PRIORIDADE acima).
 
 ## PRIORIDADE — anotadas em 16/12/2026 (a partir do estudo dos “Folio”; o dono quer ver estas primeiro)
