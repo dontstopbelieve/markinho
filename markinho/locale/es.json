@@ -1746,5 +1746,6 @@
   "Libere espaço no disco ou escolha outra pasta de saída.": "Libere espacio en el disco o elija otra carpeta de salida.",
   "Não foi possível gravar {0}: {1}": "No se pudo guardar {0}: {1}",
   "Interrompido por você. Nada ficou gravado pela metade.": "Interrumpido por usted. Nada quedó guardado a medias.",
-  "{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use “Escolher pasta”.": "{0} es una carpeta. En el terminal, liste los archivos (p. ej. {0}/*.pdf); en la ventana, use “Elegir carpeta”."
+  "{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use “Escolher pasta”.": "{0} es una carpeta. En el terminal, liste los archivos (p. ej. {0}/*.pdf); en la ventana, use “Elegir carpeta”.",
+  "Tabela grande: {0} linhas (≈ {1} MB em Markdown). Para tanta linha, o arquivo original (CSV ou Excel) costuma servir melhor a uma IA do que o Markdown; considere dividir em partes menores.": "Tabla grande: {0} filas (≈ {1} MB en Markdown). Con tantas filas, el archivo original (CSV o Excel) suele servir mejor a una IA que el Markdown; considere dividirlo en partes más pequeñas."
 }

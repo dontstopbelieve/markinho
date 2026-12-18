@@ -193,3 +193,34 @@ def test_xlsx_formula_sem_resultado_avisa(tmp_path):
     wb.save(f)
     r = convert(f)
     assert any("fórmula" in w for w in r.warnings)
+
+
+def test_csv_enorme_avisa_e_pequeno_nao(tmp_path):
+    from markinho.converters import BIG_TABLE_ROWS
+    grande = tmp_path / "g.csv"
+    grande.write_text("a,b\n" + "\n".join(f"{i},x" for i in range(BIG_TABLE_ROWS)), encoding="utf-8")
+    r = convert(grande)
+    assert any("Tabela grande" in w for w in r.warnings)
+    pequeno = tmp_path / "p.csv"
+    pequeno.write_text("a,b\n1,x\n", encoding="utf-8")
+    assert not any("Tabela grande" in w for w in convert(pequeno).warnings)
+
+
+def test_xlsx_enorme_avisa(tmp_path):
+    import openpyxl
+    from markinho.converters import BIG_TABLE_ROWS
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for i in range(BIG_TABLE_ROWS + 1):
+        ws.append([i, "x"])
+    f = tmp_path / "g.xlsx"
+    wb.save(f)
+    assert any("Tabela grande" in w for w in convert(f).warnings)
+
+
+def test_fold_igual_ao_calculo_antigo():
+    import unicodedata
+    from markinho.textfix import fold
+    for s in ("Petição ÀÉÎ ñ", "plain ascii 123", "e\u0301 ǅ ﬁ 한국어", ""):
+        n = unicodedata.normalize("NFKD", s.casefold())
+        assert fold(s) == "".join(c for c in n if not unicodedata.combining(c))

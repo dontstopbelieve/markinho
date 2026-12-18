@@ -283,6 +283,8 @@ truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem tra
 **Ainda a melhorar (ordem de valor):**
 1. ~~**Memória do PDF grande**~~ **feito em 18/12/2026:** cada leitura guarda só as últimas 6 páginas com as letras soltas (`pdfreader._touch`); 600 páginas: 2,9 GB → 0,75 GB, mesmo tempo e mesma saída. O que sobra é o cache de letras (teto `CACHE_MAX_CHARS` = 400 mil; com 150 mil: 0,37 GB, mas +60% de tempo nas passadas de cobertura/alerta).
 2. **CSV/XLSX grandes**: 500 mil linhas em 72 s e 22 MB de tabela Markdown; avisar “tabela enorme” e sugerir CSV/dividir.
+   **Feito (18/12/2026):** aviso informativo a partir de 10 mil linhas (CSV e Excel). A lentidão (≈ 3 s por MB) vem do alerta de
+   manipulação de IA, que lê a tabela inteira como um parágrafo; sem atalho seguro (pular verificação arriscaria deixar passar injeção), fica linear.
 3. **PDF truncado** (metade do arquivo) falha inteiro; tentar recuperar as páginas legíveis e avisar quantas.
 4. **`--images base64`** com muitas fotos gera Markdown de centenas de MB (820 MB num teste); avisar antes ou encolher.
 5. **HTML com mais de ~450 níveis aninhados** cai no Pandoc e fica quadrático (20 mil níveis ≈ 2 min); limitar com mensagem clara.

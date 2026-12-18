@@ -120,7 +120,23 @@ def convert_csv(path: Path) -> str:
         except csv.Error:
             delim = ","
     rows = list(csv.reader(io.StringIO(text), delimiter=delim))
-    return f"# {path.stem}\n\n" + md_table(rows)
+    md = f"# {path.stem}\n\n" + md_table(rows)
+    _warn_big_table(len(rows), len(md))
+    return md
+
+
+BIG_TABLE_ROWS = 10_000          # a partir daqui avisa: a tabela fica enorme em Markdown e a conversão demora
+
+
+def _warn_big_table(n_rows: int, n_chars: int) -> None:
+    if n_rows < BIG_TABLE_ROWS:
+        return
+    from .core import warn
+    from .i18n import tr
+
+    warn(tr("Tabela grande: {0} linhas (≈ {1} MB em Markdown). Para tanta linha, o arquivo original (CSV ou Excel) "
+            "costuma servir melhor a uma IA do que o Markdown; considere dividir em partes menores.")
+         .format(f"{n_rows:,}".replace(",", "."), max(1, round(n_chars / 1_048_576))), info=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -603,6 +619,7 @@ def convert_xlsx(path: Path) -> str:
     wb = load_workbook(ooxml_source(path), read_only=not full, data_only=True)
     parts = [f"# {path.stem}"]
     formulas_sem_valor = 0
+    total_rows = 0
     for ws in wb.worksheets:
         if getattr(ws, "sheet_state", "visible") != "visible":
             continue
@@ -622,9 +639,11 @@ def convert_xlsx(path: Path) -> str:
         else:
             table = md_table(rows)
         parts.append(f"## {ws.title}\n\n{table or '_Planilha vazia._'}")
+        total_rows += len(rows)
         if full and any(v is None for r in rows for v in r):
             formulas_sem_valor += _formulas_sem_valor(path, ws.title)
     wb.close()
+    _warn_big_table(total_rows, sum(len(p) for p in parts))
     if formulas_sem_valor:
         from .core import warn
         from .i18n import tr

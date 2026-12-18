@@ -85,7 +85,19 @@ def visual_to_logical(line: str) -> str:
 def fold(text: str) -> str:
     """Minúsculas e sem acentos (“Petição” acha “peticao”): para comparar e buscar, nunca para mostrar."""
     norm = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in norm if not unicodedata.combining(c))
+    if norm.isascii():                       # sem acento nem nada a tirar: o caso comum em tabelas e códigos
+        return norm
+    return norm.translate(_combining_table())
+
+
+_COMBINING: dict[int, None] = {}
+
+
+def _combining_table() -> dict[int, None]:
+    """Todas as marcas combinantes do Unicode (as que ``unicodedata.combining`` aponta), montada na 1ª vez que precisa."""
+    if not _COMBINING:
+        _COMBINING.update({i: None for i in range(0x110000) if unicodedata.combining(chr(i))})
+    return _COMBINING
 
 # --------------------------------------------------------------------------- #
 # Opções e relatório

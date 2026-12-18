@@ -1746,5 +1746,6 @@
   "Libere espaço no disco ou escolha outra pasta de saída.": "Free up disk space or choose another output folder.",
   "Não foi possível gravar {0}: {1}": "Could not write {0}: {1}",
   "Interrompido por você. Nada ficou gravado pela metade.": "Stopped by you. Nothing was left half-written.",
-  "{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use “Escolher pasta”.": "{0} is a folder. In the terminal, list the files (e.g. {0}/*.pdf); in the window, use “Choose folder”."
+  "{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use “Escolher pasta”.": "{0} is a folder. In the terminal, list the files (e.g. {0}/*.pdf); in the window, use “Choose folder”.",
+  "Tabela grande: {0} linhas (≈ {1} MB em Markdown). Para tanta linha, o arquivo original (CSV ou Excel) costuma servir melhor a uma IA do que o Markdown; considere dividir em partes menores.": "Large table: {0} rows (≈ {1} MB as Markdown). With this many rows, the original file (CSV or Excel) usually works better for an AI than Markdown; consider splitting it into smaller parts."
 }
