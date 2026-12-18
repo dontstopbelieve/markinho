@@ -300,3 +300,18 @@ existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licenç
       Markinho. Já cobrimos “o binário fala com a internet?” com `packaging/sem_telemetria.py` (tabela de importações),
       `tests/monitor_rede.py` (strace) e `packaging/rede_permitida.txt`. Rodar o Zword num binário só se o monitor de rede
       acusar uma conexão que não sabemos explicar (precisa compilar com o Rust 1.98.1 pedido por ele; não há versão pronta).
+
+## Anotadas em 18/12/2026 (comparação com outros projetos; nada de código copiado)
+
+- [ ] **Stirling-PDF × Markinho** (github.com/Stirling-Tools/Stirling-PDF, “open-core”: núcleo MIT, mas as pastas
+      `app/proprietary`, `app/saas`, `engine` e outras têm licença própria; usa PostHog para análise de uso): **complementares, não
+      concorrentes**. Ele trabalha sobre o próprio PDF (juntar, dividir, girar, recortar, assinar, tarjar, comprimir, reparar,
+      achatar, metadados, PDF/A, formulários, marca d'água, servidor com API e login); o Markinho trabalha sobre o conteúdo
+      (Markdown, OCR, tabelas, fórmulas, anonimização, MCP, conferência). O PDF → Markdown do Stirling é básico (títulos, duas
+      colunas, tabelas simples, listas, imagens; ~1.000 linhas). **Nenhuma lacuna a fechar**: as funções dele ficam fora do foco e
+      esbarram na regra de licenças permissivas. Só como lembrete: “dividir por capítulos” e “tirar páginas em branco” já têm
+      equivalente no Markinho (`--chunk-by`, `splitter`, remoção de páginas em branco na conversão).
+- Vistos e descartados em 18/12/2026: **Crawl4AI** (Apache-2.0; rastreia a web, o Markinho não se comunica para fora),
+  **Dify** (licença Apache modificada: exige licença comercial para multiusuário e proíbe tirar a logo), **Filee** (conversor
+  de arquivos; só a ideia de filtrar os formatos de destino pelo tipo do arquivo, descartada por ganho pequeno),
+  **Strata/Magnitude** (motores locais de IA; o Markinho só fala com o Ollama), **ConvertX** (servidor), **md2html** (skill de IA).
