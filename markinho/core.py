@@ -258,7 +258,7 @@ def convert_native(path: Path, opts: dict[str, Any] | None = None) -> str:
 def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, Any] | None = None,
             fix: Any = None, output: Any = None, fallback: bool | None = None,
             progress: Callable[[int, int], None] | None = None, cancel: Any = None,
-            partial: Callable[[int, str], None] | None = None) -> ConversionResult:
+            partial: Callable[[int, str], None] | None = None, password: str | None = None) -> ConversionResult:
     """Converte `path` para Markdown.
 
     engine:          "auto" ou o id de um motor (veja `engines.ENGINES`).
@@ -270,7 +270,11 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
     progress:        função (feitas, total) chamada a cada página (motor nativo).
     cancel:          `threading.Event`; quando ligado, a conversão para na próxima página.
     partial:         função (página, texto provisório) chamada a cada página lida (PDF nativo).
+    password:        senha de um PDF protegido (o Markinho converte uma cópia temporária sem a proteção).
     """
+    if password is not None and Path(path).suffix.lower() == ".pdf":
+        return _convert_protected_pdf(path, password, engine, engine_options, fix, output, fallback, progress,
+                                      cancel, partial)
     from .engines import ENGINES
 
     missing = None
@@ -296,13 +300,43 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
         _PARTIAL.reset(t_part)
 
 
+def _convert_protected_pdf(path, password, *args) -> ConversionResult:
+    """PDF com senha: abre com a senha que a pessoa deu, grava uma cópia sem proteção numa pasta temporária (que some
+    no fim) e converte a cópia. O arquivo original não é tocado e a senha não é guardada em lugar nenhum."""
+    from pypdf import PdfReader, PdfWriter
+
+    path = Path(path)
+    reader = PdfReader(str(path))
+    if not reader.is_encrypted:                 # a mesma senha vale para um lote: PDF sem proteção segue normal
+        return convert(path, *args)
+    try:
+        ok = reader.decrypt(password)
+    except Exception as exc:  # noqa: BLE001
+        raise ConversionError(tr("Senha incorreta."), "pdf_com_senha") from exc
+    if not ok:
+        raise ConversionError(tr("Senha incorreta."), "pdf_com_senha")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        copy = Path(tmp) / path.name
+        writer = PdfWriter(clone_from=reader)
+        with open(copy, "wb") as fh:
+            writer.write(fh)
+        (engine, engine_options, fix, output, fallback, progress, cancel, partial) = args
+        result = convert(copy, engine, engine_options, fix, output, fallback, progress, cancel, partial)
+    result.source = path
+    if "source_sha256" in result.metadata:
+        from .batch import file_hash
+
+        result.metadata["source_sha256"] = file_hash(path)
+    return result
+
+
 def _convert_with_fallback(path, engine, engine_options, fix, output, fallback) -> ConversionResult:
     from .engines import ENGINES, pick_engine
 
     try:
         return _convert_once(path, engine, engine_options, fix, output)
     except ConversionError as exc:
-        msg = str(exc).lower()
+        msg = f"{exc} {exc.__cause__ or ''}".lower()      # a causa original (da biblioteca) também conta
         if not fallback or any(k in msg for k in _NO_RETRY) or str(exc) == CANCELLED:
             raise
         first = engine if engine != "auto" else None
@@ -375,13 +409,14 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
         except ConversionError:
             raise
         except Exception as exc:  # noqa: BLE001
-            msg = tr('{0} falhou ao converter {1}: {2}').format(eng.name, path.name, exc)
+            from .errors import classify, reason
+
+            code = classify(exc)
+            msg = tr('{0} falhou ao converter {1}: {2}').format(eng.name, path.name, reason(exc, code))
             if eng.heavy and any(k in f"{type(exc).__name__} {exc}" for k in
                                  ("403", "Proxy", "Connect", "Timeout", "resolve", "HfHub", "LocalEntryNotFound")):
                 msg += (tr(' — Os modelos de IA do {0} não estão neste computador, e o Markinho não os baixa. Instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras.').format(eng.name))
-            from .errors import classify
-
-            raise ConversionError(msg, classify(exc)) from exc
+            raise ConversionError(msg, code) from exc
         finally:
             _SINK.reset(token)
             _NOTES.reset(t_notes)

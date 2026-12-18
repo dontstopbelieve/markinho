@@ -1501,7 +1501,6 @@
 "Confira a lista de formatos no guia (F1) ou escolha outro motor em Configurações › Motor.": "See the list of formats in the guide (F1) or choose another engine in Settings › Engine.",
 "O arquivo parece malicioso ou grande demais para abrir com segurança. Se você confia nele, extraia o conteúdo e converta as partes.": "The file looks malicious or too large to open safely. If you trust it, extract its contents and convert the parts.",
 "Use o motor Automático ou instale o componente indicado na mensagem.": "Use the Automatic engine or install the component named in the message.",
-"Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); depois converta a cópia.": "Open the PDF with its password and save an unprotected copy (Print › Save as PDF); then convert the copy.",
 "Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR.": "Use the Automatic or Native engine, which read scanned pages with OCR.",
 "Abra o arquivo no programa de origem, use “Salvar como” e converta a cópia; ou tente outro motor em Configurações › Motor.": "Open the file in the program that created it, use “Save as” and convert the copy; or try another engine in Settings › Engine.",
 "Escreva páginas e intervalos assim: 1-3,5,8.": "Write pages and ranges like this: 1-3,5,8.",
@@ -1728,5 +1727,18 @@
   "--cobertura-minima precisa estar entre 0 e 100": "--cobertura-minima must be between 0 and 100",
   "aviso: {0}: cobertura não medida; mínimo não conferido": "warning: {0}: coverage not measured; minimum not checked",
   "aviso: {0}: cobertura {1:.1f}% abaixo do mínimo de {2:g}%": "warning: {0}: coverage {1:.1f}% below the minimum of {2:g}%",
-  "Ideia de uso: sair com código de erro quando a fidelidade da conversão fica baixa, para scripts pararem (nada do código ou dos textos deles)": "Idea for use: exit with an error code when conversion fidelity is low, so scripts stop (nothing of their code or texts)"
+  "Ideia de uso: sair com código de erro quando a fidelidade da conversão fica baixa, para scripts pararem (nada do código ou dos textos deles)": "Idea for use: exit with an error code when conversion fidelity is low, so scripts stop (nothing of their code or texts)",
+  "o arquivo parece danificado ou não é do tipo que a extensão indica": "the file looks damaged or is not the type its extension says",
+  "o PDF está protegido por senha": "the PDF is password-protected",
+  "faltou memória no computador": "the computer ran out of memory",
+  "a conversão passou do tempo limite": "the conversion exceeded the time limit",
+  "sem permissão para ler ou gravar o arquivo": "no permission to read or write the file",
+  "{0} célula(s) com fórmula ficaram vazias: o arquivo não guardou o resultado (abra e salve no Excel para calcular).": "{0} formula cell(s) are empty: the file did not store the result (open and save it in Excel to calculate).",
+  "aviso: {0} já existia e foi substituído": "warning: {0} already existed and was replaced",
+  "Digite a senha quando a janela pedir (ou use --senha no terminal). Sem a senha: abra o PDF e salve uma cópia sem proteção (Imprimir › Salvar como PDF).": "Type the password when the window asks (or use --senha in the terminal). Without it: open the PDF and save an unprotected copy (Print › Save as PDF).",
+  "Senha incorreta.": "Incorrect password.",
+  "senha de PDF protegido (vale para todos os PDFs do comando; no terminal ela fica visível no histórico)": "password of a protected PDF (applies to every PDF in the command; in the terminal it stays visible in the history)",
+  "Este PDF é protegido por senha.": "This PDF is password-protected.",
+  "Senha incorreta. Tente de novo.": "Incorrect password. Try again.",
+  "PDF protegido": "Protected PDF"
 }

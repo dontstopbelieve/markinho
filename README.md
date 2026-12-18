@@ -392,6 +392,8 @@ before saving:
 In the terminal: `markinho *.pdf -o output/ --nome "{n}_{nome}" --nome-seguro --se-existir skip`
 (options `--inicio`, `--digitos` and `--ext` also exist).
 
+**Password-protected PDF:** the window asks for the password (kept only in memory); in the terminal use `--senha SENHA`. Markinho converts a temporary unprotected copy and never touches the original. With `-o file.md`, an existing file is replaced with a warning (or skipped with `--se-existir skip`).
+
 ## Chunks for RAG / AI
 
 To feed vector databases and AI search (LangChain, LlamaIndex, Chroma…), Markinho splits the Markdown into
@@ -1272,6 +1274,8 @@ de cada arquivo, com prévia antes de salvar:
 
 No terminal: `markinho *.pdf -o saida/ --nome "{n}_{nome}" --nome-seguro --se-existir skip`
 (opções `--inicio`, `--digitos` e `--ext` também existem).
+
+**PDF protegido por senha:** a janela pede a senha (guardada só na memória); no terminal use `--senha SENHA`. O Markinho converte uma cópia temporária sem a proteção e não mexe no original. Com `-o arquivo.md`, um arquivo que já existe é substituído com um aviso (ou pulado com `--se-existir skip`).
 
 ## Pedaços para RAG / IA
 

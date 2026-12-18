@@ -1501,7 +1501,6 @@
 "Confira a lista de formatos no guia (F1) ou escolha outro motor em Configurações › Motor.": "Consulte la lista de formatos en la guía (F1) o elija otro motor en Configuración › Motor.",
 "O arquivo parece malicioso ou grande demais para abrir com segurança. Se você confia nele, extraia o conteúdo e converta as partes.": "El archivo parece malicioso o demasiado grande para abrirlo con seguridad. Si confía en él, extraiga el contenido y convierta las partes.",
 "Use o motor Automático ou instale o componente indicado na mensagem.": "Use el motor Automático o instale el componente indicado en el mensaje.",
-"Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); depois converta a cópia.": "Abra el PDF con la contraseña y guarde una copia sin protección (Imprimir › Guardar como PDF); luego convierta la copia.",
 "Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR.": "Use el motor Automático o el Nativo, que leen páginas escaneadas con OCR.",
 "Abra o arquivo no programa de origem, use “Salvar como” e converta a cópia; ou tente outro motor em Configurações › Motor.": "Abra el archivo en el programa de origen, use “Guardar como” y convierta la copia; o pruebe otro motor en Configuración › Motor.",
 "Escreva páginas e intervalos assim: 1-3,5,8.": "Escriba páginas e intervalos así: 1-3,5,8.",
@@ -1728,5 +1727,18 @@
   "--cobertura-minima precisa estar entre 0 e 100": "--cobertura-minima debe estar entre 0 y 100",
   "aviso: {0}: cobertura não medida; mínimo não conferido": "aviso: {0}: cobertura no medida; mínimo no comprobado",
   "aviso: {0}: cobertura {1:.1f}% abaixo do mínimo de {2:g}%": "aviso: {0}: cobertura {1:.1f}% por debajo del mínimo de {2:g}%",
-  "Ideia de uso: sair com código de erro quando a fidelidade da conversão fica baixa, para scripts pararem (nada do código ou dos textos deles)": "Idea de uso: salir con código de error cuando la fidelidad de la conversión es baja, para que los scripts se detengan (nada de su código ni de sus textos)"
+  "Ideia de uso: sair com código de erro quando a fidelidade da conversão fica baixa, para scripts pararem (nada do código ou dos textos deles)": "Idea de uso: salir con código de error cuando la fidelidad de la conversión es baja, para que los scripts se detengan (nada de su código ni de sus textos)",
+  "o arquivo parece danificado ou não é do tipo que a extensão indica": "el archivo parece dañado o no es del tipo que indica la extensión",
+  "o PDF está protegido por senha": "el PDF está protegido con contraseña",
+  "faltou memória no computador": "faltó memoria en el equipo",
+  "a conversão passou do tempo limite": "la conversión superó el tiempo límite",
+  "sem permissão para ler ou gravar o arquivo": "sin permiso para leer o guardar el archivo",
+  "{0} célula(s) com fórmula ficaram vazias: o arquivo não guardou o resultado (abra e salve no Excel para calcular).": "{0} celda(s) con fórmula quedaron vacías: el archivo no guardó el resultado (ábralo y guárdelo en Excel para calcular).",
+  "aviso: {0} já existia e foi substituído": "aviso: {0} ya existía y fue reemplazado",
+  "Digite a senha quando a janela pedir (ou use --senha no terminal). Sem a senha: abra o PDF e salve uma cópia sem proteção (Imprimir › Salvar como PDF).": "Escriba la contraseña cuando la ventana la pida (o use --senha en el terminal). Sin ella: abra el PDF y guarde una copia sin protección (Imprimir › Guardar como PDF).",
+  "Senha incorreta.": "Contraseña incorrecta.",
+  "senha de PDF protegido (vale para todos os PDFs do comando; no terminal ela fica visível no histórico)": "contraseña de un PDF protegido (vale para todos los PDF del comando; en el terminal queda visible en el historial)",
+  "Este PDF é protegido por senha.": "Este PDF está protegido con contraseña.",
+  "Senha incorreta. Tente de novo.": "Contraseña incorrecta. Inténtelo de nuevo.",
+  "PDF protegido": "PDF protegido"
 }

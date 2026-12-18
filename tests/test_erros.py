@@ -96,3 +96,18 @@ def test_erro_do_mcp_comeca_pelo_codigo(tmp_path, monkeypatch):
 def test_pdf_vazio_ou_que_nao_e_pdf_vira_arquivo_danificado():
     from markinho.errors import classify
     assert classify(RuntimeError("No /Root object! - Is this really a PDF?")) == "arquivo_danificado"
+
+
+@pytest.mark.parametrize("lang,trecho", [("pt", "danificado"), ("en", "damaged"), ("es", "dañado")])
+def test_motivo_do_erro_sai_no_idioma_da_interface(tmp_path, lang, trecho):
+    """O texto técnico da biblioteca vem em inglês; a pessoa lê o motivo no idioma que escolheu."""
+    from markinho import convert, i18n
+    f = tmp_path / "quebrado.docx"
+    f.write_text("isto nao e docx")
+    try:
+        i18n.set_language_for_tests(lang)
+        with pytest.raises(Exception) as e:
+            convert(f, fallback=False)
+        assert trecho in str(e.value) and "Package not found" not in str(e.value)
+    finally:
+        i18n.set_language_for_tests("pt")

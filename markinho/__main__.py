@@ -77,6 +77,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--limpar", action="store_true",
                     help=tr("PDF: tirar cabeçalhos, rodapés, números de página e carimbos que se repetem e páginas em "
                          "branco (o padrão é manter o arquivo completo)"))
+    ap.add_argument("--senha", default=None, metavar="SENHA",
+                    help=tr("senha de PDF protegido (vale para todos os PDFs do comando; no terminal ela fica visível "
+                            "no histórico)"))
     ap.add_argument("--no-coverage", action="store_true",
                     help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
     ap.add_argument("--cobertura-minima", type=float, default=None, metavar="N",
@@ -469,7 +472,7 @@ def cli(argv: list[str]) -> int:
             chosen = engine if engine != "auto" else pick_engine(Path(f)).id
             eng_opts = {**preset_opts.get(chosen, {}), **opts}
         try:
-            res = convert(f, engine, eng_opts, fix, output, fallback=args.engine == "auto")
+            res = convert(f, engine, eng_opts, fix, output, fallback=args.engine == "auto", password=args.senha)
         except ConversionError as exc:
             _print_error(exc)
             if report is not None:
@@ -556,6 +559,13 @@ def cli(argv: list[str]) -> int:
                 continue
         else:
             target = out
+            if target.exists():                  # nome escolhido por você: vale, mas avisa (ou pula, com --se-existir skip)
+                if naming.conflict == "skip":
+                    print(tr('{0}: {1} já existe — pulado').format(f, target), file=sys.stderr)
+                    if report is not None:
+                        report.skipped(f, "exists", target)
+                    continue
+                print(tr("aviso: {0} já existia e foi substituído").format(target), file=sys.stderr)
         target.parent.mkdir(parents=True, exist_ok=True)      # -o pasta_nova/arquivo.md
         if args.to:
             import tempfile
@@ -569,9 +579,10 @@ def cli(argv: list[str]) -> int:
                 os.replace(partial, target)
             except Exception as exc:  # noqa: BLE001
                 partial.unlink(missing_ok=True)
-                from .errors import CodedError, classify
+                from .errors import CodedError, classify, reason
 
-                coded = CodedError(classify(exc, "falha_na_exportacao"), tr('erro ao exportar {0}: {1}').format(f, exc))
+                code = classify(exc, "falha_na_exportacao")
+                coded = CodedError(code, tr('erro ao exportar {0}: {1}').format(f, reason(exc, code)))
                 _print_error(coded)
                 status = 1
                 if report is not None:

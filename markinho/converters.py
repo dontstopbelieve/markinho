@@ -338,6 +338,9 @@ def _runs_md(paragraph, part) -> str:
     return re.sub(r"\*\*\*\*|\*\*\s\*\*", " ", text).replace("  ", " ")
 
 
+_TITLE_SHIFT: contextvars.ContextVar[int] = contextvars.ContextVar("docx_title_shift", default=0)
+
+
 def _docx_paragraph(p, part) -> str:
     style = (p.style.name if p.style is not None else "") or ""
     low = style.lower()
@@ -349,7 +352,7 @@ def _docx_paragraph(p, part) -> str:
         return f"# {plain}"
     if low.startswith(("heading", "título", "titulo")):
         digits = "".join(ch for ch in style if ch.isdigit())
-        level = min(int(digits) if digits else 1, 6)
+        level = min((int(digits) if digits else 1) + _TITLE_SHIFT.get(), 6)
         return "#" * level + " " + (plain or text)
     numbered = p._p.pPr is not None and p._p.pPr.numPr is not None
     indent = 0
@@ -468,15 +471,19 @@ def _docx_blocks(container, document, part, in_cell: bool = False) -> list[str]:
 def _merge_lists(blocks: list[str]) -> list[str]:
     out: list[str] = []
     prev_list = False
+    prev_kind = ""
     for md in blocks:
-        is_list = bool(re.match(r"^\s*(- |\d+\. )", md))
-        if is_list and prev_list:
+        m_list = re.match(r"^\s*(- |\d+\. )", md)
+        is_list = bool(m_list)
+        kind = "-" if m_list and m_list.group(1) == "- " else "1"
+        if is_list and prev_list and kind == prev_kind:       # marcadores e numeração não se misturam numa lista só
             out[-1] += "\n" + md
         elif md.startswith("```") and out and out[-1].startswith("```") and out[-1].endswith("```"):
             out[-1] = out[-1][:-3] + md[4:]   # parágrafos de código seguidos = um bloco
         else:
             out.append(md)
         prev_list = is_list
+        prev_kind = kind
     return out
 
 
@@ -532,11 +539,16 @@ def convert_docx(path: Path) -> str:
 
     document = docx.Document(ooxml_source(path))
     token = _NOTE_REFS.set([])
+    # documento com “Título” e também “Título 1”: o título é o # e as seções começam em ##
+    has_title = any(p.style is not None and (p.style.name or "").lower() == "title" and p.text.strip()
+                    for p in document.paragraphs)
+    shift = _TITLE_SHIFT.set(1 if has_title else 0)
     try:
         blocks = _merge_lists(_docx_blocks(document.element.body, document, document.part))
         refs = _NOTE_REFS.get()
     finally:
         _NOTE_REFS.reset(token)
+        _TITLE_SHIFT.reset(shift)
     if not blocks:
         return f"# {path.stem}\n"
     if not blocks[0].startswith("# "):
@@ -590,6 +602,7 @@ def convert_xlsx(path: Path) -> str:
 
     wb = load_workbook(ooxml_source(path), read_only=not full, data_only=True)
     parts = [f"# {path.stem}"]
+    formulas_sem_valor = 0
     for ws in wb.worksheets:
         if getattr(ws, "sheet_state", "visible") != "visible":
             continue
@@ -609,8 +622,36 @@ def convert_xlsx(path: Path) -> str:
         else:
             table = md_table(rows)
         parts.append(f"## {ws.title}\n\n{table or '_Planilha vazia._'}")
+        if full and any(v is None for r in rows for v in r):
+            formulas_sem_valor += _formulas_sem_valor(path, ws.title)
     wb.close()
+    if formulas_sem_valor:
+        from .core import warn
+        from .i18n import tr
+
+        warn(tr("{0} célula(s) com fórmula ficaram vazias: o arquivo não guardou o resultado (abra e salve no Excel "
+                "para calcular).").format(formulas_sem_valor))
     return "\n\n".join(parts)
+
+
+def _formulas_sem_valor(path: Path, sheet: str) -> int:
+    """Quantas células da aba têm fórmula, mas nenhum resultado guardado (planilha salva por programa que não calcula)."""
+    from openpyxl import load_workbook
+
+    from .safety import ooxml_source
+
+    wf = load_workbook(ooxml_source(path), read_only=False, data_only=False)
+    wv = load_workbook(ooxml_source(path), read_only=False, data_only=True)
+    try:
+        n = 0
+        for row in wf[sheet].iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and c.value.startswith("=") and wv[sheet][c.coordinate].value is None:
+                    n += 1
+        return n
+    finally:
+        wf.close()
+        wv.close()
 
 
 @register("Excel 97-2003", ".xls")

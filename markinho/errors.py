@@ -32,8 +32,8 @@ def hints() -> dict[str, str]:
         "arquivo_recusado_seguranca": tr("O arquivo parece malicioso ou grande demais para abrir com segurança. Se "
                                          "você confia nele, extraia o conteúdo e converta as partes."),
         "motor_nao_instalado": tr("Use o motor Automático ou instale o componente indicado na mensagem."),
-        "pdf_com_senha": tr("Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); "
-                            "depois converta a cópia."),
+        "pdf_com_senha": tr("Digite a senha quando a janela pedir (ou use --senha no terminal). Sem a senha: abra o "
+                            "PDF e salve uma cópia sem proteção (Imprimir › Salvar como PDF)."),
         "pdf_escaneado": tr("Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR."),
         "arquivo_danificado": tr("Abra o arquivo no programa de origem, use “Salvar como” e converta a cópia; ou "
                                  "tente outro motor em Configurações › Motor."),
@@ -51,6 +51,23 @@ def hints() -> dict[str, str]:
 
 
 CODES = tuple(hints())
+
+
+def reasons() -> dict[str, str]:
+    """O motivo em poucas palavras, no idioma da interface (o texto da biblioteca vem em inglês)."""
+    return {
+        "arquivo_danificado": tr("o arquivo parece danificado ou não é do tipo que a extensão indica"),
+        "pdf_com_senha": tr("o PDF está protegido por senha"),
+        "memoria_insuficiente": tr("faltou memória no computador"),
+        "tempo_esgotado": tr("a conversão passou do tempo limite"),
+        "sem_permissao": tr("sem permissão para ler ou gravar o arquivo"),
+        "arquivo_nao_encontrado": tr("arquivo não encontrado"),
+    }
+
+
+def reason(exc: BaseException, code: str) -> str:
+    """Motivo no idioma da interface; sem tradução conhecida, o texto original da biblioteca."""
+    return reasons().get(code) or str(exc)
 
 # pistas no texto de erros de bibliotecas (inglês e português), na ordem em que são testadas
 _MARKERS = (

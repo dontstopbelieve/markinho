@@ -146,3 +146,50 @@ def test_heic_sem_pi_heif_explica_o_que_falta(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", fake)
     with pytest.raises(RuntimeError, match="pi-heif"):
         pdf.heif_opener()
+
+
+def test_docx_titulo_e_titulo1_nao_ficam_no_mesmo_nivel(tmp_path):
+    import docx
+    from markinho.converters import convert_docx
+    d = docx.Document()
+    d.add_heading("Relatório", 0)
+    d.add_heading("Seção", 1)
+    d.add_heading("Subseção", 2)
+    f = tmp_path / "a.docx"
+    d.save(f)
+    linhas = [ln for ln in convert_docx(f).splitlines() if ln.startswith("#")]
+    assert linhas == ["# Relatório", "## Seção", "### Subseção"]
+
+
+def test_docx_sem_titulo_mantem_os_niveis(tmp_path):
+    import docx
+    from markinho.converters import convert_docx
+    d = docx.Document()
+    d.add_heading("Seção", 1)
+    f = tmp_path / "a.docx"
+    d.save(f)
+    assert "# Seção" in convert_docx(f).splitlines()
+
+
+def test_docx_marcadores_e_numeracao_ficam_em_listas_separadas(tmp_path):
+    import docx
+    from markinho.converters import convert_docx
+    d = docx.Document()
+    d.add_paragraph("um", style="List Bullet")
+    d.add_paragraph("passo", style="List Number")
+    f = tmp_path / "a.docx"
+    d.save(f)
+    assert "- um\n\n1. passo" in convert_docx(f)
+
+
+def test_xlsx_formula_sem_resultado_avisa(tmp_path):
+    import openpyxl
+    from markinho import convert
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["a", "b"])
+    ws.append([1, "=A2+1"])          # o openpyxl não calcula: a célula fica sem resultado guardado
+    f = tmp_path / "p.xlsx"
+    wb.save(f)
+    r = convert(f)
+    assert any("fórmula" in w for w in r.warnings)

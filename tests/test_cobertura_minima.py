@@ -87,3 +87,13 @@ def test_help_funciona_em_todos_os_idiomas(lang):
         assert "--cobertura-minima" in build_parser().format_help()
     finally:
         i18n.set_language_for_tests("pt")
+
+
+def test_saida_com_nome_existente_avisa_e_skip_pula(doc, tmp_path):
+    out = tmp_path / "s.md"
+    assert _cli([str(doc), "-o", str(out)])[0] == 0
+    code, _, err = _cli([str(doc), "-o", str(out)])
+    assert code == 0 and "já existia" in err
+    antes = out.stat().st_mtime_ns
+    code, _, err = _cli([str(doc), "-o", str(out), "--se-existir", "skip"])
+    assert code == 0 and "pulado" in err and out.stat().st_mtime_ns == antes

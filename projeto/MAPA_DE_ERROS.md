@@ -20,7 +20,7 @@ Código novo: acrescente em `errors.hints()`, na tradução (en/es) e aqui. **Nu
 | `memoria_insuficiente` | Feche outros programas, converta menos páginas por vez ou escolha “Econômico” em Uso do computador. |
 | `motor_nao_instalado` | Use o motor Automático ou instale o componente indicado na mensagem. |
 | `paginas_invalidas` | Escreva páginas e intervalos assim: 1-3,5,8. |
-| `pdf_com_senha` | Abra o PDF com a senha e salve uma cópia sem proteção (Imprimir › Salvar como PDF); depois converta a cópia. |
+| `pdf_com_senha` | Digite a senha quando a janela pedir (ou use --senha no terminal). Sem a senha: abra o PDF e salve uma cópia sem proteção (Imprimir › Salvar como PDF). |
 | `pdf_escaneado` | Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR. |
 | `sem_permissao` | Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa. |
 | `tempo_esgotado` | Converta menos páginas por vez ou use o modo Rápido. |

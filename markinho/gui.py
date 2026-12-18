@@ -80,14 +80,15 @@ class _Signals(QObject):
     failed = Signal(str, int, str)     # caminho, geração, mensagem
     progress = Signal(str, int, int, int)   # caminho, geração, feitas, total
     partial = Signal(str, int, int, str)    # caminho, geração, página, texto provisório
+    password = Signal(str, int, bool)       # caminho, geração, a senha dada estava errada?
 
 
 class _ConvertTask(QRunnable):
     def __init__(self, path: str, gen: int, engine: str, opts: dict, fix: FixOptions | None,
-                 output: OutputOptions | None = None, fallback: bool = False):
+                 output: OutputOptions | None = None, fallback: bool = False, password: str | None = None):
         super().__init__()
         self.path, self.gen, self.engine, self.opts, self.fix = path, gen, engine, opts, fix
-        self.output, self.fallback = output, fallback
+        self.output, self.fallback, self.password = output, fallback, password
         self.signals = _Signals()
         import threading
 
@@ -102,10 +103,14 @@ class _ConvertTask(QRunnable):
 
         try:
             res = convert(self.path, self.engine, self.opts, self.fix, self.output, fallback=self.fallback,
-                          progress=prog, cancel=self.cancel, partial=part)
+                          progress=prog, cancel=self.cancel, partial=part, password=self.password)
             self.signals.done.emit(self.path, self.gen, res)
         except ConversionError as exc:
             from .core import CANCELLED
+
+            if exc.code == "pdf_com_senha" and Path(self.path).suffix.lower() == ".pdf":
+                self.signals.password.emit(self.path, self.gen, self.password is not None)   # a janela pergunta
+                return
 
             from .errors import user_text
 
@@ -2133,6 +2138,7 @@ class MainWindow(QMainWindow):
         self._image_mode: dict[str, str] = {}   # “Ler esta imagem como…” escolhido por arquivo
         self.gen: dict[str, int] = {}
         self._tasks: dict[str, _ConvertTask] = {}
+        self._passwords: dict[str, str] = {}       # senha de PDF dada nesta sessão (só na memória, some ao fechar)
         self._loading = False
         self._build_ui()
         self._update_buttons()
@@ -2888,8 +2894,9 @@ class MainWindow(QMainWindow):
         if path in self._image_mode:            # “Ler esta imagem como…”
             eid, opts = "native", {**self.panel.engine_options("native"), "image_mode": self._image_mode[path]}
         task = _ConvertTask(path, self.gen[path], eid, opts, self.panel.fix_options(), self.panel.output_options(),
-                            fallback=self.panel.engine_id() == AUTO)
+                            fallback=self.panel.engine_id() == AUTO, password=self._passwords.get(path))
         task.setAutoDelete(False)
+        task.signals.password.connect(self._on_password)
         task.signals.done.connect(self._on_done)
         task.signals.failed.connect(self._on_failed)
         task.signals.progress.connect(self._on_progress)
@@ -3144,6 +3151,24 @@ class MainWindow(QMainWindow):
             self._decorate(item)
             if item is self.list.currentItem() and total > 1:
                 self.info.setText(tr('Convertendo {0}… página {1} de {2} (Esc para parar)').format(html.escape(Path(path).name), done, total))
+
+    def _on_password(self, path: str, gen: int, wrong: bool) -> None:
+        """PDF protegido: pede a senha (de novo, se a anterior estava errada); sem senha, mostra o erro de sempre."""
+        if path not in self.entries or gen != self.gen.get(path):
+            return
+        self._passwords.pop(path, None)
+        from PySide6.QtWidgets import QInputDialog, QLineEdit
+
+        label = tr("Este PDF é protegido por senha.") if not wrong else tr("Senha incorreta. Tente de novo.")
+        pwd, ok = QInputDialog.getText(self, tr("PDF protegido"), f"{label}\n{Path(path).name}",
+                                       QLineEdit.Password)
+        if ok and pwd:
+            self._passwords[path] = pwd
+            self._start(path)
+            return
+        from .errors import CodedError, user_text
+
+        self._on_failed(path, gen, user_text(CodedError("pdf_com_senha", tr("PDF protegido por senha."))))
 
     def _on_failed(self, path: str, gen: int, message: str) -> None:
         if path not in self.entries or gen != self.gen.get(path):
