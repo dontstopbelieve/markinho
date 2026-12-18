@@ -37,6 +37,23 @@ _LOCAL = threading.local()
 CACHE_MAX_CHARS = 400_000
 
 
+RECENT_PAGES = 6        # páginas com as letras ainda soltas na memória, por leitura (as mais antigas são soltas)
+
+
+def _touch(page) -> None:
+    """Cada página lida guarda ~2 MB de letras (``_objects``); um PDF de 600 páginas chegava a ~3 GB. As passadas
+    (conversão, cobertura, alerta de IA, tarja…) andam página por página: só as últimas ficam na memória, e se uma
+    página solta for pedida de novo ela é lida outra vez (ou vem do cache de letras, que tem teto)."""
+    from collections import deque
+
+    q = page.pdf.__dict__.setdefault("_markinho_recent", deque())
+    if page in q:
+        return
+    q.append(page)
+    while len(q) > RECENT_PAGES:
+        q.popleft().flush_cache()
+
+
 def _doc_key(path, reader: str) -> tuple | None:
     try:
         st = os.stat(path)
@@ -225,6 +242,7 @@ def _make_page_classes():
                     pass
                 _cache_put(key, self.page_number, got)
             self._objects = got
+            _touch(self)
             return got
 
     class PdfiumPage(Page):
@@ -241,6 +259,7 @@ def _make_page_classes():
                     got = self.parse_objects()
                 _cache_put(key, self.page_number, got)
             self._objects = got
+            _touch(self)
             return got
 
     return MinerPage, PdfiumPage
