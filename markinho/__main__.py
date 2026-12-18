@@ -80,7 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-coverage", action="store_true",
                     help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
     ap.add_argument("--cobertura-minima", type=float, default=None, metavar="N",
-                    help=tr("avisa e sai com código 4 se a cobertura de algum arquivo ficar abaixo de N% (0 a 100); "
+                    help=tr("avisa e sai com código 4 se a cobertura de algum arquivo ficar abaixo de N%% (0 a 100); "
                          "o arquivo é gravado do mesmo jeito"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
                     help=tr('correções a desligar, separadas por vírgula: {0}').format(','.join(FixOptions.keys())))

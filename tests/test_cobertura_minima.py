@@ -75,3 +75,15 @@ def test_json_traz_o_minimo_e_os_abaixo(doc, tmp_path, monkeypatch):
 def test_valores_invalidos(doc, tmp_path):
     assert _cli([str(doc), "--cobertura-minima", "101"])[0] == 2
     assert _cli([str(doc), "--cobertura-minima", "50", "--no-coverage"])[0] == 2
+
+
+@pytest.mark.parametrize("lang", ["pt", "en", "es"])
+def test_help_funciona_em_todos_os_idiomas(lang):
+    """O texto de ajuda passa por formatação do argparse: um '%' solto derrubava o --help."""
+    from markinho import i18n
+    from markinho.__main__ import build_parser
+    try:
+        i18n.set_language_for_tests(lang)
+        assert "--cobertura-minima" in build_parser().format_help()
+    finally:
+        i18n.set_language_for_tests("pt")
