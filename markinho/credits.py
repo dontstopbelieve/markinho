@@ -116,6 +116,9 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit("BentoPDF", "alam00000", "AGPL-3.0", "https://github.com/alam00000/bentopdf",
            tr("Ideia da página inicial do site: selos na primeira tela, faixa de números e recursos em cartões com "
               "ícone (nada do código, dos textos ou do desenho deles)")),
+    Credit("Skills for Real Engineers", "Matt Pocock", "MIT", "https://github.com/mattpocock/skills",
+           tr("Ideia de uso: em bug difícil, ter antes um comando curto que reproduza o erro e só então procurar a "
+              "causa (nada do código ou dos textos deles)")),
     Credit("DESIGN.md", tr("Google Labs"), "Apache-2.0", "https://github.com/google-labs-code/design.md",
            tr("Ideia de conferir automaticamente o contraste das cores dos temas da janela (mínimo 4,5:1, como no verificador deles); o cálculo é nosso (nada do código deles)")),
     Credit(tr("SoMark / OXR"), tr("SoMark (Shanghai Shoukou Technology)"), "—", "https://github.com/SoMarkAI",

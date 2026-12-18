@@ -81,6 +81,7 @@ tests/     pytest (fixtures/)        SEGURANCA.md  registro das verificações d
 - Pense antes de mexer: se o pedido tiver duas leituras possíveis, pergunte em vez de adivinhar.
 - O mais simples que resolve: sem abstrações, opções ou “para o futuro” que ninguém pediu.
 - Mudança cirúrgica: toque só no necessário; não reformate, não renomeie nem “melhore” código vizinho.
+- Bug difícil: antes de teorizar, tenha um comando curto (teste ou PDF pequeno) que reproduza o erro e dê o resultado errado; só então procure a causa.
 - Leia só o trecho necessário: procure o nome (`grep -n`) e abra as linhas em volta; `gui.py` e
   `gui_tools.py` são grandes demais para ler inteiros. `HISTORICO.md` e `IDEIAS.md`: só quando o assunto aparecer.
 - **Mapa do código (Graphify, opcional)**: quando for procurar onde algo é usado, instale se faltar
