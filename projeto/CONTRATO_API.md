@@ -34,6 +34,7 @@ Decida pelos campos e pelos códigos, **nunca pelo texto** (`warnings`, `message
 | 1 | algum arquivo falhou |
 | 2 | comando mal escrito (opção inválida) |
 | 3 | algum arquivo espera a decisão do usuário sobre o alerta de manipulação da IA (nada foi gravado) |
+| 4 | só com `--cobertura-minima N`: algum arquivo ficou com cobertura abaixo de N% (foi gravado; `ok` segue `true`; o JSON traz `coverage_minimum: {minimum, below[]}`) |
 
 ## Servidor MCP (`markinho --mcp`)
 

@@ -119,6 +119,9 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit("Skills for Real Engineers", "Matt Pocock", "MIT", "https://github.com/mattpocock/skills",
            tr("Ideia de uso: em bug difícil, ter antes um comando curto que reproduza o erro e só então procurar a "
               "causa (nada do código ou dos textos deles)")),
+    Credit("document2markdown", "theoriginalpebkac", "MIT", "https://github.com/theoriginalpebkac/document2markdown",
+           tr("Ideia de uso: sair com código de erro quando a fidelidade da conversão fica baixa, para scripts "
+              "pararem (nada do código ou dos textos deles)")),
     Credit("DESIGN.md", tr("Google Labs"), "Apache-2.0", "https://github.com/google-labs-code/design.md",
            tr("Ideia de conferir automaticamente o contraste das cores dos temas da janela (mínimo 4,5:1, como no verificador deles); o cálculo é nosso (nada do código deles)")),
     Credit(tr("SoMark / OXR"), tr("SoMark (Shanghai Shoukou Technology)"), "—", "https://github.com/SoMarkAI",

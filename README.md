@@ -635,7 +635,7 @@ the native exporters produce DOCX, PDF (no LaTeX needed), HTML and TXT.
   carries its text inside (digital PDF, Word, PowerPoint, spreadsheet text), Markinho compares its words with the
   result and shows a score — e.g. **98.7%** — plus the passages that did not appear, with the page (double-click to
   open it in the original). Below 97% it becomes a ⚠ warning and the pages go to the review list; the score also
-  goes to the batch report and to the `--json` output. **By default nothing is removed:** headers, footers, page
+  goes to the batch report and to the `--json` output. For scripts, `--cobertura-minima 95` warns and exits with code 4 when any file scores below 95% (the file is still written). **By default nothing is removed:** headers, footers, page
   numbers and stamps stay in the result and count like any other text. **If you choose to remove them** (the
   **Remove repeated parts and convert again** button in that window, the Native engine options or `--limpar`),
   page numbers, repeated headers and footers, PJe/SEI stamps and signatures, verification codes and side strips are
@@ -1540,7 +1540,7 @@ precisar de LaTeX), HTML e TXT.
   o original traz o texto dentro (PDF digital, Word, PowerPoint, textos das planilhas), o Markinho compara as
   palavras dele com as do resultado e mostra uma nota — ex.: **98,7%** — e os trechos que não apareceram, com a
   página (duplo clique abre no original). Abaixo de 97% vira aviso ⚠ e as páginas entram em “revise”; a nota vai
-  também para o relatório do lote e para a saída `--json`. **Por padrão nada é tirado:** cabeçalhos, rodapés,
+  também para o relatório do lote e para a saída `--json`. Para scripts, `--cobertura-minima 95` avisa e sai com código 4 se algum arquivo ficar abaixo de 95% (o arquivo é gravado do mesmo jeito). **Por padrão nada é tirado:** cabeçalhos, rodapés,
   números de página e carimbos ficam no resultado e contam como qualquer texto. **Se você escolher tirá-los** (botão
   **Tirar repetidos e converter de novo** dessa janela, opções do motor Nativo ou `--limpar`), números de página,
   cabeçalhos e rodapés repetidos, carimbos e assinaturas do PJe/SEI, códigos de verificação e faixas laterais

@@ -79,6 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
                          "branco (o padrão é manter o arquivo completo)"))
     ap.add_argument("--no-coverage", action="store_true",
                     help=tr("não medir a cobertura do texto (quanto do original está no resultado)"))
+    ap.add_argument("--cobertura-minima", type=float, default=None, metavar="N",
+                    help=tr("avisa e sai com código 4 se a cobertura de algum arquivo ficar abaixo de N% (0 a 100); "
+                         "o arquivo é gravado do mesmo jeito"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
                     help=tr('correções a desligar, separadas por vírgula: {0}').format(','.join(FixOptions.keys())))
     ap.add_argument("--report", action="store_true", help=tr("mostra o relatório de correções no stderr"))
@@ -410,6 +413,12 @@ def cli(argv: list[str]) -> int:
         multi = False
     manifest = cfg = None
     waiting = 0
+    below: list[str] = []
+    if args.cobertura_minima is not None:
+        if args.no_coverage:
+            ap.error(tr("--cobertura-minima não funciona com --no-coverage"))
+        if not 0 <= args.cobertura_minima <= 100:
+            ap.error(tr("--cobertura-minima precisa estar entre 0 e 100"))
     counts = {"ok": 0, "pulados": 0, "erro": 0}
     from .cli_json import JsonReport
 
@@ -486,6 +495,14 @@ def cli(argv: list[str]) -> int:
             if report is not None:
                 report.pending(f, res)
             continue
+        if args.cobertura_minima is not None:
+            cov = res.coverage
+            if cov is None:
+                print(tr("aviso: {0}: cobertura não medida; mínimo não conferido").format(f), file=sys.stderr)
+            elif cov.percent < args.cobertura_minima:
+                below.append(str(f))
+                print(tr("aviso: {0}: cobertura {1:.1f}% abaixo do mínimo de {2:g}%")
+                      .format(f, cov.percent, args.cobertura_minima), file=sys.stderr)
         if args.report and res.fix_report is not None:
             print(f"--- {f} ({res.converter})\n{res.fix_report.to_markdown()}\n", file=sys.stderr)
         if args.skill is not None:
@@ -610,6 +627,11 @@ def cli(argv: list[str]) -> int:
               file=sys.stderr)
         if status == 0:
             status = 3
+    if args.cobertura_minima is not None:
+        if report is not None:
+            report.extra["coverage_minimum"] = {"minimum": args.cobertura_minima, "below": below}
+        if below and status == 0:
+            status = 4
     if report is not None:
         report.dump()
     return status
