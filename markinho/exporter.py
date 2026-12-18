@@ -124,6 +124,29 @@ def export(markdown: str, target: str | Path, fmt_id: str, options: dict[str, An
 # --------------------------------------------------------------------------- #
 # Pandoc
 # --------------------------------------------------------------------------- #
+def _docx_a4(target: Path) -> None:
+    """O Pandoc não grava o tamanho da página: o Word usaria Carta (Letter) em muitos computadores. Fixa A4."""
+    import zipfile
+
+    page = ('<w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>')
+    tmp = target.with_suffix(".tmp-a4")
+    with zipfile.ZipFile(target) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "word/document.xml":
+                xml = data.decode("utf-8")
+                if "<w:pgSz" not in xml:
+                    i = xml.rfind("</w:sectPr>")          # o Pandoc já grava um (só com as notas de rodapé): completa
+                    if i != -1 and i > xml.rfind("</w:p>"):
+                        xml = xml[:i] + page + xml[i:]
+                    elif "</w:body>" in xml:
+                        xml = xml.replace("</w:body>", "<w:sectPr>" + page + "</w:sectPr></w:body>", 1)
+                data = xml.encode("utf-8")
+            zout.writestr(item, data)
+    tmp.replace(target)
+
+
 def _export_pandoc(md: str, target: Path, fmt: ExportFormat, opts: dict, base_dir) -> None:
     args = ["-f", "markdown+pipe_tables+tex_math_dollars-raw_tex", "-t", fmt.pandoc, "-o", str(target)]
     title = opts.get("title") or first_heading(md) or target.stem
@@ -133,6 +156,8 @@ def _export_pandoc(md: str, target: Path, fmt: ExportFormat, opts: dict, base_di
         # em DOCX/ODT/PPTX o título só entra se o usuário pedir (senão duplicaria o "# Título")
         if fmt.id not in ("docx", "odt", "pptx") or opts.get("title"):
             args += ["--metadata", f"title={title}"]
+    if fmt.id in ("docx", "odt", "html", "epub", "rtf") and not opts.get("reference_doc"):
+        args += ["--metadata", f"lang={opts.get('lang') or 'pt-BR'}"]     # senão o corretor do Word usa inglês
     if opts.get("toc"):
         args.append("--toc")
     if opts.get("number_sections"):
@@ -174,6 +199,8 @@ def _export_pandoc(md: str, target: Path, fmt: ExportFormat, opts: dict, base_di
             css_file.unlink(missing_ok=True)
         if abnt_ref:
             abnt_ref.unlink(missing_ok=True)
+    if fmt.id == "docx" and not opts.get("reference_doc") and opts.get("template") != "abnt" and target.exists():
+        _docx_a4(target)
     if opts.get("template") == "abnt" and fmt.id == "docx" and target.exists():
         import docx
 

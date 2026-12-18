@@ -58,7 +58,7 @@ _MARKERS = (
     ("arquivo_danificado", ("eof marker", "unexpected eof", "badzipfile", "not a zip", "pdfreaderror",
                             "corrupt", "damaged", "danificad", "no relationship", "truncated",
                             "cannot identify image", "invalid pdf", "xref", "malformed", "package not found",
-                            "not a word file", "unsupported format")),
+                            "not a word file", "unsupported format", "no /root object", "really a pdf")),
     ("tempo_esgotado", ("timeout", "timed out", "tempo esgotado")),
 )
 

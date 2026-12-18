@@ -95,6 +95,8 @@ QPushButton#bigAction[primary="true"] {{ background: {c['blue']}; border-color: 
 QPushButton#bigAction[primary="true"]:hover {{ background: {c['blue2']}; }}
 QPushButton#bigAction:disabled, QToolButton#bigAction:disabled {{ background: {c['bg']}; border-color: {c['line']};
     color: {c['muted']}; }}
+QPushButton[primary="true"]:disabled, QPushButton#bigAction[primary="true"]:disabled {{ background: {c['bg']};
+    border-color: {c['line']}; color: {c['muted']}; }}
 #warnBar {{ background: {c['warn_bg']}; border: 1px solid {c['warn_line']}; color: {c['warn_text']}; border-radius: 9px;
     padding: 8px 12px; }}
 #reviewBar {{ border-radius: 6px; padding: 4px 8px; background: {c['warn_bg']}; color: {c['warn_text']};

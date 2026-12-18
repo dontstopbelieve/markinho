@@ -267,6 +267,29 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
         pedirem: EIN (EUA) e RFC (México). PJe, SEI e ABNT continuam (são do Brasil).
       - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.
 
+## Teste como usuário — 18/12/2026 (CLI + janela, documentos sintéticos e erros comuns)
+
+**Corrigido nesse teste:** `--help` quebrava (meu `%` solto no texto do `--cobertura-minima`; teste novo nos 3 idiomas) ·
+Word exportado saía **sem tamanho de página e com corretor em inglês** (agora A4 e pt-BR; ODT/HTML/EPUB também pt-BR) ·
+PDF vazio/que não é PDF dizia “falha no motor” (agora “arquivo danificado”) · botão **Salvar desativado** ficava branco
+sobre cinza (ilegível).
+
+**Funcionou como esperado (80%):** DOCX/XLSX/PPTX/HTML/CSV/TXT/PDF digital/PDF escaneado/foto → Markdown em 0,2–4 s;
+tabelas (Word e PDF), listas, negrito/itálico, links, imagens, notas do apresentador, duas colunas na ordem certa;
+cobertura 100%; Markdown → DOCX/PDF/HTML/EPUB/ODT/RTF/PPTX; erros com código + “o que fazer” (inexistente, quebrado,
+senha, extensão estranha); lote com um arquivo ruim segue e sai com código 1; salvar/copiar/“Copiar para IA”/modo Completo.
+
+**Sugestões (ordem de valor):**
+1. **PDF com senha:** hoje manda abrir em outro programa. Pedir a senha na janela (e `--senha` no terminal) resolveria um caso comum.
+2. **Título do Word + “Título 1” viram os dois `#`** (mesmo nível): achata a hierarquia. Opção: Título = `#`, Título 1 = `##` quando houver os dois.
+3. **`-o arquivo.md` sobrescreve sem avisar**, enquanto `-o pasta/` acrescenta `_2`. Avisar (ou seguir `--se-existir`) evita perder um arquivo.
+4. **Mensagem de erro na janela** começa pelo texto técnico (“Package not found at …”). Melhor: motivo em português primeiro, detalhe técnico recolhido.
+5. **Imagem do Word sem texto alternativo** (`![]()`): usar o nome do arquivo ou “Imagem 1” (acessibilidade).
+6. **Lista com marcadores seguida de lista numerada** sem linha em branco no meio: alguns leitores juntam as duas.
+7. **Planilha com fórmula sem valor guardado** (salva por programa que não calcula) sai com a célula vazia, sem aviso. Avisar “célula com fórmula sem resultado”.
+8. **PDF digital: rodapé “Página N” fica no texto** (por decisão: PDF completo por padrão). Dica na tela de que `--limpar` existe.
+9. Já anotadas antes e ainda valem: campo “Páginas (opcional)” e relatório do lote mais rico (ver PRIORIDADE acima).
+
 ## PRIORIDADE — anotadas em 16/12/2026 (a partir do estudo dos “Folio”; o dono quer ver estas primeiro)
 
 Comparação feita lendo os READMEs de Folio-OCR (vorojar), Sōta Folio (xinhuayu, AGPL: só a ideia, nada de código) e

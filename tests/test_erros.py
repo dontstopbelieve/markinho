@@ -91,3 +91,8 @@ def test_erro_do_mcp_comeca_pelo_codigo(tmp_path, monkeypatch):
         ferramenta()
     msg = str(info.value)
     assert msg.startswith("[pdf_com_senha] PDF protegido por senha.") and "O que fazer:" in msg
+
+
+def test_pdf_vazio_ou_que_nao_e_pdf_vira_arquivo_danificado():
+    from markinho.errors import classify
+    assert classify(RuntimeError("No /Root object! - Is this really a PDF?")) == "arquivo_danificado"

@@ -122,3 +122,17 @@ def test_img_html_vira_markdown_so_quando_local():
     assert h('<img src="https://x.com/a.png">') == '<img src="https://x.com/a.png">'      # web: fica
     assert h('<img alt="Logo" src="/tmp/a.png" style="width:3in" />') == "![Logo](/tmp/a.png)"
     assert h("<img src='m/b c.png'>") == "![](<m/b c.png>)"
+
+
+@pytest.mark.skipif(not has_pandoc, reason="Pandoc não instalado")
+def test_docx_exportado_sai_em_a4_e_pt_br(tmp_path):
+    """Word aberto em computador de outro país usaria Carta e corretor em inglês se o arquivo não dissesse."""
+    import docx
+    out = tmp_path / "a.docx"
+    export(MD, out, "docx", backend="pandoc")
+    d = docx.Document(str(out))
+    larguras = [round(s.page_width.mm) for s in d.sections if s.page_width]
+    assert larguras == [210]
+    with zipfile.ZipFile(out) as z:
+        assert 'w:val="pt-BR"' in z.read("word/styles.xml").decode()
+        assert z.read("word/document.xml").decode().count("<w:sectPr") == 1
