@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import errno
 import os
 import tempfile
 from pathlib import Path
@@ -56,9 +57,22 @@ def enabled(settings) -> bool:
         return True
 
 
+def _read_umask() -> int:
+    if os.name == "nt":
+        return 0
+    old = os.umask(0)
+    os.umask(old)
+    return old
+
+
+_UMASK = _read_umask()          # lido uma vez, ao importar (antes de haver várias threads)
+
+
 def atomic_write(path: Path, data: bytes | str) -> None:
     """Grava num temporário na mesma pasta e troca no fim: um arquivo pela metade nunca fica no lugar."""
     path = Path(path)
+    if path.exists() and not path.is_file():              # pasta, dispositivo (/dev/…): trocar por arquivo seria destruí-lo
+        raise OSError(errno.EINVAL, "o destino existe e não é um arquivo comum", str(path))
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".~", suffix=".tmp", dir=path.parent)
     try:
@@ -66,6 +80,8 @@ def atomic_write(path: Path, data: bytes | str) -> None:
             f.write(data.encode("utf-8") if isinstance(data, str) else data)
             f.flush()
             os.fsync(f.fileno())
+        if os.name != "nt":                       # o temporário nasce 0600: o arquivo final segue o umask (ou o que já tinha)
+            os.chmod(tmp, (path.stat().st_mode & 0o777) if path.is_file() else (0o666 & ~_UMASK))
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)

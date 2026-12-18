@@ -117,7 +117,7 @@ def export(markdown: str, target: str | Path, fmt_id: str, options: dict[str, An
     if backend == "pandoc":
         _export_pandoc(markdown, target, fmt, opts, base_dir)
     else:
-        _NATIVE[fmt.id](markdown, target, opts)
+        _NATIVE[fmt.id](markdown, target, {**opts, "_base_dir": base_dir})
     return backend
 
 
@@ -335,9 +335,27 @@ def _qt_app():
     return app
 
 
+def _fit_images(body: str, base: Path, max_px: int) -> str:
+    """O Qt não encolhe imagem maior que a página: dá a largura de cada imagem local (no máximo a da página)."""
+    from urllib.parse import unquote
+
+    from PySide6.QtGui import QImageReader
+
+    def fix(m: re.Match) -> str:
+        tag, src = m.group(0), m.group(1)
+        if src.startswith(("data:", "http:", "https:")) or re.search(r"\swidth\s*=", tag):
+            return tag
+        size = QImageReader(str(base / unquote(src))).size()
+        if size.isValid() and size.width() > max_px:
+            return tag.replace("<img", f'<img width="{max_px}"', 1)
+        return tag
+
+    return re.sub(r'<img\b[^>]*?\bsrc="([^"]+)"[^>]*>', fix, body)
+
+
 def _native_pdf(md: str, target: Path, opts: dict) -> None:
     """Markdown -> HTML -> PDF usando o motor de texto do Qt (não precisa de LaTeX)."""
-    from PySide6.QtCore import QMarginsF, QSizeF
+    from PySide6.QtCore import QMarginsF, QSizeF, QUrl
     from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
 
     _qt_app()
@@ -350,11 +368,13 @@ def _native_pdf(md: str, target: Path, opts: dict) -> None:
     body = markdown_to_html(md, bool(opts.get("toc")))
     # o Qt não aplica bordas de CSS em tabelas; usa os atributos HTML antigos
     body = body.replace("<table>", '<table border="1" cellspacing="0" cellpadding="5">')
-    doc.setHtml(body)
     writer = QPdfWriter(str(target))
     writer.setPageSize(QPageSize(QPageSize.A4))
     writer.setPageMargins(QMarginsF(20, 20, 20, 20), QPageLayout.Millimeter)
     writer.setResolution(96)  # mesma resolução lógica da tela: fontes em pt saem no tamanho certo
+    base = Path(opts.get("_base_dir") or target.parent)
+    doc.setBaseUrl(QUrl.fromLocalFile(str(base) + "/"))      # sem isto as imagens viram ícones quebrados de 16×16
+    doc.setHtml(_fit_images(body, base, writer.width()))
     writer.setTitle(opts.get("title") or first_heading(md) or target.stem)
     writer.setCreator("Markinho")
     doc.documentLayout().setPaintDevice(writer)

@@ -136,3 +136,19 @@ def test_docx_exportado_sai_em_a4_e_pt_br(tmp_path):
     with zipfile.ZipFile(out) as z:
         assert 'w:val="pt-BR"' in z.read("word/styles.xml").decode()
         assert z.read("word/document.xml").decode().count("<w:sectPr") == 1
+
+
+def test_pdf_nativo_leva_as_imagens_e_cabe_na_pagina(tmp_path):
+    """Sem a pasta-base o Qt trocava toda imagem por um ícone quebrado de 16×16; imagem grande estourava a página."""
+    import pypdf
+    from PIL import Image
+    Image.new("RGB", (3000, 2000), (200, 40, 40)).save(tmp_path / "grande.png")
+    Image.new("RGB", (300, 200), (40, 40, 200)).save(tmp_path / "pequena.png")
+    md = "# Fotos\n\n![g](grande.png)\n\ntexto\n\n![p](pequena.png)\n"
+    out = tmp_path / "a.pdf"
+    export(md, out, "pdf", backend="native", base_dir=tmp_path)
+    r = pypdf.PdfReader(str(out))
+    tam = sorted(im.image.size for p in r.pages for im in p.images)
+    assert tam == [(300, 200), (3000, 2000)]
+    pagina_w = float(r.pages[0].mediabox.width)
+    assert pagina_w < 700 and len(r.pages) <= 2              # a foto grande foi encolhida na página, não ocupa dezenas

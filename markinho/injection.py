@@ -240,7 +240,7 @@ _TAGS = range(0xE0000, 0xE0080)
 _VS = set(range(0xFE00, 0xFE10)) | set(range(0xE0100, 0xE01F0))
 _VS_RUN = re.compile("[\ufe00-\ufe0f\U000e0100-\U000e01ef]{4,}")
 _CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])")
-_CAMEL_WORD = re.compile(r"[a-z]+(?:[A-Z][a-z]+){3,}")
+_CAMEL_WORD = re.compile(r"(?<![a-z])[a-z]{1,60}(?:[A-Z][a-z]{1,60}){3,}")     # limites + início de palavra: linear (antes, quadrático)
 _HEX = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}[ :]?){12,3000}(?![0-9A-Fa-f])")
 _MORSE = re.compile(r"(?:[.\-]{1,7}[ /]+){8,3000}[.\-]{1,7}")
 _MORSE_TABLE = dict(zip(

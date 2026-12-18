@@ -267,6 +267,32 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
         pedirem: EIN (EUA) e RFC (México). PJe, SEI e ABNT continuam (são do Brasil).
       - Instaladores em inglês (termos de uso, mensagens do Inno/WiX): depois.
 
+## Teste de carga e pior caso — 18/12/2026 (usuário experiente, funções combinadas)
+
+**Corrigido:** linha enorme sem espaços (base64, JSON) levava minutos no alerta de IA (regex quadrático; 5 MB: >120 s → 6 s) ·
+`-o` igual à entrada gravava por cima do original, e `-o /dev/full` trocava o dispositivo por arquivo comum (agora recusa, código
+`saida_invalida`) · erro de gravação (disco cheio, pai que é arquivo) saía como traceback (agora `disco_cheio`/`saida_invalida`/`sem_permissao`) ·
+arquivos saíam com permissão 0600 (agora seguem o umask) · Ctrl+C despejava traceback · **PDF exportado pelo motor nativo perdia todas as
+imagens (ícone quebrado 16×16) e foto grande estourava a página** · pasta como entrada dizia “não encontrado”.
+
+**Medidas (4 núcleos, 16 GB):** PDF digital 100/300/600 págs = 9/47/109 s e 0,5/1,5/2,9 GB de memória (≈5 MB por página);
+OCR 25 págs = 25 s (1 pág/s); DOCX 3000 parágrafos 10 s; XLSX 60 mil linhas 19 s; CSV 500 mil linhas 72 s; HTML 15 MB 32 s;
+300 arquivos na janela 82 s (pior congelada da janela 1,4 s; pico 2,4 GB); Markdown 2,5 MB → DOCX 47 s; zip bomba, PNG 30000², PDF
+truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem travar.
+
+**Ainda a melhorar (ordem de valor):**
+1. **Memória do PDF grande** (5 MB/página): liberar página a página; hoje 1500 páginas pedem ~7 GB.
+2. **CSV/XLSX grandes**: 500 mil linhas em 72 s e 22 MB de tabela Markdown; avisar “tabela enorme” e sugerir CSV/dividir.
+3. **PDF truncado** (metade do arquivo) falha inteiro; tentar recuperar as páginas legíveis e avisar quantas.
+4. **`--images base64`** com muitas fotos gera Markdown de centenas de MB (820 MB num teste); avisar antes ou encolher.
+5. **HTML com mais de ~450 níveis aninhados** cai no Pandoc e fica quadrático (20 mil níveis ≈ 2 min); limitar com mensagem clara.
+6. **Anonimização**: nomes sem pista (“João Pedro de Souza Lima” solto) ficam; CPF com dígito errado não é trocado. Mostrar no fim
+   “N possíveis nomes/CPFs não trocados” (o rótulo da janela promete “nomes”).
+7. **Exportar para DOCX com o motor nativo** troca imagem por “[imagem: …]” (só vale sem Pandoc; hoje o Pandoc vai junto).
+8. **Duas execuções na mesma saída**: vence a última sem aviso (rara).
+9. **Mensagem do sistema** (“File exists”) vem em inglês nos erros de gravação; mapear os casos comuns.
+10. **OCR de página inclinada** (±1,5°, 150 dpi) errou 3,7% das palavras e perdeu acentos (“indice”); endireitar a página antes do OCR.
+
 ## Teste como usuário — 18/12/2026 (CLI + janela, documentos sintéticos e erros comuns)
 
 **Corrigido nesse teste:** `--help` quebrava (meu `%` solto no texto do `--cobertura-minima`; teste novo nos 3 idiomas) ·

@@ -213,3 +213,16 @@ def deceptive_links(md: str, limit: int = 20) -> list[tuple[str, str]]:
             if len(out) >= limit:
                 break
     return out
+
+
+def refuse_same_file(source: str | Path, target: str | Path) -> None:
+    """A saída nunca pode ser o próprio arquivo de entrada (gravar por cima destruiria o original)."""
+    from .errors import CodedError
+
+    try:
+        same = Path(source).resolve() == Path(target).resolve()
+    except OSError:
+        same = False
+    if same:
+        raise CodedError("saida_invalida", tr("A saída seria o próprio arquivo de entrada ({0}). Escolha outro nome ou "
+                                              "outra pasta.").format(Path(source).name))

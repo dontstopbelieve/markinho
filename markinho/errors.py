@@ -42,6 +42,9 @@ def hints() -> dict[str, str]:
         "memoria_insuficiente": tr("Feche outros programas, converta menos páginas por vez ou escolha “Econômico” "
                                    "em Uso do computador."),
         "sem_permissao": tr("Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa."),
+        "disco_cheio": tr("Libere espaço no disco ou escolha outra pasta de saída."),
+        "saida_invalida": tr("Escolha outro nome ou outra pasta de saída: a saída não pode ser o arquivo de entrada nem "
+                             "algo que não seja um arquivo comum."),
         "falha_na_exportacao": tr("Tente outro formato ou escolha “Exportador: Nativo (sem Pandoc)” na janela de "
                                   "exportação."),
         "falha_no_motor": tr("Tente outro motor em Configurações › Motor. Se continuar, envie o relatório de erro "

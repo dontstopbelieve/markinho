@@ -13,6 +13,7 @@ Código novo: acrescente em `errors.hints()`, na tradução (en/es) e aqui. **Nu
 | `arquivo_nao_encontrado` | Confira se o arquivo não foi movido, renomeado ou apagado e adicione-o de novo. |
 | `arquivo_recusado_seguranca` | O arquivo parece malicioso ou grande demais para abrir com segurança. Se você confia nele, extraia o conteúdo e converta as partes. |
 | `cancelado` | Nada a fazer: a conversão foi interrompida por você. |
+| `disco_cheio` | Libere espaço no disco ou escolha outra pasta de saída. |
 | `erro_inesperado` | Tente de novo. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro). |
 | `falha_na_exportacao` | Tente outro formato ou escolha “Exportador: Nativo (sem Pandoc)” na janela de exportação. |
 | `falha_no_motor` | Tente outro motor em Configurações › Motor. Se continuar, envie o relatório de erro (Ajuda › Relatório de erro). |
@@ -22,6 +23,7 @@ Código novo: acrescente em `errors.hints()`, na tradução (en/es) e aqui. **Nu
 | `paginas_invalidas` | Escreva páginas e intervalos assim: 1-3,5,8. |
 | `pdf_com_senha` | Digite a senha quando a janela pedir (ou use --senha no terminal). Sem a senha: abra o PDF e salve uma cópia sem proteção (Imprimir › Salvar como PDF). |
 | `pdf_escaneado` | Use o motor Automático ou o Nativo, que leem páginas escaneadas com OCR. |
+| `saida_invalida` | Escolha outro nome ou outra pasta de saída: a saída não pode ser o arquivo de entrada nem algo que não seja um arquivo comum. |
 | `sem_permissao` | Escolha outra pasta de saída ou feche o arquivo, se estiver aberto em outro programa. |
 | `tempo_esgotado` | Converta menos páginas por vez ou use o modo Rápido. |
 

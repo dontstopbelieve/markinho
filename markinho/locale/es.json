@@ -1740,5 +1740,11 @@
   "senha de PDF protegido (vale para todos os PDFs do comando; no terminal ela fica visível no histórico)": "contraseña de un PDF protegido (vale para todos los PDF del comando; en el terminal queda visible en el historial)",
   "Este PDF é protegido por senha.": "Este PDF está protegido con contraseña.",
   "Senha incorreta. Tente de novo.": "Contraseña incorrecta. Inténtelo de nuevo.",
-  "PDF protegido": "PDF protegido"
+  "PDF protegido": "PDF protegido",
+  "A saída seria o próprio arquivo de entrada ({0}). Escolha outro nome ou outra pasta.": "La salida sería el propio archivo de entrada ({0}). Elija otro nombre u otra carpeta.",
+  "Escolha outro nome ou outra pasta de saída: a saída não pode ser o arquivo de entrada nem algo que não seja um arquivo comum.": "Elija otro nombre u otra carpeta de salida: la salida no puede ser el archivo de entrada ni algo que no sea un archivo común.",
+  "Libere espaço no disco ou escolha outra pasta de saída.": "Libere espacio en el disco o elija otra carpeta de salida.",
+  "Não foi possível gravar {0}: {1}": "No se pudo guardar {0}: {1}",
+  "Interrompido por você. Nada ficou gravado pela metade.": "Interrumpido por usted. Nada quedó guardado a medias.",
+  "{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use “Escolher pasta”.": "{0} es una carpeta. En el terminal, liste los archivos (p. ej. {0}/*.pdf); en la ventana, use “Elegir carpeta”."
 }

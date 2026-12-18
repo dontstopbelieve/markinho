@@ -370,6 +370,9 @@ def _convert_once(path: str | Path, engine: str = "auto", engine_options: dict[s
 
     path = Path(path)
     out = output or OutputOptions()
+    if path.is_dir():
+        raise ConversionError(tr('{0} é uma pasta. No terminal, liste os arquivos (ex.: {0}/*.pdf); na janela, use '
+                                 '“Escolher pasta”.').format(path), "arquivo_nao_encontrado")
     if not path.is_file():
         raise ConversionError(tr('Arquivo não encontrado: {0}').format(path), "arquivo_nao_encontrado")
     from .safety import UnsafeFileError, check_zip

@@ -4084,6 +4084,20 @@ class MainWindow(QMainWindow):
     def _contexts(self, entries: list[Entry]) -> list:
         return [self._context(e) for e in entries]
 
+    def _source_clash(self, target) -> str:
+        """Mensagem se `target` for um dos arquivos de entrada da fila (gravar por cima destruiria o original)."""
+        from .errors import CodedError
+        from .safety import refuse_same_file
+
+        for e in self.entries.values():
+            if e.path.startswith("<"):
+                continue
+            try:
+                refuse_same_file(e.path, target)
+            except CodedError as exc:
+                return str(exc)
+        return ""
+
     def save_current(self) -> None:
         from .naming import render
 
@@ -4095,6 +4109,9 @@ class MainWindow(QMainWindow):
         start = Path(recall_dir(self.settings, "save", self._src_dir(e))) / (render(self._context(e), row, opts) + opts.ext)
         target, _ = QFileDialog.getSaveFileName(self, tr("Salvar Markdown"), str(start),
                                                 tr("Markdown (*.md *.markdown);;Texto (*.txt);;Todos (*)"))
+        if target and (clash := self._source_clash(target)):
+            QMessageBox.warning(self, tr("Salvar Markdown"), clash)
+            return
         if target:
             if self._write(Path(target), e.text, e.result.assets, anon_report=e.result.anon_report):
                 remember_dir(self.settings, target, "save")
@@ -4121,6 +4138,9 @@ class MainWindow(QMainWindow):
             reserved = manifest.output_name(src, "janela") if sha else None
             target = folder / reserved if reserved else p.path   # salvando de novo: mesmo arquivo, sem _2
             if p.action == "skip" and not reserved:
+                skipped += 1
+                continue
+            if self._source_clash(target):                  # nunca por cima de um original
                 skipped += 1
                 continue
             if sha:
@@ -4205,6 +4225,8 @@ class MainWindow(QMainWindow):
         try:
             for md, target, base, files, extra in jobs:
                 try:
+                    if clash := self._source_clash(target):
+                        raise RuntimeError(clash)
                     with tempfile.TemporaryDirectory(prefix="markinho_exp_") as tmp:
                         # as imagens extraídas ficam em memória: grava numa pasta temporária para o exportador
                         if files and write_assets(md, files, Path(tmp)):

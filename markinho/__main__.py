@@ -559,63 +559,88 @@ def cli(argv: list[str]) -> int:
                 continue
         else:
             target = out
-            if target.exists():                  # nome escolhido por você: vale, mas avisa (ou pula, com --se-existir skip)
+            if target.exists() and target.resolve() != Path(f).resolve():   # nome escolhido por você: vale, mas avisa (ou pula, com --se-existir skip)
                 if naming.conflict == "skip":
                     print(tr('{0}: {1} já existe — pulado').format(f, target), file=sys.stderr)
                     if report is not None:
                         report.skipped(f, "exists", target)
                     continue
                 print(tr("aviso: {0} já existia e foi substituído").format(target), file=sys.stderr)
-        target.parent.mkdir(parents=True, exist_ok=True)      # -o pasta_nova/arquivo.md
-        if args.to:
-            import tempfile
+        try:
+            from .safety import refuse_same_file
 
-            partial = target.with_name(f".~{target.stem}{target.suffix}")    # trocado no fim: nunca fica pela metade
-            try:
-                with tempfile.TemporaryDirectory() as tmp:
-                    base = tmp if write_assets(res.markdown, res.assets, Path(tmp)) else Path(f).parent
-                    via = export(res.markdown, partial, args.to,
-                                 {**export_opts, "source": Path(f).name, "metadata": res.metadata}, base_dir=base)
-                os.replace(partial, target)
-            except Exception as exc:  # noqa: BLE001
-                partial.unlink(missing_ok=True)
-                from .errors import CodedError, classify, reason
+            refuse_same_file(f, target)
+        except Exception as exc:  # noqa: BLE001
+            _print_error(exc)
+            if report is not None:
+                report.error(f, exc)
+            status = 1
+            continue
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)      # -o pasta_nova/arquivo.md
+            if args.to:
+                import tempfile
 
-                code = classify(exc, "falha_na_exportacao")
-                coded = CodedError(code, tr('erro ao exportar {0}: {1}').format(f, reason(exc, code)))
-                _print_error(coded)
-                status = 1
+                partial = target.with_name(f".~{target.stem}{target.suffix}")    # trocado no fim: nunca fica pela metade
+                try:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        base = tmp if write_assets(res.markdown, res.assets, Path(tmp)) else Path(f).parent
+                        via = export(res.markdown, partial, args.to,
+                                     {**export_opts, "source": Path(f).name, "metadata": res.metadata}, base_dir=base)
+                    os.replace(partial, target)
+                except Exception as exc:  # noqa: BLE001
+                    partial.unlink(missing_ok=True)
+                    from .errors import CodedError, classify, reason
+
+                    code = classify(exc, "falha_na_exportacao")
+                    coded = CodedError(code, tr('erro ao exportar {0}: {1}').format(f, reason(exc, code)))
+                    _print_error(coded)
+                    status = 1
+                    if report is not None:
+                        report.error(f, coded)
+                    if manifest is not None:
+                        manifest.finish(f, False, str(exc))
+                        counts["erro"] += 1
+                    continue
+                print(f"{f} -> {target} ({res.converter} → {via})", file=sys.stderr)
                 if report is not None:
-                    report.error(f, coded)
-                if manifest is not None:
-                    manifest.finish(f, False, str(exc))
-                    counts["erro"] += 1
-                continue
-            print(f"{f} -> {target} ({res.converter} → {via})", file=sys.stderr)
+                    report.ok(f, res, target, format=args.to, exported_with=via)
+            else:
+                from .batch import atomic_write
+
+                md, files = rename_assets(res.markdown, res.assets, target.stem)   # pasta de imagens acompanha o nome
+                atomic_write(target, md)
+                n = write_assets(md, files, target.parent)
+                table = None
+                if args.anonimizar_tabela and res.anon_report is not None:
+                    from .anonymize import write_mapping
+
+                    table = write_mapping(target, res.anon_report)
+                    if table:
+                        print(tr("tabela de correspondência: {0} (guarde em local seguro, separada do documento)")
+                              .format(table), file=sys.stderr)
+                extra = plural(n, tr(", 1 imagem"), tr(", {0} imagens")) if n else ""
+                from .report import page_count, speed_text
+
+                spd = speed_text(page_count(res), res.seconds)
+                extra += f", {spd}" if spd else ""
+                print(f"{f} -> {target} ({res.converter}{extra})", file=sys.stderr)
+                if report is not None:
+                    report.ok(f, res, target, images=n or None, mapping=str(table) if table else None)
+        except OSError as exc:                   # disco cheio, sem permissão, destino que não é arquivo…
+            import errno
+
+            from .errors import CodedError
+
+            code = ("disco_cheio" if exc.errno in (errno.ENOSPC, errno.EDQUOT) else
+                    "sem_permissao" if exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS) else "saida_invalida")
+            _print_error(CodedError(code, tr('Não foi possível gravar {0}: {1}').format(target, exc.strerror or exc)))
             if report is not None:
-                report.ok(f, res, target, format=args.to, exported_with=via)
-        else:
-            from .batch import atomic_write
-
-            md, files = rename_assets(res.markdown, res.assets, target.stem)   # pasta de imagens acompanha o nome
-            atomic_write(target, md)
-            n = write_assets(md, files, target.parent)
-            table = None
-            if args.anonimizar_tabela and res.anon_report is not None:
-                from .anonymize import write_mapping
-
-                table = write_mapping(target, res.anon_report)
-                if table:
-                    print(tr("tabela de correspondência: {0} (guarde em local seguro, separada do documento)")
-                          .format(table), file=sys.stderr)
-            extra = plural(n, tr(", 1 imagem"), tr(", {0} imagens")) if n else ""
-            from .report import page_count, speed_text
-
-            spd = speed_text(page_count(res), res.seconds)
-            extra += f", {spd}" if spd else ""
-            print(f"{f} -> {target} ({res.converter}{extra})", file=sys.stderr)
-            if report is not None:
-                report.ok(f, res, target, images=n or None, mapping=str(table) if table else None)
+                report.error(f, CodedError(code, str(exc)))
+            status = 1
+            if manifest is not None:
+                counts["erro"] += 1
+            continue
         if manifest is not None:
             manifest.finish(f, True)
             counts["ok"] += 1
@@ -781,7 +806,11 @@ def main() -> int:
         return run()
     if not argv or "--gui" in argv:
         return start_gui([a for a in argv if a != "--gui"])
-    return cli(argv)
+    try:
+        return cli(argv)
+    except KeyboardInterrupt:                # Ctrl+C: parar sem despejar o histórico de erros na tela
+        print("\n" + tr("Interrompido por você. Nada ficou gravado pela metade."), file=sys.stderr)
+        return 130
 
 
 def gui_entry() -> int:
