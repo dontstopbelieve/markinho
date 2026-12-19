@@ -656,6 +656,12 @@ def finalize_result(result: ConversionResult, fix: Any = None, output: Any = Non
         if anon.metadata:
             meta, hide = clean_metadata(meta), True
             result.metadata = clean_metadata(result.metadata)   # pedaços para RAG e --json também sem autor/datas
+    if out.images == "base64" and out.profile != "llm":
+        from .postprocess import big_base64_note
+
+        note = big_base64_note(text, result.assets)
+        if note:
+            result.warnings.append(INFO + note)
     result.markdown = finalize(normalize(text), out, result.assets, meta,
                                result.source, result.converter, hide_source=hide)
     return result

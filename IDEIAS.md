@@ -288,6 +288,7 @@ truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem tra
 3. **PDF truncado** (metade do arquivo) falha inteiro; tentar recuperar as páginas legíveis e avisar quantas.
    **Feito (19/12/2026):** `pdfrecover.py`; PDF de 300 págs cortado ao meio converte as 130 páginas inteiras e avisa.
 4. **`--images base64`** com muitas fotos gera Markdown de centenas de MB (820 MB num teste); avisar antes ou encolher.
+   **Feito (19/12/2026):** aviso informativo quando as imagens passam de 25 MB (inclusive as que já vêm embutidas no HTML); não encolhe nada.
 5. **HTML com mais de ~450 níveis aninhados** cai no Pandoc e fica quadrático (20 mil níveis ≈ 2 min); limitar com mensagem clara.
    **Feito (19/12/2026):** acima de 200 níveis as tags de dentro viram só texto, com aviso; 100 mil níveis em 1,4 s (antes passava de 2 min).
 6. **Anonimização**: nomes sem pista (“João Pedro de Souza Lima” solto) ficam; CPF com dígito errado não é trocado. Mostrar no fim

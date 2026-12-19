@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .assets import IMAGE_MODES, render_images
+from .assets import IMAGE_MODES, referenced_assets, render_images
 
 PROFILES = [
     ("gfm", tr("GitHub (GFM) — padrão")),
@@ -255,6 +255,23 @@ def apply_profile(md: str, profile: str) -> str:
         md = re.sub(r"\n{3,}", "\n\n", md)
         return md
     return md
+
+
+BIG_BASE64_BYTES = 25 * 1024 * 1024      # imagens que, embutidas, deixam o Markdown com dezenas de MB
+
+
+_DATA_IMG = re.compile(r"data:image/[\w.+-]+;base64,([A-Za-z0-9+/=]+)")
+
+
+def big_base64_note(md: str, files: dict[str, bytes]) -> str | None:
+    """Aviso (ou None) para imagens que, embutidas no Markdown, o deixam com dezenas de MB."""
+    total = sum(len(v) for v in referenced_assets(md, files).values())
+    total += sum(len(m) * 3 // 4 for m in _DATA_IMG.findall(md))          # imagens que já vieram embutidas
+    if total < BIG_BASE64_BYTES:
+        return None
+    return (tr("As imagens somam {0} MB e vão dentro do próprio Markdown (≈ {1} MB com a codificação): o arquivo fica "
+            "pesado de abrir e de mandar para uma IA. Para um arquivo menor, use a pasta de imagens.")
+            .format(round(total / 1_048_576), round(total * 4 / 3 / 1_048_576)))
 
 
 def finalize(raw: str, out: OutputOptions, files: dict[str, bytes], meta: dict[str, Any],
