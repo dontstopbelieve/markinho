@@ -286,6 +286,7 @@ truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem tra
    **Feito (18/12/2026):** aviso informativo a partir de 10 mil linhas (CSV e Excel). A lentidão (≈ 3 s por MB) vem do alerta de
    manipulação de IA, que lê a tabela inteira como um parágrafo; sem atalho seguro (pular verificação arriscaria deixar passar injeção), fica linear.
 3. **PDF truncado** (metade do arquivo) falha inteiro; tentar recuperar as páginas legíveis e avisar quantas.
+   **Feito (19/12/2026):** `pdfrecover.py`; PDF de 300 págs cortado ao meio converte as 130 páginas inteiras e avisa.
 4. **`--images base64`** com muitas fotos gera Markdown de centenas de MB (820 MB num teste); avisar antes ou encolher.
 5. **HTML com mais de ~450 níveis aninhados** cai no Pandoc e fica quadrático (20 mil níveis ≈ 2 min); limitar com mensagem clara.
 6. **Anonimização**: nomes sem pista (“João Pedro de Souza Lima” solto) ficam; CPF com dígito errado não é trocado. Mostrar no fim

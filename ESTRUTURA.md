@@ -11,6 +11,7 @@ markinho/
                    Tesseract do Docling com 1 linha de execução e tempo máximo (tame_docling_tesseract)
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés; riscado (mark_struck)
+  pdfrecover.py     PDF cortado no meio: acha os objetos inteiros, remonta o índice só com as páginas completas (core._convert_truncated_pdf)
   riscado.py       texto riscado: achar (com a página) e aplicar a escolha (manter/tirar/fim/etiqueta/ignorar)
   tarja.py         texto debaixo de tarja preta (PDF): achar (confere na página desenhada) e tirar (padrão)
   comentarios.py   comentários do original (Word/PDF/Excel/PowerPoint/ODF): ler e incluir conforme a escolha

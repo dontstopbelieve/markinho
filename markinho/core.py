@@ -285,7 +285,10 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
         fallback = engine == "auto"
     t_prog, t_cancel, t_part = _PROGRESS.set(progress), _CANCEL.set(cancel), _PARTIAL.set(partial)
     try:
-        result = _convert_with_fallback(path, engine, engine_options, fix, output, fallback)
+        try:
+            result = _convert_with_fallback(path, engine, engine_options, fix, output, fallback)
+        except ConversionError as exc:
+            result = _convert_truncated_pdf(path, exc, engine, engine_options, fix, output, fallback)
         if missing:
             result.warnings.insert(0, tr("O motor {0} não está instalado; o arquivo foi convertido com {1}. Para "
                                          "não ver mais este aviso, escolha outro motor nas configurações.")
@@ -298,6 +301,32 @@ def convert(path: str | Path, engine: str = "auto", engine_options: dict[str, An
         _PROGRESS.reset(t_prog)
         _CANCEL.reset(t_cancel)
         _PARTIAL.reset(t_part)
+
+
+def _convert_truncated_pdf(path, exc, *args) -> ConversionResult:
+    """PDF “danificado” que na verdade foi cortado no meio: converte as páginas inteiras que sobraram e avisa."""
+    path = Path(path)
+    if path.suffix.lower() != ".pdf" or exc.code != "arquivo_danificado":
+        raise exc
+    from .pdfrecover import recover
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        got = recover(path, Path(tmp) / path.name)
+        if got is None:
+            raise exc
+        copy, n = got
+        try:
+            result = _convert_with_fallback(copy, *args)
+        except ConversionError:
+            raise exc from None
+    result.source = path
+    if "source_sha256" in result.metadata:
+        from .batch import file_hash
+
+        result.metadata["source_sha256"] = file_hash(path)
+    result.warnings.insert(0, tr("O PDF está incompleto (o arquivo foi cortado). Recuperei {0} páginas inteiras; o que "
+                                 "vinha depois delas se perdeu. Baixe ou copie o arquivo de novo para ter tudo.").format(n))
+    return result
 
 
 def _convert_protected_pdf(path, password, *args) -> ConversionResult:
