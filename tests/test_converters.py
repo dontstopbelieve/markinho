@@ -224,3 +224,24 @@ def test_fold_igual_ao_calculo_antigo():
     for s in ("Petição ÀÉÎ ñ", "plain ascii 123", "e\u0301 ǅ ﬁ 한국어", ""):
         n = unicodedata.normalize("NFKD", s.casefold())
         assert fold(s) == "".join(c for c in n if not unicodedata.combining(c))
+
+
+def test_html_aninhamento_profundo_vira_texto_sem_travar(tmp_path):
+    import time
+    from markinho.converters import MAX_HTML_DEPTH
+    n = 50_000
+    f = tmp_path / "fundo.html"
+    f.write_text("<html><body><h1>Título</h1>" + "<div>" * n + "texto <b>fundo</b> aqui" + "</div>" * n
+                 + "<p>fim</p></body></html>", encoding="utf-8")
+    t = time.time()
+    r = convert(f)
+    assert time.time() - t < 20
+    assert r.converter.startswith("Nativo")
+    assert "# Título" in r.markdown and "texto fundo aqui" in r.markdown and "fim" in r.markdown
+    assert any(str(MAX_HTML_DEPTH) in w for w in r.warnings)
+
+
+def test_html_normal_nao_avisa_de_aninhamento(tmp_path):
+    f = tmp_path / "ok.html"
+    f.write_text("<html><body>" + "<div>" * 50 + "<p>oi</p>" + "</div>" * 50 + "</body></html>", encoding="utf-8")
+    assert not any("níveis" in w for w in convert(f).warnings)

@@ -188,6 +188,28 @@ def _html_strike_tags(body) -> None:
             tag.name = "s"
 
 
+MAX_HTML_DEPTH = 200     # níveis de tags dentro de tags; páginas normais ficam em dezenas (acima de ~900 a leitura quebra)
+
+
+def _flatten_deep_html(root) -> int:
+    """Tags aninhadas além de MAX_HTML_DEPTH viram só o texto delas (``unwrap`` um a um ficaria quadrático).
+    Devolve quantas tags foram simplificadas."""
+    from bs4.element import NavigableString, Tag
+
+    boundary, count = [], 0
+    stack = [(c, 1) for c in root.children if isinstance(c, Tag)]
+    while stack:
+        tag, depth = stack.pop()
+        if depth > MAX_HTML_DEPTH:
+            count += 1
+            if depth == MAX_HTML_DEPTH + 1:
+                boundary.append(tag)
+        stack.extend((c, depth + 1) for c in tag.children if isinstance(c, Tag))
+    for tag in boundary:
+        tag.replace_with(NavigableString(tag.get_text(" ", strip=True)))
+    return count
+
+
 def html_to_markdown(html: str) -> str:
     from bs4 import BeautifulSoup
     from markdownify import markdownify
@@ -196,6 +218,13 @@ def html_to_markdown(html: str) -> str:
     for tag in soup(["script", "style", "noscript", "iframe", "svg", "head"]):
         tag.decompose()
     body = soup.body or soup
+    flat = _flatten_deep_html(body)
+    if flat:
+        from .core import warn
+        from .i18n import tr
+
+        warn(tr("O HTML tem tags dentro de tags em excesso (mais de {0} níveis); as de dentro foram simplificadas "
+                "e o texto foi mantido.").format(MAX_HTML_DEPTH))
     _html_strike_tags(body)
     boxes = _html_callouts(body, lambda h: markdownify(h, heading_style="ATX", bullets="-"))
     md = markdownify(str(body), heading_style="ATX", bullets="-")
