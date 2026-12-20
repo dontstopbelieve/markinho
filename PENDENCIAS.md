@@ -56,7 +56,7 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
       Experimento de apoio: `treino/experimento_preparo.py` (escolha automática × teto, no olmOCR-bench).
 - [x] **Tesseract para tipografia antiga e datilografia** (13/12/2026, pedido do dono) — **medido e DESCARTADO em 14/12/2026**
       (detalhes no HISTORICO.md). Caderno e script ficam em `treino/` para o caso de um dia querer outra rodada.
-- [ ] **Manuscrito, 2ª rodada no Kaggle** (11/12/2026): caderno `treino/markinho_htr_por_v2.ipynb` pronto e conferido
+- [x] **Manuscrito, 2ª rodada no Kaggle — NÃO FAZER (decidido pelo dono em 20/12/2026: esforço grande para um nicho pequeno; prioridade passa a ser tabelas).** Fica guardado, sem uso (11/12/2026): caderno `treino/markinho_htr_por_v2.ipynb` pronto e conferido
       aqui em miniatura (14 páginas, CPU): o leitor continua da 1ª rodada (pesos do repositório, SHA-256 fixo), com
       recortes imperfeitos, conferência por páginas separadas, alfabeto sem letras raras; achador de linhas novo (U-Net
       16-32-64-128, marca os 40% do meio de cada linha); saída só `markinho_htr_por_v2.zip` (pesos.npz no mesmo formato
