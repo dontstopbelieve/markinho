@@ -1774,5 +1774,6 @@
   "Só para esta conversão, em PDF: por exemplo 1-3,5. Vazio = todas as páginas. Vale para os arquivos que você adicionar ou converter agora e volta a ficar vazio depois.": "Only for this conversion, PDF only: for example 1-3,5. Empty = all pages. It applies to the files you add or convert now and goes back to empty afterwards.",
   "Páginas inválidas: escreva algo como 1-3,5 (ou deixe vazio).": "Invalid pages: write something like 1-3,5 (or leave it empty).",
   "Possíveis nomes sem pista": "Possible names without a cue",
-  "Para trocar nomes sem pista, instale o pacote extra “Nomes” (Ferramentas › Pacotes extras).": "To replace names without a cue, install the “Names” extra pack (Tools › Extra packs)."
+  "Para trocar nomes sem pista, instale o pacote extra “Nomes” (Ferramentas › Pacotes extras).": "To replace names without a cue, install the “Names” extra pack (Tools › Extra packs).",
+  "— Mais formatos —": "— More formats —"
 }

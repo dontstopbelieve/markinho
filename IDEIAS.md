@@ -105,6 +105,8 @@ Detalhes dos itens de “Mais tarde” do PENDENCIAS.md. Leia só o item que for
          na nota geral, por +130 MB (+40% no instalador) e ~10× mais lento se rodar em toda página. Faria sentido como
          **pacote extra opcional** (“Tabelas e gráficos avançados”), não embutido.
       3. **Leitor PDFium**: o nativo já faz os 200 PDFs do opendataloader-bench em 71 s; ganho de velocidade pequeno.
+      **Medido em 20/12/2026 (122 PDFs de 1 página, sem alerta/cobertura): PDFium 447 s contra 558 s do pdfminer (−20%), mas 40 de 122 saídas diferem (texto quase igual, 99–100%; ordem/espaços). Padrão continua pdfminer; PDFium só por `MARKINHO_PDF_READER=pdfium`.**
+      **Mais formatos (feito em 20/12/2026):** os 13 formatos de nicho aparecem sob “— Mais formatos —” nas janelas de exportação (`exporter.MORE_FORMATS`, `fill_format_combo`); a linha de comando lista todos.
 - [ ] **Aparência e acessibilidade — o que falta** (a parte principal foi feita em 06/12/2026: modelos Central e
       Clássico, tamanho e espaço das letras, fontes livres, nomes para leitor de tela no modelo Central):
       1. **Testar com o NVDA/Narrador num Windows de verdade** (só o dono consegue) e conferir o uso só pelo teclado.

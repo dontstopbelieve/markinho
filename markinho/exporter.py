@@ -60,6 +60,31 @@ FORMATS: list[ExportFormat] = [
 ]
 FORMATS_BY_ID = {f.id: f for f in FORMATS}
 
+# Formatos de nicho: aparecem sob "Mais formatos" nas janelas de exportação (a linha de comando lista todos).
+MORE_FORMATS = ("latex", "typst", "rst", "asciidoc", "mediawiki", "org", "textile", "jira", "docbook",
+                "ipynb", "gfm", "commonmark", "markdown_strict")
+
+
+def grouped_formats() -> tuple[list[ExportFormat], list[ExportFormat]]:
+    """(formatos comuns, formatos de nicho), só os que têm exportador disponível."""
+    fs = available_formats()
+    return [f for f in fs if f.id not in MORE_FORMATS], [f for f in fs if f.id in MORE_FORMATS]
+
+
+def fill_format_combo(combo, label=lambda f: f.label, skip=lambda f: False) -> None:
+    """Preenche um QComboBox: comuns primeiro, depois um separador “Mais formatos” e os de nicho."""
+    common, more = grouped_formats()
+    for f in common:
+        if not skip(f):
+            combo.addItem(label(f), f.id)
+    more = [f for f in more if not skip(f)]
+    if more:
+        combo.insertSeparator(combo.count())
+        combo.addItem(tr("— Mais formatos —"), "")
+        combo.model().item(combo.count() - 1).setEnabled(False)
+        for f in more:
+            combo.addItem(label(f), f.id)
+
 PDF_ENGINES = ["typst", "weasyprint", "wkhtmltopdf", "xelatex", "lualatex", "tectonic", "pdflatex"]
 
 CSS = """

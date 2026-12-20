@@ -178,3 +178,20 @@ def test_docx_nativo_leva_as_imagens_e_cabe_na_pagina(tmp_path):
     texto = "\n".join(p.text for p in d.paragraphs)
     assert "[imagem: fora]" in texto and "[imagem: Foto grande]" not in texto
     assert 'descr="Foto grande"' in d.element.xml
+
+
+def test_mais_formatos_agrupa_os_de_nicho():
+    from PySide6.QtWidgets import QComboBox
+
+    from markinho.exporter import MORE_FORMATS, available_formats, fill_format_combo, grouped_formats
+
+    comuns, mais = grouped_formats()
+    assert {f.id for f in comuns} | {f.id for f in mais} == {f.id for f in available_formats()}
+    assert all(f.id in MORE_FORMATS for f in mais) and not any(f.id in MORE_FORMATS for f in comuns)
+    cb = QComboBox()
+    fill_format_combo(cb)
+    ids = [cb.itemData(i) for i in range(cb.count())]
+    assert [i for i in ids if i] == [f.id for f in comuns] + [f.id for f in mais]
+    if mais:
+        sep = ids.index("")
+        assert not cb.model().item(sep).isEnabled() and ids[sep + 1] == mais[0].id

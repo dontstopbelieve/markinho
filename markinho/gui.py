@@ -30,7 +30,7 @@ from .errors import os_reason
 from .assets import IMAGE_MODES, write_assets
 from .core import ConversionError, ConversionResult, convert, finalize_result
 from .engines import AUTO, ENGINES, all_input_extensions, pandoc_version
-from .exporter import FORMATS_BY_ID, available_formats, available_pdf_engines, export, format_backends
+from .exporter import FORMATS_BY_ID, available_formats, available_pdf_engines, export, fill_format_combo, format_backends
 from .postprocess import PROFILES, OutputOptions
 from .textfix import FixOptions, fix_text
 
@@ -1472,9 +1472,7 @@ class ExportDialog(QDialog):
         form = QFormLayout()
 
         self.fmt = QComboBox()
-        for f in available_formats():
-            backs = format_backends(f)
-            self.fmt.addItem(f"{f.label}   [{' / '.join('Pandoc' if b == 'pandoc' else tr('Nativo') for b in backs)}]", f.id)
+        fill_format_combo(self.fmt, lambda f: f"{f.label}   [{' / '.join('Pandoc' if b == 'pandoc' else tr('Nativo') for b in format_backends(f))}]")
         self.fmt.setCurrentIndex(max(0, self.fmt.findData(settings.value("export/fmt", "docx"))))
         form.addRow(tr("Formato:"), self.fmt)
 

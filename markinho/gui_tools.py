@@ -1018,7 +1018,7 @@ class ExportChoiceDialog(QDialog):
     """Escolher o formato para converter um .md (Word, PDF, HTML…)."""
 
     def __init__(self, parent, settings: QSettings):
-        from .exporter import available_formats
+        from .exporter import fill_format_combo
 
         super().__init__(parent)
         self.setWindowTitle(tr("Converter Markdown para…"))
@@ -1026,9 +1026,7 @@ class ExportChoiceDialog(QDialog):
         lay = QVBoxLayout(self)
         form = QFormLayout()
         self.fmt = QComboBox()
-        for f in available_formats():
-            if not f.id.startswith("chunks_"):
-                self.fmt.addItem(f.label, f.id)
+        fill_format_combo(self.fmt, skip=lambda f: f.id.startswith("chunks_"))
         self.fmt.setCurrentIndex(max(0, self.fmt.findData(settings.value("export/fmt", "docx"))))
         form.addRow(tr("Formato:"), self.fmt)
         self.abnt = QCheckBox(tr("Word no padrão ABNT (trabalhos acadêmicos)"))
