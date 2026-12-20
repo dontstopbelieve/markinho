@@ -787,3 +787,12 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   instalador sem decisão do dono (e parecer jurídico). Seria preciso retreinar só com dados CC-BY/CC0 (HTR-United: iForal,
   Portuguese Handwriting 16th-19th c., FONDUE) — arquitetura e treino pelo próprio Kraken, em CPU, 16 M de parâmetros.
 
+
+## Feito em 20/12/2026 — retreinar o Kraken só com dados livres: levantamento (nada treinado)
+
+- Catálogo do HTR-United (clone raso, só leitura): dos conjuntos em português só dois têm licença CC-BY simples (sem “-SA”/“-NC”):
+  **iForal** (forais medievais, 1217–1491, latim/português) e **FONDUE-MLT-CAT** (por/fra/ita, 1818–1972). Os de espanhol, catalão e
+  italiano são quase todos CC-BY-SA (a regra 1 evita herdar a condição “compartilhar igual”). Nenhum cobre o que o old_scans mede
+  (cartas datilografadas/manuscritas da Biblioteca do Congresso).
+- Retreinar resolveria só a licença dos dados. Continuariam o ambiente de 5,8 GB (PyTorch) e 35–144 s por página, e o ganho (+4,9
+  pontos sobre o Tesseract) já é alcançado pelo PP-OCR que temos. **Recomendação: não retreinar.** Decisão do dono pendente.
