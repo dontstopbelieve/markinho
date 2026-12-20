@@ -395,6 +395,50 @@ def _native_docx(md: str, target: Path, opts: dict) -> None:
         cp.title = opts["title"]
     soup = BeautifulSoup(markdown_to_html(md), "html.parser")
 
+    base_dir = Path(opts.get("_base_dir") or target.parent)
+
+    def add_picture(par, src: str, alt: str) -> bool:
+        """Põe a imagem no documento (arquivo da pasta do texto ou data URI); False = não deu (vira “[imagem: …]”).
+        Nunca busca da internet nem lê arquivo de fora da pasta do documento."""
+        import base64
+        import binascii
+        import io
+        from urllib.parse import unquote
+
+        from docx.shared import Emu
+
+        try:
+            if src.startswith("data:image/"):
+                data = base64.b64decode(src.split(",", 1)[1], validate=False)
+            elif "://" in src or src.startswith("data:"):
+                return False
+            else:
+                real = (base_dir / unquote(src)).resolve()
+                if not real.is_relative_to(base_dir.resolve()) or not real.is_file() \
+                        or real.stat().st_size > 50_000_000:
+                    return False
+                data = real.read_bytes()
+            from PIL import Image
+
+            with Image.open(io.BytesIO(data)) as im:
+                im.verify()
+                w_px, h_px = im.size
+            sec = document.sections[-1]
+            max_w = int(sec.page_width - sec.left_margin - sec.right_margin)
+            width = min(max_w, Emu(int(w_px * 9525)))                 # 96 dpi; nunca passa da largura útil da página
+            height = int(width * h_px / w_px)
+            if height > int((sec.page_height - sec.top_margin - sec.bottom_margin) * 0.9):
+                height = int((sec.page_height - sec.top_margin - sec.bottom_margin) * 0.9)
+                width = int(height * w_px / h_px)
+            pic = par.add_run().add_picture(io.BytesIO(data), width=Emu(width), height=Emu(height))
+            if alt:
+                pic._inline.docPr.set("descr", alt)
+            return True
+        except (OSError, ValueError, binascii.Error, IndexError, ZeroDivisionError, TypeError):
+            return False
+        except Exception:  # noqa: BLE001 - imagem estranha (PIL/python-docx): fica a marca de texto
+            return False
+
     def add_inline(par, node, bold=False, italic=False, code=False, strike=False):
         for child in node.children:
             if isinstance(child, NavigableString):
@@ -415,7 +459,8 @@ def _native_docx(md: str, target: Path, opts: dict) -> None:
                 if name == "br":
                     par.add_run().add_break()
                 elif name == "img":
-                    par.add_run(f"[imagem: {child.get('alt', '')}]").italic = True
+                    if not add_picture(par, child.get("src", ""), child.get("alt", "")):
+                        par.add_run(f"[imagem: {child.get('alt', '')}]").italic = True
                 elif name == "a":
                     before = len(par.runs)
                     add_inline(par, child, bold, italic, code, strike)

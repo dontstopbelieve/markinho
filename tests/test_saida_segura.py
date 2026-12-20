@@ -94,3 +94,36 @@ def test_ctrl_c_nao_despeja_traceback(monkeypatch, capsys):
 def test_pasta_como_entrada_explica_o_que_fazer(tmp_path):
     code, _, err = _cli([str(tmp_path)])
     assert code == 1 and "é uma pasta" in err
+
+
+def test_nome_ocupado_por_outra_conversao_nao_e_sobrescrito(tmp_path):
+    from markinho import batch
+    alvo = tmp_path / "a.md"
+    batch.atomic_write(alvo, "primeira", new_only=True)
+    with pytest.raises(FileExistsError):
+        batch.atomic_write(alvo, "segunda", new_only=True)
+    assert alvo.read_text() == "primeira"
+    assert not list(tmp_path.glob(".~*"))           # nenhum temporário sobra
+
+
+def test_lote_pega_o_proximo_nome_se_outro_ocupou(tmp_path, monkeypatch):
+    from markinho import batch
+    real = batch.atomic_write
+    visto = {"n": 0}
+
+    def fake(path, data, new_only=False):
+        if new_only and visto["n"] == 0:             # outro processo “chega primeiro” ao nome escolhido
+            visto["n"] += 1
+            real(path, "de outro", new_only=False)
+        return real(path, data, new_only=new_only)
+
+    monkeypatch.setattr(batch, "atomic_write", fake)
+    a, b = tmp_path / "a.txt", tmp_path / "b.txt"
+    a.write_text("texto a")
+    b.write_text("texto b")
+    out = tmp_path / "saida"
+    code, _, _ = _cli([str(a), str(b), "-o", str(out)])
+    assert code == 0
+    textos = sorted(p.read_text() for p in out.glob("*.md"))
+    assert any("de outro" in t for t in textos) and any("texto a" in t for t in textos)
+    assert len(textos) == 3

@@ -68,8 +68,9 @@ def _read_umask() -> int:
 _UMASK = _read_umask()          # lido uma vez, ao importar (antes de haver várias threads)
 
 
-def atomic_write(path: Path, data: bytes | str) -> None:
-    """Grava num temporário na mesma pasta e troca no fim: um arquivo pela metade nunca fica no lugar."""
+def atomic_write(path: Path, data: bytes | str, new_only: bool = False) -> None:
+    """Grava num temporário na mesma pasta e troca no fim: um arquivo pela metade nunca fica no lugar.
+    ``new_only``: só cria o arquivo se o nome ainda estiver livre (``FileExistsError`` se outra conversão chegou antes)."""
     path = Path(path)
     if path.exists() and not path.is_file():              # pasta, dispositivo (/dev/…): trocar por arquivo seria destruí-lo
         raise OSError(errno.EINVAL, "o destino existe e não é um arquivo comum", str(path))
@@ -82,7 +83,18 @@ def atomic_write(path: Path, data: bytes | str) -> None:
             os.fsync(f.fileno())
         if os.name != "nt":                       # o temporário nasce 0600: o arquivo final segue o umask (ou o que já tinha)
             os.chmod(tmp, (path.stat().st_mode & 0o777) if path.is_file() else (0o666 & ~_UMASK))
-        os.replace(tmp, path)
+        if new_only:
+            try:
+                os.link(tmp, path)                # falha se o nome já existe: quem chegou primeiro fica com ele
+            except FileExistsError:
+                raise
+            except OSError:                       # sistema de arquivos sem link físico (FAT, rede): confere e troca
+                if path.exists():
+                    raise FileExistsError(errno.EEXIST, "File exists", str(path)) from None
+                os.replace(tmp, path)
+            Path(tmp).unlink(missing_ok=True)
+        else:
+            os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise

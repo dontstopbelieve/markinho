@@ -258,6 +258,17 @@ def check(path: str | Path, result_text: str, opts: dict | None = None) -> Cover
     src = source_pages(path)
     if not src or not any(p.strip() for p in src[0]):
         return None
+    spec = str((opts or {}).get("pages", "") or "").strip()
+    if spec and src[1] == "page":            # só parte das páginas foi convertida: a nota vale só para elas
+        from .pdf import parse_pages
+
+        idx = parse_pages(spec, len(src[0]))
+        if idx and len(idx) < len(src[0]):
+            cov = measure([src[0][i] for i in idx], result_text, src[1], kept(opts))
+            if cov is not None:                 # volta a numeração para a do arquivo original
+                cov.missing = [(idx[p - 1] + 1 if 0 < p <= len(idx) else p, t) for p, t in cov.missing]
+                cov.pages_without_text = [idx[p - 1] + 1 for p in cov.pages_without_text if 0 < p <= len(idx)]
+            return cov
     return measure(src[0], result_text, src[1], kept(opts))
 
 

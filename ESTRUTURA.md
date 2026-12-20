@@ -60,7 +60,7 @@ packaging/baixar_modelos.py
                    versão própria por pacote (registro em .pacotes/; aviso sem internet de pacote antigo ao abrir)
   edition.py       o que o programa instalado traz (instalador único desde 12/12/2026; marca gravada no build)
   credits.py       créditos e textos de licença (Ajuda > Sobre)
-  gui.py           interface: fila, comparar com original, configurações, exportar, MCP…
+  gui.py           interface: fila, comparar com original, configurações, exportar, MCP… (campo “Páginas (opcional)” nos dois modos: só desta conversão)
   quick.py         botão direito “Converter para Markdown aqui” (sem a janela; configurações salvas)
   single.py        instância única: vários arquivos do botão direito → uma janela/um lote
   safety.py        proteções: ZIP-bomba, partes grandes, páginas de PDF gigantes, imagem solta > 100 mi de pontos
@@ -76,7 +76,7 @@ packaging/baixar_modelos.py
   tables.py        só as tabelas → Excel/CSV (formatos "xlsx"/"csv" do exportador; números, mesclagens, sem fórmulas)
   abnt.py          modelo de Word ABNT (exportação DOCX, nativo e Pandoc)
   splitter.py      dividir Markdown por títulos
-  report.py        relatório do lote (CSV/HTML)
+  report.py        relatório do lote (CSV/HTML): situação, motor, tamanho, velocidade, cobertura, palavras, tabelas, páginas por OCR, trechos não inteligíveis
   diagnostics.py   relatório de erro: sistema, recursos (MCP sem caminhos, pacotes, decisões), configurações
                    (_SAFE_PREFIXES; nunca anon/words), resumo dos documentos abertos (set_documents; só números e
                    tipos: nunca texto, avisos por extenso nem trechos de alertas), erros com a configuração usada

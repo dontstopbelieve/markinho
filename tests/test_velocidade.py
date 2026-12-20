@@ -105,3 +105,15 @@ def test_janela_mostra_velocidade_no_fim_do_lote(tmp_path, monkeypatch):
         w.close()
         w.deleteLater()
         app.processEvents()
+
+
+def test_relatorio_traz_palavras_tabelas_e_ilegiveis(tmp_path):
+    from markinho import convert, report
+    f = tmp_path / "a.md"
+    f.write_text("# T\n\numa duas três [não inteligível] quatro\n\n| a | b |\n|---|---|\n| 1 | 2 |\n", encoding="utf-8")
+    row = report.row(str(f), convert(f))
+    assert row["palavras"] >= 5 and row["tabelas"] == 1 and row["ilegiveis"] == 1
+    assert row["paginas_ocr"] == "" and report.row("x.md", error="falhou")["palavras"] == ""
+    csv_path = tmp_path / "r.csv"
+    report.to_csv([row], csv_path)
+    assert "Trechos não inteligíveis" in csv_path.read_text(encoding="utf-8-sig").splitlines()[0]

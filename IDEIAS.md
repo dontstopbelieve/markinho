@@ -293,12 +293,16 @@ truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem tra
    **Feito (19/12/2026):** acima de 200 níveis as tags de dentro viram só texto, com aviso; 100 mil níveis em 1,4 s (antes passava de 2 min).
 6. **Anonimização**: nomes sem pista (“João Pedro de Souza Lima” solto) ficam; CPF com dígito errado não é trocado. Mostrar no fim
    “N possíveis nomes/CPFs não trocados” (o rótulo da janela promete “nomes”).
-   **Feito em parte (20/12/2026):** CPF/CNPJ escrito com a pontuação certa mas dígito errado agora entra no aviso “Ainda podem ajudar a
-   identificar alguém”. **Falta:** nomes sem pista (precisa do pacote “Nomes”; sem ele não há como contar sem muito falso alarme).
+   **Feito (20/12/2026):** CPF/CNPJ com a pontuação certa mas dígito errado entra no aviso “Ainda podem ajudar a identificar alguém”;
+   sem o pacote “Nomes”, o aviso conta os “possíveis nomes sem pista” (2+ palavras com inicial maiúscula; estimativa, títulos e lugares entram) e diz como instalar o pacote.
 7. **Exportar para DOCX com o motor nativo** troca imagem por “[imagem: …]” (só vale sem Pandoc; hoje o Pandoc vai junto).
+   **Feito (20/12/2026):** o motor nativo põe a imagem no Word (arquivo da pasta do texto ou data URI, na largura da página A4, com texto alternativo); web e fora da pasta continuam “[imagem: …]”.
 8. **Duas execuções na mesma saída**: vence a última sem aviso (rara).
+   **Feito (20/12/2026):** em lote com `_2`, `_3`, o nome é reservado de forma atômica (`atomic_write(new_only=True)`); quem chega depois pega o próximo. Com `-o arquivo.md` já havia o aviso de “já existia”.
 9. **Mensagem do sistema** (“File exists”) vem em inglês nos erros de gravação; mapear os casos comuns.
+   **Feito (20/12/2026):** `errors.os_reason` traduz os 11 casos comuns (existe, não existe, permissão, disco cheio, só leitura, é pasta, nome longo, em uso…) no idioma da interface; usado no terminal e nos diálogos de salvar.
 10. **OCR de página inclinada** (±1,5°, 150 dpi) errou 3,7% das palavras e perdeu acentos (“indice”); endireitar a página antes do OCR.
+   **Feito (20/12/2026):** o endireitamento já existia (±5°, passo 0,5°); agora vai até ±10° e refina de 0,25° em 0,25°. Página de teste a 7°: 6,3% → 1,6% de palavras erradas (igual às retas inclinadas 1,5°–3°).
 
 ## Teste como usuário — 18/12/2026 (CLI + janela, documentos sintéticos e erros comuns)
 
@@ -330,7 +334,7 @@ Comparação feita lendo os READMEs de Folio-OCR (vorojar), Sōta Folio (xinhuay
 outros conversores chamados “Folio”. Conferido no nosso código: intervalo de páginas e “Ver original ao lado” já
 existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licença ou rede.
 
-- [ ] **PRIORIDADE 1 — Escolher páginas na tela, só para esta conversão** (ideia do Sōta Folio: testar um trecho antes do
+- [x] **FEITO em 20/12/2026 — PRIORIDADE 1 — Escolher páginas na tela, só para esta conversão** (ideia do Sōta Folio: testar um trecho antes do
       livro todo). Hoje a opção `pages` (“Páginas (ex.: 1-3,5)”, `engines.py:150`, aplicada em `pdf.py:1421`) só
       aparece no painel de opções do motor da janela Completa, vale para todo arquivo depois (fica nas configurações) e
       **o modo Simples não tem como escolher páginas**. Fazer: campo “Páginas (opcional)” junto do arquivo/lote, nos
@@ -338,7 +342,7 @@ existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licenç
       mexer no motor). Conferir: numeração do resultado e do “Ver original ao lado” quando só parte das páginas é lida;
       lote com vários PDFs (a mesma faixa vale para todos?); texto novo em `tr()` + `locale/en.json` e `es.json`;
       testes (Simples e Completo); `ESTRUTURA.md`. Esforço: ~½ dia.
-- [ ] **PRIORIDADE 2 — Mais números no relatório do lote** (ideia do Sōta Folio: relatório da conversão). O
+- [x] **FEITO em 20/12/2026 (menos “páginas que trocaram de variante”, que o preparo ainda não registra) — PRIORIDADE 2 — Mais números no relatório do lote** (ideia do Sōta Folio: relatório da conversão). O
       `report.py` (CSV/HTML) mostra situação, motor, caracteres, imagens, segundos, páginas, velocidade, cobertura,
       páginas a revisar, avisos e erro. `report.metrics()` já calcula, e a dica da janela e o `--json` já usam, **páginas
       por OCR, páginas de texto, páginas em branco retiradas, palavras e tabelas** — falta pôr no relatório. Acrescentar

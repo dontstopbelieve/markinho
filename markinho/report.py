@@ -15,7 +15,10 @@ from pathlib import Path
 COLUMNS = [("arquivo", tr("Arquivo")), ("pasta", tr("Pasta")), ("situacao", tr("Situação")), ("motor", tr("Motor")),
            ("caracteres", tr("Caracteres")), ("imagens", tr("Imagens")), ("segundos", tr("Segundos")),
            ("paginas", tr("Páginas")), ("velocidade", tr("Páginas por segundo")),
-           ("cobertura", tr("Cobertura do texto (%)")), ("revisar", tr("Páginas a revisar")), ("avisos", tr("Avisos")), ("erro", tr("Erro"))]
+           ("cobertura", tr("Cobertura do texto (%)")), ("palavras", tr("Palavras")), ("tabelas", tr("Tabelas")),
+           ("paginas_ocr", tr("Páginas por OCR")), ("paginas_texto", tr("Páginas de texto")),
+           ("em_branco", tr("Páginas em branco retiradas")), ("ilegiveis", tr("Trechos não inteligíveis")),
+           ("revisar", tr("Páginas a revisar")), ("avisos", tr("Avisos")), ("erro", tr("Erro"))]
 # situação de cada linha: o código fica em "estado" (não depende do idioma); "situacao" é o texto visível
 STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": tr("Erro"),
           "fila": tr("Na fila"), "convertendo": tr("Convertendo")}
@@ -24,7 +27,8 @@ STATES = {"ok": tr("Convertido"), "aviso": tr("Convertido com avisos"), "erro": 
 def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
     p = Path(path)
     r = {"arquivo": p.name, "pasta": str(p.parent), "situacao": "", "motor": "", "caracteres": "",
-         "imagens": "", "segundos": "", "paginas": "", "velocidade": "", "cobertura": "", "revisar": "", "avisos": "", "erro": error}
+         "imagens": "", "segundos": "", "paginas": "", "velocidade": "", "cobertura": "", "palavras": "", "tabelas": "",
+         "paginas_ocr": "", "paginas_texto": "", "em_branco": "", "ilegiveis": "", "revisar": "", "avisos": "", "erro": error}
     if error:
         r["estado"] = "erro"
     elif result is not None:
@@ -38,6 +42,10 @@ def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
         if pages:
             r["paginas"] = pages
             r["velocidade"] = decimal(speed(pages, result.seconds) or 0)
+        m = metrics(result)
+        r.update(palavras=m["words"], tabelas=m["tables"], paginas_ocr=m.get("pages_ocr", ""),
+                 paginas_texto=m.get("pages_text", ""), em_branco=m.get("pages_blank_removed", ""),
+                 ilegiveis=result.markdown.count("[não inteligível]") or "")
         cov = getattr(result, "coverage", None)
         if cov is not None:
             from .coverage import percent_text

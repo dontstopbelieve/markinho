@@ -185,3 +185,20 @@ def test_low_resolution_page_reads_at_least_as_well(monkeypatch):
             got, key=lambda x: (x["top"], x["x0"])))).ratio()
 
     assert score("1") >= score("0") - 0.005
+
+
+def test_skew_angle_vai_ate_10_graus_com_precisao_de_um_quarto():
+    page = _page(LINES)
+    for graus in (1.5, -1.5, 7, -8):
+        torta = page.rotate(graus, resample=Image.BICUBIC, fillcolor=255)
+        assert abs(skew_angle(torta) + graus) <= 0.5, graus
+    skew_angle(page.rotate(25, resample=Image.BICUBIC, fillcolor=255))      # além do limite: não dá erro
+
+
+@pytest.mark.skipif(not has_tesseract, reason="Tesseract não instalado")
+def test_ocr_de_pagina_inclinada_7_graus_150dpi(tmp_path):
+    img = _page(LINES, size=26).rotate(7, resample=Image.BICUBIC, fillcolor=255)
+    img.convert("RGB").save(tmp_path / "torta.png")
+    md = convert(tmp_path / "torta.png", "native", {"image_embed_original": False}).markdown
+    for palavra in ("Relatório", "Educação", "habitação", "Ações", "Informações"):
+        assert palavra in md

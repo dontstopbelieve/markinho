@@ -227,3 +227,50 @@ def test_fechar_a_janela_sem_erro(tmp_path):
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr[-2000:]
     assert "Traceback" not in r.stderr and "already deleted" not in r.stderr, r.stderr[-2000:]
+
+
+def _pdf_de_6_paginas(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tests"))
+    from make_pdf import make_pdf
+
+    return make_pdf(tmp_path / "seis.pdf", pages=6)
+
+
+def test_campo_de_paginas_nos_dois_modos_vale_so_para_esta_conversao(win, tmp_path):
+    app, w = win
+    pdf = _pdf_de_6_paginas(tmp_path)
+    assert len(w._pages_fields) == 2                       # um no Simples e um no Completo
+    w._pages_fields[0].setText("2-3")
+    assert w._pages_fields[1].text() == "2-3"              # os dois campos andam juntos
+    w.add_paths([str(pdf)])
+    assert [f.text() for f in w._pages_fields] == ["", ""]  # volta vazio depois de usado
+    wait(app, w)
+    e = next(iter(w.entries.values()))
+    md = e.result.markdown
+    assert "Seção 2" in md and "Seção 1" not in md and e.result.coverage.percent > 90
+
+
+def test_campo_de_paginas_invalido_e_ignorado(win, tmp_path):
+    app, w = win
+    w._pages_fields[1].setText("abc")
+    assert w._pages_spec() == ""
+    w._pages_fields[1].setText("1-2, 4")
+    assert w._pages_spec() == "1-2,4"
+
+
+def test_campo_de_paginas_vale_ao_reconverter(win, tmp_path):
+    app, w = win
+    pdf = _pdf_de_6_paginas(tmp_path)
+    w.add_paths([str(pdf)])
+    wait(app, w)
+    key = next(iter(w.entries))
+    assert "Seção 1" in w.entries[key].result.markdown
+    w.list.setCurrentRow(0)
+    w.list.item(0).setSelected(True)
+    w._pages_fields[0].setText("3")
+    w.reconvert(False)
+    wait(app, w)
+    md = w.entries[key].result.markdown
+    assert "Seção 3" in md and "Seção 1" not in md

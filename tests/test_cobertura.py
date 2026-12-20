@@ -277,3 +277,11 @@ def test_docling_mantem_cabecalho_por_padrao():
 
     assert docling_layers({}) == {"included_content_layers": {ContentLayer.BODY, ContentLayer.FURNITURE}}
     assert docling_layers({"pdf_strip_headers": True}) == {}
+
+
+def test_cobertura_de_so_algumas_paginas_vale_para_elas(tmp_path):
+    from make_pdf import make_pdf
+    from markinho import convert
+    pdf = make_pdf(tmp_path / "s.pdf", pages=6)
+    r = convert(pdf, engine="native", engine_options={"pages": "2-3"})
+    assert r.coverage.percent > 90 and "Seção 1" not in r.markdown

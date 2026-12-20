@@ -68,8 +68,33 @@ def reasons() -> dict[str, str]:
     }
 
 
+def os_reason(exc: OSError) -> str:
+    """Erro do sistema (gravar, ler, apagar) no idioma da interface; sem tradução conhecida, o texto do sistema."""
+    import errno
+
+    table = {
+        errno.EEXIST: tr("já existe um arquivo ou pasta com esse nome"),
+        errno.ENOENT: tr("a pasta ou o arquivo não existe"),
+        errno.EACCES: tr("sem permissão"),
+        errno.EPERM: tr("sem permissão"),
+        errno.EROFS: tr("o local é somente leitura"),
+        errno.ENOSPC: tr("o disco está cheio"),
+        errno.EISDIR: tr("o destino é uma pasta, não um arquivo"),
+        errno.ENOTDIR: tr("um dos nomes do caminho não é uma pasta"),
+        errno.ENAMETOOLONG: tr("o nome do arquivo ou o caminho é longo demais"),
+        errno.EBUSY: tr("o arquivo está em uso por outro programa"),
+        errno.EMFILE: tr("arquivos abertos demais"),
+        errno.ENOTEMPTY: tr("a pasta não está vazia"),
+    }
+    if getattr(exc, "winerror", None) == 32:                       # Windows: arquivo aberto em outro programa
+        return tr("o arquivo está em uso por outro programa")
+    return table.get(exc.errno) or exc.strerror or str(exc)
+
+
 def reason(exc: BaseException, code: str) -> str:
     """Motivo no idioma da interface; sem tradução conhecida, o texto original da biblioteca."""
+    if isinstance(exc, OSError) and exc.errno:
+        return os_reason(exc)
     return reasons().get(code) or str(exc)
 
 # pistas no texto de erros de bibliotecas (inglês e português), na ordem em que são testadas

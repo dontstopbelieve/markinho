@@ -351,11 +351,12 @@ def _rapid():
     return PPOCR(det, d / PPOCR_REC, d / PPOCR_DICT, det_conf=conf)
 
 
-def skew_angle(gray, limit: float = 5.0, step: float = 0.5) -> float:
+def skew_angle(gray, limit: float = 10.0, step: float = 1.0) -> float:
     """Inclinação (graus) de uma página escaneada torta, só com o Pillow.
 
     Gira uma cópia reduzida e fica com o ângulo em que as linhas de texto ficam mais
-    "nítidas" na projeção horizontal (variação entre linhas vizinhas)."""
+    "nítidas" na projeção horizontal (variação entre linhas vizinhas). Busca grossa (de ``step`` em ``step`` graus,
+    até ±``limit``) e depois fina, de 0,25° em 0,25° em volta do melhor ângulo."""
     from PIL import Image
 
     small = gray.convert("L")
@@ -380,7 +381,16 @@ def skew_angle(gray, limit: float = 5.0, step: float = 0.5) -> float:
             if sc > best_s:
                 best_a, best_s = a, sc
     # só endireita quando a melhora é clara (evita girar páginas já retas por ruído)
-    return best_a if best_s > base * 1.05 else 0.0
+    if not best_s > base * 1.05:
+        return 0.0
+    center = best_a
+    for k in range(-3, 4):                                   # busca fina: 0,25° de precisão
+        a = center + k * step / 4
+        if a and abs(a) <= limit:
+            sc = score(a)
+            if sc > best_s:
+                best_a, best_s = a, sc
+    return best_a
 
 
 def enhance(img):

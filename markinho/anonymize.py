@@ -115,10 +115,14 @@ class AnonReport:
         if not self.residual:
             return ""
         names = {**{k: lbl.split(" (")[0] for k, lbl in KIND_LABELS.items()}, "idade": tr("Idade"),
+                 "nomes_sem_pista": tr("Possíveis nomes sem pista"),
                  "cpf_invalido": tr("CPF com dígito inválido"), "cnpj_invalido": tr("CNPJ com dígito inválido")}
         items = " · ".join(f"{names.get(k, k)}: {n}" for k, n in self.residual.most_common())
-        return tr("Ainda podem ajudar a identificar alguém (não foram trocados): {0}. Tirar só o nome não basta: "
-                  "revise ou marque esses tipos.").format(items)
+        msg = tr("Ainda podem ajudar a identificar alguém (não foram trocados): {0}. Tirar só o nome não basta: "
+                 "revise ou marque esses tipos.").format(items)
+        if "nomes_sem_pista" in self.residual:
+            msg += " " + tr("Para trocar nomes sem pista, instale o pacote extra “Nomes” (Ferramentas › Pacotes extras).")
+        return msg
 
     @property
     def total(self) -> int:
@@ -638,6 +642,10 @@ def anonymize(md: str, opts: AnonOptions) -> tuple[str, AnonReport]:
         text = text.replace(mark, rep.token("nomes", name, "PESSOA"))
 
     rep.report.residual = residual_risks(text, kinds)
+    if "nomes_ia" in kinds and not _names_pack_ready():       # sem o pacote “Nomes”, nome sem pista fica: conta os possíveis
+        n = len(possible_names(text))
+        if n:
+            rep.report.residual["nomes_sem_pista"] = n
     text = _MARK_RE.sub(lambda m: kept[int("".join(str(ord(c) - _MARK_DIGIT0) for c in m.group(1)))], text)
     return text, rep.report
 
@@ -690,6 +698,30 @@ _QUASI = ("cpf", "rg", "titulo", "pis", "email", "telefone", "endereco", "nascim
 
 _CPF_FORMATTED = re.compile(r"(?<![\d./-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d/-])")
 _CNPJ_FORMATTED = re.compile(r"(?<![\w./-])\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?![\w/-])")
+
+
+def _names_pack_ready() -> bool:
+    from . import nomes
+
+    return nomes.available()
+
+
+_CAPWORD = r"[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][a-záàâãéêíóôõúç]{1,}"
+_NAME_RUN = re.compile(rf"\b{_CAPWORD}(?:[ \t]+(?:d[aeo]s?)[ \t]+{_CAPWORD}|[ \t]+{_CAPWORD})+")
+
+
+def possible_names(text: str) -> set[str]:
+    """Sequências de 2 ou mais palavras com inicial maiúscula (“João Pedro de Souza Lima”) que ficaram no texto: podem
+    ser nomes de pessoas que o Markinho não trocou por falta de pista. Estimativa — títulos e nomes de lugares entram."""
+    found: set[str] = set()
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):                       # título de seção não é nome de gente
+            continue
+        for m in _NAME_RUN.finditer(line):
+            caps = [w for w in m.group(0).split() if w.lower() not in _STOP]
+            if len(caps) >= 2:
+                found.add(" ".join(m.group(0).split()))
+    return found
 
 
 def residual_risks(text: str, kinds: set[str]) -> Counter:

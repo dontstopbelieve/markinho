@@ -108,3 +108,25 @@ def test_cpf_e_cnpj_com_digito_errado_ficam_e_sao_avisados():
 def test_cpf_invalido_so_conta_se_o_tipo_estava_marcado():
     _, rep = anonymize("CPF 123.456.789-00", AnonOptions(kinds=["email"]))
     assert "cpf_invalido" not in rep.residual
+
+
+def test_nome_sem_pista_sem_o_pacote_e_avisado(monkeypatch):
+    from markinho import anonymize as an
+    monkeypatch.setattr(an, "_names_pack_ready", lambda: False)
+    md, rep = anonymize("Ontem João Pedro de Souza Lima chegou cedo.\n\n# Título Grande Aqui\n", AnonOptions())
+    assert "João Pedro de Souza Lima" in md                      # sem o pacote, nome sem pista não é trocado
+    assert rep.residual["nomes_sem_pista"] >= 1
+    assert "Possíveis nomes sem pista" in rep.residual_summary() and "pacote extra" in rep.residual_summary()
+    possible = an.possible_names("# Título Grande\n\nVeja Maria Souza e Ana de Lima.")
+    assert {"Maria Souza", "Ana de Lima"} <= {n.removeprefix("Veja ") for n in possible} and "Título Grande" not in possible
+
+
+def test_nome_sem_pista_nao_avisa_com_o_pacote_ou_sem_o_tipo(monkeypatch):
+    from markinho import anonymize as an
+    monkeypatch.setattr(an, "_names_pack_ready", lambda: True)
+    monkeypatch.setattr(an, "_model_names", lambda text: ([], {}, text))
+    _, rep = anonymize("Ontem João Pedro de Souza Lima chegou.", AnonOptions())
+    assert "nomes_sem_pista" not in rep.residual
+    monkeypatch.setattr(an, "_names_pack_ready", lambda: False)
+    _, rep = anonymize("Ontem João Pedro de Souza Lima chegou.", AnonOptions(kinds=["cpf"]))
+    assert "nomes_sem_pista" not in rep.residual

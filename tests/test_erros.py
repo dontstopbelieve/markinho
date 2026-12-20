@@ -111,3 +111,14 @@ def test_motivo_do_erro_sai_no_idioma_da_interface(tmp_path, lang, trecho):
         assert trecho in str(e.value) and "Package not found" not in str(e.value)
     finally:
         i18n.set_language_for_tests("pt")
+
+
+def test_erro_do_sistema_sai_no_idioma_da_interface(monkeypatch):
+    import errno
+
+    from markinho import errors
+    exc = FileExistsError(errno.EEXIST, "File exists", "x")
+    assert errors.os_reason(exc) == "já existe um arquivo ou pasta com esse nome"
+    assert errors.reason(exc, "falha_no_motor") == "já existe um arquivo ou pasta com esse nome"
+    assert errors.os_reason(OSError(errno.ENOSPC, "No space left")) == "o disco está cheio"
+    assert errors.os_reason(OSError(9999, "Algo raro")) == "Algo raro"

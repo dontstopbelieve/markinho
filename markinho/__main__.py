@@ -608,8 +608,17 @@ def cli(argv: list[str]) -> int:
             else:
                 from .batch import atomic_write
 
-                md, files = rename_assets(res.markdown, res.assets, target.stem)   # pasta de imagens acompanha o nome
-                atomic_write(target, md)
+                claim = multi and naming.conflict == "suffix" and not (
+                    manifest is not None and manifest.output_name(f, cfg) == target.name)
+                while True:
+                    md, files = rename_assets(res.markdown, res.assets, target.stem)   # pasta de imagens acompanha o nome
+                    try:
+                        atomic_write(target, md, new_only=claim)
+                        break
+                    except FileExistsError:       # outra conversão ocupou este nome agora há pouco: pega o próximo
+                        name, k = f"{stem}_{k}{ext}", k + 1
+                        used_names.add(name.lower())
+                        target = out / name
                 n = write_assets(md, files, target.parent)
                 table = None
                 if args.anonimizar_tabela and res.anon_report is not None:
@@ -630,11 +639,11 @@ def cli(argv: list[str]) -> int:
         except OSError as exc:                   # disco cheio, sem permissão, destino que não é arquivo…
             import errno
 
-            from .errors import CodedError
+            from .errors import CodedError, os_reason
 
             code = ("disco_cheio" if exc.errno in (errno.ENOSPC, errno.EDQUOT) else
                     "sem_permissao" if exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS) else "saida_invalida")
-            _print_error(CodedError(code, tr('Não foi possível gravar {0}: {1}').format(target, exc.strerror or exc)))
+            _print_error(CodedError(code, tr('Não foi possível gravar {0}: {1}').format(target, os_reason(exc))))
             if report is not None:
                 report.error(f, CodedError(code, str(exc)))
             status = 1

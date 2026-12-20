@@ -350,6 +350,12 @@ class SimpleView(QWidget):
         erow.addStretch(1)
         v.addSpacing(6)
         v.addLayout(erow)
+        prow = QHBoxLayout()
+        prow.addStretch(1)
+        prow.addWidget(self.mw.new_pages_field())
+        prow.addStretch(1)
+        v.addSpacing(10)
+        v.addLayout(prow)
         self.anon = QCheckBox(tr("Esconder dados pessoais (CPF, e-mails, nomes…)"))
         self.anon.setToolTip(tr("Anonimiza o texto convertido: troca CPF, CNPJ, e-mails, telefones e nomes com pista "
                                 "por marcadores. Revise sempre o resultado — nunca é 100%."))

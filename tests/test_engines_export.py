@@ -152,3 +152,29 @@ def test_pdf_nativo_leva_as_imagens_e_cabe_na_pagina(tmp_path):
     assert tam == [(300, 200), (3000, 2000)]
     pagina_w = float(r.pages[0].mediabox.width)
     assert pagina_w < 700 and len(r.pages) <= 2              # a foto grande foi encolhida na página, não ocupa dezenas
+
+
+def test_docx_nativo_leva_as_imagens_e_cabe_na_pagina(tmp_path):
+    """Antes o motor nativo trocava toda imagem por “[imagem: …]”."""
+    import base64
+    import io
+
+    import docx
+    from PIL import Image
+    Image.new("RGB", (3000, 2000), (200, 40, 40)).save(tmp_path / "grande.png")
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30), (0, 0, 255)).save(buf, "PNG")
+    uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    md = (f"# Fotos\n\n![Foto grande](grande.png)\n\n![embutida]({uri})\n\n![web](https://x.com/a.png)\n\n"
+          "![fora](../fora.png)\n")
+    out = tmp_path / "a.docx"
+    export(md, out, "docx", backend="native", base_dir=tmp_path)
+    d = docx.Document(str(out))
+    pics = d.inline_shapes
+    assert len(pics) == 2
+    sec = d.sections[-1]
+    assert pics[0].width <= sec.page_width - sec.left_margin - sec.right_margin
+    assert pics[0].height <= sec.page_height - sec.top_margin - sec.bottom_margin
+    texto = "\n".join(p.text for p in d.paragraphs)
+    assert "[imagem: fora]" in texto and "[imagem: Foto grande]" not in texto
+    assert 'descr="Foto grande"' in d.element.xml

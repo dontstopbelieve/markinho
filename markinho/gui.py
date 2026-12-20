@@ -8,6 +8,7 @@ from .i18n import num, plural, tr
 import difflib
 import html
 import os
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import __version__, appearance
+from .errors import os_reason
 from .assets import IMAGE_MODES, write_assets
 from .core import ConversionError, ConversionResult, convert, finalize_result
 from .engines import AUTO, ENGINES, all_input_extensions, pandoc_version
@@ -1899,7 +1901,7 @@ class McpDialog(QDialog):
         try:
             path = install()
         except OSError as exc:
-            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(exc))
+            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(os_reason(exc)))
             return
         self.msg.setText(tr("✔ Skill instalada em {0}. <b>Abra o Claude Code de novo</b> e peça, por exemplo: "
                             "“converta o relatorio.pdf com o Markinho e extraia as tabelas”.").format(html.escape(str(path))))
@@ -1988,7 +1990,7 @@ class McpDialog(QDialog):
         try:
             done = install_agents_global()
         except OSError as exc:
-            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(exc))
+            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(os_reason(exc)))
             return
         if not done:
             self.msg.setText(tr("Nenhum Codex ou Gemini CLI encontrado neste computador. Use “Salvar AGENTS.md numa "
@@ -2007,7 +2009,7 @@ class McpDialog(QDialog):
         try:
             path = install_agents(Path(f) / "AGENTS.md")
         except OSError as exc:
-            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(exc))
+            self.msg.setText(tr("Não foi possível salvar:\n{0}").format(os_reason(exc)))
             return
         self.msg.setText(tr("✔ Instruções gravadas em {0} (o resto do arquivo, se havia, ficou como estava).").format(
             html.escape(str(path))))
@@ -2201,6 +2203,9 @@ class MainWindow(QMainWindow):
         self.act_cancel = action(tr("Parar"), QStyle.SP_MediaStop, self.cancel_conversions, "Esc",
                                  tip=tr("Parar as conversões (Esc): as que estão em andamento param na próxima página "
                                      "e voltam para a fila"))
+        self._pages: dict[str, str] = {}          # páginas pedidas para cada PDF (só desta conversão; não vão para as configurações)
+        self._pages_fields: list[QLineEdit] = []
+        self._pages_complete = self.new_pages_field()
         self.act_auto = QCheckBox(tr("Converter ao adicionar"))
         # ligado por padrão: o arquivo converte assim que entra (como no modo Simples); dá para desligar
         self.act_auto.setChecked(self.settings.value("queue/auto", self.DEFAULT_AUTO_CONVERT, type=bool))
@@ -2388,6 +2393,7 @@ class MainWindow(QMainWindow):
         lv.addWidget(head)
         lv.addWidget(self.list, 1)
         lv.addWidget(self.act_auto)
+        lv.addWidget(self._pages_complete)
         fmt = QLabel(tr('Lê {0} tipos de arquivo: PDF, Word, Excel, PowerPoint, páginas da web, e-books, fotos e escaneados…').format(len(all_input_extensions())))
         fmt.setWordWrap(True)
         fmt.setProperty("hint", True)
@@ -2839,10 +2845,13 @@ class MainWindow(QMainWindow):
             elif p.is_file():
                 files.append(p)
         added = 0
+        spec = self._pages_spec()
         for f in files:
             key = str(f.resolve())
             if key in self.entries:
                 continue
+            if spec and key.lower().endswith(".pdf"):
+                self._pages[key] = spec
             self.entries[key] = Entry(key, queued=True)
             item = QListWidgetItem(f.name)
             item.setData(ROLE_PATH, key)
@@ -2852,6 +2861,8 @@ class MainWindow(QMainWindow):
             else:
                 self._decorate(item)
             added += 1
+        if added and spec:
+            self._clear_pages_field()
         if added and self.list.currentItem() is None:
             self.list.setCurrentRow(self.list.count() - added)
         if not added and paths:
@@ -2875,6 +2886,41 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentIndex(0)
         self.editor.setFocus()
 
+    def new_pages_field(self) -> QLineEdit:
+        """Campo “Páginas (opcional)”: o do modo Completo e o do Simples são irmãos (o texto vale nos dois)."""
+        f = QLineEdit()
+        f.setPlaceholderText(tr("Páginas (opcional)"))
+        f.setToolTip(tr("Só para esta conversão, em PDF: por exemplo 1-3,5. Vazio = todas as páginas. Vale para os "
+                        "arquivos que você adicionar ou converter agora e volta a ficar vazio depois."))
+        f.setFixedWidth(150)
+        f.setClearButtonEnabled(True)
+        f.textChanged.connect(lambda text, me=f: [o.setText(text) for o in self._pages_fields
+                                                  if o is not me and o.text() != text])
+        self._pages_fields.append(f)
+        return f
+
+    def _pages_spec(self) -> str:
+        """O que está no campo de páginas, se for um intervalo válido (“1-3,5”); senão avisa e devolve vazio."""
+        text = next((f.text().strip() for f in self._pages_fields if f.text().strip()), "")
+        if text and not re.fullmatch(r"\d+(-\d*)?(\s*,\s*\d+(-\d*)?)*", text.replace(" ", "")):
+            self.statusBar().showMessage(tr("Páginas inválidas: escreva algo como 1-3,5 (ou deixe vazio)."), 5000)
+            return ""
+        return text.replace(" ", "")
+
+    def _clear_pages_field(self) -> None:
+        for f in self._pages_fields:
+            f.clear()
+
+    def _assign_pages(self, keys: list[str]) -> None:
+        """Passa o que está no campo às conversões que vão começar e esvazia o campo."""
+        spec = self._pages_spec()
+        if not spec:
+            return
+        for k in keys:
+            if k.lower().endswith(".pdf"):
+                self._pages[k] = spec
+        self._clear_pages_field()
+
     def _start(self, path: str) -> None:
         entry = self.entries[path]
         entry.busy, entry.error, entry.queued = True, "", False
@@ -2893,6 +2939,9 @@ class MainWindow(QMainWindow):
                 pass
         if path in self._image_mode:            # “Ler esta imagem como…”
             eid, opts = "native", {**self.panel.engine_options("native"), "image_mode": self._image_mode[path]}
+        spec = self._pages.get(path, "")
+        if spec and eid in ENGINES and any(o.key == "pages" for o in ENGINES[eid].options):
+            opts = {**opts, "pages": spec}
         task = _ConvertTask(path, self.gen[path], eid, opts, self.panel.fix_options(), self.panel.output_options(),
                             fallback=self.panel.engine_id() == AUTO, password=self._passwords.get(path))
         task.setAutoDelete(False)
@@ -2929,6 +2978,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("Nada na fila para converter. Adicione arquivos ou selecione um já "
                                          "convertido para converter de novo."), 4000)
             return
+        self._assign_pages(keys)
         for k in keys:
             self._start(k)
         self.statusBar().showMessage(plural(len(keys), tr("Convertendo 1 arquivo…"), tr("Convertendo {0} arquivos…")))
@@ -2995,6 +3045,7 @@ class MainWindow(QMainWindow):
                        tr("{0} documentos foram editados. Reconverter descarta as edições. Continuar?"))) \
                 != QMessageBox.Yes:
             return
+        self._assign_pages(keys)
         for k in keys:
             self.entries[k].edited = False
             self._start(k)
@@ -4290,7 +4341,7 @@ class MainWindow(QMainWindow):
                     write_mapping(path, anon_report)      # “<nome>.correspondencia.csv”, ao lado
             return True
         except OSError as exc:
-            QMessageBox.critical(self, tr("Erro ao salvar"), tr('Não foi possível salvar {0}:\n{1}').format(path, exc))
+            QMessageBox.critical(self, tr("Erro ao salvar"), tr('Não foi possível salvar {0}:\n{1}').format(path, os_reason(exc)))
             return False
 
     # ---------------- configurações mudaram ----------------
@@ -4469,7 +4520,7 @@ class MainWindow(QMainWindow):
             else:
                 report.to_csv(rows, path.with_suffix(".csv"))
         except OSError as exc:
-            QMessageBox.critical(self, tr("Relatório do lote"), tr('Não foi possível salvar:\n{0}').format(exc))
+            QMessageBox.critical(self, tr("Relatório do lote"), tr('Não foi possível salvar:\n{0}').format(os_reason(exc)))
             return
         self.statusBar().showMessage(report.summary(rows) + tr(" Relatório salvo."), 6000)
 
@@ -4582,7 +4633,7 @@ class MainWindow(QMainWindow):
         try:
             text = Path(path).read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
-            QMessageBox.warning(self, tr("Anonimizar"), tr('Não foi possível ler o arquivo: {0}').format(exc))
+            QMessageBox.warning(self, tr("Anonimizar"), tr('Não foi possível ler o arquivo: {0}').format(os_reason(exc)))
             return
         AnonDialog(self, self.settings, text, Path(path)).exec()
 
