@@ -114,7 +114,8 @@ class AnonReport:
         """“Ainda podem identificar alguém: …” — vazio se nada sobrou."""
         if not self.residual:
             return ""
-        names = {**{k: lbl.split(" (")[0] for k, lbl in KIND_LABELS.items()}, "idade": tr("Idade")}
+        names = {**{k: lbl.split(" (")[0] for k, lbl in KIND_LABELS.items()}, "idade": tr("Idade"),
+                 "cpf_invalido": tr("CPF com dígito inválido"), "cnpj_invalido": tr("CNPJ com dígito inválido")}
         items = " · ".join(f"{names.get(k, k)}: {n}" for k, n in self.residual.most_common())
         return tr("Ainda podem ajudar a identificar alguém (não foram trocados): {0}. Tirar só o nome não basta: "
                   "revise ou marque esses tipos.").format(items)
@@ -687,6 +688,10 @@ _AGE = re.compile(r"\b\d{1,3}[ \t]+anos[ \t]+de[ \t]+idade\b|(?i:\bidade)[ \t]{0
 _QUASI = ("cpf", "rg", "titulo", "pis", "email", "telefone", "endereco", "nascimento", "cep", "placa", "cartao")
 
 
+_CPF_FORMATTED = re.compile(r"(?<![\d./-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d/-])")
+_CNPJ_FORMATTED = re.compile(r"(?<![\w./-])\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?![\w/-])")
+
+
 def residual_risks(text: str, kinds: set[str]) -> Counter:
     """Depois de anonimizar: conta o que ficou no texto e ainda pode identificar alguém (tipos desmarcados e
     idades). Os marcadores já colocados ([CPF 1]…) não contam."""
@@ -698,6 +703,11 @@ def residual_risks(text: str, kinds: set[str]) -> Counter:
             g = "v" if "v" in m.re.groupindex and m.group("v") is not None else 0
             if check is None or check(m.group(g)):
                 out[kind] += 1
+    for kind, pat, check in (("cpf", _CPF_FORMATTED, valid_cpf), ("cnpj", _CNPJ_FORMATTED, valid_cnpj)):
+        if kind in kinds:                      # escrito como CPF/CNPJ mas com dígito errado (erro de digitação): ficou
+            n = sum(1 for m in pat.finditer(text) if not check(m.group(0)))
+            if n:
+                out[kind + "_invalido"] = n
     n = len(_AGE.findall(text))
     if n:
         out["idade"] = n

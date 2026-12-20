@@ -94,3 +94,17 @@ def test_opcoes_salvas_e_janela(tmp_path, monkeypatch):
     dlg._accept()
     assert "1980" in target.read_text(encoding="utf-8")           # só o ano
     assert (tmp_path / "proc_anon.correspondencia.csv").is_file()
+
+
+def test_cpf_e_cnpj_com_digito_errado_ficam_e_sao_avisados():
+    texto = "CPF 123.456.789-00 e CNPJ 11.222.333/0001-99 do cliente; o certo é 529.982.247-25."
+    md, rep = anonymize(texto, AnonOptions())
+    assert "123.456.789-00" in md and "[CPF 1]" in md          # o inválido não é trocado, o válido sim
+    assert rep.residual["cpf_invalido"] == 1 and rep.residual["cnpj_invalido"] == 1
+    msg = rep.residual_summary()
+    assert "CPF com dígito inválido" in msg and "CNPJ com dígito inválido" in msg
+
+
+def test_cpf_invalido_so_conta_se_o_tipo_estava_marcado():
+    _, rep = anonymize("CPF 123.456.789-00", AnonOptions(kinds=["email"]))
+    assert "cpf_invalido" not in rep.residual

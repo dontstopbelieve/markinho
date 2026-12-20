@@ -293,6 +293,8 @@ truncado, senha errada, injeção de prompt: todos recusados/sinalizados sem tra
    **Feito (19/12/2026):** acima de 200 níveis as tags de dentro viram só texto, com aviso; 100 mil níveis em 1,4 s (antes passava de 2 min).
 6. **Anonimização**: nomes sem pista (“João Pedro de Souza Lima” solto) ficam; CPF com dígito errado não é trocado. Mostrar no fim
    “N possíveis nomes/CPFs não trocados” (o rótulo da janela promete “nomes”).
+   **Feito em parte (20/12/2026):** CPF/CNPJ escrito com a pontuação certa mas dígito errado agora entra no aviso “Ainda podem ajudar a
+   identificar alguém”. **Falta:** nomes sem pista (precisa do pacote “Nomes”; sem ele não há como contar sem muito falso alarme).
 7. **Exportar para DOCX com o motor nativo** troca imagem por “[imagem: …]” (só vale sem Pandoc; hoje o Pandoc vai junto).
 8. **Duas execuções na mesma saída**: vence a última sem aviso (rara).
 9. **Mensagem do sistema** (“File exists”) vem em inglês nos erros de gravação; mapear os casos comuns.
