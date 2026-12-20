@@ -2169,10 +2169,10 @@ class MainWindow(QMainWindow):
 
         self.act_add = action(tr("Adicionar"), QStyle.SP_FileIcon, self.add_files_dialog, QKeySequence.Open,
                               tip=tr("Adicionar arquivos à fila (Ctrl+O) — também dá para arrastá-los para a janela. "
-                                  "A setinha ao lado tem: adicionar uma pasta inteira e escrever do zero."))
+                                  "A setinha ao lado tem: adicionar uma pasta inteira e criar um novo documento."))
         self.act_folder = QAction(st.standardIcon(QStyle.SP_DirIcon), tr("Adicionar pasta…"), self)
         self.act_folder.triggered.connect(self.add_folder_dialog)
-        self.act_new = QAction(draw_icon("write"), tr("Escrever do zero (novo .md)"), self)
+        self.act_new = QAction(draw_icon("write"), tr("Novo documento (em branco)"), self)
         self.act_new.setShortcut(QKeySequence.New)
         self.act_new.setToolTip(tr("Escrever ou colar Markdown para exportar a outro formato"))
         self.act_new.triggered.connect(self.new_document)
@@ -2582,7 +2582,7 @@ class MainWindow(QMainWindow):
         b_folder = QPushButton(tr("Uma pasta inteira…"))
         b_folder.clicked.connect(self.add_folder_dialog)
         brow.addWidget(b_folder)
-        b_write = QPushButton(tr("Escrever do zero"))
+        b_write = QPushButton(tr("Novo documento"))
         b_write.clicked.connect(self.new_document)
         brow.addWidget(b_write)
         brow.addStretch(1)
