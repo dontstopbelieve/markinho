@@ -66,3 +66,14 @@ def test_relatorio_nomeia_invisiveis():
     _, rep = fix_text("a\u200bb\u200bc\u00a0d\ufeffe")
     md = rep.to_markdown()
     assert "espaço de largura zero (U+200B) ×2" in md and "espaço não separável (U+00A0)" in md
+
+
+def test_texto_grande_avisa(tmp_path, monkeypatch):
+    from markinho import converters
+
+    monkeypatch.setattr(converters, "BIG_TEXT_BYTES", 100)
+    f = tmp_path / "g.log"
+    f.write_text("linha de registro\n" * 20, encoding="utf-8")
+    assert any("Arquivo de texto grande" in w for w in convert(f).warnings)
+    monkeypatch.setattr(converters, "BIG_TEXT_BYTES", 10**9)
+    assert not any("Arquivo de texto grande" in w for w in convert(f).warnings)

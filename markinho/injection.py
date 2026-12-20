@@ -21,6 +21,7 @@ sai completo por padrão).
 """
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -359,6 +360,7 @@ def _phrase(low: str):
     return None
 
 
+@functools.lru_cache(maxsize=100_000)       # as palavras se repetem muito (logs, textos longos): sem isso, 3 s por MB
 def _word(tok: str) -> str:
     """Uma palavra sem disfarce: letras de outro alfabeto misturadas, números no lugar de letras, embaralhada."""
     if _OTHER_SCRIPT.search(tok):

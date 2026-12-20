@@ -1793,5 +1793,12 @@
   "caractere de controle": "carácter de control",
   "caractere invisível": "carácter invisible",
   "Fim de linha do arquivo: {0}. O Markdown sai com o padrão LF (Linux e Mac).": "Fin de línea del archivo: {0}. El Markdown sale con LF (Linux y Mac).",
-  "vários tipos misturados": "varios tipos mezclados"
+  "vários tipos misturados": "varios tipos mezclados",
+  "troca no Markdown pronto, com expressão regular (pode repetir); ex.: --substituir 'Rascunho=>Final'": "cambia en el Markdown terminado, con expresión regular (se puede repetir); ej.: --substituir 'Borrador=>Final'",
+  "{1}: 1 troca feita": "{1}: 1 cambio hecho",
+  "{1}: {0} trocas feitas": "{1}: {0} cambios hechos",
+  "regra sem “=>”: {0}": "regla sin “=>”: {0}",
+  "padrão vazio ou grande demais: {0}": "patrón vacío o demasiado grande: {0}",
+  "expressão inválida {0}: {1}": "expresión inválida {0}: {1}",
+  "Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). Se não precisar de tudo, divida o arquivo em partes menores antes de converter.": "Archivo de texto grande: {0} MB. La conversión tarda unos {1} minutos y usa mucha memoria (≈ {2} GB). Si no necesita todo, divida el archivo en partes más pequeñas antes de convertir."
 }

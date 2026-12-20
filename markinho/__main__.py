@@ -87,6 +87,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "o arquivo é gravado do mesmo jeito"))
     ap.add_argument("--fix-off", default="", metavar="LISTA",
                     help=tr('correções a desligar, separadas por vírgula: {0}').format(','.join(FixOptions.keys())))
+    ap.add_argument("--substituir", action="append", default=[], metavar="PADRÃO=>NOVO",
+                    help=tr("troca no Markdown pronto, com expressão regular (pode repetir); ex.: --substituir 'Rascunho=>Final'"))
     ap.add_argument("--report", action="store_true", help=tr("mostra o relatório de correções no stderr"))
     ap.add_argument("-t", "--to", metavar="FORMATO", choices=list(FORMATS_BY_ID),
                     help=tr("exporta o resultado para outro formato: ") + ", ".join(FORMATS_BY_ID))
@@ -426,6 +428,14 @@ def cli(argv: list[str]) -> int:
     from .cli_json import JsonReport
 
     report = JsonReport() if args.json else None
+    rules = []
+    if args.substituir:
+        from .substituir import parse_rules
+
+        try:
+            rules = parse_rules(args.substituir)
+        except ValueError as e:
+            ap.error(str(e))
     if args.retomar:
         if args.skill is not None or not multi or out is None or (args.chunks and not args.output):
             ap.error(tr("--retomar precisa de uma pasta de saída (-o pasta/) e não funciona com --skill"))
@@ -506,6 +516,12 @@ def cli(argv: list[str]) -> int:
                 below.append(str(f))
                 print(tr("aviso: {0}: cobertura {1:.1f}% abaixo do mínimo de {2:g}%")
                       .format(f, cov.percent, args.cobertura_minima), file=sys.stderr)
+        if rules:
+            from .substituir import apply_rules
+
+            res.markdown, n_sub = apply_rules(res.markdown, rules)
+            print(plural(n_sub, tr("{1}: 1 troca feita"), tr("{1}: {0} trocas feitas")).replace("{1}", Path(f).name),
+                  file=sys.stderr)
         if args.report and res.fix_report is not None:
             print(f"--- {f} ({res.converter})\n{res.fix_report.to_markdown()}\n", file=sys.stderr)
         if args.skill is not None:

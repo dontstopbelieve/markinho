@@ -127,3 +127,16 @@ def test_lote_pega_o_proximo_nome_se_outro_ocupou(tmp_path, monkeypatch):
     textos = sorted(p.read_text() for p in out.glob("*.md"))
     assert any("de outro" in t for t in textos) and any("texto a" in t for t in textos)
     assert len(textos) == 3
+
+
+def test_substituir_com_regex(tmp_path):
+    a = tmp_path / "a.txt"
+    a.write_text("Rascunho 12 e Rascunho 7\n", encoding="utf-8")
+    out = tmp_path / "a.md"
+    code, _, err = _cli([str(a), "-o", str(out), "--substituir", r"Rascunho (\d+)=>Final-\1", "--substituir", "e=>E"])
+    assert code == 0 and "Final-12 E Final-7" in out.read_text(encoding="utf-8")
+    assert "trocas feitas" in err
+    with pytest.raises(SystemExit):
+        _cli([str(a), "-o", str(out), "--substituir", "sem separador"])
+    with pytest.raises(SystemExit):
+        _cli([str(a), "-o", str(out), "--substituir", "(=>x"])
