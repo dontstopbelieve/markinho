@@ -2601,7 +2601,7 @@ class MainWindow(QMainWindow):
         erow.addStretch(1)
         wl.addLayout(erow)
         tips = QLabel(tr("Dicas: <b>Ctrl+Shift+V</b> cola e converte um texto ou imagem copiados · no Windows, clique "
-                      "com o botão direito num arquivo › <b>Markinho</b>"))
+                      "com o botão direito num arquivo › <b>Markinho</b> · <b>F1</b> abre o Guia, com busca"))
         tips.setAlignment(Qt.AlignCenter)
         tips.setWordWrap(True)
         tips.setProperty("hint", True)

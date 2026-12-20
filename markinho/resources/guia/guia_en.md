@@ -315,6 +315,28 @@ and points you to the Layout AI and Formulas packs, which turn equations into ed
 - When you **paste** text into an online AI, then yes, the text goes to that service. For confidential
   documents, anonymize first.
 
+## Features that go unnoticed
+
+- **Password-protected PDF**: Markinho asks for the password in a window (and asks again if it is wrong). In the terminal: `--senha`.
+- **Incomplete or damaged PDF**: it recovers the whole pages it can read and tells you how many.
+- **Only some pages**: the **Pages (optional)** field (on the Simple mode start screen and in the left panel of Complete
+  mode) accepts `1-3,5`. It applies to PDF, and the coverage check counts only those pages.
+- **New document**: the **New document** button (or File › New blank document) opens an empty Markdown to write or
+  paste into, then **Export…**.
+- **More formats**: in the export window, Word, PDF, HTML, ODT, EPUB, PowerPoint and RTF come first; LaTeX, Typst,
+  AsciiDoc and the other less common formats are after the **More formats** separator. Word keeps the images.
+- **Notices that are not errors** (no ⚠ icon): Markinho tells you what it saw, for example *Tables on pages 3, 5*
+  (the **Layout AI** reads hard tables better), *File encoding: UTF-16* (any text in UTF-16, Windows, Cyrillic,
+  Japanese… always comes out as **UTF-8**), *Line ending: Windows (CRLF)* (the result uses LF), *Large text file* and
+  *Large table* (CSV and Excel with 10 thousand rows or more).
+- **Batch report** (Tools): one row per file, with words, tables, pages read by OCR, text pages, blank pages removed
+  and unreadable passages.
+- **Corrections**: the tab shows the name of each invisible character removed (for example, “zero-width space (U+200B)”).
+- **Anonymization**: without the names pack, Markinho warns that people's names may remain; a CPF or CNPJ with a wrong
+  check digit also counts as a risk.
+- **Terminal**: `--cobertura-minima 98` (fails if coverage is below), `--substituir 'Draft=>Final'` (replaces in the
+  finished Markdown, with a regular expression, can be repeated), `--retomar` (continues a stopped batch) and `--senha`.
+
 ## Common problems
 
 - **"No text recognized"**: the file is a scan and OCR is off, or the image is too poor. Check in the

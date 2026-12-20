@@ -325,6 +325,28 @@ Máxima calidad e indica los paquetes IA de diseño y Fórmulas, que convierten 
 - Al **pegar** un texto en una IA de internet, entonces sí el texto va a ese servicio. Para documentos
   confidenciales, anonimice antes.
 
+## Funciones que pasan desapercibidas
+
+- **PDF con contraseña**: Markinho pide la contraseña en una ventana (y vuelve a pedirla si es incorrecta). En la terminal: `--senha`.
+- **PDF incompleto o dañado**: recupera las páginas enteras que pueda leer y avisa cuántas fueron.
+- **Solo algunas páginas**: el campo **Páginas (opcional)** (en la pantalla inicial del modo Simple y en el panel
+  izquierdo del Completo) acepta `1-3,5`. Vale para PDF, y la revisión de cobertura cuenta solo esas páginas.
+- **Documento nuevo**: el botón **Documento nuevo** (o Archivo › Documento nuevo en blanco) abre un Markdown vacío
+  para escribir o pegar y luego **Exportar…**.
+- **Más formatos**: en la ventana de exportación, Word, PDF, HTML, ODT, EPUB, PowerPoint y RTF van primero; LaTeX,
+  Typst, AsciiDoc y los demás formatos menos comunes quedan después del separador **Más formatos**. Word lleva las imágenes.
+- **Avisos que no son error** (sin el icono ⚠): Markinho informa lo que vio, por ejemplo *Tablas en las páginas 3, 5*
+  (la **IA de diseño** lee mejor las tablas difíciles), *Codificación del archivo: UTF-16* (cualquier texto en UTF-16,
+  Windows, cirílico, japonés… sale siempre en **UTF-8**), *Fin de línea: Windows (CRLF)* (el resultado usa LF),
+  *Archivo de texto grande* y *Tabla grande* (CSV y Excel con 10 mil filas o más).
+- **Informe del lote** (Herramientas): una fila por archivo, con palabras, tablas, páginas leídas por OCR, páginas de
+  texto, páginas en blanco quitadas y pasajes ilegibles.
+- **Correcciones**: la pestaña muestra el nombre de cada carácter invisible quitado (por ejemplo, «espacio de ancho cero (U+200B)»).
+- **Anonimización**: sin el paquete de nombres, Markinho avisa que pueden quedar nombres de personas; un CPF o CNPJ con
+  dígito verificador incorrecto también cuenta como riesgo.
+- **Terminal**: `--cobertura-minima 98` (falla si la cobertura queda por debajo), `--substituir 'Borrador=>Final'`
+  (cambia en el Markdown terminado, con expresión regular, se puede repetir), `--retomar` (continúa un lote detenido) y `--senha`.
+
 ## Problemas comunes
 
 - **"Ningún texto reconocido"**: el archivo es escaneado y el OCR está desactivado, o la imagen es muy mala.

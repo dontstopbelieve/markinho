@@ -315,6 +315,28 @@ modo Máxima qualidade e indica os pacotes IA de layout e Fórmulas, que transfo
 - Ao **colar** um texto numa IA da internet, aí sim o texto vai para aquele serviço. Para documentos
   sigilosos, anonimize antes.
 
+## Recursos que passam despercebidos
+
+- **PDF com senha**: o Markinho pede a senha numa janela (e tenta de novo se errar). No terminal: `--senha`.
+- **PDF incompleto ou danificado**: ele recupera as páginas inteiras que conseguir ler e avisa quantas foram.
+- **Só algumas páginas**: o campo **Páginas (opcional)** (na tela inicial do modo Simples e no painel da esquerda do
+  Completo) aceita `1-3,5`. Vale para PDF, e a conferência de cobertura conta só essas páginas.
+- **Novo documento**: o botão **Novo documento** (ou Arquivo › Novo documento em branco) abre um Markdown vazio para
+  escrever ou colar e depois **Exportar…**.
+- **Mais formatos**: na janela de exportação, Word, PDF, HTML, ODT, EPUB, PowerPoint e RTF vêm primeiro; LaTeX, Typst,
+  AsciiDoc e os outros formatos menos comuns ficam depois do separador **Mais formatos**. O Word leva as imagens junto.
+- **Avisos que não são erro** (sem o ícone ⚠): o Markinho informa o que viu, por exemplo *Tabelas nas páginas 3, 5*
+  (a **IA de layout** lê tabelas difíceis melhor), *Codificação do arquivo: UTF-16* (qualquer texto em UTF-16, Windows,
+  cirílico, japonês… sai sempre em **UTF-8**), *Fim de linha: Windows (CRLF)* (o resultado usa LF), *Arquivo de texto
+  grande* e *Tabela grande* (CSV e Excel com 10 mil linhas ou mais).
+- **Relatório do lote** (Ferramentas): uma linha por arquivo, com palavras, tabelas, páginas lidas por OCR, páginas de
+  texto, páginas em branco tiradas e trechos não inteligíveis.
+- **Correções**: a aba mostra o nome de cada caractere invisível tirado (por exemplo, “espaço de largura zero (U+200B)”).
+- **Anonimização**: sem o pacote de nomes, o Markinho avisa que podem sobrar nomes de pessoas; CPF ou CNPJ com dígito
+  verificador errado também contam como risco.
+- **Terminal**: `--cobertura-minima 98` (falha se a cobertura ficar abaixo), `--substituir 'Rascunho=>Final'`
+  (troca no Markdown pronto, com expressão regular, pode repetir), `--retomar` (continua um lote parado) e `--senha`.
+
 ## Problemas comuns
 
 - **"Nenhum texto reconhecido"**: o arquivo é escaneado e o OCR está desligado, ou a imagem está muito ruim.

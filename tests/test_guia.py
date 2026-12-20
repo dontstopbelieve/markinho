@@ -124,3 +124,11 @@ def test_guia_orienta_a_escanear_e_explica_nao_inteligivel(lang):
     md = guide_markdown(lang)
     assert "24" in md and "300" in md and "400 dpi" in md
     assert "[não inteligível]" in md and "ocr_ilegivel" in md
+
+
+@pytest.mark.parametrize("lang,termos", [("pt", ("Mais formatos", "--substituir", "Páginas (opcional)", "Novo documento")),
+                                         ("en", ("More formats", "--substituir", "Pages (optional)", "New document")),
+                                         ("es", ("Más formatos", "--substituir", "Páginas (opcional)", "Documento nuevo"))])
+def test_guia_cobre_os_recursos_novos(lang, termos):
+    md = guide_markdown(lang)
+    assert all(t in md for t in termos)
