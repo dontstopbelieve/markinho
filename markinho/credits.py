@@ -98,6 +98,9 @@ INCLUDED: tuple[Credit, ...] = (
 )
 
 INSPIRED_BY: tuple[Credit, ...] = (
+    Credit("Notepad++", "Don Ho", "—", "https://notepad-plus-plus.org",
+           tr("Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, "
+              "japonês, chinês…) e mostrá-la ao usuário (nada do código deles)")),
     Credit("lgpd-skills", "goul4rt", "—", "https://github.com/goul4rt/lgpd-skills",
            tr("Ideias para a anonimização: avisar o que ainda identifica a pessoa, generalizar a data de "
               "nascimento e guardar a tabela da pseudonimização à parte (nada do código ou dos textos deles)")),

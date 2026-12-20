@@ -23,13 +23,17 @@ from .core import _REGISTRY, option, register
 # Utilitários
 # --------------------------------------------------------------------------- #
 def _read_text(path: Path) -> str:
-    data = path.read_bytes()
-    for enc in ("utf-8-sig", "cp1252", "latin-1"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
+    from .codificacao import decode
+
+    text, name, sure = decode(path.read_bytes())
+    if name not in ("ASCII", "UTF-8") or not sure:
+        from .core import warn
+        from .i18n import tr
+
+        warn(tr("Codificação do arquivo: {0}. O Markdown sai em UTF-8.").format(name)
+             + ("" if sure else " " + tr("É um palpite: se as letras saíram erradas, salve o original em UTF-8 e converta de novo.")),
+             info=sure, pages=None)
+    return text
 
 
 def _cell(value) -> str:
@@ -83,6 +87,55 @@ _CODE_LANGS = {
     ".c": "c", ".cpp": "cpp", ".cs": "csharp", ".go": "go", ".rs": "rust",
     ".rb": "ruby", ".php": "php", ".sh": "bash", ".sql": "sql", ".yaml": "yaml",
     ".yml": "yaml", ".toml": "toml", ".ini": "ini", ".css": "css",
+    ".bat": "batch",
+    ".cmd": "batch",
+    ".ps1": "powershell",
+    ".r": "r",
+    ".swift": "swift",
+    ".kt": "kotlin",
+    ".kts": "kotlin",
+    ".lua": "lua",
+    ".vue": "html",
+    ".jsx": "jsx",
+    ".tsx": "tsx",
+    ".scss": "scss",
+    ".less": "less",
+    ".pl": "perl",
+    ".pm": "perl",
+    ".dart": "dart",
+    ".scala": "scala",
+    ".groovy": "groovy",
+    ".gradle": "groovy",
+    ".h": "c",
+    ".hpp": "cpp",
+    ".cc": "cpp",
+    ".cxx": "cpp",
+    ".vb": "vbnet",
+    ".vbs": "vbscript",
+    ".asm": "asm",
+    ".diff": "diff",
+    ".patch": "diff",
+    ".tex": "latex",
+    ".cfg": "ini",
+    ".conf": "ini",
+    ".properties": "properties",
+    ".proto": "protobuf",
+    ".graphql": "graphql",
+    ".hs": "haskell",
+    ".ex": "elixir",
+    ".exs": "elixir",
+    ".erl": "erlang",
+    ".clj": "clojure",
+    ".f90": "fortran",
+    ".jl": "julia",
+    ".zig": "zig",
+    ".sol": "solidity",
+    ".bash": "bash",
+    ".zsh": "bash",
+    ".fish": "fish",
+    ".mjs": "javascript",
+    ".cjs": "javascript",
+    ".kql": "kusto",
 }
 
 

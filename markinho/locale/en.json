@@ -1775,5 +1775,8 @@
   "Páginas inválidas: escreva algo como 1-3,5 (ou deixe vazio).": "Invalid pages: write something like 1-3,5 (or leave it empty).",
   "Possíveis nomes sem pista": "Possible names without a cue",
   "Para trocar nomes sem pista, instale o pacote extra “Nomes” (Ferramentas › Pacotes extras).": "To replace names without a cue, install the “Names” extra pack (Tools › Extra packs).",
-  "— Mais formatos —": "— More formats —"
+  "— Mais formatos —": "— More formats —",
+  "Codificação do arquivo: {0}. O Markdown sai em UTF-8.": "File encoding: {0}. The Markdown is written in UTF-8.",
+  "É um palpite: se as letras saíram erradas, salve o original em UTF-8 e converta de novo.": "This is a guess: if the letters came out wrong, save the original as UTF-8 and convert again.",
+  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: recognize the text file's encoding (UTF-16, Windows code pages, Japanese, Chinese…) and show it to the user (none of their code)"
 }

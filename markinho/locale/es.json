@@ -1775,5 +1775,8 @@
   "Páginas inválidas: escreva algo como 1-3,5 (ou deixe vazio).": "Páginas no válidas: escriba algo como 1-3,5 (o déjelo vacío).",
   "Possíveis nomes sem pista": "Posibles nombres sin pista",
   "Para trocar nomes sem pista, instale o pacote extra “Nomes” (Ferramentas › Pacotes extras).": "Para reemplazar nombres sin pista, instale el paquete extra «Nombres» (Herramientas › Paquetes extra).",
-  "— Mais formatos —": "— Más formatos —"
+  "— Mais formatos —": "— Más formatos —",
+  "Codificação do arquivo: {0}. O Markdown sai em UTF-8.": "Codificación del archivo: {0}. El Markdown sale en UTF-8.",
+  "É um palpite: se as letras saíram erradas, salve o original em UTF-8 e converta de novo.": "Es una suposición: si las letras salieron mal, guarde el original en UTF-8 y convierta de nuevo.",
+  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: reconocer la codificación del archivo de texto (UTF-16, páginas de códigos de Windows, japonés, chino…) y mostrarla al usuario (nada de su código)"
 }

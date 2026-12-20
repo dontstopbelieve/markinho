@@ -10,6 +10,7 @@ markinho/
   engines.py       motores: Nativo, AnyDoc, Pandoc, Docling, Marker, MarkItDown (não incluído), PyMuPDF4LLM;
                    Tesseract do Docling com 1 linha de execução e tempo máximo (tame_docling_tesseract)
   converters.py    conversores nativos (DOCX com sdt/caixas de texto, XLSX/XLS, PPTX, HTML, EPUB, ZIP…)
+  codificacao.py   descobre a codificação de texto (UTF-8/16/32, Windows, japonês, chinês…); `_read_text` mostra um aviso
   pdf.py           PDF nativo: layout, colunas, código, imagens, OCR, cabeçalhos/rodapés; riscado (mark_struck)
   pdfrecover.py     PDF cortado no meio: acha os objetos inteiros, remonta o índice só com as páginas completas (core._convert_truncated_pdf)
   riscado.py       texto riscado: achar (com a página) e aplicar a escolha (manter/tirar/fim/etiqueta/ignorar)
