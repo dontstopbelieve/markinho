@@ -43,3 +43,26 @@ def test_mais_extensoes_de_codigo(tmp_path):
         f = tmp_path / f"x{ext}"
         f.write_text("linha 1\n", encoding="utf-8")
         assert f"```{lang}" in convert(f).markdown
+
+
+def test_fim_de_linha(tmp_path):
+    from markinho.codificacao import line_ending
+
+    assert line_ending(b"a\nb\n") is None and line_ending(b"a") is None
+    assert line_ending(b"a\r\nb\r\n") == "CRLF" and line_ending(b"a\rb\r") == "CR"
+    assert line_ending(b"a\r\nb\nc") == "misto"
+    f = tmp_path / "w.txt"
+    f.write_bytes(b"linha um\r\nlinha dois\r\n")
+    r = convert(f)
+    assert "\r" not in r.markdown and any("CRLF" in w for w in r.warnings)
+    g = tmp_path / "l.txt"
+    g.write_bytes(b"linha um\nlinha dois\n")
+    assert not any("Fim de linha" in w for w in convert(g).warnings)
+
+
+def test_relatorio_nomeia_invisiveis():
+    from markinho.textfix import fix_text
+
+    _, rep = fix_text("a\u200bb\u200bc\u00a0d\ufeffe")
+    md = rep.to_markdown()
+    assert "espaço de largura zero (U+200B) ×2" in md and "espaço não separável (U+00A0)" in md

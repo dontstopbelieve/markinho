@@ -1778,5 +1778,20 @@
   "— Mais formatos —": "— Más formatos —",
   "Codificação do arquivo: {0}. O Markdown sai em UTF-8.": "Codificación del archivo: {0}. El Markdown sale en UTF-8.",
   "É um palpite: se as letras saíram erradas, salve o original em UTF-8 e converta de novo.": "Es una suposición: si las letras salieron mal, guarde el original en UTF-8 y convierta de nuevo.",
-  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: reconocer la codificación del archivo de texto (UTF-16, páginas de códigos de Windows, japonés, chino…) y mostrarla al usuario (nada de su código)"
+  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: reconocer la codificación del archivo de texto (UTF-16, páginas de códigos de Windows, japonés, chino…) y mostrarla al usuario (nada de su código)",
+  "Quais:": "Cuáles:",
+  "hífen discricionário": "guion opcional",
+  "espaço de largura zero": "espacio de ancho cero",
+  "separador de largura zero": "separador de ancho cero",
+  "junção de largura zero": "unión de ancho cero",
+  "junção de palavras": "unión de palabras",
+  "marca de ordem de bytes (BOM)": "marca de orden de bytes (BOM)",
+  "espaço não separável": "espacio de no separación",
+  "espaço fino não separável": "espacio fino de no separación",
+  "espaço ideográfico": "espacio ideográfico",
+  "tabulação": "tabulación",
+  "caractere de controle": "carácter de control",
+  "caractere invisível": "carácter invisible",
+  "Fim de linha do arquivo: {0}. O Markdown sai com o padrão LF (Linux e Mac).": "Fin de línea del archivo: {0}. El Markdown sale con LF (Linux y Mac).",
+  "vários tipos misturados": "varios tipos mezclados"
 }

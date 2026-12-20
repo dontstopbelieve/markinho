@@ -1778,5 +1778,20 @@
   "— Mais formatos —": "— More formats —",
   "Codificação do arquivo: {0}. O Markdown sai em UTF-8.": "File encoding: {0}. The Markdown is written in UTF-8.",
   "É um palpite: se as letras saíram erradas, salve o original em UTF-8 e converta de novo.": "This is a guess: if the letters came out wrong, save the original as UTF-8 and convert again.",
-  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: recognize the text file's encoding (UTF-16, Windows code pages, Japanese, Chinese…) and show it to the user (none of their code)"
+  "Ideia: reconhecer a codificação do arquivo de texto (UTF-16, páginas de código do Windows, japonês, chinês…) e mostrá-la ao usuário (nada do código deles)": "Idea: recognize the text file's encoding (UTF-16, Windows code pages, Japanese, Chinese…) and show it to the user (none of their code)",
+  "Quais:": "Which:",
+  "hífen discricionário": "soft hyphen",
+  "espaço de largura zero": "zero-width space",
+  "separador de largura zero": "zero-width non-joiner",
+  "junção de largura zero": "zero-width joiner",
+  "junção de palavras": "word joiner",
+  "marca de ordem de bytes (BOM)": "byte order mark (BOM)",
+  "espaço não separável": "non-breaking space",
+  "espaço fino não separável": "narrow non-breaking space",
+  "espaço ideográfico": "ideographic space",
+  "tabulação": "tab",
+  "caractere de controle": "control character",
+  "caractere invisível": "invisible character",
+  "Fim de linha do arquivo: {0}. O Markdown sai com o padrão LF (Linux e Mac).": "Line ending of the file: {0}. The Markdown is written with LF (Linux and Mac).",
+  "vários tipos misturados": "several kinds mixed"
 }

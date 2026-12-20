@@ -96,3 +96,14 @@ def decode(data: bytes) -> tuple[str, str, bool]:
     if west is not None:
         return west, "Windows-1252 (Europa Ocidental)", False
     return data.decode("latin-1"), "ISO-8859-1", False
+
+
+def line_ending(data: bytes) -> str | None:
+    """Fim de linha do arquivo: "CRLF" (Windows), "CR" (Mac antigo), "misto"; None se for só LF (ou sem quebras)."""
+    crlf = data.count(b"\r\n")
+    cr = data.count(b"\r") - crlf
+    lf = data.count(b"\n") - crlf
+    kinds = [n for n, c in (("CRLF", crlf), ("CR", cr), ("LF", lf)) if c]
+    if len(kinds) > 1:
+        return "misto"
+    return kinds[0] if kinds and kinds[0] != "LF" else None

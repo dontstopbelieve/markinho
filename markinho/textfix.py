@@ -144,6 +144,7 @@ class FixReport:
     examples: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
     lost_chars: int = 0     # "�" que restaram (não dá para recuperar)
     cid_removed: int = 0
+    kinds: dict[str, dict[str, int]] = field(default_factory=dict)   # por tipo: caractere invisível -> quantas vezes
 
     @property
     def total(self) -> int:
@@ -151,6 +152,9 @@ class FixReport:
 
     def add(self, key: str, before: str, after: str, n: int = 1) -> None:
         self.counts[key] = self.counts.get(key, 0) + n
+        if key in ("invisibles", "spaces") and len(before) == 1:
+            k = self.kinds.setdefault(key, {})
+            k[before] = k.get(before, 0) + n
         ex = self.examples.setdefault(key, [])
         if len(ex) < 5 and (before, after) not in ex:
             ex.append((before, after))
@@ -172,6 +176,9 @@ class FixReport:
         for key, n in sorted(self.counts.items(), key=lambda kv: -kv[1]):
             label = FixOptions.LABELS.get(key, (key, ""))[0]
             lines.append(f"- **{label}**: {n}")
+            if key in self.kinds:
+                lines.append("    - " + tr("Quais:") + " " + ", ".join(
+                    f"{char_name(c)} ×{k}" for c, k in sorted(self.kinds[key].items(), key=lambda kv: -kv[1])[:8]))
             for before, after in self.examples.get(key, []):
                 shown_after = f"`{_show(after)}`" if after else "_(removido)_"
                 lines.append(f"    - `{_show(before)}` → {shown_after}")
@@ -179,6 +186,18 @@ class FixReport:
         if warns:
             lines += ["", "**Atenção**", ""] + [f"- ⚠ {w}" for w in warns]
         return "\n".join(lines)
+
+
+def char_name(c: str) -> str:
+    """Nome legível de um caractere invisível, com o código Unicode (ex.: “espaço de largura zero (U+200B)”)."""
+    names = {"\u00ad": tr("hífen discricionário"), "\u200b": tr("espaço de largura zero"),
+             "\u200c": tr("separador de largura zero"), "\u200d": tr("junção de largura zero"),
+             "\u2060": tr("junção de palavras"), "\ufeff": tr("marca de ordem de bytes (BOM)"),
+             "\u00a0": tr("espaço não separável"), "\u202f": tr("espaço fino não separável"),
+             "\u3000": tr("espaço ideográfico"), "\t": tr("tabulação")}
+    name = names.get(c) or (tr("caractere de controle") if unicodedata.category(c) == "Cc"
+                            else unicodedata.name(c, "").lower() or tr("caractere invisível"))
+    return f"{name} (U+{ord(c):04X})"
 
 
 def _show(s: str) -> str:

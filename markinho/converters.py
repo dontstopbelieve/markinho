@@ -23,9 +23,17 @@ from .core import _REGISTRY, option, register
 # Utilitários
 # --------------------------------------------------------------------------- #
 def _read_text(path: Path) -> str:
-    from .codificacao import decode
+    from .codificacao import decode, line_ending
 
-    text, name, sure = decode(path.read_bytes())
+    data = path.read_bytes()
+    text, name, sure = decode(data)
+    eol = line_ending(data) if name.startswith(("ASCII", "UTF-8", "Windows", "ISO")) else None
+    if eol:
+        from .core import warn
+        from .i18n import tr
+
+        warn(tr("Fim de linha do arquivo: {0}. O Markdown sai com o padrão LF (Linux e Mac).")
+             .format({"CRLF": "CRLF (Windows)", "CR": "CR (Mac antigo)", "misto": tr("vários tipos misturados")}[eol]), info=True)
     if name not in ("ASCII", "UTF-8") or not sure:
         from .core import warn
         from .i18n import tr
