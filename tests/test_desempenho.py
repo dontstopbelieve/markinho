@@ -140,3 +140,15 @@ def test_versao_do_pandoc_so_quando_ja_conhecida():
     if engines.pandoc_path():
         v = engines.pandoc_version()
         assert engines.pandoc_version_if_known() == v
+
+
+def test_abrir_a_janela_nao_carrega_a_biblioteca_do_mcp():
+    """Ler “MCP ligado/desligado” na faixa não pode importar o MCP e o pydantic (custava ~0,7 s na abertura)."""
+    import subprocess
+    import sys
+    code = ("import sys; from PySide6.QtWidgets import QApplication; app = QApplication([]); "
+            "from markinho.gui import MainWindow; w = MainWindow(); w.show(); app.processEvents(); "
+            "print('mcp' in sys.modules)")
+    env = {**__import__("os").environ, "QT_QPA_PLATFORM": "offscreen"}
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, timeout=120)
+    assert out.stdout.strip().endswith("False"), out.stderr[-500:]

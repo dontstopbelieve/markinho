@@ -359,7 +359,7 @@ class CentralParts:
         now = time.monotonic()
         if self._mcp is None or now - self._mcp[0] > 5:
             try:
-                from .mcp_server import load_config
+                from .mcp_config import load_config
 
                 cfg = load_config()
                 on = bool(cfg.get("folders")) and not cfg.get("tampered")

@@ -58,7 +58,7 @@ def manual_text() -> str:
     from . import __version__
     from .agent_skill import body
     from .mcp_clients import CLIENTS, _toml_table, entry
-    from .mcp_server import allowed_folders, load_config
+    from .mcp_config import allowed_folders, load_config
 
     e = entry()
     cfg = load_config()

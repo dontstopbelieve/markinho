@@ -647,11 +647,11 @@ def test_relatorio_resume_outros_avisos(tmp_path):
 
 
 def test_relatorio_recursos_com_problemas(monkeypatch):
-    from markinho import diagnostics, injection as inj, mcp_server, packs
+    from markinho import diagnostics, injection as inj, mcp_config, packs
 
     def boom(*a, **k):
         raise OSError("x")
-    monkeypatch.setattr(mcp_server, "load_config", boom)
+    monkeypatch.setattr(mcp_config, "load_config", boom)
     monkeypatch.setattr(packs, "installed", boom)
     monkeypatch.setattr(inj, "_read_decisions", boom)
     out = "\n".join(diagnostics.resources_info())

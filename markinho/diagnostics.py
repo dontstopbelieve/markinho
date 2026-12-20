@@ -244,7 +244,7 @@ def resources_info() -> list[str]:
     """O que está ligado: servidor MCP (quantas pastas, sem os caminhos), pacotes extras, decisões de alerta."""
     lines = []
     try:
-        from .mcp_server import load_config
+        from .mcp_config import load_config
 
         cfg = load_config()
         lines.append(f"- MCP: {len(cfg['folders'])} pasta(s) autorizada(s); gravar: "
