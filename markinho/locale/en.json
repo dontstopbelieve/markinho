@@ -1800,5 +1800,9 @@
   "regra sem “=>”: {0}": "rule without “=>”: {0}",
   "padrão vazio ou grande demais: {0}": "empty or too large pattern: {0}",
   "expressão inválida {0}: {1}": "invalid expression {0}: {1}",
-  "Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). Se não precisar de tudo, divida o arquivo em partes menores antes de converter.": "Large text file: {0} MB. Conversion takes about {1} minutes and uses a lot of memory (≈ {2} GB). If you do not need everything, split the file into smaller parts before converting."
+  "Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). Se não precisar de tudo, divida o arquivo em partes menores antes de converter.": "Large text file: {0} MB. Conversion takes about {1} minutes and uses a lot of memory (≈ {2} GB). If you do not need everything, split the file into smaller parts before converting.",
+  "Tabela na página {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Table on page {1}. Please check it: the Standard engine can get rows and columns wrong in tables without grid lines or in scans. ",
+  "Tabelas nas páginas {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tables on pages {1}. Please check them: the Standard engine can get rows and columns wrong in tables without grid lines or in scans. ",
+  "Para ler as tabelas melhor, converta de novo com o motor Docling (IA de layout).": "To read the tables better, convert again with the Docling engine (layout AI).",
+  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "To read the tables better, install the “Layout AI” extra pack in Tools › Extra packs and use the Docling engine."
 }

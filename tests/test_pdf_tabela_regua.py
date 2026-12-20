@@ -78,3 +78,11 @@ def test_arrumar_grade_de_tabela_desenhada():
     # 1ª coluna toda vazia: não sobra tabela de uma coluna só
     one = [["", "Título"], ["", "item 1"], ["", "item 2"]]
     assert all(len(r) == 2 for r in tidy_rows(one))
+
+
+def test_aviso_da_ia_de_layout_quando_ha_tabela(tmp_path):
+    rows = [("Mineral", "Dureza"), ("Quartzo", "7"), ("Calcita", "3"), ("Talco", "1")]
+    r = convert(_page(tmp_path / "tabela.pdf", rows), "native")
+    assert any("Tabela na página 1" in w and "IA de layout" in w for w in r.warnings)
+    sem = convert(_page(tmp_path / "sem.pdf", None), "native")
+    assert not any("Tabela na página" in w for w in sem.warnings)

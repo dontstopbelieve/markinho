@@ -1800,5 +1800,9 @@
   "regra sem “=>”: {0}": "regla sin “=>”: {0}",
   "padrão vazio ou grande demais: {0}": "patrón vacío o demasiado grande: {0}",
   "expressão inválida {0}: {1}": "expresión inválida {0}: {1}",
-  "Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). Se não precisar de tudo, divida o arquivo em partes menores antes de converter.": "Archivo de texto grande: {0} MB. La conversión tarda unos {1} minutos y usa mucha memoria (≈ {2} GB). Si no necesita todo, divida el archivo en partes más pequeñas antes de convertir."
+  "Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). Se não precisar de tudo, divida o arquivo em partes menores antes de converter.": "Archivo de texto grande: {0} MB. La conversión tarda unos {1} minutos y usa mucha memoria (≈ {2} GB). Si no necesita todo, divida el archivo en partes más pequeñas antes de convertir.",
+  "Tabela na página {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tabla en la página {1}. Revísela: el motor Estándar puede equivocarse en filas y columnas en tablas sin líneas o escaneadas. ",
+  "Tabelas nas páginas {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tablas en las páginas {1}. Revíselas: el motor Estándar puede equivocarse en filas y columnas en tablas sin líneas o escaneadas. ",
+  "Para ler as tabelas melhor, converta de novo com o motor Docling (IA de layout).": "Para leer mejor las tablas, convierta de nuevo con el motor Docling (IA de diseño).",
+  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "Para leer mejor las tablas, instale el paquete extra “IA de diseño” en Herramientas › Paquetes extra y use el motor Docling."
 }

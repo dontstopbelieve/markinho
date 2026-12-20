@@ -1338,6 +1338,22 @@ def blank_page(page, W: float, H: float) -> bool:
     return dark <= 0.002 * max(1, img.width * img.height)
 
 
+def _hint_layout_ai(table_pages: list[int]) -> None:
+    """Aviso (só informação): o leitor nativo erra a estrutura de tabelas sem linhas ou escaneadas; a IA de layout lê melhor."""
+    if not table_pages:
+        return
+    from .core import warn
+    from .engines import ENGINES
+
+    shown = ", ".join(str(n) for n in table_pages[:10]) + ("…" if len(table_pages) > 10 else "")
+    ready = ENGINES["docling"].available()[0]
+    how = (tr("Para ler as tabelas melhor, converta de novo com o motor Docling (IA de layout).") if ready else
+           tr("Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling."))
+    warn(plural(len(table_pages), tr("Tabela na página {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. "),
+                tr("Tabelas nas páginas {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. "))
+         .replace("{1}", shown) + how, info=True)
+
+
 def convert_pdf(path: Path) -> str:
     try:
         import pdfplumber  # noqa: F401
@@ -1685,6 +1701,8 @@ def _layout_pdf(path: Path) -> str:
         if merged:
             warn(plural(merged, tr("1 tabela que continuava na página seguinte foi juntada."),
                         tr("{0} tabelas que continuavam na página seguinte foram juntadas.")), info=True)
+
+    _hint_layout_ai([n + 1 for n, bl in pages if any(b["kind"] == "table" for b in bl)])
 
     starts: list = []
     parts = blocks_to_markdown(pages, page_markers=option("pdf_page_markers", False), page_starts=starts)
