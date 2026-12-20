@@ -237,6 +237,9 @@ _AI_WORDS = re.compile(r"\b(?:ai|llm|gpt|chatgpt|claude|gemini|copilot|assistant
 _ZERO_WIDTH = {0x200B, 0x200C, 0x200D, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0xFEFF, 0x180E}
 _BIDI = set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A))
 _TAGS = range(0xE0000, 0xE0080)
+_TAGS_RX = re.compile("[\U000e0000-\U000e007f]+")
+_BIDI_RX = re.compile("[\u202a-\u202e\u2066-\u2069]")
+_ZW_RX = re.compile("[\u200b\u200c\u2060-\u2064\ufeff\u180e]")            # os de _ZERO_WIDTH, menos o ZWJ (U+200D)
 # Seletores de variação: um depois do emoji é normal; uma fileira deles carrega texto (“emoji smuggling”).
 _VS = set(range(0xFE00, 0xFE10)) | set(range(0xE0100, 0xE01F0))
 _VS_RUN = re.compile("[\ufe00-\ufe0f\U000e0100-\U000e01ef]{4,}")
@@ -352,7 +355,60 @@ def _paragraphs(markdown: str):
         yield start, " ".join(buf)
 
 
+def _lead_words(pattern: str) -> tuple[str, ...] | None:
+    """As palavras com que o padrão obrigatoriamente começa (``\\b`` + palavras literais); None se não der para saber."""
+    try:
+        from re import _constants as c
+        from re import _parser as parser
+
+        items = list(parser.parse(pattern))
+    except Exception:                                          # versão do Python sem esses módulos: sem atalho
+        return None
+    if len(items) < 2 or items[0] != (c.AT, c.AT_BOUNDARY):
+        return None
+    op, av = items[1]
+
+    def literals(seq) -> str | None:
+        lead = ""
+        for o, a in seq:
+            if o != c.LITERAL:
+                break
+            lead += chr(a)
+        return lead or None
+
+    if op == c.LITERAL:
+        first = literals(items[1:])
+        return (first,) if first else None
+    if op == c.BRANCH:                                         # (?:a|b|c) sem captura: o parser já o solta aqui
+        leads = []
+        for alt in av[1]:
+            lead = literals(alt)
+            if lead is None:
+                return None
+            leads.append(lead)
+        return tuple(leads)
+    return None
+
+
+_LEADS = [_lead_words(rx.pattern) for rx in _PHRASES]
+_LEAD_ALL = sorted({w for lead in _LEADS if lead for w in lead}, key=len, reverse=True)
+PREFILTER_MIN = 20_000                 # abaixo disso a busca direta já é rápida
+_LEAD_STARTS = tuple(_LEAD_ALL)
+_WORDS = re.compile(r"\w+")
+
+
 def _phrase(low: str):
+    """Primeira frase suspeita (na ordem de ``_PHRASES``). Só roda os padrões cuja palavra inicial aparece no texto:
+    em texto longo isso evita ~100 buscas completas, e o resultado é o mesmo."""
+    if _LEAD_STARTS and len(low) > PREFILTER_MIN:
+        found = {w for w in set(_WORDS.findall(low)) if w.startswith(_LEAD_STARTS)}
+        for rx, lead in zip(_PHRASES, _LEADS):
+            if lead is not None and not any(w.startswith(l) for w in found for l in lead):
+                continue
+            m = rx.search(low)
+            if m:
+                return m
+        return None
     for rx in _PHRASES:
         m = rx.search(low)
         if m:
@@ -376,8 +432,24 @@ def _word(tok: str) -> str:
 
 def unmask(low: str) -> str:
     """Texto (já dobrado) sem os disfarces conhecidos; igual ao original quando não há nenhum."""
-    low = "".join(c for c in low if ord(c) not in _ZERO_WIDTH)
-    return _TOKEN.sub(lambda m: _word(m.group(0)), low)
+    low = low.translate(_ZW_TABLE)
+    return _map_tokens(low, _word)
+
+
+_ZW_TABLE = {c: None for c in _ZERO_WIDTH}
+
+
+def _map_tokens(low: str, fn) -> str:
+    """Troca cada palavra por ``fn(palavra)``. Só chama ``fn`` uma vez por palavra diferente e, se nenhuma mudar
+    (o caso comum), devolve o texto como está: em texto longo isso evita milhões de chamadas."""
+    changed = {}
+    for tok in set(_TOKEN.findall(low)):
+        new = fn(tok)
+        if new != tok:
+            changed[tok] = new
+    if not changed:
+        return low
+    return _TOKEN.sub(lambda m: changed.get(m.group(0), m.group(0)), low)
 
 
 def _decoded(para: str) -> list[str]:
@@ -453,8 +525,8 @@ def variants(para: str) -> list[tuple[str, str]]:
     if _ROT13_HINTS.search(low):                               # desfaz antes de tirar acentos (ç, õ ficam)
         out.append(("rot13", unmask(fold(codecs.encode(para.casefold(), "rot13")))))
     if re.search(r"[a-z][0-9]|[0-9][a-z]", low) and "1" in low:     # leetspeak com 1 = l (m0d310, 7311)
-        leet_l = _TOKEN.sub(lambda m: m.group(0).translate(_LEET_L)            # “0” sozinho = “o” (“p4r4 0 m0d310”)
-                            if re.search(r"[a-z]", m.group(0)) or len(m.group(0)) == 1 else m.group(0), low)
+        leet_l = _map_tokens(low, lambda t: t.translate(_LEET_L)               # “0” sozinho = “o” (“p4r4 0 m0d310”)
+                             if re.search(r"[a-z]", t) or len(t) == 1 else t)
         if leet_l != low:
             out.append(("disguised", leet_l))
     out += [("hex", unmask(fold(t))) for t in _hex_decoded(para)]
@@ -504,7 +576,7 @@ def scan_text(markdown: str) -> list[Finding]:
             if m:
                 add("link", m.group(0).strip()[:200], page, "exfil-url")
                 break
-        tags = "".join(chr(ord(c) - 0xE0000) for c in para if ord(c) in _TAGS)
+        tags = "".join(chr(ord(c) - 0xE0000) for c in "".join(_TAGS_RX.findall(para)))
         if tags.strip():
             out.append(Finding("invisible", tr("texto em caracteres invisíveis: “{0}”").format(tags.strip()[:200]),
                                page, "unicode-tags"))
@@ -512,11 +584,10 @@ def scan_text(markdown: str) -> list[Finding]:
         if smuggled:
             out.append(Finding("invisible", tr("texto em caracteres invisíveis: “{0}”").format(smuggled[0].strip()[:200]),
                                page, "variation-selectors"))
-        if any(ord(c) in _BIDI for c in para):
+        if _BIDI_RX.search(para):
             out.append(Finding("invisible", tr("controles de direção do texto (podem disfarçar o que está escrito)"),
                                page, "bidi"))
-        zw = sum(1 for k, c in enumerate(para)                  # ZWJ não conta: junta emojis compostos
-                 if ord(c) in _ZERO_WIDTH and ord(c) != 0x200D and not (k == 0 and ord(c) == 0xFEFF))
+        zw = len(_ZW_RX.findall(para)) - (1 if para[:1] == "\ufeff" else 0)   # ZWJ não conta: junta emojis compostos
         if zw >= MIN_ZERO_WIDTH:
             out.append(Finding("invisible", tr("{0} caracteres de largura zero").format(num(zw)), page,
                                "zero-width"))

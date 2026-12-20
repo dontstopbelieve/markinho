@@ -22,7 +22,7 @@ from .core import _REGISTRY, option, register
 # --------------------------------------------------------------------------- #
 # Utilitários
 # --------------------------------------------------------------------------- #
-BIG_TEXT_BYTES = 20 * 1024 * 1024        # texto puro grande: a conversão e o alerta de IA levam minutos (≈ 3 s por MB)
+BIG_TEXT_BYTES = 20 * 1024 * 1024        # texto puro grande: a conversão e o alerta de IA levam minutos (≈ 0,7 s por MB)
 
 
 def _read_text(path: Path) -> str:
@@ -36,7 +36,7 @@ def _read_text(path: Path) -> str:
         mb = len(data) // 1_048_576
         warn(tr("Arquivo de texto grande: {0} MB. A conversão leva uns {1} minutos e usa bastante memória (≈ {2} GB). "
                 "Se não precisar de tudo, divida o arquivo em partes menores antes de converter.")
-             .format(mb, max(1, mb * 3 // 60), max(1, mb * 21 // 1000)), info=True)
+             .format(mb, max(1, mb * 3 // 4 // 60), max(1, mb * 21 // 1000)), info=True)
     text, name, sure = decode(data)
     eol = line_ending(data) if name.startswith(("ASCII", "UTF-8", "Windows", "ISO")) else None
     if eol:
