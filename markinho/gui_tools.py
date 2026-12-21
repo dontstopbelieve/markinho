@@ -1687,7 +1687,7 @@ class SupportDialog(QDialog):
         self.setMinimumWidth(520)
         lay = QVBoxLayout(self)
         if milestone:
-            head = QLabel(tr('<h3>Você já converteu {0} documentos com o Markinho</h3>').format(num(milestone)))
+            head = QLabel(tr('<h3>Você já converteu {0} páginas com o Markinho</h3>').format(num(milestone)))
             head.setWordWrap(True)
             lay.addWidget(head)
         txt = QLabel(tr("O Markinho é gratuito e continuará sendo. Se ele foi útil e você quiser agradecer, "

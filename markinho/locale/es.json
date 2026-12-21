@@ -49,7 +49,7 @@
 "<h3>Para que você vai usar o Markinho?</h3>": "<h3>¿Para qué va a usar Markinho?</h3>",
 "<h3>Procurar atualizações</h3>": "<h3>Buscar actualizaciones</h3>",
 "<h3>Sua opinião melhora o Markinho</h3>Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte como foi — críticas também são bem-vindas.": "<h3>Su opinión mejora Markinho</h3>¿Algo le resultó confuso, echó de menos una función o encontró un error? Cuéntenos qué pasó — las críticas también son bienvenidas.",
-"<h3>Você já converteu {0} documentos com o Markinho</h3>": "<h3>Ya convirtió {0} documentos con Markinho</h3>",
+"<h3>Você já converteu {0} páginas com o Markinho</h3>": "<h3>Ya convirtió {0} páginas con Markinho</h3>",
 "<p class='warn'>✎ O texto foi editado — as correções abaixo se referem ao texto original convertido. <a href='#aplicar'>Aplicar correção ao texto editado</a></p>": "<p class='warn'>✎ El texto fue editado — las correcciones de abajo se refieren al texto original convertido. <a href='#aplicar'>Aplicar corrección al texto editado</a></p>",
 "<p><b>Antiga:</b> {0}<br><b>Nova:</b> {1}</p>": "<p><b>Antigua:</b> {0}<br><b>Nueva:</b> {1}</p>",
 "<p><b>Resumo:</b> {0} <span style='background:#ffd7d5'>&nbsp;riscado = saiu&nbsp;</span> <span style='background:#ccf0d4'>&nbsp;verde = entrou&nbsp;</span></p><hr>": "<p><b>Resumen:</b> {0} <span style='background:#ffd7d5'>&nbsp;tachado = salió&nbsp;</span> <span style='background:#ccf0d4'>&nbsp;verde = entró&nbsp;</span></p><hr>",

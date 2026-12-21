@@ -49,7 +49,7 @@
 "<h3>Para que você vai usar o Markinho?</h3>": "<h3>What will you use Markinho for?</h3>",
 "<h3>Procurar atualizações</h3>": "<h3>Check for updates</h3>",
 "<h3>Sua opinião melhora o Markinho</h3>Achou algo confuso, sentiu falta de uma função ou encontrou um erro? Conte como foi — críticas também são bem-vindas.": "<h3>Your opinion makes Markinho better</h3>Found something confusing, missed a feature or ran into an error? Tell us what happened — criticism is welcome too.",
-"<h3>Você já converteu {0} documentos com o Markinho</h3>": "<h3>You have already converted {0} documents with Markinho</h3>",
+"<h3>Você já converteu {0} páginas com o Markinho</h3>": "<h3>You have already converted {0} pages with Markinho</h3>",
 "<p class='warn'>✎ O texto foi editado — as correções abaixo se referem ao texto original convertido. <a href='#aplicar'>Aplicar correção ao texto editado</a></p>": "<p class='warn'>✎ The text was edited — the fixes below refer to the original converted text. <a href='#aplicar'>Apply fixes to the edited text</a></p>",
 "<p><b>Antiga:</b> {0}<br><b>Nova:</b> {1}</p>": "<p><b>Old:</b> {0}<br><b>New:</b> {1}</p>",
 "<p><b>Resumo:</b> {0} <span style='background:#ffd7d5'>&nbsp;riscado = saiu&nbsp;</span> <span style='background:#ccf0d4'>&nbsp;verde = entrou&nbsp;</span></p><hr>": "<p><b>Summary:</b> {0} <span style='background:#ffd7d5'>&nbsp;struck through = removed&nbsp;</span> <span style='background:#ccf0d4'>&nbsp;green = added&nbsp;</span></p><hr>",

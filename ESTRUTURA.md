@@ -117,7 +117,7 @@ packaging/baixar_modelos.py
   compare.py       comparar duas versões (parágrafos e palavras; relatório HTML)
   updates.py       lembrete de atualização sem internet (a cada 60 dias; data do build em resources/build-date.txt)
   feedback.py      Críticas e sugestões: links do GitHub (formulário + versão) e e-mail markinhoconverter@gmail.com
-  support.py       Apoie o Markinho: Pix e agradecimento único aos 100/1.000 documentos
+  support.py       Apoie o Markinho: Pix e agradecimento em marcos de páginas (100 … 30.000; depois a cada 5.000)
   privacy.py       texto de privacidade (Ajuda > Privacidade); PRIVACIDADE.md é cópia (teste confere)
   watch.py         pasta monitorada (QFileSystemWatcher + varredura)
   icons.py         ícones Lucide (ISC/MIT; resources/icons/ + LICENSE) na cor do tema: icon(nome), pixmap(); sem emojis na janela

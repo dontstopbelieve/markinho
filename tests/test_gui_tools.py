@@ -417,18 +417,23 @@ def test_support_milestones_and_dialog(tmp_path):
     from PySide6.QtCore import QSettings
 
     from markinho.gui_tools import SupportDialog
-    from markinho.support import PIX_KEY, PIX_PAYLOAD, count_conversion, pix_crc_ok
+    from markinho.support import PIX_KEY, PIX_PAYLOAD, count_conversion, milestone_for, pix_crc_ok
 
     assert pix_crc_ok() and PIX_KEY in PIX_PAYLOAD and "MARKINHO" in PIX_PAYLOAD
     s = QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat)
-    hits = [m for _ in range(1000) if (m := count_conversion(s))]
-    assert hits == [100, 1000]                       # uma vez em cada marco
-    assert count_conversion(s) is None and int(s.value("stats/converted")) == 1001
+    hits = [m for _ in range(2000) if (m := count_conversion(s))]
+    assert hits == [100, 500, 1000, 1500, 2000]      # uma vez em cada marco
+    assert count_conversion(s) is None and int(s.value("stats/converted")) == 2001
+    s3 = QSettings(str(tmp_path / "s3.ini"), QSettings.IniFormat)
+    assert count_conversion(s3, 300) == 100 and count_conversion(s3, 900) == 1000      # PDF grande pula marcos: mostra só o maior
+    assert count_conversion(s3, 29_000) == 30000 and count_conversion(s3, 4_600) is None
+    assert count_conversion(s3, 200) == 35000 and count_conversion(s3, 5_000) == 40000
+    assert milestone_for(99) == 0 and milestone_for(34_999) == 30000
     s2 = QSettings(str(tmp_path / "s2.ini"), QSettings.IniFormat)
     s2.setValue("support/never", True)
     assert not any(count_conversion(s2) for _ in range(150))   # “não mostrar de novo” vale para sempre
     d = SupportDialog(None, 100, s2)
-    assert "100 documentos" in d.findChildren(type(d.layout().itemAt(0).widget()))[0].text()
+    assert "100 páginas" in d.findChildren(type(d.layout().itemAt(0).widget()))[0].text()
     assert d.key_label.text() == PIX_KEY                       # chave por extenso, inteira
 
 

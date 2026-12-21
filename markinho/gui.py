@@ -3153,9 +3153,10 @@ class MainWindow(QMainWindow):
         self._batch_results.append(result)       # velocidade do lote (páginas por segundo)
         e.progress = None
         e.partial = None
+        from .report import page_count
         from .support import count_conversion
 
-        milestone = count_conversion(self.settings)
+        milestone = count_conversion(self.settings, page_count(result) or 1)
         if milestone:
             self._support_due = milestone          # mostra quando terminar o que está convertendo
         from .decisoes import confirm, not_asked, waiting
