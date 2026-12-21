@@ -27,6 +27,9 @@ _TAG = re.compile(r"<[a-zA-Z][^<>]*>")
 _ON_ATTR = re.compile(r"(?<=[\s\"'/])on[a-zA-Z]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)")
 _JS_URL = re.compile(r"(?<![\w-])((?:href|src|action|formaction|xlink:href)\s*=\s*[\"']?)\s*"
                      r"(?:javascript|vbscript|data:text/html)", re.I)
+# Alvo de link/imagem/definição em Markdown com esquema ativo (inclui disfarce com espaço/tab dentro do nome)
+_ACTIVE = r"(?:j[\s\x00-\x20]*a[\s\x00-\x20]*v[\s\x00-\x20]*a[\s\x00-\x20]*s[\s\x00-\x20]*c[\s\x00-\x20]*r[\s\x00-\x20]*i[\s\x00-\x20]*p[\s\x00-\x20]*t|vbscript|data:text/html)[\s\x00-\x20]*:?"
+_MD_ACTIVE = re.compile(r"(\]\(\s*<?|^[ ]{0,3}\[[^\]\n]{1,200}\]:\s*<?)" + _ACTIVE, re.I | re.M)
 _SRC = re.compile(r"(?<![\w-])src\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", re.I)
 
 
@@ -99,6 +102,9 @@ def _clean_text(text: str, base_dir: Path | None, allowed: list[Path] | None, no
         if _ON_ATTR.search(text) or _JS_URL.search(text) or text != before:
             notes.add("HTML ativo (scripts, eventos) foi removido")
     text = _MD_IMG.sub(md_img, cleaned)
+    if _MD_ACTIVE.search(text):
+        text = _MD_ACTIVE.sub(r"\1#", text)
+        notes.add("HTML ativo (scripts, eventos) foi removido")
     return text
 
 

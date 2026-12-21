@@ -34,3 +34,14 @@ def test_native_html_export_has_no_script(tmp_path):
            backend="native")
     html = (tmp_path / "a.html").read_text(encoding="utf-8")
     assert "<script>x()" not in html and "onmouseover" not in html
+
+
+def test_links_markdown_javascript_neutralizados():
+    from markinho.sanitize import sanitize_markdown
+    md = ("[a](javascript:alert(1))\n[b](  <JaVa\tScRiPt:alert(2)>)\n![c](vbscript:x)\n"
+          "[d]: javascript:alert(3)\n[ok](https://exemplo.org)\n```\n[k](javascript:x)\n```\n")
+    out, notes = sanitize_markdown(md)
+    low = out.lower()
+    head = low.split("```")[0]
+    assert "javascript" not in head and "vbscript" not in head
+    assert "[k](javascript:x)" in out and "https://exemplo.org" in out and notes

@@ -743,3 +743,13 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   são lidos com `numpy.load` sem pickle (o padrão; nada do arquivo é executado) e o vocabulário é um JSON simples.
 - Nada é baixado pelo programa; o modelo roda no computador e só lê o texto já convertido.
 
+
+### 21/12/2026 — Auditoria focada (método da skill de segurança da Cloudflare, só como roteiro; `tests/test_sanitize.py`)
+
+- Arquivos hostis testados: DOCX com parte de 0,7 GB descompactada (recusado antes de abrir), DOCX com “bilhão de risadas”
+  (4 s, sem estourar memória) e com entidade externa `file:///etc/passwd` (nada lido), ZIP com `../` e caminho absoluto
+  (nada gravado fora). Exportação com `<script>`, `onerror`, `<iframe>`, `<svg onload>`, `@import`, `<meta refresh>`: removidos.
+- **Falha achada e corrigida**: link Markdown `[x](javascript:…)` (e `vbscript:`, `data:text/html`, definição `[x]: …`, nome
+  disfarçado com espaço/tab) passava para HTML/EPUB/ODT. Agora o destino vira `#`; blocos de código não mudam.
+- GitHub Actions: todas as ações fixadas por SHA; `pull_request_target` sem checkout, número passado por variável de ambiente.
+- MCP: links simbólicos já são resolvidos antes de checar a pasta (`mcp_server.py`; testes de acesso negado em `tests/test_mcp.py`).
