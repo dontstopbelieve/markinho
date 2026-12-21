@@ -4,8 +4,8 @@
 
 O agradecimento aparece no máximo uma vez em cada marco de páginas convertidas na janela principal
 (`MILESTONES`; depois do último, a cada `STEP` páginas; arquivo sem páginas fixas conta 1), nunca no botão
-direito, na pasta monitorada ou durante uma conversão, e some para sempre se a pessoa escolher “Não mostrar
-de novo”. A contagem fica só nas configurações do computador.
+direito, na pasta monitorada ou durante uma conversão. Não há opção de desligar. A contagem fica só nas
+configurações do computador.
 """
 from __future__ import annotations
 
@@ -40,8 +40,6 @@ def count_conversion(settings, pages: int = 1) -> int | None:
     n = int(settings.value("stats/pages", 0) or 0) + max(1, int(pages))
     settings.setValue("stats/pages", n)
     settings.setValue("stats/converted", int(settings.value("stats/converted", 0) or 0) + 1)
-    if settings.value("support/never", False, type=bool):
-        return None
     m = milestone_for(n)
     if m > int(settings.value("support/page_mark", 0) or 0):
         settings.setValue("support/page_mark", m)

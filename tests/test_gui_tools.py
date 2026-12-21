@@ -430,8 +430,8 @@ def test_support_milestones_and_dialog(tmp_path):
     assert count_conversion(s3, 200) == 35000 and count_conversion(s3, 5_000) == 40000
     assert milestone_for(99) == 0 and milestone_for(34_999) == 30000
     s2 = QSettings(str(tmp_path / "s2.ini"), QSettings.IniFormat)
-    s2.setValue("support/never", True)
-    assert not any(count_conversion(s2) for _ in range(150))   # “não mostrar de novo” vale para sempre
+    s2.setValue("support/never", True)                          # opção antiga: não existe mais, o marco volta a valer
+    assert [m for _ in range(150) if (m := count_conversion(s2))] == [100]
     d = SupportDialog(None, 100, s2)
     assert "100 páginas" in d.findChildren(type(d.layout().itemAt(0).widget()))[0].text()
     assert d.key_label.text() == PIX_KEY                       # chave por extenso, inteira

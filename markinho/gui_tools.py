@@ -1722,9 +1722,6 @@ class SupportDialog(QDialog):
                             "Outras formas de ajudar: relatar problemas e sugerir funções no GitHub, e indicar o "
                             "Markinho a quem precisa.")))
         bb = QDialogButtonBox()
-        if milestone and settings is not None:
-            never = bb.addButton(tr("Não mostrar de novo"), QDialogButtonBox.RejectRole)
-            never.clicked.connect(lambda: settings.setValue("support/never", True))
         bb.addButton(tr("Fechar"), QDialogButtonBox.AcceptRole)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
