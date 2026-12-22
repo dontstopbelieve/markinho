@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualidade do Markinho: resultados em testes públicos de PDF para Markdown | Markinho</title>
+<meta name="description" content="Quanto o Markinho acerta ao converter PDF em Markdown, medido no olmOCR-bench e no opendataloader-bench, com e sem o pacote IA de layout. Pontos fortes e fracos, por categoria.">
+<link rel="canonical" href="https://dontstopbelieve.github.io/markinho/pt/resultados-medidos.html">
+<link rel="alternate" hreflang="en" href="https://dontstopbelieve.github.io/markinho/accuracy-benchmarks.html"><link rel="alternate" hreflang="pt-BR" href="https://dontstopbelieve.github.io/markinho/pt/resultados-medidos.html"><link rel="alternate" hreflang="es" href="https://dontstopbelieve.github.io/markinho/es/resultados-medidos.html"><link rel="alternate" hreflang="x-default" href="https://dontstopbelieve.github.io/markinho/accuracy-benchmarks.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Qualidade do Markinho: resultados em testes públicos de PDF para Markdown | Markinho">
+<meta property="og:description" content="Quanto o Markinho acerta ao converter PDF em Markdown, medido no olmOCR-bench e no opendataloader-bench, com e sem o pacote IA de layout. Pontos fortes e fracos, por categoria.">
+<meta property="og:url" content="https://dontstopbelieve.github.io/markinho/pt/resultados-medidos.html">
+<meta property="og:image" content="https://dontstopbelieve.github.io/markinho/img/social_preview.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="../pt/"><img src="../img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
+<nav><a href="../pt/#features">Recursos</a><a href="../pt/#privacy">Privacidade</a><a href="../pt/#faq">Dúvidas</a>
+<a class="btn small ghost" href="../pt/#donate">Apoiar</a><a class="btn small" href="https://github.com/dontstopbelieve/markinho/releases">Baixar</a></nav>
+<div class="langs"><a href="../accuracy-benchmarks.html" hreflang="en">EN</a> <a href="../pt/resultados-medidos.html" aria-current=page hreflang="pt-BR">PT</a> <a href="../es/resultados-medidos.html" hreflang="es">ES</a></div>
+</div></header>
+<main>
+<section class="hero small"><div class="wrap">
+<p class="crumb"><a href="../pt/">Início</a> › Qualidade medida</p>
+<h1>Quanto o Markinho acerta? Resultados medidos</h1>
+<p class="lead">Medido em 10 de dezembro de 2026 com dois testes públicos, usando a pontuação de cada teste. São medições nossas, não entradas nos rankings oficiais. Os documentos dos testes nunca são usados para treinar nada.</p>
+<div class="cta"><a class="btn" href="https://github.com/dontstopbelieve/markinho/releases">Baixar grátis</a>
+<a class="btn ghost" href="https://github.com/dontstopbelieve/markinho">Ver no GitHub</a></div>
+<p class="muted small">Windows · macOS · Linux · Português · English · Español<br>Primeira versão em breve — clique em “Watch › Custom › Releases” no GitHub para ser avisado.</p>
+
+</div></section>
+<section><div class="wrap two">
+<div><ol class="steps"><li>olmOCR-bench (Allen AI, 1.403 PDFs): 54,2% sem IA em qualquer computador, 58,7% com o pacote opcional IA de layout.</li><li>opendataloader-bench (200 PDFs): 0,863 sem IA, 0,9185 com o pacote IA de layout (o primeiro lugar do ranking publicado tem 0,9066; o nosso é medição própria com o avaliador público deles).</li><li>Velocidade: cerca de 0,5 segundo por página de PDF digital sem IA, num processador comum, sem internet.</li></ol>
+<ul class="checks"><li>Empata com os melhores em não perder texto (99,5%)</li><li>Pontos fracos: fórmulas, tabelas complexas e escaneados antigos (veja a tabela)</li><li>O topo do ranking oficial do olmOCR (72% a 83%) usa modelos de IA grandes, que precisam de placa de vídeo ou mandam o documento para um serviço na nuvem; o Markinho roda num processador comum, sem internet</li><li>Outros projetos publicam números próprios, com preparos diferentes: não compare diretamente</li><li>Confira sempre o resultado com o original; o Markinho mostra os dois lado a lado</li></ul><p class="note">Contratos, peças judiciais e relatórios raramente têm fórmulas pesadas ou tabelas complexas, onde os números são mais baixos. Os seus documentos podem pontuar mais ou menos.</p></div>
+<div><img class="shot" src="../img/resultado_pt.webp" alt="Quanto o Markinho acerta? Resultados medidos" loading="lazy" width="1000"></div>
+</div></section>
+<section><div class="wrap"><div class="tablewrap"><table class="cmp"><thead><tr><th>Categoria do olmOCR-bench</th><th>Sem IA</th><th>Com IA de layout</th></tr></thead><tbody><tr><td>Não perder texto (base)</td><td>99,5%</td><td>99,4%</td></tr><tr><td>Cabeçalhos e rodapés (limpeza ligada)</td><td>79,2%</td><td>89,9%</td></tr><tr><td>Letra miúda</td><td>75,1%</td><td>67,9%</td></tr><tr><td>Várias colunas</td><td>61,1%</td><td>75,3%</td></tr><tr><td>Tabelas</td><td>49,0%</td><td>68,4%</td></tr><tr><td>Escaneados antigos</td><td>24,7%</td><td>26,4%</td></tr><tr><td>Fórmulas em artigos (PDF digital)</td><td>45,1%</td><td>42,0%</td></tr><tr><td>Fórmulas em escaneados antigos</td><td>0%</td><td>0%</td></tr></tbody></table></div></div></section>
+<section class="band"><div class="wrap"><div class="grid3 topics"><a class="topic" href="../pt/pdf-para-markdown.html"><b>PDF para Markdown</b><span>Saiba mais →</span></a><a class="topic" href="../pt/pdf-escaneado-para-texto.html"><b>PDF escaneado para texto (OCR)</b><span>Saiba mais →</span></a><a class="topic" href="../pt/anonimizar-documentos-lgpd.html"><b>Anonimizar documentos (LGPD)</b><span>Saiba mais →</span></a><a class="topic" href="../pt/documentos-para-ia.html"><b>Documentos para IA</b><span>Saiba mais →</span></a><a class="topic" href="../pt/conversar-com-documentos-localmente.html"><b>Conversar com documentos, sem nuvem</b><span>Saiba mais →</span></a><a class="topic" href="../pt/markinho-vs-docling-markitdown-marker.html"><b>Markinho × Docling, MarkItDown, Marker</b><span>Saiba mais →</span></a></div><div class="cta"><a class="btn" href="https://github.com/dontstopbelieve/markinho/releases">Baixar grátis</a>
+<a class="btn ghost" href="https://github.com/dontstopbelieve/markinho">Ver no GitHub</a></div>
+<p class="muted small">Windows · macOS · Linux · Português · English · Español<br>Primeira versão em breve — clique em “Watch › Custom › Releases” no GitHub para ser avisado.</p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p><a href="../pt/pdf-para-markdown.html">PDF para Markdown</a> · <a href="../pt/pdf-escaneado-para-texto.html">PDF escaneado para texto (OCR)</a> · <a href="../pt/anonimizar-documentos-lgpd.html">Anonimizar documentos (LGPD)</a> · <a href="../pt/documentos-para-ia.html">Documentos para IA</a> · <a href="../pt/resultados-medidos.html">Qualidade medida</a> · <a href="../pt/conversar-com-documentos-localmente.html">Conversar com documentos, sem nuvem</a> · <a href="../pt/markinho-vs-docling-markitdown-marker.html">Markinho × Docling, MarkItDown, Marker</a></p>
+<p><a href="../pt/privacidade.html">Privacidade e termos</a> · <a href="https://github.com/dontstopbelieve/markinho">GitHub</a> · <a href="https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml">Críticas e sugestões</a> · markinhoconverter@gmail.com</p>
+<p class="muted small">Gratuito e de código aberto (AGPL-3.0). Feito no Brasil. O Markinho é independente e não é afiliado aos projetos citados.</p>
+</div></footer>
+</body>
+</html>

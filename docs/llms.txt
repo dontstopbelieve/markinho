@@ -14,6 +14,8 @@
 - [Scanned PDF to text (OCR)](https://dontstopbelieve.github.io/markinho/scanned-pdf-to-text.html)
 - [Anonymize documents](https://dontstopbelieve.github.io/markinho/anonymize-documents.html)
 - [Documents for AI](https://dontstopbelieve.github.io/markinho/documents-for-ai.html)
+- [Measured accuracy](https://dontstopbelieve.github.io/markinho/accuracy-benchmarks.html)
+- [Chat with documents, offline](https://dontstopbelieve.github.io/markinho/chat-with-documents-locally.html)
 - [Markinho vs Docling, MarkItDown, Marker](https://dontstopbelieve.github.io/markinho/markinho-vs-docling-markitdown-marker.html)
 - [Home](https://dontstopbelieve.github.io/markinho/)
 - [Source code and releases](https://github.com/dontstopbelieve/markinho)

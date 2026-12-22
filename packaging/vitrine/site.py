@@ -28,6 +28,9 @@ SLUGS = {
     "ocr": {"en": "scanned-pdf-to-text", "pt": "pdf-escaneado-para-texto", "es": "pdf-escaneado-a-texto"},
     "anon": {"en": "anonymize-documents", "pt": "anonimizar-documentos-lgpd", "es": "anonimizar-documentos"},
     "ai": {"en": "documents-for-ai", "pt": "documentos-para-ia", "es": "documentos-para-ia"},
+    "bench": {"en": "accuracy-benchmarks", "pt": "resultados-medidos", "es": "resultados-medidos"},
+    "local": {"en": "chat-with-documents-locally", "pt": "conversar-com-documentos-localmente",
+              "es": "conversar-con-documentos-localmente"},
     "compare": {"en": "markinho-vs-docling-markitdown-marker", "pt": "markinho-vs-docling-markitdown-marker",
                 "es": "markinho-vs-docling-markitdown-marker"},
 }
@@ -749,11 +752,146 @@ TOPICS["compare"] = {
                    "es independiente y no está afiliado a ellos."},
 }
 
+TOPICS["bench"] = {
+    "img": "resultado",
+    "en": {"title": "Markinho accuracy: results on public PDF-to-Markdown benchmarks | Markinho",
+           "desc": "How well Markinho converts PDF to Markdown, measured on olmOCR-bench and opendataloader-bench, "
+                   "with and without the Layout AI pack. Strengths and weaknesses, by category.",
+           "h1": "How accurate is Markinho? Measured results",
+           "lead": "Measured on 10 December 2026 with two public tests, using each test's own scoring. They are Markinho's "
+                   "own runs, not entries in the official rankings. The test documents are never used to train anything.",
+           "steps": ["olmOCR-bench (Allen AI, 1,403 PDFs): 54.2% without AI on any computer, 58.7% with the optional Layout AI pack.",
+                     "opendataloader-bench (200 PDFs): 0.863 without AI, 0.9185 with the Layout AI pack (the first place in the "
+                     "published ranking has 0.9066; ours is our own measurement with their public scorer).",
+                     "Speed: about 0.5 second per digital PDF page without AI, on an ordinary processor, offline."],
+           "points": ["Ties the best on not losing text (99.5%)",
+                      "Weak spots: formulas, complex tables and old scans (see the table)",
+                      "The top of the official olmOCR ranking (72% to 83%) uses large AI models that need a graphics card or "
+                      "send the document to a cloud service; Markinho runs on an ordinary processor, offline",
+                      "Other projects publish their own numbers with different setups: do not compare them directly",
+                      "Always check the result against the original; Markinho shows both side by side"],
+           "table": {"cols": ["olmOCR-bench category", "Without AI", "With Layout AI"], "rows": [["Not losing text (baseline)", "99.5%", "99.4%"], ["Headers and footers (cleaning on)", "79.2%", "89.9%"], ["Small print", "75.1%", "67.9%"], ["Multiple columns", "61.1%", "75.3%"], ["Tables", "49.0%", "68.4%"], ["Old scans", "24.7%", "26.4%"], ["Formulas in papers (digital PDF)", "45.1%", "42.0%"], ["Formulas in old scans", "0%", "0%"]]},
+           "note": "Contracts, court filings and reports rarely have heavy formulas or complex tables, which is where the "
+                   "numbers are lowest. Your own documents may score higher or lower."},
+    "pt": {"title": "Qualidade do Markinho: resultados em testes públicos de PDF para Markdown | Markinho",
+           "desc": "Quanto o Markinho acerta ao converter PDF em Markdown, medido no olmOCR-bench e no "
+                   "opendataloader-bench, com e sem o pacote IA de layout. Pontos fortes e fracos, por categoria.",
+           "h1": "Quanto o Markinho acerta? Resultados medidos",
+           "lead": "Medido em 10 de dezembro de 2026 com dois testes públicos, usando a pontuação de cada teste. São "
+                   "medições nossas, não entradas nos rankings oficiais. Os documentos dos testes nunca são usados para treinar nada.",
+           "steps": ["olmOCR-bench (Allen AI, 1.403 PDFs): 54,2% sem IA em qualquer computador, 58,7% com o pacote opcional IA de layout.",
+                     "opendataloader-bench (200 PDFs): 0,863 sem IA, 0,9185 com o pacote IA de layout (o primeiro lugar do "
+                     "ranking publicado tem 0,9066; o nosso é medição própria com o avaliador público deles).",
+                     "Velocidade: cerca de 0,5 segundo por página de PDF digital sem IA, num processador comum, sem internet."],
+           "points": ["Empata com os melhores em não perder texto (99,5%)",
+                      "Pontos fracos: fórmulas, tabelas complexas e escaneados antigos (veja a tabela)",
+                      "O topo do ranking oficial do olmOCR (72% a 83%) usa modelos de IA grandes, que precisam de placa de "
+                      "vídeo ou mandam o documento para um serviço na nuvem; o Markinho roda num processador comum, sem internet",
+                      "Outros projetos publicam números próprios, com preparos diferentes: não compare diretamente",
+                      "Confira sempre o resultado com o original; o Markinho mostra os dois lado a lado"],
+           "table": {"cols": ["Categoria do olmOCR-bench", "Sem IA", "Com IA de layout"], "rows": [["Não perder texto (base)", "99,5%", "99,4%"], ["Cabeçalhos e rodapés (limpeza ligada)", "79,2%", "89,9%"], ["Letra miúda", "75,1%", "67,9%"], ["Várias colunas", "61,1%", "75,3%"], ["Tabelas", "49,0%", "68,4%"], ["Escaneados antigos", "24,7%", "26,4%"], ["Fórmulas em artigos (PDF digital)", "45,1%", "42,0%"], ["Fórmulas em escaneados antigos", "0%", "0%"]]},
+           "note": "Contratos, peças judiciais e relatórios raramente têm fórmulas pesadas ou tabelas complexas, onde os "
+                   "números são mais baixos. Os seus documentos podem pontuar mais ou menos."},
+    "es": {"title": "Calidad de Markinho: resultados en pruebas públicas de PDF a Markdown | Markinho",
+           "desc": "Cuánto acierta Markinho al convertir PDF a Markdown, medido en olmOCR-bench y opendataloader-bench, "
+                   "con y sin el paquete IA de diseño. Fortalezas y debilidades, por categoría.",
+           "h1": "¿Cuánto acierta Markinho? Resultados medidos",
+           "lead": "Medido el 10 de diciembre de 2026 con dos pruebas públicas, usando la puntuación de cada prueba. Son "
+                   "mediciones nuestras, no entradas en los rankings oficiales. Los documentos de las pruebas nunca se usan para entrenar nada.",
+           "steps": ["olmOCR-bench (Allen AI, 1.403 PDF): 54,2 % sin IA en cualquier equipo, 58,7 % con el paquete opcional IA de diseño.",
+                     "opendataloader-bench (200 PDF): 0,863 sin IA, 0,9185 con el paquete IA de diseño (el primer lugar del "
+                     "ranking publicado tiene 0,9066; el nuestro es medición propia con su evaluador público).",
+                     "Velocidad: unos 0,5 segundos por página de PDF digital sin IA, en un procesador común, sin internet."],
+           "points": ["Empata con los mejores en no perder texto (99,5 %)",
+                      "Puntos débiles: fórmulas, tablas complejas y escaneados antiguos (vea la tabla)",
+                      "La cima del ranking oficial de olmOCR (72 % a 83 %) usa modelos de IA grandes, que necesitan tarjeta "
+                      "gráfica o envían el documento a un servicio en la nube; Markinho funciona en un procesador común, sin internet",
+                      "Otros proyectos publican cifras propias con configuraciones distintas: no las compare directamente",
+                      "Revise siempre el resultado con el original; Markinho muestra ambos lado a lado"],
+           "table": {"cols": ["Categoría de olmOCR-bench", "Sin IA", "Con IA de diseño"], "rows": [["No perder texto (base)", "99,5%", "99,4%"], ["Encabezados y pies (limpieza activada)", "79,2%", "89,9%"], ["Letra pequeña", "75,1%", "67,9%"], ["Varias columnas", "61,1%", "75,3%"], ["Tablas", "49,0%", "68,4%"], ["Escaneados antiguos", "24,7%", "26,4%"], ["Fórmulas en artículos (PDF digital)", "45,1%", "42,0%"], ["Fórmulas en escaneados antiguos", "0%", "0%"]]},
+           "note": "Contratos, escritos judiciales e informes rara vez tienen fórmulas pesadas o tablas complejas, donde las "
+                   "cifras son más bajas. Sus documentos pueden puntuar más o menos."},
+}
+
+TOPICS["local"] = {
+    "img": "lado_a_lado",
+    "en": {"title": "Chat with your documents offline: Markinho + AnythingLLM or Ollama | Markinho",
+           "desc": "Prepare PDFs, Word and Excel files as clean Markdown with Markinho, then chat with them in a local AI "
+                   "app such as AnythingLLM with Ollama. Free, on your own computer, no graphics card needed to prepare.",
+           "h1": "Chat with your documents without the cloud",
+           "lead": "Local AI apps such as AnythingLLM (with a model running in Ollama) answer questions about your files "
+                   "on your own computer. They work better with clean text. Markinho prepares the documents first: "
+                   "headings, lists and tables kept, scans read by OCR, personal data hidden if you want.",
+           "steps": ["In Markinho, drag your PDFs, Word, Excel or PowerPoint files and let them convert. Check the result "
+                     "next to the original.",
+                     "Optional: hide personal data (names, CPF, e-mails) before the documents go anywhere.",
+                     "Save the .md files in a folder (or export chunks for RAG, JSON or JSONL, by heading, page or size).",
+                     "In AnythingLLM, create a workspace and add the .md files, with Ollama or another local model chosen "
+                     "as the language model.",
+                     "Ask your questions. Open the source file to confirm the answer."],
+           "points": ["Everything can run on your own computer; Markinho itself does not need the internet",
+                      "Scanned pages become text with OCR, so they can be searched too",
+                      "Tables are kept as tables, which helps the AI quote numbers in the right row and column",
+                      "Markinho also has a local MCP server, so an AI assistant can read only the folders you allow",
+                      "Markinho prepares the text; the chat app and the model are separate programs, and their quality "
+                      "and requirements are theirs"],
+           "note": "AnythingLLM and Ollama are independent projects and are not affiliated with Markinho. Check each "
+                   "one's own documentation for requirements and settings."},
+    "pt": {"title": "Conversar com documentos sem nuvem: Markinho + AnythingLLM ou Ollama | Markinho",
+           "desc": "Prepare PDFs, Word e Excel como Markdown limpo com o Markinho e depois converse com eles num app de IA "
+                   "local, como o AnythingLLM com o Ollama. Grátis, no seu computador, sem placa de vídeo para preparar.",
+           "h1": "Conversar com os seus documentos sem nuvem",
+           "lead": "Apps de IA local, como o AnythingLLM (com um modelo rodando no Ollama), respondem perguntas sobre os "
+                   "seus arquivos no seu próprio computador. Funcionam melhor com texto limpo. O Markinho prepara os "
+                   "documentos antes: títulos, listas e tabelas mantidos, escaneados lidos por OCR, dados pessoais "
+                   "escondidos se você quiser.",
+           "steps": ["No Markinho, arraste os PDFs, Word, Excel ou PowerPoint e deixe converter. Confira o resultado ao "
+                     "lado do original.",
+                     "Opcional: esconda os dados pessoais (nomes, CPF, e-mails) antes de os documentos irem para qualquer lugar.",
+                     "Salve os .md numa pasta (ou exporte pedaços para RAG, JSON ou JSONL, por título, página ou tamanho).",
+                     "No AnythingLLM, crie um espaço de trabalho e adicione os .md, com o Ollama ou outro modelo local "
+                     "escolhido como modelo de linguagem.",
+                     "Faça as perguntas. Abra o arquivo de origem para confirmar a resposta."],
+           "points": ["Tudo pode rodar no seu computador; o próprio Markinho não precisa de internet",
+                      "Páginas escaneadas viram texto com OCR, então também entram na busca",
+                      "Tabelas continuam tabelas, o que ajuda a IA a citar o número na linha e coluna certas",
+                      "O Markinho também tem um servidor MCP local, para um assistente de IA ler só as pastas que você autorizar",
+                      "O Markinho prepara o texto; o app de conversa e o modelo são outros programas, e a qualidade e os "
+                      "requisitos deles são deles"],
+           "note": "AnythingLLM e Ollama são projetos independentes e não têm ligação com o Markinho. Confira a "
+                   "documentação de cada um para requisitos e configurações."},
+    "es": {"title": "Conversar con documentos sin nube: Markinho + AnythingLLM u Ollama | Markinho",
+           "desc": "Prepare PDF, Word y Excel como Markdown limpio con Markinho y luego converse con ellos en una app de IA "
+                   "local, como AnythingLLM con Ollama. Gratis, en su equipo, sin tarjeta gráfica para preparar.",
+           "h1": "Conversar con sus documentos sin nube",
+           "lead": "Las apps de IA local, como AnythingLLM (con un modelo en Ollama), responden preguntas sobre sus "
+                   "archivos en su propio equipo. Funcionan mejor con texto limpio. Markinho prepara antes los documentos: "
+                   "títulos, listas y tablas conservados, escaneados leídos por OCR, datos personales ocultos si lo desea.",
+           "steps": ["En Markinho, arrastre sus PDF, Word, Excel o PowerPoint y deje que se conviertan. Revise el "
+                     "resultado junto al original.",
+                     "Opcional: oculte los datos personales (nombres, CPF, correos) antes de que los documentos vayan a ningún lado.",
+                     "Guarde los .md en una carpeta (o exporte fragmentos para RAG, JSON o JSONL, por título, página o tamaño).",
+                     "En AnythingLLM, cree un espacio de trabajo y añada los .md, con Ollama u otro modelo local elegido "
+                     "como modelo de lenguaje.",
+                     "Haga las preguntas. Abra el archivo de origen para confirmar la respuesta."],
+           "points": ["Todo puede funcionar en su equipo; Markinho en sí no necesita internet",
+                      "Las páginas escaneadas se vuelven texto con OCR, así que también entran en la búsqueda",
+                      "Las tablas siguen siendo tablas, lo que ayuda a la IA a citar el número en la fila y columna correctas",
+                      "Markinho también tiene un servidor MCP local, para que un asistente de IA lea solo las carpetas que usted autorice",
+                      "Markinho prepara el texto; la app de conversación y el modelo son otros programas, y su calidad y "
+                      "requisitos son suyos"],
+           "note": "AnythingLLM y Ollama son proyectos independientes y no están afiliados a Markinho. Consulte la "
+                   "documentación de cada uno para requisitos y ajustes."},
+}
+
 TOPIC_LABEL = {
     "pdf": {"en": "PDF to Markdown", "pt": "PDF para Markdown", "es": "PDF a Markdown"},
     "ocr": {"en": "Scanned PDF to text (OCR)", "pt": "PDF escaneado para texto (OCR)", "es": "PDF escaneado a texto (OCR)"},
     "anon": {"en": "Anonymize documents", "pt": "Anonimizar documentos (LGPD)", "es": "Anonimizar documentos"},
     "ai": {"en": "Documents for AI", "pt": "Documentos para IA", "es": "Documentos para IA"},
+    "bench": {"en": "Measured accuracy", "pt": "Qualidade medida", "es": "Calidad medida"},
+    "local": {"en": "Chat with documents, offline", "pt": "Conversar com documentos, sem nuvem",
+              "es": "Conversar con documentos, sin nube"},
     "compare": {"en": "Markinho vs Docling, MarkItDown, Marker", "pt": "Markinho × Docling, MarkItDown, Marker",
                 "es": "Markinho frente a Docling, MarkItDown, Marker"},
 }

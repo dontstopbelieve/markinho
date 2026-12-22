@@ -82,3 +82,20 @@ def test_llms_txt_em_dia_e_diz_que_o_nome_nao_e_apelido():
     txt = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
     assert txt == site.llms_txt()
     assert "not a person's nickname" in txt and "MarkItDown" in txt and site.SITE in txt
+
+
+@pytest.mark.parametrize("lang", ["en", "pt", "es"])
+def test_paginas_de_resultados_e_de_ia_local(lang):
+    b = site.topic_page(lang, "bench")
+    num = (lambda x: x.replace(".", ",")) if lang != "en" else (lambda x: x)
+    for n in ("54.2%", "58.7%", "0.863", "0.9185", "99.5%"):           # os mesmos números do README
+        assert num(n) in b.replace(" %", "%")
+    assert b.count("<tr>") == 9                                            # cabeçalho + 8 categorias
+    loc = site.topic_page(lang, "local")
+    assert "AnythingLLM" in loc and "Ollama" in loc and "nothing leaves" not in loc.lower() and "nada sai" not in loc.lower()
+    for key in ("bench", "local"):
+        f = ROOT / "docs" / site.PREFIX[lang] / (site.SLUGS[key][lang] + ".html")
+        assert f.read_text(encoding="utf-8") == site.topic_page(lang, key)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for row in site.TOPICS["bench"]["en"]["table"]["rows"]:
+        assert row[1] in readme and row[2] in readme                       # tabela do site = tabela do README

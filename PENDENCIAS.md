@@ -86,7 +86,8 @@ possível, num Mac) → publicar a v1.0.0. Mac: só Apple Silicon (passou no Act
 - [ ] Ser mais conhecido (teste com ChatGPT, Gemini e Perplexity em 22/12/2026: 0 citações em 20 perguntas; nenhum conhece
       o nome, leem como apelido ou erro de digitação). Feito: página “Markinho × Docling, MarkItDown, Marker” e `llms.txt`.
       Falta (dono): release v1.0.0; tópicos do repositório (markdown, pdf-to-markdown, document-conversion, ocr, offline,
-      rag, anonymization, lgpd, gdpr, mcp-server); Google Search Console e Bing Webmaster com o `sitemap.xml`; depois da
+      rag, anonymization, lgpd, gdpr, mcp-server — feito pelo dono em 22/12); winget/Homebrew: modelos em
+      `packaging/distribuicao/` (após a release); Google Search Console e Bing Webmaster com o `sitemap.xml`; depois da
       release, listas “awesome”, autores dos blogs citados pelo Gemini e Zenodo (DOI). Repetir as 24 perguntas em 1–2 meses.
 - [ ] Assinatura digital gratuita
 - [~] Idiomas
