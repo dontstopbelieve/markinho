@@ -76,3 +76,29 @@ for i in range(30):  # decoys: números que não são documentos
 json.dump(docs, open("dataset.json", "w", encoding="utf-8"), ensure_ascii=False)
 import collections
 c = collections.Counter(t for d in docs for t, _ in d["gold"]); print(len(docs), "textos;", dict(c), "decoys:", sum(len(d["decoys"]) for d in docs))
+
+# ---- conjunto DIFÍCIL (texto bagunçado: maiúsculas, apelido, tabela, OCR ruim, número sem pontuação) ----
+hard = []
+def addh(text, gold, decoys=()): hard.append({"text": text, "gold": gold, "decoys": list(decoys)})
+def upper(s): return s.upper()
+def spaced(c): return c.replace(".", " . ").replace("-", " - ")
+for i in range(30):   # nome em MAIÚSCULAS com pista (como em cabeçalho de peça)
+    a = name(); c = cpf()
+    addh(f"RÉU: {upper(a)}\nCPF: {c}\nAUTOR: {upper(name())}", [("nome_pista", a), ("cpf", c)])
+for i in range(30):   # nome em tabela
+    a, b = name(), name(); c1, c2 = cpf(), cpf()
+    addh(f"| Nome | CPF |\n|---|---|\n| {a} | {c1} |\n| {b} | {c2} |", [("nome_sem_pista", a), ("cpf", c1), ("nome_sem_pista", b), ("cpf", c2)])
+for i in range(30):   # primeiro nome sozinho / apelido, com e sem pista
+    a = R.choice(FIRST)
+    addh(f"A paciente {a} relatou melhora. Conversei com {a} ontem à tarde, e {a} pediu retorno.", [("nome_pista", a)])
+for i in range(30):   # CPF e telefone mal reconhecidos pelo OCR (espaços) ou sem pontuação
+    c = cpf(False); t = f"119{R.randint(10000000,99999999)}"
+    addh(f"CPF {c} e celular {t} informados no cadastro.", [("cpf", c), ("telefone", t)])
+for i in range(30):   # CPF com espaços do OCR
+    c = cpf()
+    addh(f"CPF: {spaced(c)}", [("cpf", c.replace(".", " . ").replace("-", " - "))])
+for i in range(30):   # nome quebrado em duas linhas (PDF em colunas)
+    f, l = R.choice(FIRST), R.choice(LAST)
+    addh(f"Compareceu o sr.\n{f}\n{l}, testemunha do caso.", [("nome_pista", f"{f} {l}")])
+json.dump(hard, open("dificil.json", "w", encoding="utf-8"), ensure_ascii=False)
+print(len(hard), "textos difíceis")

@@ -3,7 +3,8 @@
 """Mede quanto dado pessoal sobra (vazou) e quanto texto comum foi escondido sem motivo (exagero), por sistema."""
 import json, sys, re, unicodedata, collections
 system = sys.argv[1]
-docs = json.load(open("dataset.json", encoding="utf-8"))
+which = sys.argv[2] if len(sys.argv) > 2 else "dataset"          # dataset | dificil
+docs = json.load(open(which + ".json", encoding="utf-8"))
 
 def norm(s): return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
 def digits(s): return re.sub(r"\D", "", s)
@@ -34,7 +35,14 @@ elif system.startswith("presidio"):
 else: raise SystemExit("sistema?")
 
 STOP = {"da", "de", "do", "dos", "das", "e"}
+NEUTRAL = ["São Paulo", "Belo Horizonte", "Porto Alegre", "Curitiba", "Recife", "Salvador", "Construtora Horizonte Ltda",
+           "Banco Atlântico S.A.", "Mercado Boa Compra", "Clínica Vida Plena"]
+
+
 def leaked(kind, val, out):
+    for w in NEUTRAL:                      # cidades e empresas que ficam de propósito não contam como nome vazado
+        out = out.replace(w, " ")
+    out = re.sub(r"\[[^\]]*\]", " ", out)    # marcadores como [NASCIMENTO 1] também não
     o = norm(out)
     if kind.startswith("nome"):
         toks = [norm(w) for w in val.split() if norm(w) not in STOP and len(w) > 2]
@@ -53,7 +61,7 @@ for d in docs:
         over[0] += 1
         if norm(dec) not in norm(out): over[1] += 1
 tot = sum(v[0] for v in stat.values()); lk = sum(v[1] for v in stat.values())
-print(f"== {system}")
+print(f"== {system} ({which})")
 for k, (n, l) in sorted(stat.items()): print(f"{k:16s} {n:4d}  achou {100*(n-l)/n:5.1f}%  vazou {l}")
 print(f"{'TOTAL':16s} {tot:4d}  achou {100*(tot-lk)/tot:5.1f}%  vazou {lk}")
 print(f"escondido sem motivo (decoys): {over[1]} de {over[0]}")

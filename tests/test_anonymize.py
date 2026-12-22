@@ -193,3 +193,14 @@ def test_mascara_parcial_nao_deixa_o_dado_reconhecivel():
     assert mask("processo", "0001234-55.2023.8.26.0100").endswith("0100")
     assert mask("processo", "0001234-55.2023.8.26.0100").count("*") == 16
     assert mask("email", "maria.souza@empresa.com.br") == "m***@e***.br"
+
+
+def test_cpf_com_espacos_do_ocr_e_celular_sem_pontuacao():
+    from markinho.anonymize import AnonOptions, anonymize
+
+    out, _ = anonymize("CPF: 529 . 982 . 247 - 25 e CPF 529 982 247 25.", AnonOptions())
+    assert "529" not in out and out.count("[CPF") == 2
+    out, _ = anonymize("Celular 11937346129 e fone: 1133224455.", AnonOptions())
+    assert "937346129" not in out and "33224455" not in out
+    out, _ = anonymize("Pedido 11937346129 aprovado; CPF 529 982 247 26.", AnonOptions())   # sem pista, ou dígito errado: fica
+    assert "11937346129" in out and "247 26" in out

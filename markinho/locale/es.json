@@ -1810,5 +1810,7 @@
 "Data": "Fecha",
 "sem nome": "sin nombre",
 "Anexos": "Adjuntos",
-"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "El correo tiene {0} adjunto(s). No se abrieron: guárdelos y convierta cada uno por separado."
+"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "El correo tiene {0} adjunto(s). No se abrieron: guárdelos y convierta cada uno por separado.",
+  "Sem o pacote extra Nomes (Ferramentas › Pacotes extras), nomes que aparecem sem pista, como “Ontem Maria Souza…”, NÃO são trocados.": "Sin el paquete extra Nombres (Herramientas › Paquetes extra), los nombres que aparecen sin pista, como “Ayer María Souza…”, NO se reemplazan.",
+  "Sem o pacote extra Nomes, nomes que aparecem sem pista, como “Ontem Maria Souza…”, NÃO são trocados (veja --pacotes).": "Sin el paquete extra Nombres, los nombres que aparecen sin pista, como “Ayer María Souza…”, NO se reemplazan (vea --pacotes)."
 }

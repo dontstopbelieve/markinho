@@ -1810,5 +1810,7 @@
 "Data": "Date",
 "sem nome": "unnamed",
 "Anexos": "Attachments",
-"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "The e-mail has {0} attachment(s). They were not opened: save them and convert each one separately."
+"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "The e-mail has {0} attachment(s). They were not opened: save them and convert each one separately.",
+  "Sem o pacote extra Nomes (Ferramentas › Pacotes extras), nomes que aparecem sem pista, como “Ontem Maria Souza…”, NÃO são trocados.": "Without the Names extra pack (Tools › Extra packs), names that appear without a cue, like “Yesterday Maria Souza…”, are NOT replaced.",
+  "Sem o pacote extra Nomes, nomes que aparecem sem pista, como “Ontem Maria Souza…”, NÃO são trocados (veja --pacotes).": "Without the Names extra pack, names that appear without a cue, like “Yesterday Maria Souza…”, are NOT replaced (see --pacotes)."
 }

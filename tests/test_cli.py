@@ -35,7 +35,8 @@ def test_cli_anonymize_with_list(doc, capsys):
     out = doc.parent / "anon.md"
     assert cli([str(doc), "-o", str(out), "--anonimizar-lista", str(lista)]) == 0
     assert "relatório" not in out.read_text(encoding="utf-8").lower()
-    assert "não se responsabiliza" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "não se responsabiliza" in err and "pacote extra Nomes" in err
 
 
 def test_cli_chunks_and_export(doc):

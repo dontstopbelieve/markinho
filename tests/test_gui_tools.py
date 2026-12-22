@@ -360,8 +360,9 @@ def test_anon_warning_is_visible_and_needs_ack(win, monkeypatch):
     win.panel.anon.setChecked(True)
     assert win.panel.anon.isChecked() and not win.panel.anon_warn.isHidden()
     assert "responsabiliza" in win.panel.anon_warn.text()
+    assert not win.panel.anon_names_warn.isHidden()       # sem o pacote Nomes (testes não o instalam)
     win.panel.anon.setChecked(False)
-    assert win.panel.anon_warn.isHidden()
+    assert win.panel.anon_warn.isHidden() and win.panel.anon_names_warn.isHidden()
 
 
 def test_anon_dialog_recounts_after_pause(win):

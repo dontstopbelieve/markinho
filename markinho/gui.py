@@ -37,6 +37,13 @@ from .textfix import FixOptions, fix_text
 ROLE_PATH = Qt.UserRole
 
 
+
+def _names_pack_installed() -> bool:
+    from . import nomes
+
+    return nomes.available()
+
+
 @dataclass
 class Entry:
     path: str
@@ -787,6 +794,10 @@ class SettingsPanel(QWidget):
                                       "precisa ser escrita."))
         self.anon_warn.setVisible(self.anon.isChecked())
         mf.addRow(self.anon_warn)
+        self.anon_names_warn = anon_warning(tr("Sem o pacote extra Nomes (Ferramentas › Pacotes extras), nomes que "
+                                               "aparecem sem pista, como “Ontem Maria Souza…”, NÃO são trocados."))
+        self.anon_names_warn.setVisible(self.anon.isChecked() and not _names_pack_installed())
+        mf.addRow(self.anon_names_warn)
         self.anon.toggled.connect(self._anon_toggled)
         self.anon.toggled.connect(self._output_toggled)
         self.coverage = QCheckBox(tr("Medir a cobertura do texto"))
@@ -1163,9 +1174,11 @@ class SettingsPanel(QWidget):
                 self.anon.setChecked(False)
                 self.anon.blockSignals(False)
                 self.anon_warn.setVisible(False)
+                self.anon_names_warn.setVisible(False)
                 return
             self.settings.setValue("anon/ack", True)
         self.anon_warn.setVisible(on)
+        self.anon_names_warn.setVisible(on and not _names_pack_installed())
 
     def _anon_dialog(self) -> None:
         from .gui_tools import AnonDialog

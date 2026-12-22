@@ -286,12 +286,14 @@ _PATTERNS: list[tuple[str, re.Pattern, Callable[[str], bool] | None]] = [
     ("dni", re.compile(r"\b(?:\d{8}|[XYZ]\d{7})-?[A-Z]\b"), valid_dni),
     ("cuit", re.compile(r"(?<![\d-])\d{2}-\d{8}-\d(?![\d-])"), valid_cuit),
     ("curp", re.compile(r"\b[A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d\b"), valid_curp),
-    ("cpf", re.compile(r"(?<![\d./-])\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?![\d/-])"), valid_cpf),
+    ("cpf", re.compile(r"(?<![\d./-])\d{3}[ \t]?\.?[ \t]?\d{3}[ \t]?\.?[ \t]?\d{3}[ \t]?-?[ \t]?\d{2}(?![\d/-])"), valid_cpf),
     ("pis", re.compile(r"(?<![\d./-])\d{3}\.?\d{5}\.?\d{2}-?\d(?![\d/-])"), valid_pis),
     ("telefone", re.compile(r"(?<![\w+(])(?:\+55[ \t]?\(?\d{2}\)?[ \t]?9?\d{4}[- \t]?\d{4}"
                             r"|\(\d{2}\)[ \t]?9?\d{4}[- \t]?\d{4}"
                             r"|\d{2}[ \t]9?\d{4}-\d{4}"
-                            r"|9\d{4}-\d{4})(?![\d-])"), lambda v: not _year_range(v)),
+                            r"|9\d{4}-\d{4})(?![\d-])"
+                            r"|\b(?i:cel(?:ular)?|fone|tel(?:efone)?|whats(?:app)?)[:.]?[ \t]{0,3}(?P<v>\d{10,11})(?!\d)"),
+     lambda v: not _year_range(v)),
     ("cep", re.compile(r"(?<![\d.-])\d{2}\.?\d{3}-\d{3}(?![\d-])|\bCEP[: \t]{1,3}(?P<v>\d{8})(?!\d)"), None),
     ("oab", re.compile(r"\bOAB[ \t]?/?[ \t]?[A-Z]{2}[ \t]?(?:n[º°o.]{1,2}[ \t]?)?\d{1,3}\.?\d{3}(?:-?[A-Z])?(?!\d)"
                        r"|\b\d{1,3}\.?\d{3}[ \t]?(?:-[ \t]?)?OAB[ \t]?/[ \t]?[A-Z]{2}\b"), None),

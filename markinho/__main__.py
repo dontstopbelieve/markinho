@@ -391,6 +391,11 @@ def cli(argv: list[str]) -> int:
         from .anonymize import DISCLAIMER
 
         print(tr("Anonimização: ") + DISCLAIMER, file=sys.stderr)
+        from . import nomes
+
+        if not nomes.available():
+            print(tr("Sem o pacote extra Nomes, nomes que aparecem sem pista, como “Ontem Maria Souza…”, NÃO são "
+                     "trocados (veja --pacotes)."), file=sys.stderr)
 
     if args.sumario or args.secao or args.buscar:
         return _navigate(ap, args, opts, output)

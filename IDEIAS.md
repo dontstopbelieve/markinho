@@ -398,8 +398,14 @@ AnythingLLM. Os blogs são de empresas com conversor próprio pago (têm interes
 
 ## Medição da anonimização (22/12/2026)
 `tests/bench_anonimizacao/` (textos sintéticos em pt-BR, 700 dados). Resultado de uma execução:
-Markinho sem pacote Nomes: 78,6% achados (nomes sem pista 0%); **com pacote Nomes: 99,4%** (vazaram 4), 0 iscas escondidas;
+Markinho sem pacote Nomes: 78,6% achados (nomes sem pista 0%); **com pacote Nomes: 100%** (os “4 vazamentos” da primeira conta eram erro do corretor: “São Paulo” e marcadores como [NASCIMENTO 1]), 0 iscas escondidas;
 Presidio (spaCy pt_core_news_lg) como vem: 64,0% achados, 118/250 iscas escondidas; Presidio + 4 padrões de texto
 escritos por nós (CPF, CNPJ, CEP, processo): 88,6%, 140/250 iscas. Presidio acha nomes sem pista (100%) e Markinho
 dispensa o pacote só onde há pista. Ressalva: textos escritos por nós, perto do que o Markinho reconhece → só para comparar versões.
 Não publicar como “melhor que o Presidio” sem textos reais de terceiros.
+
+Conjunto DIFÍCIL (`dificil.json`: maiúsculas, tabela, só o primeiro nome, OCR, número sem pontuação, nome quebrado em linhas):
+primeira rodada 74,5% — buracos reais: CPF com espaços do OCR (“123 . 456 . 789 - 09”) e celular sem pontuação (“celular 11999998888”).
+Corrigidos (anonymize.py, com teste); depois 90,9%. **Resta:** nome quebrado em duas linhas (“sr.⏎Mariana⏎Gomes”, PDF em colunas) — não
+corrigido de propósito: aceitar quebra de linha dentro do nome faria o programa engolir a primeira palavra da linha seguinte.
+Aviso na janela e no terminal quando o pacote Nomes não está instalado: feito.
