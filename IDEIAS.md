@@ -378,3 +378,20 @@ existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licenç
   **Dify** (licença Apache modificada: exige licença comercial para multiusuário e proíbe tirar a logo), **Filee** (conversor
   de arquivos; só a ideia de filtrar os formatos de destino pelo tipo do arquivo, descartada por ganho pequeno),
   **Strata/Magnitude** (motores locais de IA; o Markinho só fala com o Ollama), **ConvertX** (servidor), **md2html** (skill de IA).
+
+## Concorrentes vistos nas respostas das IAs (22/12/2026)
+
+Fontes lidas: READMEs de Docling, MarkItDown, Marker, MinerU, OCRmyPDF, Presidio; blogs markdownconverters.com,
+file2markdown.ai, jimmysong.io, quarrywise.com; páginas do PDF24, do PII Shield e do CK OCRmyPDF (Microsoft Store);
+AnythingLLM. Os blogs são de empresas com conversor próprio pago (têm interesse); os números do Marker são dele mesmo.
+- **Onde o Markinho se destaca**: único com janela + terminal + MCP, offline e sem Python; anonimização com dígito
+  verificador (Presidio exige programar; PII Shield é pago, US$ 4,99, e só tarja, não converte para Markdown); casos
+  brasileiros (PJe/SEI, ABNT); conferência lado a lado, nota de cobertura, alerta de ordens escondidas; 3 idiomas.
+  Hospedados (file2markdown, LlamaParse, PDF24 online) mandam o arquivo para fora; MarkItDown tem partes que usam a web.
+- **Onde melhorar**: (1) publicar nossos números de benchmark, honestos, com e sem a IA de layout (concorrentes citam
+  números; os blogs comparam por velocidade e tabelas); (2) tabelas sem linhas e em escaneados (nosso ponto fraco);
+  (3) formatos que o Docling tem e nós não: e-mail (.eml/.msg), áudio/vídeo (já em PENDENCIAS), Keynote/Numbers;
+  (4) distribuição gratuita em lugares que as IAs citam: winget, Homebrew, Flathub (a Microsoft Store tem taxa a conferir);
+  (5) página “Markinho + AnythingLLM/Ollama” (as IAs recomendam AnythingLLM para “documentos para a IA, sem nuvem”).
+- Marker: código Apache-2.0; modelos grátis só para pesquisa, uso pessoal e startups abaixo de US$ 5 mi. Continua fora dos
+  instaladores (regra 1: sem modelo com restrição comercial).
