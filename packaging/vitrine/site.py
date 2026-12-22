@@ -205,7 +205,7 @@ HOME = {
             ("Does it need the internet?", "No. Everything is processed on your computer and the conversion tests run on a "
              "machine with no network at all. Markinho does not send documents anywhere on its own: they only reach an "
              "AI service if you paste them there or connect an online assistant."),
-            ("Which systems does it run on?", "Windows, macOS (Apple Silicon and Intel) and Linux (.deb, AppImage). "
+            ("Which systems does it run on?", "Windows, macOS (Apple Silicon only, no Intel Macs for now) and Linux (.deb, AppImage). "
              "There is also a command line and a Python library."),
             ("Windows says “Windows protected your PC”. Is it safe?", "The installers are not digitally signed yet "
              "(signing costs money). Click “More info” › “Run anyway”. The source code is public."),
@@ -428,7 +428,7 @@ HOME = {
             ("¿Necesita internet?", "No. Todo funciona en su equipo y las pruebas de conversión se ejecutan en una "
              "máquina sin red. Markinho no envía documentos a ningún lugar por su cuenta: solo llegan a un servicio "
              "de IA si usted los pega allí o conecta un asistente en línea."),
-            ("¿En qué sistemas funciona?", "Windows, macOS (Apple Silicon e Intel) y Linux (.deb, AppImage). También "
+            ("¿En qué sistemas funciona?", "Windows, macOS (solo Apple Silicon; por ahora no hay versión para Mac Intel) y Linux (.deb, AppImage). También "
              "tiene línea de comandos y biblioteca de Python."),
             ("Windows dice “Windows protegió su PC”. ¿Es seguro?", "Los instaladores aún no tienen firma digital (que "
              "es de pago). Pulse “Más información” › “Ejecutar de todas formas”. El código es público."),

@@ -24,7 +24,7 @@ PADRÃO e COMPLETA).
 | Sistema | Arquivo |
 |---|---|
 | Windows | `Markinho-…-windows-x64-setup.exe` (recomendado) · `.msi` (empresas) · `-portatil.zip` |
-| macOS | `Markinho-…-macos-arm64.dmg` (Apple Silicon) ou `…-macos-x64.dmg` (Intel). Na 1ª vez: botão direito > Abrir |
+| macOS | `Markinho-…-macos-arm64.dmg` (só Apple Silicon: M1, M2, M3…; sem versão para Mac Intel por enquanto). Na 1ª vez: botão direito > Abrir |
 | Linux | `markinho_…_amd64.deb` (`sudo apt install ./arquivo.deb`) · `.AppImage` · `.tar.gz` |
 | Python | `pip install "markinho[completa]"` a partir do `.whl` |
 
