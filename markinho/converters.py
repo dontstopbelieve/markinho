@@ -958,6 +958,49 @@ def convert_pptx(path: Path) -> str:
 # --------------------------------------------------------------------------- #
 # EPUB (HTML compactado)
 # --------------------------------------------------------------------------- #
+@register("E-mail", ".eml")
+def convert_eml(path: Path) -> str:
+    """Mensagem de e-mail (.eml): cabeçalhos, corpo (HTML ou texto) e lista dos anexos, que não são abertos."""
+    from email import policy
+    from email.parser import BytesParser
+
+    from .core import warn
+    from .i18n import tr
+
+    msg = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
+
+    def head(name: str) -> str:
+        try:
+            return " ".join(str(msg[name] or "").split())
+        except Exception:                      # cabeçalho malformado: não derruba a conversão
+            return ""
+
+    subject = head("subject") or path.stem
+    lines = [f"# {subject}", ""]
+    for label, key in ((tr("De"), "from"), (tr("Para"), "to"), (tr("Cc"), "cc"), (tr("Data"), "date")):
+        if head(key):
+            lines.append(f"**{label}:** {head(key)}  ")
+    body = msg.get_body(preferencelist=("html", "plain"))
+    text = ""
+    if body is not None:
+        from .codificacao import decode
+
+        data = body.get_payload(decode=True) or b""
+        charset = body.get_content_charset()
+        try:
+            raw = data.decode(charset) if charset else decode(data)[0]
+        except (LookupError, UnicodeDecodeError):      # conjunto de caracteres desconhecido ou errado
+            raw = decode(data)[0]
+        text = html_to_markdown(raw) if body.get_content_type() == "text/html" else raw
+    files = [(a.get_filename() or tr("sem nome"), a.get_content_type()) for a in msg.iter_attachments()]
+    out = "\n".join(lines) + "\n\n" + text.strip()
+    if files:
+        out += "\n\n## " + tr("Anexos") + "\n\n" + "\n".join(f"- {n} ({t})" for n, t in files)
+        warn(tr("O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.")
+             .format(len(files)), info=True)
+    return out
+
+
 @register("EPUB", ".epub")
 def convert_epub(path: Path) -> str:
     import posixpath

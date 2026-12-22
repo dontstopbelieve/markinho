@@ -1803,5 +1803,12 @@
   "Tabela na página {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tabla en la página {1}. Revísela: el motor Estándar puede equivocarse en filas y columnas en tablas sin líneas o escaneadas. ",
   "Tabelas nas páginas {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tablas en las páginas {1}. Revíselas: el motor Estándar puede equivocarse en filas y columnas en tablas sin líneas o escaneadas. ",
   "Para ler as tabelas melhor, converta de novo com o motor Docling (IA de layout).": "Para leer mejor las tablas, convierta de nuevo con el motor Docling (IA de diseño).",
-  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "Para leer mejor las tablas, instale el paquete extra “IA de diseño” en Herramientas › Paquetes extra y use el motor Docling."
+  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "Para leer mejor las tablas, instale el paquete extra “IA de diseño” en Herramientas › Paquetes extra y use el motor Docling.",
+"De": "De",
+"Para": "Para",
+"Cc": "Cc",
+"Data": "Fecha",
+"sem nome": "sin nombre",
+"Anexos": "Adjuntos",
+"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "El correo tiene {0} adjunto(s). No se abrieron: guárdelos y convierta cada uno por separado."
 }

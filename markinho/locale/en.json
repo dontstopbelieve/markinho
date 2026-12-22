@@ -1803,5 +1803,12 @@
   "Tabela na página {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Table on page {1}. Please check it: the Standard engine can get rows and columns wrong in tables without grid lines or in scans. ",
   "Tabelas nas páginas {1}. Confira: o motor Padrão pode errar linhas e colunas em tabelas sem linhas de grade ou escaneadas. ": "Tables on pages {1}. Please check them: the Standard engine can get rows and columns wrong in tables without grid lines or in scans. ",
   "Para ler as tabelas melhor, converta de novo com o motor Docling (IA de layout).": "To read the tables better, convert again with the Docling engine (layout AI).",
-  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "To read the tables better, install the “Layout AI” extra pack in Tools › Extra packs and use the Docling engine."
+  "Para ler as tabelas melhor, instale o pacote extra “IA de layout” em Ferramentas › Pacotes extras e use o motor Docling.": "To read the tables better, install the “Layout AI” extra pack in Tools › Extra packs and use the Docling engine.",
+"De": "From",
+"Para": "To",
+"Cc": "Cc",
+"Data": "Date",
+"sem nome": "unnamed",
+"Anexos": "Attachments",
+"O e-mail tem {0} anexo(s). Eles não foram abertos: salve-os e converta cada um separadamente.": "The e-mail has {0} attachment(s). They were not opened: save them and convert each one separately."
 }
