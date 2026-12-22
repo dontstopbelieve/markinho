@@ -65,6 +65,9 @@ usuário revisar o arquivo anonimizado antes de qualquer uso ou compartilhamento
 marcadores é uma *pseudonimização* — para a LGPD, o texto ainda pode ser dado pessoal se der para
 descobrir de quem se trata pelo contexto.
 
+Isto não é aconselhamento jurídico, e usar o Markinho não certifica conformidade com a LGPD, o GDPR ou qualquer
+outra lei: decidir o que pode ser compartilhado continua sendo responsabilidade de quem usa.
+
 ## O relatório de erro
 
 Quando uma conversão falha, o Markinho guarda o erro **na memória, só enquanto o programa está
@@ -190,6 +193,9 @@ before any use or sharing.** Replacing names with markers is *pseudonymization* 
 protection laws (such as Brazil's LGPD or the GDPR), the text may still be personal data if the
 context shows who it is about.
 
+This is not legal advice, and using Markinho does not certify compliance with the LGPD, the GDPR or any other law:
+deciding what may be shared remains the user's responsibility.
+
 ## The error report
 
 When a conversion fails, Markinho keeps the error **in memory, only while the program is open**.
@@ -312,6 +318,9 @@ no se encuentren o que se reemplacen por error; **le corresponde al usuario revi
 anonimizado antes de cualquier uso o difusión.** Reemplazar nombres por marcadores es
 *seudonimización* — según las leyes de protección de datos (como el RGPD o la LGPD de Brasil), el
 texto puede seguir siendo un dato personal si el contexto muestra de quién se trata.
+
+Esto no es asesoramiento jurídico, y usar Markinho no certifica el cumplimiento del RGPD, la LGPD ni ninguna otra ley:
+decidir qué puede compartirse sigue siendo responsabilidad del usuario.
 
 ## El informe de error
 

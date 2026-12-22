@@ -11,6 +11,14 @@ um arquivo de exemplo que o reproduza (sem dados pessoais reais).
 
 É um projeto pessoal, mantido quando possível: não há prazo garantido de resposta ou correção.
 
+## Documentos de fontes não confiáveis
+
+O Markinho lê arquivos com os mesmos direitos de quem o abriu (como qualquer programa). Ele recusa arquivos que
+descompactam em demasia (ZIP bomba), não baixa nada da internet, limpa HTML ativo e links `javascript:` antes de exportar
+e avisa sobre ordens escondidas para IA. Mesmo assim: se você usar o terminal, a pasta monitorada ou o servidor MCP com
+arquivos de terceiros ou de origem desconhecida, trabalhe numa conta ou pasta sem acesso ao que é sigiloso, mantenha o
+programa atualizado e revise o resultado antes de entregá-lo a uma IA. As verificações já feitas estão abaixo.
+
 ## O que o Markinho garante e o que não garante
 
 **O que o programa faz (por projeto e por testes automáticos):**

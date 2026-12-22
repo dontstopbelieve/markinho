@@ -58,6 +58,9 @@ usuário revisar o arquivo anonimizado antes de qualquer uso ou compartilhamento
 marcadores é uma *pseudonimização* — para a LGPD, o texto ainda pode ser dado pessoal se der para
 descobrir de quem se trata pelo contexto.
 
+Isto não é aconselhamento jurídico, e usar o Markinho não certifica conformidade com a LGPD, o GDPR ou qualquer
+outra lei: decidir o que pode ser compartilhado continua sendo responsabilidade de quem usa.
+
 ## O relatório de erro
 
 Quando uma conversão falha, o Markinho guarda o erro **na memória, só enquanto o programa está

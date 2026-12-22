@@ -885,6 +885,8 @@ form, one per line (nicknames, surname alone, initials, plurals, typos). To make
 > that is replaced by mistake; it is up to the user to review the anonymized file before any use or sharing.**
 > Replacing names with `[PERSON 1]` is *pseudonymization* (under the LGPD and the GDPR it may still be personal data if
 > the person can be identified).
+>
+> This is not legal advice, and using Markinho does not certify compliance with the LGPD, the GDPR or any other law.
 
 ## Privacy
 
@@ -1812,6 +1814,8 @@ plural, erros de digitação). Para que variações virem o mesmo marcador, use 
 > deixarem de ser encontrados ou que forem trocados por engano; cabe ao usuário revisar o arquivo
 > anonimizado antes de qualquer uso ou compartilhamento.** Trocar nomes por `[PESSOA 1]` é
 > *pseudonimização* (para a LGPD ainda pode ser dado pessoal se der para descobrir quem é).
+>
+> Isto não é aconselhamento jurídico, e usar o Markinho não certifica conformidade com a LGPD, o GDPR ou qualquer outra lei.
 
 ## Privacidade
 
