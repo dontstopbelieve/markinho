@@ -4,7 +4,7 @@
 ; as antigas edições PADRÃO e COMPLETA).
 
 #ifndef AppVersion
-  #define AppVersion "3.0.0"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\build\dist\Markinho"

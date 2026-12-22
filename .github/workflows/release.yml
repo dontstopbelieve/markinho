@@ -3,7 +3,7 @@ name: Instaladores
 # Gera o instalador do Markinho (um só, desde 12/12/2026) em Windows, macOS e Linux.
 # - Manualmente: aba Actions > Instaladores > Run workflow (os arquivos ficam em "Artifacts" da execução,
 #   guardados por 5 dias).
-# - Ao criar uma tag v* (ex.: v3.0.0): gera os instaladores e publica uma Release com todos os arquivos.
+# - Ao criar uma tag v* (ex.: v1.0.0): gera os instaladores e publica uma Release com todos os arquivos.
 # Atenção (repositório privado, plano gratuito): 2.000 min/mês; macOS conta 10× e Windows 2×.
 on:
   workflow_dispatch:

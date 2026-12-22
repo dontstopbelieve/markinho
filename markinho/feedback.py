@@ -38,7 +38,7 @@ def system_name() -> str:
 
 
 def app_info() -> str:
-    """“3.0.0 · programa instalado · Windows 11” — o que ajuda a entender o pedido, sem nada pessoal."""
+    """“1.0.0 · programa instalado · Windows 11” — o que ajuda a entender o pedido, sem nada pessoal."""
     from . import __version__
     from .edition import label
 

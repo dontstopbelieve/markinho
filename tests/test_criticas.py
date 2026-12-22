@@ -13,10 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_link_do_github_abre_o_formulario_com_a_versao():
-    url = feedback.issue_url("sugestao", "3.0.0 · PADRÃO · Windows 11")
+    url = feedback.issue_url("sugestao", "1.0.0 · PADRÃO · Windows 11")
     q = parse_qs(urlparse(url).query)
     assert url.startswith(feedback.REPO + "/issues/new?")
-    assert q == {"template": ["sugestao.yml"], "versao": ["3.0.0 · PADRÃO · Windows 11"]}
+    assert q == {"template": ["sugestao.yml"], "versao": ["1.0.0 · PADRÃO · Windows 11"]}
     assert "problema.yml" in feedback.issue_url("problema", "x")
     assert "sugestao.yml" in feedback.issue_url("outra-coisa", "x")
 
@@ -32,10 +32,10 @@ def test_formularios_existem_e_tem_o_campo_versao():
 
 
 def test_email_tem_assunto_texto_e_versao():
-    url = feedback.mailto_url("Markinho — sugestão", "Olá!", "3.0.0 · PADRÃO · Linux")
+    url = feedback.mailto_url("Markinho — sugestão", "Olá!", "1.0.0 · PADRÃO · Linux")
     assert url.startswith("mailto:markinhoconverter@gmail.com?subject=")
     body = unquote(url.split("&body=", 1)[1])
-    assert body.startswith("Olá!") and body.endswith("Markinho 3.0.0 · PADRÃO · Linux")
+    assert body.startswith("Olá!") and body.endswith("Markinho 1.0.0 · PADRÃO · Linux")
     assert " " not in url                          # tudo codificado
 
 

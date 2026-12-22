@@ -4,6 +4,8 @@ O que já foi feito e decidido, com os detalhes. **Não precisa ler no início d
 quando o assunto aparecer (procure pela palavra, ex.: `grep -n "olmOCR" HISTORICO.md`).
 Itens concluídos saem de PENDENCIAS.md e vêm para cá.
 
+> Nota (22/12/2026): a primeira versão pública passou a ser a **1.0.0** (nunca houve release; o “3.0.0” antigo citado abaixo é o mesmo marco).
+
 ## Onde paramos (27/11/2026)
 
 ~270 testes, cobertura ~79% (mínimo 75% no CI). Repositório **público** desde 26/11. Novidades de 27/11:

@@ -12,7 +12,7 @@ body:
     id: versao
     attributes:
       label: "Versão e edição"
-      description: "Já vem preenchido por Ajuda > Críticas e sugestões…; ou veja em Ajuda > Sobre o Markinho (ex.: 3.0.0 · PADRÃO)"
+      description: "Já vem preenchido por Ajuda > Críticas e sugestões…; ou veja em Ajuda > Sobre o Markinho (ex.: 1.0.0 · PADRÃO)"
     validations:
       required: true
   - type: dropdown

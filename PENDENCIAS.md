@@ -6,7 +6,7 @@ Lista curta do que falta, lida no início de cada sessão. **Mantenha curta**: i
 ## Onde paramos
 
 Instaladores PADRÃO e COMPLETA gerados (Windows, Linux, macOS). **Falta**: o dono testar no Windows (e, se
-possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Actions em 12/12; falta teste num Mac de verdade); Mac Intel fora por enquanto (sem PyTorch para Intel).
+possível, num Mac) → publicar a v1.0.0. Mac: só Apple Silicon (passou no Actions em 12/12; falta teste num Mac de verdade); Mac Intel fora por enquanto (sem PyTorch para Intel).
 
 ## Agora (antes de publicar)
 
@@ -64,7 +64,7 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
       no NumPy (`manuscrito.py`), medir nas mesmas 210 páginas (hoje 19,5%; com linhas à mão 8,6%) e só trocar se
       melhorar.
 - [ ] **Ao lançar:** tirar do topo do README o aviso “Versão em preparação”.
-- [ ] **Publicar a versão** (tag `v3.0.0` → Releases; a release já sai com `SHA256SUMS.txt`): depois de testar os instaladores e
+- [ ] **Publicar a versão** (tag `v1.0.0` → Releases; a release já sai com `SHA256SUMS.txt`): depois de testar os instaladores e
       decidir a licença.
 - [ ] **Auditoria completa** com a skill da Cloudflare — opcional, antes do lançamento.
       https://github.com/cloudflare/security-audit-skill — focar em: servidor MCP (injeção de
@@ -85,7 +85,7 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [ ] Doações — GitHub Sponsors
 - [ ] Ser mais conhecido (teste com ChatGPT, Gemini e Perplexity em 22/12/2026: 0 citações em 20 perguntas; nenhum conhece
       o nome, leem como apelido ou erro de digitação). Feito: página “Markinho × Docling, MarkItDown, Marker” e `llms.txt`.
-      Falta (dono): release v3.0.0; tópicos do repositório (markdown, pdf-to-markdown, document-conversion, ocr, offline,
+      Falta (dono): release v1.0.0; tópicos do repositório (markdown, pdf-to-markdown, document-conversion, ocr, offline,
       rag, anonymization, lgpd, gdpr, mcp-server); Google Search Console e Bing Webmaster com o `sitemap.xml`; depois da
       release, listas “awesome”, autores dos blogs citados pelo Gemini e Zenodo (DOI). Repetir as 24 perguntas em 1–2 meses.
 - [ ] Assinatura digital gratuita

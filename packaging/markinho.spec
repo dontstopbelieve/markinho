@@ -205,7 +205,7 @@ else:
                    name="Markinho", upx=False)
     if sys.platform == "darwin":
         app = BUNDLE(coll, name="Markinho.app", icon=ICON, bundle_identifier="io.github.dontstopbelieve.markinho",
-                     info_plist={"CFBundleShortVersionString": os.environ.get("MARKINHO_VERSION", "3.0.0"),
+                     info_plist={"CFBundleShortVersionString": os.environ.get("MARKINHO_VERSION", "1.0.0"),
                                  "NSHighResolutionCapable": True,
                                  "CFBundleDocumentTypes": [{"CFBundleTypeName": "Documento",
                                                             "CFBundleTypeRole": "Viewer",

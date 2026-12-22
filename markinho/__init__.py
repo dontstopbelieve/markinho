@@ -14,5 +14,5 @@ for _k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE", "HF_
     _os.environ[_k] = "1"
 from .core import ConversionResult, ConversionError, convert, supported_extensions
 
-__version__ = "3.0.0"
+__version__ = "1.0.0"
 __all__ = ["convert", "ConversionResult", "ConversionError", "supported_extensions"]

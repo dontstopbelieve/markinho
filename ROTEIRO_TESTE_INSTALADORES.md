@@ -1,6 +1,6 @@
 # Roteiro de teste dos instaladores (Windows e Mac)
 
-Para você fazer antes de criar a tag v3.0.0. Leva uns 30 minutos por sistema. Anote o que der errado
+Para você fazer antes de criar a tag v1.0.0. Leva uns 30 minutos por sistema. Anote o que der errado
 (print da tela + o que você estava fazendo) e me mande.
 
 ## 0. Preparação

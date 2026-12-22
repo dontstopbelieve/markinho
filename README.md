@@ -724,7 +724,7 @@ export(r.markdown, "file.docx", "docx")
 ## Building the installers
 
 The installers are built automatically by GitHub Actions (`.github/workflows/release.yml`): in the **Actions** tab >
-**Instaladores** > **Run workflow**, or by creating a `v3.0.0` tag, which also publishes a Release. To build on your
+**Instaladores** > **Run workflow**, or by creating a `v1.0.0` tag, which also publishes a Release. To build on your
 computer:
 
 ```bash
@@ -1635,7 +1635,7 @@ export(r.markdown, "arquivo.docx", "docx")
 
 Os instaladores são gerados automaticamente pelo GitHub Actions
 (`.github/workflows/release.yml`): na aba **Actions** > **Instaladores** > **Run workflow**,
-ou criando uma tag `v3.0.0`, que também publica uma Release. Para gerar no seu computador:
+ou criando uma tag `v1.0.0`, que também publica uma Release. Para gerar no seu computador:
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
