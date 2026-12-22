@@ -395,3 +395,11 @@ AnythingLLM. Os blogs são de empresas com conversor próprio pago (têm interes
   (5) página “Markinho + AnythingLLM/Ollama” (as IAs recomendam AnythingLLM para “documentos para a IA, sem nuvem”).
 - Marker: código Apache-2.0; modelos grátis só para pesquisa, uso pessoal e startups abaixo de US$ 5 mi. Continua fora dos
   instaladores (regra 1: sem modelo com restrição comercial).
+
+## Medição da anonimização (22/12/2026)
+`tests/bench_anonimizacao/` (textos sintéticos em pt-BR, 700 dados). Resultado de uma execução:
+Markinho sem pacote Nomes: 78,6% achados (nomes sem pista 0%); **com pacote Nomes: 99,4%** (vazaram 4), 0 iscas escondidas;
+Presidio (spaCy pt_core_news_lg) como vem: 64,0% achados, 118/250 iscas escondidas; Presidio + 4 padrões de texto
+escritos por nós (CPF, CNPJ, CEP, processo): 88,6%, 140/250 iscas. Presidio acha nomes sem pista (100%) e Markinho
+dispensa o pacote só onde há pista. Ressalva: textos escritos por nós, perto do que o Markinho reconhece → só para comparar versões.
+Não publicar como “melhor que o Presidio” sem textos reais de terceiros.
