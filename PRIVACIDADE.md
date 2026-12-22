@@ -1,6 +1,6 @@
 # Privacidade e relatório de erro
 
-*Última atualização: 12/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
+*Última atualização: 22/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
 
 ## Funciona sem acessar nada fora do seu computador
 
@@ -25,9 +25,9 @@ Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou
   computador, nas configurações do usuário do sistema. O Markinho **não guarda a lista de arquivos abertos
   nem os nomes dos documentos**; ele lembra só as últimas **pastas** usadas, a sua lista de nomes para
   anonimizar e qual é a sua lista padrão. Para apagar isso: **Ajuda › Esquecer pastas e listas guardadas…**.
-- O Markinho conta, só no seu computador, quantos documentos você já converteu, para mostrar
-  **uma única vez** um agradecimento aos 100 e aos 1.000 documentos (com a opção “Não mostrar de
-  novo”). Esse número nunca é enviado a ninguém.
+- O Markinho conta, só no seu computador, quantas páginas você já converteu, para mostrar de vez em
+  quando um agradecimento com o convite para apoiar o projeto (a partir de 100 páginas, uma vez em cada
+  marco; depois de 30.000, a cada 5.000). Esse número nunca é enviado a ninguém.
 - **Copiar para IA** e **Exportar como skill para IA** só preparam o texto ou os arquivos no seu
   computador. Quando **você** cola esse texto ou usa a skill num assistente on-line (ChatGPT,
   Claude.ai, Gemini…), o conteúdo passa a ir para esse serviço, conforme as regras dele. Para

@@ -7,7 +7,7 @@ O arquivo PRIVACIDADE.md na raiz do projeto é uma cópia deste texto (um teste 
 
 TEXT = """# Privacidade e relatório de erro
 
-*Última atualização: 12/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
+*Última atualização: 22/12/2026. Quando este texto mudar, a mudança aparece nas notas da versão.*
 
 ## Funciona sem acessar nada fora do seu computador
 
@@ -32,9 +32,9 @@ Como os seus documentos nunca chegam até nós, não há o que vender, alugar ou
   computador, nas configurações do usuário do sistema. O Markinho **não guarda a lista de arquivos abertos
   nem os nomes dos documentos**; ele lembra só as últimas **pastas** usadas, a sua lista de nomes para
   anonimizar e qual é a sua lista padrão. Para apagar isso: **Ajuda › Esquecer pastas e listas guardadas…**.
-- O Markinho conta, só no seu computador, quantos documentos você já converteu, para mostrar
-  **uma única vez** um agradecimento aos 100 e aos 1.000 documentos (com a opção “Não mostrar de
-  novo”). Esse número nunca é enviado a ninguém.
+- O Markinho conta, só no seu computador, quantas páginas você já converteu, para mostrar de vez em
+  quando um agradecimento com o convite para apoiar o projeto (a partir de 100 páginas, uma vez em cada
+  marco; depois de 30.000, a cada 5.000). Esse número nunca é enviado a ninguém.
 - **Copiar para IA** e **Exportar como skill para IA** só preparam o texto ou os arquivos no seu
   computador. Quando **você** cola esse texto ou usa a skill num assistente on-line (ChatGPT,
   Claude.ai, Gemini…), o conteúdo passa a ir para esse serviço, conforme as regras dele. Para
@@ -130,7 +130,7 @@ Se alguma norma do lugar onde você está proibir ou restringir o uso do Markinh
 
 TEXT_EN = """# Privacy and error report
 
-*Last updated: 12/12/2026. When this text changes, the change appears in the release notes.*
+*Last updated: 22/12/2026. When this text changes, the change appears in the release notes.*
 
 ## Works without accessing anything outside your computer
 
@@ -155,9 +155,9 @@ Since your documents never reach us, there is nothing to sell, rent or share.
   system user settings. Markinho **does not keep a list of opened files or the names of your documents**;
   it only remembers the last **folders** used, your list of names to anonymize and which file is your
   standard list. To erase that: **Help › Forget saved folders and lists…**.
-- Markinho counts, only on your computer, how many documents you have converted, to show a thank
-  you **only once** at 100 and at 1,000 documents (with a “Don't show again” option). This number
-  is never sent to anyone.
+- Markinho counts, only on your computer, how many pages you have converted, to show an occasional
+  thank-you with an invitation to support the project (starting at 100 pages, once per milestone; after
+  30,000, every 5,000). This number is never sent to anyone.
 - **Copy for AI** and **Export as AI skill** only prepare the text or the files on your computer.
   When **you** paste that text or use the skill in an online assistant (ChatGPT, Claude.ai,
   Gemini…), the content goes to that service, under its own rules. For confidential documents,
@@ -252,7 +252,7 @@ prohibits or restricts the use of Markinho, do not use it.
 
 TEXT_ES = """# Privacidad e informe de error
 
-*Última actualización: 12/12/2026. Cuando este texto cambie, el cambio aparecerá en las notas de la versión.*
+*Última actualización: 22/12/2026. Cuando este texto cambie, el cambio aparecerá en las notas de la versión.*
 
 ## Funciona sin acceder a nada fuera de su equipo
 
@@ -277,9 +277,9 @@ Como sus documentos nunca llegan a nosotros, no hay nada que vender, alquilar ni
   configuración de usuario del sistema. Markinho **no guarda la lista de archivos abiertos ni los nombres
   de los documentos**; solo recuerda las últimas **carpetas** usadas, su lista de nombres para anonimizar y
   cuál es su lista estándar. Para borrarlo: **Ayuda › Olvidar carpetas y listas guardadas…**.
-- Markinho cuenta, solo en su equipo, cuántos documentos ha convertido, para mostrar un
-  agradecimiento **una sola vez** a los 100 y a los 1.000 documentos (con la opción “No volver a
-  mostrar”). Ese número nunca se envía a nadie.
+- Markinho cuenta, solo en su equipo, cuántas páginas ha convertido, para mostrar de vez en
+  cuando un agradecimiento con la invitación a apoyar el proyecto (a partir de 100 páginas, una vez en cada
+  hito; después de 30.000, cada 5.000). Ese número nunca se envía a nadie.
 - **Copiar para IA** y **Exportar como skill para IA** solo preparan el texto o los archivos en su
   equipo. Cuando **usted** pega ese texto o usa la skill en un asistente en línea (ChatGPT,
   Claude.ai, Gemini…), el contenido va a ese servicio, según sus propias reglas. Para documentos
