@@ -64,3 +64,21 @@ def test_doacao_botao_no_topo_e_secao_no_corpo(lang):
     assert "github.com/sponsors" not in page          # o GitHub Sponsors ainda não foi aprovado: sem link morto
     other = site.topic_page(lang, "pdf")
     assert f"{home}#donate" in other and "Pix" not in other      # nas outras páginas só o botão (leva à inicial)
+
+
+@pytest.mark.parametrize("lang", ["en", "pt", "es"])
+def test_pagina_de_comparacao_e_llms_txt(lang):
+    page = site.topic_page(lang, "compare")
+    for nome in ("Markinho", "Docling", "MarkItDown", "Marker"):
+        assert page.count(nome) >= 3
+    assert "<table class=\"cmp\">" in page and page.count("<tr>") == 5        # cabeçalho + 4 ferramentas
+    assert "nada sai" not in page.lower() and "nothing leaves" not in page.lower()   # regra 2: sem promessa absoluta
+    f = ROOT / "docs" / site.PREFIX[lang] / (site.SLUGS["compare"][lang] + ".html")
+    assert f.read_text(encoding="utf-8") == page, "rode: python packaging/vitrine/site.py"
+    assert site.url(lang, "compare") in (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_llms_txt_em_dia_e_diz_que_o_nome_nao_e_apelido():
+    txt = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
+    assert txt == site.llms_txt()
+    assert "not a person's nickname" in txt and "MarkItDown" in txt and site.SITE in txt

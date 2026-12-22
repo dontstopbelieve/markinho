@@ -83,6 +83,11 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [ ] Velocidade, próximos passos (medidos, ainda não feitos):
 - [ ] CLI-Hub
 - [ ] Doações — GitHub Sponsors
+- [ ] Ser mais conhecido (teste com ChatGPT, Gemini e Perplexity em 22/12/2026: 0 citações em 20 perguntas; nenhum conhece
+      o nome, leem como apelido ou erro de digitação). Feito: página “Markinho × Docling, MarkItDown, Marker” e `llms.txt`.
+      Falta (dono): release v3.0.0; tópicos do repositório (markdown, pdf-to-markdown, document-conversion, ocr, offline,
+      rag, anonymization, lgpd, gdpr, mcp-server); Google Search Console e Bing Webmaster com o `sitemap.xml`; depois da
+      release, listas “awesome”, autores dos blogs citados pelo Gemini e Zenodo (DOI). Repetir as 24 perguntas em 1–2 meses.
 - [ ] Assinatura digital gratuita
 - [~] Idiomas
 

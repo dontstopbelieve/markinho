@@ -28,6 +28,8 @@ SLUGS = {
     "ocr": {"en": "scanned-pdf-to-text", "pt": "pdf-escaneado-para-texto", "es": "pdf-escaneado-a-texto"},
     "anon": {"en": "anonymize-documents", "pt": "anonimizar-documentos-lgpd", "es": "anonimizar-documentos"},
     "ai": {"en": "documents-for-ai", "pt": "documentos-para-ia", "es": "documentos-para-ia"},
+    "compare": {"en": "markinho-vs-docling-markitdown-marker", "pt": "markinho-vs-docling-markitdown-marker",
+                "es": "markinho-vs-docling-markitdown-marker"},
 }
 
 # página de privacidade e termos (texto do próprio programa: markinho/privacy.py)
@@ -648,11 +650,109 @@ TOPICS = {
     },
 }
 
+TOPICS["compare"] = {
+    "img": "resultado",
+    "en": {"title": "Markinho vs Docling, MarkItDown and Marker — which Markdown converter? | Markinho",
+           "desc": "Markinho is a free, offline desktop Markdown converter (PDF, Word, Excel, scans, anonymization). "
+                   "An honest comparison with Docling, MarkItDown and Marker: what each does best, license, GPU.",
+           "h1": "Markinho vs Docling, MarkItDown and Marker",
+           "lead": "Markinho (the Markdown converter — not a person's nickname) is a free desktop app that turns PDF, Word, "
+                   "Excel, PowerPoint and scanned pages into Markdown on your own computer. Docling, MarkItDown and Marker "
+                   "are excellent open-source tools too. This page says what each one is best at, so you can choose.",
+           "steps": ["Pick Docling if you build pipelines in Python and need strong layout and table models for PDFs.",
+                     "Pick MarkItDown if you need a light, fast Python converter for many file types, mostly Office files.",
+                     "Pick Marker if you need high-fidelity PDF layout and equations and have a GPU (check its license terms).",
+                     "Pick Markinho if you want a window, no code: Office files, PDFs, scans, anonymization and export in one app."],
+           "points": ["Markinho runs offline on Windows, macOS and Linux, with no GPU and no account",
+                      "It also has a command line and a local MCP server for AI assistants",
+                      "For hard PDFs it can use Docling's layout AI as an optional extra pack",
+                      "It anonymizes personal data (GDPR/LGPD) and exports to Word, PDF, HTML and Excel",
+                      "Honest limits: Markinho is newer and less tested by the community than the other three"],
+           "table": {"cols": ["Tool", "Made by", "Best at", "How you use it", "License", "GPU"],
+                     "rows": [["Markinho", "Independent (Brazil)", "Office files, PDFs, scans and anonymization in one app",
+                               "Desktop window, command line, MCP server", "AGPL-3.0", "Not needed"],
+                              ["Docling", "IBM Research", "Complex PDFs, tables, RAG pipelines",
+                               "Python library and command line", "MIT", "Faster with one"],
+                              ["MarkItDown", "Microsoft", "Fast conversion of many formats, mainly Office",
+                               "Python library and command line", "MIT", "Not needed"],
+                              ["Marker", "Datalab", "High-fidelity PDF layout and equations",
+                               "Python library and command line", "GPL-3.0 code; model weights have their own terms",
+                               "Recommended"]]},
+           "note": "Checked on 22 December 2026; the other projects change, so confirm on their own pages. Markinho is "
+                   "independent and not affiliated with them."},
+    "pt": {"title": "Markinho × Docling, MarkItDown e Marker — qual conversor de Markdown? | Markinho",
+           "desc": "O Markinho é um conversor de Markdown gratuito e offline para o computador (PDF, Word, Excel, "
+                   "escaneados, anonimização). Comparação honesta com Docling, MarkItDown e Marker.",
+           "h1": "Markinho × Docling, MarkItDown e Marker",
+           "lead": "O Markinho (o conversor de Markdown — não é apelido de pessoa) é um programa gratuito que transforma "
+                   "PDF, Word, Excel, PowerPoint e páginas escaneadas em Markdown no seu computador. Docling, MarkItDown "
+                   "e Marker também são ótimos projetos de código aberto. Esta página diz no que cada um é melhor, "
+                   "para você escolher.",
+           "steps": ["Escolha o Docling se você monta pipelines em Python e quer bons modelos de layout e tabelas para PDF.",
+                     "Escolha o MarkItDown se precisa de um conversor Python leve e rápido para muitos tipos de arquivo, "
+                     "principalmente Office.",
+                     "Escolha o Marker se precisa de PDF com layout e equações em alta fidelidade e tem GPU (veja os termos "
+                     "de licença).",
+                     "Escolha o Markinho se quer uma janela, sem programar: Office, PDF, escaneados, anonimização e "
+                     "exportação num só programa."],
+           "points": ["O Markinho funciona sem internet no Windows, macOS e Linux, sem GPU e sem conta",
+                      "Também tem linha de comando e servidor MCP local para assistentes de IA",
+                      "Para PDFs difíceis, pode usar a IA de layout do Docling como pacote extra opcional",
+                      "Anonimiza dados pessoais (LGPD/GDPR) e exporta para Word, PDF, HTML e Excel",
+                      "Limite honesto: o Markinho é mais novo e menos testado pela comunidade que os outros três"],
+           "table": {"cols": ["Ferramenta", "Feita por", "Melhor em", "Como se usa", "Licença", "GPU"],
+                     "rows": [["Markinho", "Independente (Brasil)", "Office, PDF, escaneados e anonimização num só programa",
+                               "Janela, linha de comando, servidor MCP", "AGPL-3.0", "Não precisa"],
+                              ["Docling", "IBM Research", "PDFs complexos, tabelas, pipelines de RAG",
+                               "Biblioteca Python e linha de comando", "MIT", "Mais rápido com uma"],
+                              ["MarkItDown", "Microsoft", "Conversão rápida de muitos formatos, principalmente Office",
+                               "Biblioteca Python e linha de comando", "MIT", "Não precisa"],
+                              ["Marker", "Datalab", "Layout de PDF e equações em alta fidelidade",
+                               "Biblioteca Python e linha de comando", "Código GPL-3.0; os modelos têm termos próprios",
+                               "Recomendada"]]},
+           "note": "Conferido em 22 de dezembro de 2026; os outros projetos mudam, então confirme nas páginas deles. "
+                   "O Markinho é independente e não tem ligação com eles."},
+    "es": {"title": "Markinho frente a Docling, MarkItDown y Marker — ¿qué convertidor de Markdown? | Markinho",
+           "desc": "Markinho es un convertidor de Markdown gratuito y sin internet para el equipo (PDF, Word, Excel, "
+                   "escaneados, anonimización). Comparación honesta con Docling, MarkItDown y Marker.",
+           "h1": "Markinho frente a Docling, MarkItDown y Marker",
+           "lead": "Markinho (el convertidor de Markdown, no un apodo de persona) es un programa gratuito que convierte PDF, "
+                   "Word, Excel, PowerPoint y páginas escaneadas en Markdown en su propio equipo. Docling, MarkItDown y "
+                   "Marker también son excelentes proyectos de código abierto. Esta página dice en qué es mejor cada "
+                   "uno, para que usted elija.",
+           "steps": ["Elija Docling si arma pipelines en Python y quiere buenos modelos de diseño y tablas para PDF.",
+                     "Elija MarkItDown si necesita un convertidor Python ligero y rápido para muchos tipos de archivo, "
+                     "sobre todo Office.",
+                     "Elija Marker si necesita PDF con diseño y ecuaciones de alta fidelidad y tiene GPU (revise los "
+                     "términos de licencia).",
+                     "Elija Markinho si quiere una ventana, sin programar: Office, PDF, escaneados, anonimización y "
+                     "exportación en un solo programa."],
+           "points": ["Markinho funciona sin internet en Windows, macOS y Linux, sin GPU y sin cuenta",
+                      "También tiene línea de comandos y servidor MCP local para asistentes de IA",
+                      "Para PDF difíciles puede usar la IA de diseño de Docling como paquete extra opcional",
+                      "Anonimiza datos personales (RGPD/LGPD) y exporta a Word, PDF, HTML y Excel",
+                      "Límite honesto: Markinho es más nuevo y está menos probado por la comunidad que los otros tres"],
+           "table": {"cols": ["Herramienta", "Hecha por", "Mejor en", "Cómo se usa", "Licencia", "GPU"],
+                     "rows": [["Markinho", "Independiente (Brasil)", "Office, PDF, escaneados y anonimización en un programa",
+                               "Ventana, línea de comandos, servidor MCP", "AGPL-3.0", "No hace falta"],
+                              ["Docling", "IBM Research", "PDF complejos, tablas, pipelines de RAG",
+                               "Biblioteca Python y línea de comandos", "MIT", "Más rápido con una"],
+                              ["MarkItDown", "Microsoft", "Conversión rápida de muchos formatos, sobre todo Office",
+                               "Biblioteca Python y línea de comandos", "MIT", "No hace falta"],
+                              ["Marker", "Datalab", "Diseño de PDF y ecuaciones de alta fidelidad",
+                               "Biblioteca Python y línea de comandos", "Código GPL-3.0; los modelos tienen términos propios",
+                               "Recomendada"]]},
+           "note": "Revisado el 22 de diciembre de 2026; los otros proyectos cambian, confirme en sus páginas. Markinho "
+                   "es independiente y no está afiliado a ellos."},
+}
+
 TOPIC_LABEL = {
     "pdf": {"en": "PDF to Markdown", "pt": "PDF para Markdown", "es": "PDF a Markdown"},
     "ocr": {"en": "Scanned PDF to text (OCR)", "pt": "PDF escaneado para texto (OCR)", "es": "PDF escaneado a texto (OCR)"},
     "anon": {"en": "Anonymize documents", "pt": "Anonimizar documentos (LGPD)", "es": "Anonimizar documentos"},
     "ai": {"en": "Documents for AI", "pt": "Documentos para IA", "es": "Documentos para IA"},
+    "compare": {"en": "Markinho vs Docling, MarkItDown, Marker", "pt": "Markinho × Docling, MarkItDown, Marker",
+                "es": "Markinho frente a Docling, MarkItDown, Marker"},
 }
 
 e = html.escape
@@ -865,6 +965,16 @@ def home_page(lang: str) -> str:
     return out + footer(lang)
 
 
+def _table(t: dict) -> str:
+    """Tabela de comparação opcional da página de assunto (só a de comparação usa)."""
+    tb = t.get("table")
+    if not tb:
+        return ""
+    head_ = "".join(f"<th>{e(c)}</th>" for c in tb["cols"])
+    body = "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in tb["rows"])
+    return f'<section><div class="wrap"><div class="tablewrap"><table class="cmp"><thead><tr>{head_}</tr></thead><tbody>{body}</tbody></table></div></div></section>\n'
+
+
 def topic_page(lang: str, key: str) -> str:
     t = TOPICS[key][lang]
     out = head(lang, key, t["title"], t["desc"]) + header(lang, key)
@@ -883,7 +993,7 @@ def topic_page(lang: str, key: str) -> str:
 <ul class="checks">{''.join(f'<li>{e(p)}</li>' for p in t['points'])}</ul>{note}</div>
 <div>{img(lang, TOPICS[key]['img'], t['h1'])}</div>
 </div></section>
-<section class="band"><div class="wrap"><div class="grid3 topics">{others}</div>{cta(lang)}</div></section>
+{_table(t)}<section class="band"><div class="wrap"><div class="grid3 topics">{others}</div>{cta(lang)}</div></section>
 </main>
 """
     return out + footer(lang)
@@ -941,7 +1051,7 @@ section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0
 .card,.feat,.topic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .card h3,.feat h3{margin:0 0 6px;font-size:18px}.card h3:before{content:"✓ ";color:var(--ok)}.feat p,.card p{margin:0;color:var(--muted)}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:26px}
-.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}
+.tablewrap{overflow-x:auto}table.cmp{min-width:720px}table{border-collapse:collapse;width:100%;background:var(--card)}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:center}td:first-child,th:first-child{text-align:left}
 tr.us td{font-weight:700;color:var(--ok)}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}.chips li{border:1px solid var(--line);
@@ -986,6 +1096,27 @@ section{scroll-margin-top:72px}.langs{white-space:nowrap}
 """
 
 
+def llms_txt() -> str:
+    """Resumo para assistentes de IA (llms.txt): o que o Markinho é e que o nome não é apelido nem erro de digitação."""
+    pages = "\n".join(f"- [{TOPIC_LABEL[k]['en']}]({url('en', k)})" for k in SLUGS)
+    return f"""# Markinho — Markdown converter
+
+> Markinho is a free, open-source (AGPL-3.0) desktop app and command-line tool that converts PDF, Word, Excel, PowerPoint, HTML, EPUB and scanned documents into clean Markdown, and Markdown into other formats. Everything runs on your own computer, without internet and without a GPU. Windows, macOS and Linux; interface in English, Portuguese and Spanish.
+
+"Markinho" is the name of this software. It is not a person's nickname, and it is not a typo of MarkItDown or Marker (those are different, independent projects).
+
+## What it does
+- PDF, Office files, EPUB, HTML and images to Markdown, with tables, columns, formulas and OCR for scans
+- Anonymization of personal data (GDPR/LGPD) and prompt-injection alerts
+- Chunks for RAG, export to Word, PDF, HTML, Excel and more, and a local MCP server for AI assistants
+
+## Pages
+{pages}
+- [Home]({SITE})
+- [Source code and releases]({REPO})
+"""
+
+
 def main() -> None:
     (ROOT / "assets").mkdir(parents=True, exist_ok=True)
     (ROOT / "assets" / "site.css").write_text(CSS, encoding="utf-8")
@@ -1009,6 +1140,7 @@ def main() -> None:
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/'
                                       f'schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+    (ROOT / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     print(len(pages), "páginas")
 
 

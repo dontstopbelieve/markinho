@@ -1,0 +1,19 @@
+# Markinho — Markdown converter
+
+> Markinho is a free, open-source (AGPL-3.0) desktop app and command-line tool that converts PDF, Word, Excel, PowerPoint, HTML, EPUB and scanned documents into clean Markdown, and Markdown into other formats. Everything runs on your own computer, without internet and without a GPU. Windows, macOS and Linux; interface in English, Portuguese and Spanish.
+
+"Markinho" is the name of this software. It is not a person's nickname, and it is not a typo of MarkItDown or Marker (those are different, independent projects).
+
+## What it does
+- PDF, Office files, EPUB, HTML and images to Markdown, with tables, columns, formulas and OCR for scans
+- Anonymization of personal data (GDPR/LGPD) and prompt-injection alerts
+- Chunks for RAG, export to Word, PDF, HTML, Excel and more, and a local MCP server for AI assistants
+
+## Pages
+- [PDF to Markdown](https://dontstopbelieve.github.io/markinho/pdf-to-markdown.html)
+- [Scanned PDF to text (OCR)](https://dontstopbelieve.github.io/markinho/scanned-pdf-to-text.html)
+- [Anonymize documents](https://dontstopbelieve.github.io/markinho/anonymize-documents.html)
+- [Documents for AI](https://dontstopbelieve.github.io/markinho/documents-for-ai.html)
+- [Markinho vs Docling, MarkItDown, Marker](https://dontstopbelieve.github.io/markinho/markinho-vs-docling-markitdown-marker.html)
+- [Home](https://dontstopbelieve.github.io/markinho/)
+- [Source code and releases](https://github.com/dontstopbelieve/markinho)
