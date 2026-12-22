@@ -661,7 +661,7 @@ TOPICS["compare"] = {
                    "are excellent open-source tools too. This page says what each one is best at, so you can choose.",
            "steps": ["Pick Docling if you build pipelines in Python and need strong layout and table models for PDFs.",
                      "Pick MarkItDown if you need a light, fast Python converter for many file types, mostly Office files.",
-                     "Pick Marker if you need high-fidelity PDF layout and equations and have a GPU (check its license terms).",
+                     "Pick Marker if you need high-fidelity PDF layout and equations and have a GPU (check the model license for commercial use).",
                      "Pick Markinho if you want a window, no code: Office files, PDFs, scans, anonymization and export in one app."],
            "points": ["Markinho runs offline on Windows, macOS and Linux, with no GPU and no account",
                       "It also has a command line and a local MCP server for AI assistants",
@@ -676,7 +676,8 @@ TOPICS["compare"] = {
                               ["MarkItDown", "Microsoft", "Fast conversion of many formats, mainly Office",
                                "Python library and command line", "MIT", "Not needed"],
                               ["Marker", "Datalab", "High-fidelity PDF layout and equations",
-                               "Python library and command line", "GPL-3.0 code; model weights have their own terms",
+                               "Python library, command line and a web viewer",
+                               "Apache-2.0 code; models free for research, personal use and small startups, paid license above a revenue limit",
                                "Recommended"]]},
            "note": "Checked on 22 December 2026; the other projects change, so confirm on their own pages. Markinho is "
                    "independent and not affiliated with them."},
@@ -691,8 +692,8 @@ TOPICS["compare"] = {
            "steps": ["Escolha o Docling se você monta pipelines em Python e quer bons modelos de layout e tabelas para PDF.",
                      "Escolha o MarkItDown se precisa de um conversor Python leve e rápido para muitos tipos de arquivo, "
                      "principalmente Office.",
-                     "Escolha o Marker se precisa de PDF com layout e equações em alta fidelidade e tem GPU (veja os termos "
-                     "de licença).",
+                     "Escolha o Marker se precisa de PDF com layout e equações em alta fidelidade e tem GPU (veja a licença dos "
+                     "modelos para uso comercial).",
                      "Escolha o Markinho se quer uma janela, sem programar: Office, PDF, escaneados, anonimização e "
                      "exportação num só programa."],
            "points": ["O Markinho funciona sem internet no Windows, macOS e Linux, sem GPU e sem conta",
@@ -708,7 +709,8 @@ TOPICS["compare"] = {
                               ["MarkItDown", "Microsoft", "Conversão rápida de muitos formatos, principalmente Office",
                                "Biblioteca Python e linha de comando", "MIT", "Não precisa"],
                               ["Marker", "Datalab", "Layout de PDF e equações em alta fidelidade",
-                               "Biblioteca Python e linha de comando", "Código GPL-3.0; os modelos têm termos próprios",
+                               "Biblioteca Python, linha de comando e visualizador web",
+                               "Código Apache-2.0; modelos grátis para pesquisa, uso pessoal e startups pequenas, com licença paga acima de um limite de receita",
                                "Recomendada"]]},
            "note": "Conferido em 22 de dezembro de 2026; os outros projetos mudam, então confirme nas páginas deles. "
                    "O Markinho é independente e não tem ligação com eles."},
@@ -740,7 +742,8 @@ TOPICS["compare"] = {
                               ["MarkItDown", "Microsoft", "Conversión rápida de muchos formatos, sobre todo Office",
                                "Biblioteca Python y línea de comandos", "MIT", "No hace falta"],
                               ["Marker", "Datalab", "Diseño de PDF y ecuaciones de alta fidelidad",
-                               "Biblioteca Python y línea de comandos", "Código GPL-3.0; los modelos tienen términos propios",
+                               "Biblioteca Python, línea de comandos y visor web",
+                               "Código Apache-2.0; modelos gratis para investigación, uso personal y startups pequeñas, con licencia de pago sobre un límite de ingresos",
                                "Recomendada"]]},
            "note": "Revisado el 22 de diciembre de 2026; los otros proyectos cambian, confirme en sus páginas. Markinho "
                    "es independiente y no está afiliado a ellos."},
