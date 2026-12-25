@@ -855,7 +855,7 @@ file** next to the original (`…_pesquisavel.pdf`, `…_compacto.pdf`); the ori
   get a notice). Uncertain year: `1995?` → `[ca. 1995]`. Can be applied to every PDF in the list, and **renames can be undone**.
 - **PDF with password:** you type it (or `--senha` in the terminal); it is used only in memory and the copy keeps the protection.
   A PDF/A original gets a warning (the copy may no longer be PDF/A).
-A PDF with a **digital signature** is skipped unless you choose to save anyway (`--permitir-assinado`): the signature in the new file would stop being valid (the original stays valid).
+A PDF with a **digital signature** is skipped unless you choose to save anyway (`--permitir-assinado`): the signature in the new file would stop being valid (the original stays valid). A copy made anyway is named `…_sem-assinatura.pdf` and the log warns that it is not the signed document.
 Terminal: `markinho pdf pesquisavel scan.pdf`, `markinho pdf compactar book.pdf --nivel forte --teto 5`,
 `markinho pdf nome scan.pdf --autor "Maria da Silva" --titulo "Direito digital" --ano 2020 --modelo medio`,
 `markinho pdf compactar a.pdf --salvar-perfil Tribunal --nivel forte --teto 10`, `markinho pdf desfazer`.
@@ -1809,7 +1809,7 @@ a esses projetos. Obrigado a quem desenvolve cada um deles.
 - **PDF com senha:** você digita (ou `--senha` no terminal); ela só existe na memória e a cópia mantém a proteção. PDF/A
   de origem gera um aviso (a cópia pode deixar de ser PDF/A).
 
-PDF com **assinatura digital** é pulado, a menos que você escolha gravar mesmo assim (`--permitir-assinado`): a assinatura do arquivo novo deixaria de valer (o original continua válido).
+PDF com **assinatura digital** é pulado, a menos que você escolha gravar mesmo assim (`--permitir-assinado`): a assinatura do arquivo novo deixaria de valer (o original continua válido). A cópia feita assim se chama `…_sem-assinatura.pdf` e o registro avisa que ela não é o documento assinado.
 Terminal: `markinho pdf pesquisavel scan.pdf`, `markinho pdf compactar livro.pdf --nivel forte --teto 5`,
 `markinho pdf nome scan.pdf --autor "Maria da Silva" --titulo "Direito digital" --ano 2020 --modelo medio`,
 `markinho pdf compactar a.pdf --salvar-perfil Tribunal --nivel forte --teto 10`, `markinho pdf desfazer`.

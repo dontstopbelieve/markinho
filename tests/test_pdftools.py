@@ -168,6 +168,11 @@ def test_pdf_assinado_e_recusado_a_menos_que_permitido(tmp_path):
     antes = src.read_bytes()
     rep = pdftools.compress(src, level="forte", allow_signed=True, dst=tmp_path / "ok.pdf")
     assert rep.path is not None                                   # gravou, porque a pessoa permitiu
+    assert "NÃO a tem" in rep.summary()                              # a cópia avisa que perdeu a assinatura
+    padrao = pdftools.compress(src, level="forte", allow_signed=True)         # nome padrão: diz no nome
+    assert padrao.path.name == "assinado_compacto_sem-assinatura.pdf"
+    livre = pdftools.compress(_scan_pdf(tmp_path / "livre2.pdf", noise=True), level="forte")
+    assert livre.path.name == "livre2_compacto.pdf" and "NÃO a tem" not in livre.summary()
     assert src.read_bytes() == antes
     # renomear continua permitido: não altera o conteúdo
     assert pdftools.rename_by_abnt(src, Reference(titulo="Obra"), "enxuto").exists()

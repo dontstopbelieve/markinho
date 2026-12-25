@@ -1927,5 +1927,6 @@
   "O nome foi limitado para o caminho inteiro caber no Windows ({0} caracteres).": "The name was limited so the whole path fits in Windows ({0} characters).",
   "tamanho da página {0} diferente": "different size on page {0}",
   "Não há perfil chamado “{0}”.": "There is no profile named “{0}”.",
-  "Perfil “{0}” salvo.": "Profile “{0}” saved."
+  "Perfil “{0}” salvo.": "Profile “{0}” saved.",
+  "Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do documento assinado.": "Warning: the original had a digital signature and this copy does NOT. Do not use the copy in place of the signed document."
 }

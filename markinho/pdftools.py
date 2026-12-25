@@ -141,11 +141,26 @@ def signature_count(path: str | Path, password: str | None = None) -> int:
     return count
 
 
-def _refuse_if_signed(src: Path, allow: bool, password: str | None = None) -> None:
-    if not allow and signature_count(src, password):
+def _refuse_if_signed(src: Path, allow: bool, password: str | None = None) -> int:
+    """Recusa PDF assinado (a menos que permitido). Devolve quantas assinaturas o original tem."""
+    n = signature_count(src, password)
+    if n and not allow:
         raise SignedPdfError(tr("O PDF tem assinatura digital: a assinatura da cópia deixaria de valer (o original "
                                 "continua válido). Para gravar mesmo assim, marque “Gravar mesmo assim” (terminal: "
                                 "--permitir-assinado)."))
+    return n
+
+
+def _unsigned_name(src: Path, suffix: str, signed: int) -> Path:
+    """Nome padrão da cópia. Se o original era assinado, a cópia diz isso no nome, para ninguém a tomar pelo assinado."""
+    return src.with_name(src.stem + suffix + ("_sem-assinatura" if signed else "") + ".pdf")
+
+
+def _unsigned_note(signed: int) -> list[str]:
+    if not signed:
+        return []
+    return [tr("Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do "
+               "documento assinado.")]
 
 
 def _verify(src: Path, out: Path, min_text: float = 0.95, password: str | None = None) -> None:
@@ -255,7 +270,7 @@ def make_searchable(src: str | Path, dst: str | Path | None = None, lang: str = 
 
     src = _check_pdf(src)
     _open_reader(src, password)
-    _refuse_if_signed(src, allow_signed, password)
+    signed = _refuse_if_signed(src, allow_signed, password)
     cmd = ocr.tesseract_cmd()
     if not cmd:
         raise PdfToolError(tr("O Tesseract (OCR) não foi encontrado neste computador."))
@@ -266,14 +281,14 @@ def make_searchable(src: str | Path, dst: str | Path | None = None, lang: str = 
     cfg = "--psm 3"
     if best and all((Path(best) / f"{x}.traineddata").is_file() for x in tl.split("+")):
         cfg += " " + ocr._tessdata_arg(best)
-    out = free_path(Path(dst) if dst else src.with_name(src.stem + "_pesquisavel.pdf"))
+    out = free_path(Path(dst) if dst else _unsigned_name(src, "_pesquisavel", signed))
     _check_disk(src, out.parent)
 
     reader = _open_reader(src, password)
     writer = PdfWriter()
     doc = pdfium.PdfDocument(str(src), password=password)
     total = len(reader.pages)
-    rep = SearchableReport(path=out, pages=total, notes=_pdfa_note(src, password))
+    rep = SearchableReport(path=out, pages=total, notes=_pdfa_note(src, password) + _unsigned_note(signed))
     workers = _workers()
     window = workers * 2                      # páginas na fila ao mesmo tempo (limita a memória)
     pending: collections.deque = collections.deque()
@@ -479,16 +494,16 @@ def compress(src: str | Path, dst: str | Path | None = None, level: str = "medio
     if max_mb is not None and max_mb <= 0:
         raise PdfToolError(tr("O tamanho máximo precisa ser maior que zero."))
     _open_reader(src, password)
-    _refuse_if_signed(src, allow_signed, password)
+    signed = _refuse_if_signed(src, allow_signed, password)
     before = src.stat().st_size
     limit = int(max_mb * MB) if max_mb else None
     rep = CompressReport(path=None, before=before, after=before, level=level, limit_mb=max_mb,
-                         notes=_pdfa_note(src, password))
+                         notes=_pdfa_note(src, password) + _unsigned_note(signed))
     forced = dpi is not None or gray                    # a pessoa pediu uma mudança específica: entrega mesmo se crescer
     if limit is not None and before <= limit and not forced:
         rep.fits_already = True
         return rep
-    out = free_path(Path(dst) if dst else src.with_name(src.stem + "_compacto.pdf"))
+    out = free_path(Path(dst) if dst else _unsigned_name(src, "_compacto", signed))
     _check_disk(src, out.parent)
     q, cap = LEVELS[level]
     steps = [(q, dpi or cap)]

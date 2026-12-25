@@ -1927,5 +1927,6 @@
   "O nome foi limitado para o caminho inteiro caber no Windows ({0} caracteres).": "El nombre se limitó para que toda la ruta quepa en Windows ({0} caracteres).",
   "tamanho da página {0} diferente": "tamaño distinto en la página {0}",
   "Não há perfil chamado “{0}”.": "No hay ningún perfil llamado “{0}”.",
-  "Perfil “{0}” salvo.": "Perfil “{0}” guardado."
+  "Perfil “{0}” salvo.": "Perfil “{0}” guardado.",
+  "Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do documento assinado.": "Atención: el original tenía firma digital y esta copia NO la tiene. No use la copia en lugar del documento firmado."
 }
