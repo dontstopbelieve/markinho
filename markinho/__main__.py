@@ -830,6 +830,10 @@ def main() -> int:
         from .quick import main as quick_main
 
         return quick_main([a for a in argv[1:] if not a.startswith("-")], QUICK_FLAGS[argv[0]])
+    if argv and argv[0] == "pdf":        # ferramentas de PDF: markinho pdf pesquisavel|compactar|nome
+        from .pdftools import cli as pdf_cli
+
+        return pdf_cli(argv[1:])
     if argv and argv[0] == "--mcp":      # servidor MCP: nunca abre a interface
         from .mcp_server import run
 

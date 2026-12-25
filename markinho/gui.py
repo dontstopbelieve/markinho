@@ -2336,6 +2336,7 @@ class MainWindow(QMainWindow):
         tool_menu.addSeparator()
         tool_menu.addAction(tr("Anonimizar um arquivo Markdown…"), self.anonymize_file)
         tool_menu.addAction(tr("Comparar duas versões…"), self.compare_versions)
+        tool_menu.addAction(tr("Ferramentas de PDF…"), self.open_pdf_tools)
         for text, slot in extra:
             tool_menu.addAction(text, slot)
         tool_menu.addSeparator()
@@ -4627,6 +4628,13 @@ class MainWindow(QMainWindow):
         box.exec()
         if box.clickedButton() is b_open:
             self.open_packs()
+
+    def open_pdf_tools(self) -> None:
+        """Pesquisável (OCR), compactar e nome pela ABNT: gravam arquivos novos, nunca mexem no original."""
+        from .gui_pdf import PdfToolsDialog
+
+        paths = [str(it.data(ROLE_PATH)) for it in self.list.selectedItems() if it.data(ROLE_PATH)]
+        PdfToolsDialog(self, self.settings, [p for p in paths if p.lower().endswith(".pdf")]).exec()
 
     def anonymize_file(self) -> None:
         """Anonimiza um .md já salvo (ou o documento aberto, se for o caso) e salva uma cópia."""

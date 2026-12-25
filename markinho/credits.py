@@ -113,6 +113,9 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit(tr("CLI-Anything"), tr("HKUDS (Universidade de Hong Kong)"), "—", "https://github.com/HKUDS/CLI-Anything",
            tr("Ideia do resumo em JSON no terminal (--json) para assistentes de IA, com códigos de saída fixos "
               "(nada do código deles)")),
+    Credit(tr("Rato de Biblioteca"), tr("projeto Rato de Biblioteca"), "—", "https://ratodebiblioteca.com.br",
+           tr("Ideia das Ferramentas de PDF: deixar o PDF escaneado pesquisável, compactar com teto de tamanho e "
+              "dar nome pela ABNT NBR 6023 (nada do código deles)")),
     Credit("unslop", tr("Damir Sokolovsky (@heydamir)"), "CC-BY-4.0", "https://github.com/heydamir/unslop",
            tr("Auditoria do “visual de IA” das janelas: ícones no lugar de emojis, um selo só, menos negrito, texto "
               "como folha de papel (só as ideias; nada do código ou dos textos deles)")),

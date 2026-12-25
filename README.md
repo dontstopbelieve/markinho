@@ -837,6 +837,23 @@ Thanks to everyone who develops them.
 > **First time?** In the program, **Help › Markinho guide** (or the **F1** key) explains each feature with simple
 > examples, in English, Portuguese and Spanish.
 
+## PDF tools: searchable, smaller, named by ABNT
+
+*Tools › PDF tools…* (or `markinho pdf …` in the terminal) does three things with PDF files. Each one saves a **new
+file** next to the original (`…_pesquisavel.pdf`, `…_compacto.pdf`); the original is never changed or replaced.
+
+- **Searchable PDF:** scanned pages are read by OCR (Tesseract) and the copy has text you can search and copy. Pages that
+  already have text stay the same. OCR can make mistakes: check the result.
+- **Compress:** three levels (light, medium, strong), an optional **size ceiling** in MB (the program increases the
+  compression until it fits, or says it could not) and an optional **DPI** for the images (only reduces, never enlarges).
+  The text does not change.
+- **ABNT name:** fill in author, title, year… and the file name follows ABNT NBR 6023 (lean, medium or full), without the
+  characters that cloud services and Windows refuse. By default it saves a copy with the new name.
+
+A PDF with a **digital signature** loses the signature in the new file (the original stays valid).
+Terminal: `markinho pdf pesquisavel scan.pdf`, `markinho pdf compactar book.pdf --nivel forte --teto 5`,
+`markinho pdf nome scan.pdf --autor "Maria da Silva" --titulo "Direito digital" --ano 2020 --modelo medio`.
+
 ## Anonymize personal data
 
 Tick **Anonymize personal data** in the settings (**Options…** button to choose what) or use **Tools > Anonymize a
@@ -1764,6 +1781,22 @@ a esses projetos. Obrigado a quem desenvolve cada um deles.
 
 > **Primeira vez?** No programa, **Ajuda › Guia do Markinho** (ou a tecla **F1**) explica cada funcionalidade com
 > exemplos simples, em português, inglês e espanhol.
+
+## Ferramentas de PDF: pesquisável, menor e com nome pela ABNT
+
+*Ferramentas › Ferramentas de PDF…* (ou `markinho pdf …` no terminal) faz três coisas com arquivos PDF. Cada uma grava um
+**arquivo novo** ao lado do original (`…_pesquisavel.pdf`, `…_compacto.pdf`); o original nunca é alterado nem substituído.
+
+- **PDF pesquisável:** as páginas escaneadas são lidas pelo OCR (Tesseract) e a cópia fica com texto que dá para buscar e
+  copiar. Páginas que já têm texto ficam iguais. O OCR pode errar: confira o resultado.
+- **Compactar:** três níveis (leve, médio, forte), **teto de tamanho** opcional em MB (o programa aumenta a compressão até
+  caber, ou avisa que não deu) e **DPI** opcional para as imagens (só reduz, nunca amplia). O texto não muda.
+- **Nome pela ABNT:** você preenche autor, título, ano… e o nome do arquivo sai na lógica da ABNT NBR 6023 (enxuto,
+  médio ou completo), sem os caracteres que a nuvem e o Windows recusam. Por padrão grava uma cópia com o novo nome.
+
+PDF com **assinatura digital** perde a assinatura no arquivo novo (o original continua válido).
+Terminal: `markinho pdf pesquisavel scan.pdf`, `markinho pdf compactar livro.pdf --nivel forte --teto 5`,
+`markinho pdf nome scan.pdf --autor "Maria da Silva" --titulo "Direito digital" --ano 2020 --modelo medio`.
 
 ## Anonimizar dados pessoais
 

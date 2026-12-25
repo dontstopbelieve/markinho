@@ -44,6 +44,9 @@ markinho/
                    (nunca na pasta do usuário), apagado no fim do lote (Manifest.close; a pasta monitorada guarda o
                    dela); SHA-256 do conteúdo e do caminho (sem nomes de origem) + configuração; gravação atômica
   naming.py        padrões de nome de saída ({nome} {n} {titulo} {data}…)
+  pdftools.py      Ferramentas de PDF (ideia do Rato de Biblioteca): make_searchable (OCR por página escaneada; as com texto
+                   são copiadas), compress (leve/medio/forte, teto em MB, DPI; pypdf+Pillow) e abnt_name/rename_by_abnt
+                   (NBR 6023: enxuto/medio/completo); saída sempre em arquivo novo (free_path); terminal `markinho pdf …`
   presets.py       modos Rápido / Equilibrado / Máxima qualidade
   exporter.py      Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
   selo.py          selo HMAC (mcp.key) do que só a janela decide: pastas do MCP e decisões de alerta
@@ -129,6 +132,7 @@ packaging/baixar_modelos.py
                    fit_to_page (área com páginas = tamanho da página à mostra); Simples estreito: botões só com ícone
   gui_tools.py     janelas: Para IA, Dividir, Pasta monitorada, Relatório de erro, Assistente inicial, Guia (F1;
                    texto em resources/guia/guia_{pt,en,es}.md — mesmos assuntos nos três, o teste confere)
+  gui_pdf.py       janela Ferramentas › Ferramentas de PDF (3 abas; tarefas em QThread; execute() devolve o texto do registro)
   guide_search.py  busca no guia sem IA (“como escondo o CPF?” → Anonimizar): raízes, sinônimos, peso por raridade
   winshell.py      liga/desliga o menu do botão direito do Windows pelo programa (HKCU; igual ao instalador)
   pagesync.py      “Ver original ao lado”: posição no texto ↔ página do PDF
