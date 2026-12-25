@@ -116,3 +116,13 @@ def test_paginas_em_branco_saem_so_se_pedir(tmp_path):
     assert "<!-- Página 2 -->" not in r.markdown and "<!-- Página 3 -->" in r.markdown   # o desenho fica
     assert "Primeira" in r.markdown and "Quarta" in r.markdown
     assert any("1 página em branco tirada (página 2)" in w for w in r.warnings)
+
+
+def test_marca_de_pagina_visivel_e_opcional(tmp_path):
+    from markinho import convert
+
+    f = _pdf_com_branca(tmp_path / "v.pdf")
+    comum = convert(f, "native", {"pdf_page_markers": True}).markdown
+    assert "<!-- Página 2 -->" in comum and "*[página 2]*" not in comum          # padrão: só o comentário invisível
+    visivel = convert(f, "native", {"pdf_page_markers_visible": True}).markdown   # sozinha já liga as marcas
+    assert "<!-- Página 2 -->" in visivel and "*[página 2]*" in visivel          # o comentário continua (a navegação usa)

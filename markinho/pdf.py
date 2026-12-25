@@ -1075,8 +1075,15 @@ def river_order(blocks: list[dict], width: float, rivers: list[tuple[float, floa
 _TOC_RE = re.compile(r"^(?:índice|indice|sumário|sumario|conteúdo|conteudo|table of contents|contents)$", re.I)
 
 
+def page_marker(n: int, visible: bool = False) -> str:
+    """Marca de início de página. Sempre o comentário invisível (a navegação por página usa); com `visible`, vem junto
+    uma linha legível `*[página N]*` (para quem lê ou cita o Markdown sem o comentário aparecer)."""
+    return f"<!-- Página {n} -->" + (f"\n\n*[página {n}]*" if visible else "")
+
+
 def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None = None,
-                       page_markers: bool = False, page_starts: list | None = None) -> list[str]:
+                       page_markers: bool = False, page_starts: list | None = None,
+                       visible_markers: bool = False) -> list[str]:
     sizes = [b["size"] for _, bl in pages for b in bl if b["kind"] == "line" for _ in range(max(1, len(b["text"]) // 8))]
     if not sizes:
         if not any(bl for _, bl in pages):
@@ -1118,7 +1125,7 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
     for page_no, blocks in pages:
         first_part = len(parts)
         if page_markers:
-            parts.append(f"<!-- Página {page_no + 1} -->")
+            parts.append(page_marker(page_no + 1, visible_markers))
         # página de índice/sumário: os itens viram lista e os números de página somem
         toc = any(b["kind"] == "line" and _TOC_RE.match(b["text"].strip()) for b in blocks)
         para: list[str] = []
@@ -1705,7 +1712,9 @@ def _layout_pdf(path: Path) -> str:
     _hint_layout_ai([n + 1 for n, bl in pages if any(b["kind"] == "table" for b in bl)])
 
     starts: list = []
-    parts = blocks_to_markdown(pages, page_markers=option("pdf_page_markers", False), page_starts=starts)
+    parts = blocks_to_markdown(pages, page_markers=option("pdf_page_markers", False) or option("pdf_page_markers_visible", False),
+                               page_starts=starts,
+                               visible_markers=option("pdf_page_markers_visible", False))
     from .core import record_page_starts
 
     record_page_starts(starts)
@@ -1802,8 +1811,8 @@ def _basic_pdf(path: Path) -> str:
             text = "\n".join(ln for ln in text.splitlines() if _key(ln) not in rep)
         if not text.strip():
             continue
-        if option("pdf_page_markers", False):
-            parts.append(f"<!-- Página {i + 1} -->")
+        if option("pdf_page_markers", False) or option("pdf_page_markers_visible", False):
+            parts.append(page_marker(i + 1, option("pdf_page_markers_visible", False)))
         parts.append(reflow(text))
         starts.append((i + 1, parts[-1]))
     from .core import record_page_starts

@@ -9,7 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget,
+    QInputDialog, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from . import pdftools
@@ -27,12 +27,18 @@ def execute(kind: str, path: str, params: dict, cancelled=None) -> str:
     name = Path(path).name
     try:
         if kind == "pesquisavel":
-            rep = pdftools.make_searchable(path, lang=params.get("lang", "auto"), cancelled=cancelled)
+            rep = pdftools.make_searchable(path, lang=params.get("lang", "auto"), cancelled=cancelled,
+                                           allow_signed=bool(params.get("allow_signed")),
+                                           password=params.get("password"))
         elif kind == "compactar":
             rep = pdftools.compress(path, level=params.get("level", "medio"), max_mb=params.get("max_mb"),
-                                    dpi=params.get("dpi"))
+                                    dpi=params.get("dpi"), gray=bool(params.get("gray")),
+                                    allow_signed=bool(params.get("allow_signed")),
+                                    password=params.get("password"))
         else:
             raise PdfToolError(tr("Tarefa desconhecida."))
+        if rep.path is None:                                  # nada a ganhar: não gravou arquivo
+            return f"• {name}\n   {rep.summary()}"
         return f"✔ {name} → {rep.path.name}\n   {rep.summary()}"
     except PdfToolError as exc:
         return f"✘ {name}: {exc}"
@@ -69,13 +75,19 @@ class PdfToolsDialog(QDialog):
         lay = QVBoxLayout(self)
         hint = QLabel(tr("Cada ferramenta grava um arquivo novo ao lado do original (…_pesquisavel.pdf, …_compacto.pdf). "
                          "O original não é alterado nem substituído. Tudo roda no seu computador. "
-                         "PDFs com assinatura digital: o arquivo novo perde a assinatura; o original continua válido."))
+                         "PDFs com assinatura digital são pulados, a menos que você marque “Gravar mesmo assim”: a assinatura do arquivo novo deixaria de valer (o original continua válido)."))
         hint.setWordWrap(True)
         lay.addWidget(hint)
 
         self.files = QListWidget()
         self.files.setMaximumHeight(110)
         lay.addWidget(self.files)
+        self.password = QLineEdit()
+        self.password.setEchoMode(QLineEdit.Password)
+        self.password.setPlaceholderText(tr("Senha dos PDFs protegidos (só na memória, nunca é gravada)"))
+        lay.addWidget(self.password)
+        self.allow_signed = QCheckBox(tr("Gravar mesmo se o PDF tiver assinatura digital (a assinatura da cópia deixa de valer)"))
+        lay.addWidget(self.allow_signed)
         row = QHBoxLayout()
         b_add = QPushButton(tr("Adicionar PDFs…"))
         b_add.clicked.connect(self._add)
@@ -163,12 +175,60 @@ class PdfToolsDialog(QDialog):
         self.dpi.setEnabled(False)
         self.use_dpi.toggled.connect(self.dpi.setEnabled)
         form.addRow(self.use_dpi, self.dpi)
+        self.gray = QCheckBox(tr("Imagens em tons de cinza"))
+        form.addRow(self.gray)
         lay.addLayout(form)
+        prow = QHBoxLayout()
+        self.profile = QComboBox()
+        self.profile.addItem(tr("— perfil salvo —"), "")
+        for name in sorted(pdftools.load_profiles()):
+            self.profile.addItem(name, name)
+        self.profile.activated.connect(self._load_profile)
+        b_save = QPushButton(tr("Salvar como perfil…"))
+        b_save.clicked.connect(self._save_profile)
+        b_del = QPushButton(tr("Apagar perfil"))
+        b_del.clicked.connect(self._delete_profile)
+        for w_ in (self.profile, b_save, b_del):
+            prow.addWidget(w_)
+        lay.addLayout(prow)
         self.b_compress = QPushButton(tr("Compactar"))
         self.b_compress.clicked.connect(lambda: self._start("compactar"))
         lay.addWidget(self.b_compress)
         lay.addStretch(1)
         self.tabs.addTab(w, tr("Compactar"))
+
+    def _load_profile(self) -> None:
+        p = pdftools.load_profiles().get(self.profile.currentData() or "")
+        if not p:
+            return
+        self.level.setCurrentIndex(max(0, self.level.findData(p.get("nivel", "medio"))))
+        self.use_max.setChecked(bool(p.get("teto")))
+        if p.get("teto"):
+            self.max_mb.setValue(float(p["teto"]))
+        self.use_dpi.setChecked(bool(p.get("dpi")))
+        if p.get("dpi"):
+            self.dpi.setValue(int(p["dpi"]))
+        self.gray.setChecked(bool(p.get("cinza")))
+
+    def _save_profile(self) -> None:
+        name, ok = QInputDialog.getText(self, tr("Salvar perfil"), tr("Nome do perfil:"))
+        if not ok:
+            return
+        try:
+            pdftools.save_profile(name, self.level.currentData(), self.max_mb.value() if self.use_max.isChecked() else None,
+                                  self.dpi.value() if self.use_dpi.isChecked() else None, self.gray.isChecked())
+        except PdfToolError as exc:
+            QMessageBox.warning(self, tr("Ferramentas de PDF"), str(exc))
+            return
+        name = " ".join(name.split())
+        if self.profile.findData(name) < 0:
+            self.profile.addItem(name, name)
+        self.profile.setCurrentIndex(self.profile.findData(name))
+
+    def _delete_profile(self) -> None:
+        name = self.profile.currentData()
+        if name and pdftools.delete_profile(name):
+            self.profile.removeItem(self.profile.currentIndex())
 
     def _tab_name(self) -> None:
         w = QWidget()
@@ -205,9 +265,15 @@ class PdfToolsDialog(QDialog):
         lay.addWidget(self.preview)
         self.move = QCheckBox(tr("Renomear o próprio arquivo (sem marcar, grava uma cópia com o novo nome)"))
         lay.addWidget(self.move)
+        self.batch = QCheckBox(tr("Copiar estes dados para todos os PDFs da lista (cada um ganha o mesmo nome, com “ (2)”, "
+                                  "“ (3)”… se repetir)"))
+        lay.addWidget(self.batch)
         self.b_name = QPushButton(tr("Dar o nome"))
         self.b_name.clicked.connect(self._rename)
         lay.addWidget(self.b_name)
+        self.b_undo = QPushButton(tr("Desfazer a última renomeação"))
+        self.b_undo.clicked.connect(self._undo)
+        lay.addWidget(self.b_undo)
         lay.addStretch(1)
         self.tabs.addTab(w, tr("Nome pela ABNT"))
         self._preview()
@@ -248,7 +314,9 @@ class PdfToolsDialog(QDialog):
             return
         params = {"lang": self.lang.currentData(), "level": self.level.currentData(),
                   "max_mb": self.max_mb.value() if self.use_max.isChecked() else None,
-                  "dpi": self.dpi.value() if self.use_dpi.isChecked() else None}
+                  "dpi": self.dpi.value() if self.use_dpi.isChecked() else None,
+                  "gray": self.gray.isChecked(), "allow_signed": self.allow_signed.isChecked(),
+                  "password": self.password.text() or None}
         self._job = _Job(kind, files, params)
         self._job.line.connect(self.log.appendPlainText)
         self._job.finished.connect(lambda: self._busy(False))
@@ -274,22 +342,37 @@ class PdfToolsDialog(QDialog):
         item = self.files.currentItem() or (self.files.item(0) if self.files.count() else None)
         return item.text() if item else None
 
+    def _rename_one(self, src: str) -> str:
+        notes: list[str] = []
+        try:
+            new = pdftools.rename_by_abnt(src, self.reference(), self.model.currentData(),
+                                          move=self.move.isChecked(), notes=notes)
+        except (PdfToolError, OSError) as exc:
+            return f"✘ {Path(src).name}: {exc}"
+        if self.move.isChecked():                          # o arquivo mudou de nome: a lista acompanha
+            self.files.item(self.paths().index(src)).setText(str(new))
+        return "\n".join([f"✔ {Path(src).name} → {new.name}", *("   " + n for n in notes)])
+
     def _rename(self) -> str:
-        """Dá o nome ao PDF selecionado. Devolve o texto mostrado (os testes conferem)."""
-        src = self._target()
-        if not src:
+        """Dá o nome ao PDF selecionado (ou a todos da lista, se marcado). Devolve o texto mostrado (os testes conferem)."""
+        targets = self.paths() if self.batch.isChecked() else ([self._target()] if self._target() else [])
+        if not targets:
             msg = tr("Adicione pelo menos um PDF à lista.")
             QMessageBox.information(self, tr("Ferramentas de PDF"), msg)
             return msg
+        msg = "\n".join(self._rename_one(t) for t in targets)
+        self.log.appendPlainText(msg)
+        return msg
+
+    def _undo(self) -> str:
         try:
-            new = pdftools.rename_by_abnt(src, self.reference(), self.model.currentData(), move=self.move.isChecked())
-        except (PdfToolError, OSError) as exc:
-            msg = f"✘ {Path(src).name}: {exc}"
-        else:
-            msg = f"✔ {Path(src).name} → {new.name}"
-            if self.move.isChecked():                      # o arquivo mudou de nome: a lista acompanha
-                row = self.paths().index(src)
-                self.files.item(row).setText(str(new))
+            now, before = pdftools.undo_rename()
+            msg = tr("{0} voltou a se chamar {1}.").format(now.name, before.name)
+            for i in range(self.files.count()):
+                if self.files.item(i).text() == str(now):
+                    self.files.item(i).setText(str(before))
+        except PdfToolError as exc:
+            msg = f"✘ {exc}"
         self.log.appendPlainText(msg)
         return msg
 

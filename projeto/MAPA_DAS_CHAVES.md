@@ -20,6 +20,7 @@ Pasta: Windows `%LOCALAPPDATA%\Markinho`; macOS `~/Library/Application Support/M
 |---|---|
 | `mcp.json` | pastas autorizadas para o servidor MCP, permissão de gravar, “sempre anonimizar” (selado) |
 | `alertas.json` | decisões do usuário sobre alertas de manipulação da IA, por SHA-256 do documento (selado) |
+| `pdf_historico.json`, `pdf_perfis.json` | últimas 1.000 renomeações de PDF (para desfazer) e perfis de compactação; só nomes de arquivo e opções, nunca senha |
 | `lotes/` | registro para retomar lotes (SHA-256 do conteúdo e do caminho, sem nomes); apagado no fim do lote |
 | `models/` | pacotes extras instalados (conferidos pelo SHA-256 ao instalar) |
 | `models/.pacotes/<id>.json` | versão de cada pacote instalado (aviso de pacote antigo) |
@@ -76,6 +77,7 @@ servidor MCP ignora as de fora, menos `MARKINHO_MCP_*` e `MARKINHO_LANG` (`mcp_s
 | `MARKINHO_DEBUG` | `1` registra detalhes no terminal |
 | `MARKINHO_OCR_UPSCALE` | `0` desliga a ampliação de letra miúda no OCR |
 | `MARKINHO_PDF_READER` | leitor de PDF experimental (`pdfium`); padrão `pdfminer` |
+| `MARKINHO_PDF_SENHA` | senha de PDF protegido para `markinho pdf …` em script (sem ela o terminal pergunta; nunca é gravada) |
 | `MARKINHO_PPOCR` | pasta dos modelos do PP-OCR (desenvolvimento e benchmarks) |
 | `MARKINHO_SLANET` | pasta do modelo de tabelas (desenvolvimento, CI e benchmarks) |
 | `MARKINHO_TESSDATA_BEST` | pasta dos idiomas “best” do Tesseract |

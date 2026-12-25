@@ -45,8 +45,12 @@ markinho/
                    dela); SHA-256 do conteúdo e do caminho (sem nomes de origem) + configuração; gravação atômica
   naming.py        padrões de nome de saída ({nome} {n} {titulo} {data}…)
   pdftools.py      Ferramentas de PDF (ideia do Rato de Biblioteca): make_searchable (OCR por página escaneada; as com texto
-                   são copiadas), compress (leve/medio/forte, teto em MB, DPI; pypdf+Pillow) e abnt_name/rename_by_abnt
-                   (NBR 6023: enxuto/medio/completo); saída sempre em arquivo novo (free_path); terminal `markinho pdf …`
+                   são copiadas; texto do Tesseract por cima da imagem original, em paralelo), compress (leve/medio/forte,
+                   teto em MB, DPI, cinza; só troca imagem se ganhar ≥10%; sem ganho = sem cópia; 1 MB = 1.000.000 B),
+                   _verify (confere páginas/tamanhos/texto antes de entregar), signature_count (recusa PDF assinado),
+                   senha só na memória, abnt_name_info/rename_by_abnt (NBR 6023; NFC, nomes reservados, 255 bytes,
+                   [ca. ano]) + histórico/undo_rename e perfis de compactação (JSON na pasta de dados do usuário);
+                   saída sempre em arquivo novo (free_path); terminal `markinho pdf …`
   presets.py       modos Rápido / Equilibrado / Máxima qualidade
   exporter.py      Markdown → DOCX/PDF/HTML/… (Pandoc ou nativo)
   selo.py          selo HMAC (mcp.key) do que só a janela decide: pastas do MCP e decisões de alerta

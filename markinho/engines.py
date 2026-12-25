@@ -137,6 +137,9 @@ class NativeEngine(Engine):
                help=tr("Corta uma faixa fixa no topo de todas as páginas (0 = não cortar).")),
         Option("pdf_margin_bottom", tr("PDF: ignorar rodapé da página (%)"), "int", 0),
         Option("pdf_page_markers", tr("PDF: marcar início de cada página"), "bool", False),
+        Option("pdf_page_markers_visible", tr("PDF: marca de página também visível, como *[página N]*"), "bool", False,
+               help=tr("Vale junto com “marcar início de cada página”: além do comentário invisível, escreve uma linha "
+                       "legível no começo de cada página.")),
         Option("pdf_merge_tables", tr("PDF: juntar tabelas que continuam na página seguinte"), "bool", True,
                help=tr("Uma tabela longa que quebra entre páginas vira uma tabela só (sem repetir o cabeçalho), "
                        "inteira também nos pedaços para IA.")),

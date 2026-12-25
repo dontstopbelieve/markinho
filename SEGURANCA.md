@@ -761,3 +761,8 @@ Revisados README (en/pt), site (`packaging/vitrine/site.py` → `docs/`), prévi
   disfarçado com espaço/tab) passava para HTML/EPUB/ODT. Agora o destino vira `#`; blocos de código não mudam.
 - GitHub Actions: todas as ações fixadas por SHA; `pull_request_target` sem checkout, número passado por variável de ambiente.
 - MCP: links simbólicos já são resolvidos antes de checar a pasta (`mcp_server.py`; testes de acesso negado em `tests/test_mcp.py`).
+- **Ferramentas de PDF (25/12/2026)**: PDF assinado digitalmente é recusado por padrão (a cópia perderia a validade da
+  assinatura; `signature_count` só olha a estrutura: não verifica certificado); a cópia é conferida contra o original (páginas,
+  tamanhos, texto) antes de ser entregue e é descartada se falhar; senha de PDF só fica na memória (nunca em arquivo, perfil ou
+  histórico) e a cópia mantém a proteção; o histórico de renomeações só desfaz sem sobrescrever (`free_path`, recusa se o nome
+  antigo já existe); a leitura de assinaturas tem limite de 5.000 campos (arquivo hostil não prende o programa).

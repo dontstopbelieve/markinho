@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 dontstopbelieve — Markinho
 """Janela “Ferramentas de PDF”."""
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QSettings
 
@@ -75,3 +77,59 @@ def test_sem_arquivo_nao_inicia(dlg, monkeypatch):
     monkeypatch.setattr(QMessageBox, "information", lambda *a: shown.append(a[2]))
     d._start("compactar")
     assert shown and d._job is None
+
+
+@pytest.fixture
+def dados(tmp_path, monkeypatch):
+    from markinho import pdftools
+
+    monkeypatch.setattr(pdftools, "history_path", lambda: tmp_path / "dados" / "hist.json")
+    monkeypatch.setattr(pdftools, "profiles_path", lambda: tmp_path / "dados" / "perfis.json")
+
+
+def test_nome_em_lote_e_desfazer(dlg, tmp_path, dados):
+    d, src = dlg
+    outro = _scan_pdf(tmp_path / "outro.pdf", noise=True)
+    d._add_path(str(outro))
+    d.f_titulo.setText("Obra")
+    d.f_autor.setText("Ana Lima")
+    d.model.setCurrentIndex(0)
+    d.move.setChecked(True)
+    d.batch.setChecked(True)
+    msg = d._rename()
+    assert msg.count("✔") == 2 and not src.exists() and not outro.exists()
+    assert {Path(p).name for p in d.paths()} == {"LIMA ([s.d.]) - Obra.pdf", "LIMA ([s.d.]) - Obra (2).pdf"}
+    assert "voltou a se chamar" in d._undo() and outro.exists() ^ src.exists()
+
+
+def test_perfil_salvo_e_carregado(dlg, monkeypatch, dados):
+    from PySide6.QtWidgets import QInputDialog
+
+    d, _ = dlg
+    d.level.setCurrentIndex(2)
+    d.use_max.setChecked(True)
+    d.max_mb.setValue(3.0)
+    d.gray.setChecked(True)
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Tribunal X", True)))
+    d._save_profile()
+    d.level.setCurrentIndex(0)
+    d.use_max.setChecked(False)
+    d.gray.setChecked(False)
+    d._load_profile()
+    assert d.level.currentData() == "forte" and d.use_max.isChecked() and d.max_mb.value() == 3.0 and d.gray.isChecked()
+    d._delete_profile()
+    assert d.profile.findData("Tribunal X") < 0
+
+
+def test_execute_sem_ganho_e_com_senha(tmp_path):
+    from pypdf import PdfWriter
+
+    w = PdfWriter()
+    w.add_blank_page(595, 842)
+    p = tmp_path / "v.pdf"
+    w.write(p)
+    assert gui_pdf.execute("compactar", str(p), {}).startswith("•")            # nada gravado
+    w.encrypt("abc")
+    q = tmp_path / "s.pdf"
+    w.write(q)
+    assert "senha" in gui_pdf.execute("compactar", str(q), {})

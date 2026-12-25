@@ -798,3 +798,17 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   (cartas datilografadas/manuscritas da Biblioteca do Congresso).
 - Retreinar resolveria só a licença dos dados. Continuariam o ambiente de 5,8 GB (PyTorch) e 35–144 s por página, e o ganho (+4,9
   pontos sobre o Tesseract) já é alcançado pelo PP-OCR que temos. **Recomendação: não retreinar.** Decisão do dono pendente.
+
+## 25/12/2026 — Ferramentas de PDF: Camadas 1 e 2 (ideias do Rato de Biblioteca, nada do código deles)
+
+- OCR sem refazer a imagem (texto do Tesseract por cima do escaneado original; páginas girada/recortada testadas), em paralelo.
+  Medido (80 páginas densas, 4 núcleos): 1 trabalhador 186 s, 4 trabalhadores 60 s; memória de pico ≈ 430–470 MB; livro de
+  200 páginas/96 MB: ≈ 530 MB. A memória cresce com o tamanho do arquivo (o pypdf segura o documento): não prometer menos.
+- PDF assinado: recusado por padrão (`--permitir-assinado` / caixa na janela); só olha a estrutura, não valida certificado.
+- Compactar: só troca imagem que ganha ≥10%; sem ganho ou já cabendo no teto = nenhuma cópia; 1 MB = 1.000.000 bytes; cinza
+  opcional; a cópia é conferida contra o original (páginas, tamanhos, texto) antes de entregar.
+- Nome ABNT: NFC, nomes reservados, limite de 255 bytes e de caminho com aviso, `[ca. 1995]`, nome em lote, histórico e
+  `markinho pdf desfazer`. Senha só na memória (a cópia mantém a proteção; no OCR a cifra entra num segundo passo, porque
+  cifrar durante a fusão perdia o texto), aviso de PDF/A, checagem de espaço em disco. Perfis de compactação (`--perfil`).
+- Opção `pdf_page_markers_visible` (`*[página N]*` junto do comentário invisível). Camada 3 não foi aprovada: fica fora.
+
