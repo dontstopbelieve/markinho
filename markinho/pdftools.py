@@ -375,6 +375,7 @@ def _check_disk(src: Path, folder: Path, factor: float = 2.5) -> None:
 # --------------------------------------------------------------------------- #
 # Compactar
 MIN_GAIN = 0.10              # uma imagem só é trocada se a nova ficar pelo menos 10% menor
+MIN_FILE_GAIN = 0.02         # a cópia só nasce se o arquivo inteiro ficar pelo menos 2% menor
 
 
 @dataclass
@@ -393,11 +394,14 @@ class CompressReport:
     notes: list[str] = field(default_factory=list)
 
     def summary(self) -> str:
-        mb = lambda n: f"{n / MB:.2f}".replace(".", ",")  # noqa: E731
+        from .i18n import language
+
+        comma = language() in ("pt", "es")                 # vírgula decimal só nos idiomas que a usam
+        mb = lambda n: f"{n / MB:.2f}".replace(".", ",") if comma else f"{n / MB:.2f}"  # noqa: E731
         if self.path is None:
             if self.fits_already:
                 return tr("O PDF já cabe em {0} MB ({1} MB): nada foi gravado.").format(
-                    f"{self.limit_mb:g}".replace(".", ","), mb(self.before))
+                    f"{self.limit_mb:g}".replace(".", ",") if comma else f"{self.limit_mb:g}", mb(self.before))
             return tr("O PDF já estava otimizado ({0} MB): nada foi gravado.").format(mb(self.before))
         msg = tr("De {0} MB para {1} MB.").format(mb(self.before), mb(self.after))
         if self.grew:
@@ -527,7 +531,7 @@ def compress(src: str | Path, dst: str | Path | None = None, level: str = "medio
                 break
         if progress:
             progress(len(steps), len(steps))
-        if smallest is None or (smallest_size >= before and not forced):
+        if smallest is None or (smallest_size > before * (1 - MIN_FILE_GAIN) and not forced):
             return rep                                  # nada a ganhar: não nasce cópia
         _verify(src, smallest, password=password)
         smallest.replace(out)
