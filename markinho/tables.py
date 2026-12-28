@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -304,6 +305,20 @@ def write_csv(tables: list[TableData], target: Path) -> None:
     Path(target).write_text(buf.getvalue(), encoding="utf-8-sig")       # com BOM: o Excel acerta os acentos
 
 
+def write_json(tables: list[TableData], target: Path, source: str = "") -> None:
+    """Tabelas estruturadas para quem alimenta IA ou programa: cabeçalho, linhas (como texto, sem adivinhar tipo),
+    página (quando o documento marca) e células mescladas. Modelos leem JSON melhor que tabela em Markdown."""
+    items = []
+    for k, t in enumerate(tables, 1):
+        items.append({"indice": k, "titulo": _safe_text(t.title), "pagina": t.page,
+                      "cabecalho": [_safe_text(c) for c in (t.rows[0] if t.rows else [])],
+                      "linhas": [[_safe_text(c) for c in r] for r in t.rows[1:]],
+                      "mesclagens": [{"linha_ini": a, "coluna_ini": b, "linha_fim": c, "coluna_fim": d}
+                                     for a, b, c, d in t.merges]})
+    doc = {"origem": Path(source).name if source else "", "tabelas": items}
+    Path(target).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def export_tables(md: str, target: Path, kind: str, source: str = "") -> int:
     # tabelas de verdade: 2+ colunas e pelo menos uma linha além do cabeçalho (pedaços de figura ficam de fora)
     tables = [t for t in extract_tables(md) if t.width >= 2 and len(t.rows) >= 2]
@@ -311,6 +326,8 @@ def export_tables(md: str, target: Path, kind: str, source: str = "") -> int:
         raise RuntimeError(tr("Nenhuma tabela encontrada neste documento."))
     if kind == "xlsx":
         write_xlsx(tables, Path(target), source)
+    elif kind == "json":
+        write_json(tables, Path(target), source)
     else:
         write_csv(tables, Path(target))
     return len(tables)

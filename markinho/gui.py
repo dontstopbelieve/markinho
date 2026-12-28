@@ -1629,7 +1629,7 @@ class ExportDialog(QDialog):
         abnt = is_docx and self.template.currentData() == "abnt"
         self.numbers.setEnabled(pandoc or abnt)
         is_chunks = fid.startswith("chunks_")
-        is_tables = fid in ("xlsx", "csv")
+        is_tables = fid in ("xlsx", "csv", "tables_json")
         if hasattr(self, "naming"):
             self.naming.setVisible(self.scope.checkedId() == 1)
             self.naming.set_target(None, FORMATS_BY_ID[fid].ext)
@@ -1649,6 +1649,9 @@ class ExportDialog(QDialog):
                                 "mescladas."),
             ("csv", "native"): tr("Só as tabelas do documento, separadas por “;” (abre direto no Excel). Com várias "
                                "tabelas, elas vêm uma depois da outra, cada uma com o seu título."),
+            ("tables_json", "native"): tr("Só as tabelas do documento em JSON (cabeçalho, linhas, página e células "
+                                       "mescladas): bom para alimentar IA ou programa, que leem JSON melhor que "
+                                       "tabela em Markdown."),
         }
         self.note.setText(notes.get((fid, be), ""))
 

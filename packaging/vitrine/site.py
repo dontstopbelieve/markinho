@@ -763,7 +763,11 @@ TOPICS["bench"] = {
            "steps": ["olmOCR-bench (Allen AI, 1,403 PDFs): 54.2% without AI on any computer, 58.7% with the optional Layout AI pack.",
                      "opendataloader-bench (200 PDFs): 0.863 without AI, 0.9185 with the Layout AI pack (the first place in the "
                      "published ranking has 0.9066; ours is our own measurement with their public scorer).",
-                     "Speed: about 0.5 second per digital PDF page without AI, on an ordinary processor, offline."],
+                     "Speed: about 0.5 second per digital PDF page without AI, on an ordinary processor, offline.",
+                     "Our own structure test (synthetic PDFs we wrote, so the result is optimistic): two-column reading order, "
+                     "tables that continue on the next page (every cell and both tables found), a receipt and a 60-page book "
+                     "came out right in digital PDFs; two columns and the receipt also in a scan. Running headers and footers "
+                     "stay unless you turn the cleaning on. Text PDFs: about 0.08 second per page, peak memory 432 MB."],
            "points": ["Ties the best on not losing text (99.5%)",
                       "Weak spots: formulas, complex tables and old scans (see the table)",
                       "The top of the official olmOCR ranking (72% to 83%) uses large AI models that need a graphics card or "
@@ -782,7 +786,12 @@ TOPICS["bench"] = {
            "steps": ["olmOCR-bench (Allen AI, 1.403 PDFs): 54,2% sem IA em qualquer computador, 58,7% com o pacote opcional IA de layout.",
                      "opendataloader-bench (200 PDFs): 0,863 sem IA, 0,9185 com o pacote IA de layout (o primeiro lugar do "
                      "ranking publicado tem 0,9066; o nosso é medição própria com o avaliador público deles).",
-                     "Velocidade: cerca de 0,5 segundo por página de PDF digital sem IA, num processador comum, sem internet."],
+                     "Velocidade: cerca de 0,5 segundo por página de PDF digital sem IA, num processador comum, sem internet.",
+                     "Nosso teste de estrutura (PDFs sintéticos escritos por nós, então o resultado é otimista): ordem de leitura "
+                     "em duas colunas, tabelas que continuam na página seguinte (todas as células e as duas tabelas achadas), "
+                     "um recibo e um livro de 60 páginas saíram certos em PDF digital; duas colunas e o recibo também em "
+                     "escaneado. Cabeçalho e rodapé repetidos ficam, a menos que você ligue a limpeza. PDFs de texto: cerca de "
+                     "0,08 segundo por página, memória de pico de 432 MB."],
            "points": ["Empata com os melhores em não perder texto (99,5%)",
                       "Pontos fracos: fórmulas, tabelas complexas e escaneados antigos (veja a tabela)",
                       "O topo do ranking oficial do olmOCR (72% a 83%) usa modelos de IA grandes, que precisam de placa de "
@@ -801,7 +810,12 @@ TOPICS["bench"] = {
            "steps": ["olmOCR-bench (Allen AI, 1.403 PDF): 54,2 % sin IA en cualquier equipo, 58,7 % con el paquete opcional IA de diseño.",
                      "opendataloader-bench (200 PDF): 0,863 sin IA, 0,9185 con el paquete IA de diseño (el primer lugar del "
                      "ranking publicado tiene 0,9066; el nuestro es medición propia con su evaluador público).",
-                     "Velocidad: unos 0,5 segundos por página de PDF digital sin IA, en un procesador común, sin internet."],
+                     "Velocidad: unos 0,5 segundos por página de PDF digital sin IA, en un procesador común, sin internet.",
+                     "Nuestra prueba de estructura (PDF sintéticos escritos por nosotros, así que el resultado es optimista): "
+                     "orden de lectura en dos columnas, tablas que continúan en la página siguiente (todas las celdas y las dos "
+                     "tablas encontradas), un recibo y un libro de 60 páginas salieron bien en PDF digital; dos columnas y el "
+                     "recibo también en escaneado. El encabezado y el pie repetidos se quedan, salvo que active la limpieza. "
+                     "PDF de texto: unos 0,08 segundos por página, memoria máxima de 432 MB."],
            "points": ["Empata con los mejores en no perder texto (99,5 %)",
                       "Puntos débiles: fórmulas, tablas complejas y escaneados antiguos (vea la tabla)",
                       "La cima del ranking oficial de olmOCR (72 % a 83 %) usa modelos de IA grandes, que necesitan tarjeta "

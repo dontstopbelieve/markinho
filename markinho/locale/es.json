@@ -1928,5 +1928,7 @@
   "tamanho da página {0} diferente": "tamaño distinto en la página {0}",
   "Não há perfil chamado “{0}”.": "No hay ningún perfil llamado “{0}”.",
   "Perfil “{0}” salvo.": "Perfil “{0}” guardado.",
-  "Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do documento assinado.": "Atención: el original tenía firma digital y esta copia NO la tiene. No use la copia en lugar del documento firmado."
+  "Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do documento assinado.": "Atención: el original tenía firma digital y esta copia NO la tiene. No use la copia en lugar del documento firmado.",
+  "JSON — só as tabelas (.json)": "JSON — solo las tablas (.json)",
+  "Só as tabelas do documento em JSON (cabeçalho, linhas, página e células mescladas): bom para alimentar IA ou programa, que leem JSON melhor que tabela em Markdown.": "Solo las tablas del documento en JSON (encabezado, filas, página y celdas combinadas): bueno para alimentar una IA o un programa, que leen JSON mejor que una tabla en Markdown."
 }

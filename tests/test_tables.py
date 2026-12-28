@@ -120,3 +120,18 @@ def test_terminal_tabelas_para_excel(tmp_path, monkeypatch):
     src.write_text(MD, encoding="utf-8")
     assert cli([str(src), "-t", "xlsx", "-o", str(tmp_path / "out.xlsx")]) == 0
     assert (tmp_path / "out.xlsx").is_file()
+
+
+def test_json_so_das_tabelas(tmp_path):
+    import json
+
+    from markinho.tables import export_tables
+
+    md = ("<!-- Página 3 -->\n\nTabela 1 — Preços\n\n| Item | Preço |\n| --- | --- |\n| A | 1,50 |\n| B | 2 |\n\n"
+          "texto solto\n")
+    out = tmp_path / "t.json"
+    assert export_tables(md, out, "json", "contrato.pdf") == 1
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    t = doc["tabelas"][0]
+    assert doc["origem"] == "contrato.pdf" and t["cabecalho"] == ["Item", "Preço"]
+    assert t["linhas"] == [["A", "1,50"], ["B", "2"]] and t["pagina"] == 3 and t["mesclagens"] == []

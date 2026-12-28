@@ -400,7 +400,9 @@ def enhance(img):
     as posições das linhas continuam valendo."""
     from PIL import Image, ImageOps
 
-    gray = ImageOps.autocontrast(img.convert("L"), cutoff=1)
+    # só corta 1% do lado claro: numa página com pouca tinta (recibo, formulário), cortar também o lado escuro
+    # comia todo o texto e a página virava branca (achado no teste de estrutura, 28/12/2026)
+    gray = ImageOps.autocontrast(img.convert("L"), cutoff=(0, 1))
     angle = skew_angle(gray)
     if angle:
         gray = gray.rotate(angle, resample=Image.BICUBIC, fillcolor=255)

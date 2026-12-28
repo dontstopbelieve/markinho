@@ -57,6 +57,7 @@ FORMATS: list[ExportFormat] = [
     ExportFormat("chunks_json", tr("Pedaços para RAG / IA (.json)"), ".json", None, native=True),
     ExportFormat("xlsx", tr("Excel — só as tabelas (.xlsx)"), ".xlsx", None, native=True, binary=True),
     ExportFormat("csv", tr("CSV — só as tabelas (.csv)"), ".csv", None, native=True),
+    ExportFormat("tables_json", tr("JSON — só as tabelas (.json)"), ".json", None, native=True),
 ]
 FORMATS_BY_ID = {f.id: f for f in FORMATS}
 
@@ -610,4 +611,5 @@ _NATIVE = {"html": _native_html, "docx": _native_docx, "pdf": _native_pdf, "plai
            "chunks_jsonl": lambda md, t, o: _native_chunks(md, t, o, "jsonl"),
            "chunks_json": lambda md, t, o: _native_chunks(md, t, o, "json"),
            "xlsx": lambda md, t, o: _native_tables(md, t, o, "xlsx"),
-           "csv": lambda md, t, o: _native_tables(md, t, o, "csv")}
+           "csv": lambda md, t, o: _native_tables(md, t, o, "csv"),
+           "tables_json": lambda md, t, o: _native_tables(md, t, o, "json")}

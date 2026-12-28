@@ -812,3 +812,14 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   cifrar durante a fusão perdia o texto), aviso de PDF/A, checagem de espaço em disco. Perfis de compactação (`--perfil`).
 - Opção `pdf_page_markers_visible` (`*[página N]*` junto do comentário invisível). Camada 3 não foi aprovada: fica fora.
 
+## 28/12/2026 — Ideias dos usuários (Hacker News) e teste de estrutura de PDF
+
+- Lidas 7 discussões do Hacker News (o Reddit é bloqueado no ambiente; o espelho redlib não existe mais). Queixas: ordem de
+  leitura/rodapé, tabelas, 100% de acerto com conferência manual, texto engolido como imagem, títulos errados em escaneado,
+  dados que não podem ir para a nuvem.
+- `tests/bench_pdf_estrutura/` (gerar + medir + LEIA-ME): duas colunas, cabeçalho/rodapé, tabelas, recibo, escaneado, livro.
+  **Defeito achado e corrigido:** `ocr.enhance` apagava página com pouca tinta (recibo/formulário). Resultados na página
+  “Qualidade medida” do site (com o aviso de que os PDFs são nossos).
+- Novo formato de exportação **JSON — só as tabelas** (`tables.write_json`): cabeçalho, linhas, página e mesclagens.
+- A coluna “Páginas a revisar” do relatório do lote já existia (OCR fraco, trecho não inteligível): serve de nota de confiança.
+

@@ -83,7 +83,7 @@ packaging/baixar_modelos.py
   ai_manual.py     manual para a IA (--manual-ia; botão no MCP): comando exato, formatos de configuração, ferramentas
                    lidas do próprio servidor (list_tools), conferir com markinho_info, plano B pelo terminal; em inglês
   skillpack.py     Exportar como skill para IA (SKILL.md + chapters/; pasta, .zip ou ~/.claude/skills; --skill)
-  tables.py        só as tabelas → Excel/CSV (formatos "xlsx"/"csv" do exportador; números, mesclagens, sem fórmulas)
+  tables.py        só as tabelas → Excel/CSV/JSON (formatos "xlsx"/"csv"/"tables_json" do exportador; números, mesclagens, sem fórmulas)
   abnt.py          modelo de Word ABNT (exportação DOCX, nativo e Pandoc)
   splitter.py      dividir Markdown por títulos
   report.py        relatório do lote (CSV/HTML): situação, motor, tamanho, velocidade, cobertura, palavras, tabelas, páginas por OCR, trechos não inteligíveis
