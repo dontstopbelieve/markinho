@@ -820,6 +820,9 @@ de regras são texto da Apple). Corrigido, nesta ordem:
 - `tests/bench_pdf_estrutura/` (gerar + medir + LEIA-ME): duas colunas, cabeçalho/rodapé, tabelas, recibo, escaneado, livro.
   **Defeito achado e corrigido:** `ocr.enhance` apagava página com pouca tinta (recibo/formulário). Resultados na página
   “Qualidade medida” do site (com o aviso de que os PDFs são nossos).
+- OCR de página escaneada passa a ser desenhado **suavizado** (`antialias=True` em `pdf.py`): “mês” saía “més” em escaneado de
+  200 dpi. Medido no olmOCR-bench sem a limpeza: letra miúda 66,3% → 70,4% (nenhuma página pior), escaneado antigo 21,3% → 20,7%.
+  Os números da página do site (olmOCR-bench completo) ainda são os de 10/12/2026: refazer na próxima rodada completa.
 - Novo formato de exportação **JSON — só as tabelas** (`tables.write_json`): cabeçalho, linhas, página e mesclagens.
 - A coluna “Páginas a revisar” do relatório do lote já existia (OCR fraco, trecho não inteligível): serve de nota de confiança.
 

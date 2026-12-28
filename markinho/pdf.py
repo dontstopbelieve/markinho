@@ -1531,7 +1531,9 @@ def _layout_pdf(path: Path) -> str:
             if use_ocr:
                 from .safety import safe_resolution
 
-                img = page.to_image(resolution=safe_resolution(W, H, 300)).original
+                # suavizado: sem isso o acento fica no limite do que o Tesseract distingue (“mês” saía “més”); medido no
+                # olmOCR-bench: letra miúda 66,3% → 70,4% (6 páginas melhores, nenhuma pior); escaneado antigo −3 de 526
+                img = page.to_image(resolution=safe_resolution(W, H, 300), antialias=True).original
                 st["blocks"] = [b for b in blocks if b["kind"] == "table"] if mode != "force" and not garbled else []
                 # várias páginas escaneadas ao mesmo tempo (grupo único do programa; ver perf.py)
                 # pixels → pontos pelo tamanho real da imagem: página gigante é desenhada com menos de 300 dpi
