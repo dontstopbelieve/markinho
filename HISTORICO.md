@@ -822,7 +822,11 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   “Qualidade medida” do site (com o aviso de que os PDFs são nossos).
 - OCR de página escaneada passa a ser desenhado **suavizado** (`antialias=True` em `pdf.py`): “mês” saía “més” em escaneado de
   200 dpi. Medido no olmOCR-bench sem a limpeza: letra miúda 66,3% → 70,4% (nenhuma página pior), escaneado antigo 21,3% → 20,7%.
-  Os números da página do site (olmOCR-bench completo) ainda são os de 10/12/2026: refazer na próxima rodada completa.
+  Repetido com os modelos “best” do Tesseract e a limpeza ligada: letra miúda 65,8% → 70,6% (5 páginas melhores, 1 pior),
+  escaneado antigo 22,1% → 21,1% (3 melhores, 8 piores): mesmo padrão, o saldo segue positivo (+16 verificações).
+  olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
+  cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
+  porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
 - Novo formato de exportação **JSON — só as tabelas** (`tables.write_json`): cabeçalho, linhas, página e mesclagens.
 - A coluna “Páginas a revisar” do relatório do lote já existia (OCR fraco, trecho não inteligível): serve de nota de confiança.
 
