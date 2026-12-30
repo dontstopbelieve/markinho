@@ -1091,10 +1091,10 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
         sizes = [10.0]                    # páginas só com tabelas/imagens (sem linha de texto solta)
     body = body or statistics.median(sizes)
     # fonte de título com “Mono” no nome (ex.: Karben105Mono, num livro de 744 páginas: capítulos e seções viravam bloco
-    # de código): código não vem em letra maior que o texto, então linha curta e bem maior que o corpo é título
+    # de código): código não vem em letra maior que o texto, então linha curta e maior que o corpo não é código
     for _, bl in pages:
         for b in bl:
-            if b["kind"] == "line" and b.get("mono") and b["size"] >= body * 1.15 and len(b["text"]) < 150:
+            if b["kind"] == "line" and b.get("mono") and b["size"] >= body * 1.05 and len(b["text"]) < 150:
                 b["mono"] = False
     pages_of: dict[float, set[int]] = {}
     for n, bl in pages:
