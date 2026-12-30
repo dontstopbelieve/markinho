@@ -126,3 +126,48 @@ def test_marca_de_pagina_visivel_e_opcional(tmp_path):
     assert "<!-- Página 2 -->" in comum and "*[página 2]*" not in comum          # padrão: só o comentário invisível
     visivel = convert(f, "native", {"pdf_page_markers_visible": True}).markdown   # sozinha já liga as marcas
     assert "<!-- Página 2 -->" in visivel and "*[página 2]*" in visivel          # o comentário continua (a navegação usa)
+
+
+def _livro_com_titulo_em_mono(target: Path) -> Path:
+    """Texto em Helvetica 10; capítulos em Courier 20 (fonte de título com “Mono”/“Courier” no nome) e um trecho de código
+    em Courier 10, do tamanho do corpo."""
+    from reportlab.pdfgen.canvas import Canvas
+
+    c = Canvas(str(target))
+    for n in range(1, 4):
+        c.setFont("Courier", 20)
+        c.drawString(72, 780, f"CAPITULO {n}")
+        c.setFont("Helvetica", 10)
+        y = 740
+        for k in range(14):
+            c.drawString(72, y, f"Texto corrido do capitulo {n}, linha {k}, para dar corpo à página inteira do livro.")
+            y -= 14
+        c.setFont("Courier", 10)
+        c.drawString(72, y - 10, "def soma(a, b): return a + b")
+        c.showPage()
+    c.save()
+    return target
+
+
+def test_titulo_em_fonte_mono_nao_vira_codigo(tmp_path):
+    """Livro real (Karben105Mono nos títulos): capítulos saíam em bloco de código. Código do tamanho do corpo continua código."""
+    md = convert(_livro_com_titulo_em_mono(tmp_path / "l.pdf"), "native", {}).markdown
+    assert any(ln.startswith("#") and "CAPITULO 1" in ln for ln in md.splitlines())
+    assert "def soma(a, b)" in md and "```" in md                     # o código de verdade segue em bloco
+    bloco = md.split("```")[1] if md.count("```") >= 2 else ""
+    assert "CAPITULO" not in bloco
+
+
+def test_travessao_desenhado_como_linha_nao_vira_riscado():
+    """O travessão de um livro vinha como traço desenhado: a palavra “–” saía ~~–~~ (riscada)."""
+    from types import SimpleNamespace
+
+    from markinho.pdf import mark_struck
+
+    palavras = [{"text": "–", "x0": 280.4, "x1": 286.2, "top": 356.0, "bottom": 368.0, "upright": True},
+                {"text": "riscado", "x0": 300.0, "x1": 340.0, "top": 356.0, "bottom": 368.0, "upright": True}]
+    pagina = SimpleNamespace(lines=[], rects=[
+        {"x0": 281.2, "x1": 285.3, "top": 362.2, "bottom": 362.8, "fill": True, "stroke": False},
+        {"x0": 298.0, "x1": 342.0, "top": 362.2, "bottom": 362.8, "fill": True, "stroke": False}])
+    assert mark_struck(pagina, palavras) == 1
+    assert not palavras[0].get("strike") and palavras[1].get("strike")

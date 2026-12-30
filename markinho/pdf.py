@@ -459,8 +459,8 @@ def mark_struck(page, words: list[dict]) -> int:
     for x0, x1, y, th in strokes:
         hits = []
         for w in words:
-            if not w.get("upright", True):
-                continue
+            if not w.get("upright", True) or not any(ch.isalnum() for ch in w["text"]):
+                continue            # palavra só de pontuação: o “traço” é o próprio hífen/travessão desenhado como linha
             wh = w["bottom"] - w["top"]
             if wh < STRIKE_MIN_HEIGHT or th > 0.25 * wh or not (0.35 <= (y - w["top"]) / wh <= 0.68):
                 continue
@@ -1090,6 +1090,12 @@ def blocks_to_markdown(pages: list[tuple[int, list[dict]]], body: float | None =
             return []
         sizes = [10.0]                    # páginas só com tabelas/imagens (sem linha de texto solta)
     body = body or statistics.median(sizes)
+    # fonte de título com “Mono” no nome (ex.: Karben105Mono, num livro de 744 páginas: capítulos e seções viravam bloco
+    # de código): código não vem em letra maior que o texto, então linha curta e bem maior que o corpo é título
+    for _, bl in pages:
+        for b in bl:
+            if b["kind"] == "line" and b.get("mono") and b["size"] >= body * 1.15 and len(b["text"]) < 150:
+                b["mono"] = False
     pages_of: dict[float, set[int]] = {}
     for n, bl in pages:
         for b in bl:
