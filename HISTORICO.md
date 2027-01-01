@@ -827,6 +827,9 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- **Títulos sem salto de nível** (`postprocess.normalize_heading_levels`, em todo `finalize`): h1→h4 vira h1→h2, mantendo o
+  aninhamento (EPUB do Dom Casmurro usa h1, h2, h4, h5). Testado em livros do Gutenberg (PDF de até 1.084 págs., EPUB, HTML):
+  cobertura 99,9–100%, ~1 GB de pico, 0,12–0,38 s por página.
 - Novo formato de exportação **JSON — só as tabelas** (`tables.write_json`): cabeçalho, linhas, página e mesclagens.
 - A coluna “Páginas a revisar” do relatório do lote já existia (OCR fraco, trecho não inteligível): serve de nota de confiança.
 

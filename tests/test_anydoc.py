@@ -91,4 +91,5 @@ def test_rtf_titulos_so_com_o_nome_do_estilo(tmp_path):
     f = tmp_path / "lo.rtf"
     f.write_bytes(rtf.encode("latin-1"))
     md = convert(f, "anydoc", {}, None, OutputOptions(images="none")).markdown
-    assert "# Capitulo um" in md and "## Seção" in md and "#### Nivel quatro" in md and "{ com chave }" in md
+    # o título de nível 4 vem depois de um de nível 2: a saída não pula nível (### em vez de ####)
+    assert "# Capitulo um" in md and "## Seção" in md and "### Nivel quatro" in md and "{ com chave }" in md

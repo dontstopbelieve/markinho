@@ -37,7 +37,7 @@ markinho/
                    parâmetros do detector lidos do .yml publicado com ele
   assets.py        imagens (pasta <nome>_assets / base64 / nenhuma), tabelas HTML; clean_image ao guardar: foto sem
                    GPS/câmera/data (sempre), SVG sem código (clean_svg; ilegível/DOCTYPE = fica de fora)
-  postprocess.py   frontmatter YAML, perfis (gfm, mdformat, obsidian, llm)
+  postprocess.py   frontmatter YAML, perfis (gfm, mdformat, obsidian, llm); normalize_heading_levels (títulos sem salto de nível)
   textfix.py       correção de caracteres (mojibake, acentos, ligaduras…) com relatório
   chunker.py       pedaços para RAG (JSON/JSONL)
   batch.py         retomar lotes (terminal, botão direito, pasta monitorada, janela): registro em <dados>/lotes/

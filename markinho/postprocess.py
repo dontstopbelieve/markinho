@@ -178,6 +178,46 @@ _MATH_BLOCK = re.compile(r"^\$\$[ \t]*\n(?:(?!\$\$)[^\n]*\n)*?\$\$[ \t]*$"
 _MATH_INLINE = re.compile(r"(?<![\\$])\$(?![\s$])[^$\n]{1,2000}(?<![\s\\])\$(?!\d)")
 
 
+_HEAD_LINE = re.compile(r"^(#{1,6})([ \t]+\S.*)$")
+_FENCE_LINE = re.compile(r"^[ \t]{0,3}(```|~~~)")
+
+
+def normalize_heading_levels(md: str) -> str:
+    """Títulos sem saltos de nível: um título só desce um nível de cada vez (h1 → h4 vira h1 → h2), como pedem leitores
+    de tela, sumários e quem separa o texto por títulos. A ordem e o aninhamento do original ficam; só some o buraco
+    (EPUB do Dom Casmurro usa h1, h2, h4, h5). Ignora blocos de código e o frontmatter."""
+    lines = md.split("\n")
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for k in range(1, min(len(lines), 200)):
+            if lines[k].strip() == "---":
+                start = k + 1
+                break
+    stack: list[tuple[int, int]] = []            # (nível no original, nível novo) dos títulos que ainda estão abertos
+    in_code = False
+    changed = False
+    for i in range(start, len(lines)):
+        line = lines[i]
+        if _FENCE_LINE.match(line):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = _HEAD_LINE.match(line.rstrip())
+        if not m:
+            continue
+        old = len(m.group(1))
+        while stack and stack[-1][0] >= old:
+            stack.pop()
+        new = stack[-1][1] + 1 if stack else old
+        new = min(new, old, 6)
+        stack.append((old, new))
+        if new != old:
+            lines[i] = "#" * new + m.group(2)
+            changed = True
+    return "\n".join(lines) if changed else md
+
+
 def protect_math(md: str) -> tuple[str, list[str]]:
     """Troca as fórmulas por marcadores que nenhum formatador mexe (o mdformat escaparia \\ e _)."""
     saved: list[str] = []
@@ -279,6 +319,7 @@ def finalize(raw: str, out: OutputOptions, files: dict[str, bytes], meta: dict[s
     """Texto final: imagens no modo escolhido, perfil e frontmatter."""
     mode = "none" if out.profile == "llm" else out.images
     md = render_images(raw, files, mode)
+    md = normalize_heading_levels(md)
     md = apply_profile(md, out.profile)
     if out.frontmatter or out.profile == "obsidian":
         md = frontmatter(meta, source, converter, md, ["markinho"] if out.profile == "obsidian" else None,
