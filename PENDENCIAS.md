@@ -10,6 +10,11 @@ possível, num Mac) → publicar a v1.0.0. Mac: só Apple Silicon (passou no Act
 
 ## Agora (antes de publicar)
 
+- **Roteiro da v1.0.0 (01/01/2027):** (1) `pacotes-4` já existe com o pacote IA de layout: não precisa rodar “Pacotes extras” de novo;
+  (2) ensaio do `release.yml` com `windows,linux` (não publica: o job `release` só roda em etiqueta) para validar o `.msi` por pasta;
+  (3) no Windows, cronometrar instalar e desinstalar o `.exe` e o `.msi`, conferir que `C:\Program Files\Markinho` some e testar
+  atualizar por cima pelo `.msi`; (4) se possível, testar o `.dmg` num Mac Apple Silicon; (5) só então criar a etiqueta `v1.0.0`.
+
 - **Antes da próxima versão:** rodar o workflow “Pacotes extras” (publica `pacotes-4` com o pacote IA de layout) e só
   depois criar a etiqueta da versão (instalador único, 12/12/2026).
 
