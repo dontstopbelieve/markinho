@@ -827,6 +827,10 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- **PDF grande mais rápido (01/01/2027)**: o perfil do livro do Proust (378 páginas densas) mostrou que cada página era lida 4 vezes
+  (conversão, cobertura, alerta de injeção e mais uma) e o cache de leitura (`pdfreader`) guardava só 400 mil letras, umas 40 páginas.
+  Agora as letras ficam em colunas compactas (`_pack_chars`, ~130 bytes por letra, contra ~1,4 KB do dicionário) e o teto é de 4 milhões
+  de letras. Proust: 531 s → 284 s, pico 986 → 962 MB; saída idêntica (mesmo hash no Dom Casmurro e no Moby Dick). Ganho menor em PDF leve.
 - Site: seção **“Qual arquivo baixar?”** na página inicial (pt, en e es): cada instalador com a quem serve (antes só o README
   tinha isso; o site só levava à página de Releases).
 - **Desinstalar demorava muito** (relato do dono, 01/01/2027, versão antiga COMPLETA). Causa provável: o desinstalador do Inno apaga

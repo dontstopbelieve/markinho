@@ -64,16 +64,22 @@ def test_os_dois_leitores_dao_as_mesmas_letras(tmp_path):
     pr.forget()
 
 
-def test_cache_reaproveita_e_esquece(tmp_path):
+def test_cache_reaproveita_e_esquece(tmp_path, monkeypatch):
     f = _pdf(tmp_path)
     pr.forget()
     with pr.open_pdf(f, "pdfium") as a:
         first = a.pages[0].objects
+    lidas = []
+    orig = pr._objects
+    monkeypatch.setattr(pr, "_objects", lambda page: lidas.append(1) or orig(page))
     with pr.open_pdf(f, "pdfium") as b:
-        assert b.pages[0].objects is first             # 2ª abertura usa o que a 1ª leu
+        again = b.pages[0].objects                      # 2ª abertura usa o que a 1ª leu (sem ler de novo)
+        assert again == first and again is not first     # mesmas letras, dicionários novos
+        assert not lidas
     pr.forget()
     with pr.open_pdf(f, "pdfium") as c:
-        assert c.pages[0].objects is not first
+        assert c.pages[0].objects == first
+        assert lidas                                     # depois de esquecer, lê outra vez
     pr.forget()
 
 
@@ -211,3 +217,40 @@ def test_cid_do_pdfium_so_com_letra_de_verdade(tmp_path):
     assert falso["text"] == "F"                           # o PDFium sabe qual é a letra naquele ponto
     assert longe["text"] == "(cid:41)"                    # nada ali: fica como estava
     pr.forget()
+
+
+def test_cache_compacto_devolve_as_mesmas_letras_e_dicionarios_novos():
+    letras = [{"text": "a" if i % 3 else "é", "x0": i * 1.5, "x1": i * 1.5 + 1.0, "size": 8.0, "fontname": "F+Serif",
+               "matrix": (0.5, 0.0, 0.0, 0.5, i * 1.5, 700.0 - i), "mcid": None, "upright": True, "page_number": 3,
+               "stroking_color": (0.0, 0.0, 0.0), "y0": -0.0 if i == 2 else 1.0, "n": 1 if i else 1.0}
+              for i in range(600)]
+    packed = pr._pack_chars([dict(c) for c in letras])
+    volta = pr._unpack_chars(packed)
+    assert volta == letras
+    assert all(type(a["n"]) is type(b["n"]) for a, b in zip(volta, letras))        # 1 e 1.0 não se misturam
+    assert str(volta[2]["y0"]) == "-0.0"
+    volta[0]["text"] = "mexido"                                                    # cada pedido vem com dicionários novos
+    assert pr._unpack_chars(packed)[0]["text"] == letras[0]["text"]
+
+
+def test_cache_compacto_nao_guarda_pagina_com_letras_de_chaves_diferentes():
+    assert pr._pack_chars([{"text": "a"}, {"text": "b", "extra": 1}]) is None
+    assert pr._unpack_chars(pr._pack_chars([])) == []
+
+
+def test_cache_compacto_ocupa_bem_menos_que_os_dicionarios():
+    import sys
+    letras = [{"text": "a", "x0": i * 1.5, "x1": i + 1.0, "y0": 2.0 + i, "y1": 3.0 + i, "top": i * 0.5, "bottom": i * 0.7,
+               "doctop": i * 0.9, "width": 1.0 + i * 0.1, "height": 8.0, "adv": 4.0 + i * 0.01, "size": 8.0,
+               "fontname": "F", "matrix": (0.5, 0.0, 0.0, 0.5, i * 1.5, 700.0 - i), "stroking_color": (0.0, 0.0, 0.0),
+               "upright": True} for i in range(2000)]
+    solto = sum(sys.getsizeof(c) + sum(sys.getsizeof(v) for v in c.values()) for c in letras)
+    keys, n, cols = pr._pack_chars(letras)
+    junto = 0
+    for c in cols:
+        for parte in c[2:]:
+            if isinstance(parte, list) and parte and hasattr(parte[0], "itemsize"):
+                junto += sum(a.itemsize * len(a) for a in parte)
+            elif hasattr(parte, "itemsize"):
+                junto += parte.itemsize * len(parte)
+    assert junto * 4 < solto

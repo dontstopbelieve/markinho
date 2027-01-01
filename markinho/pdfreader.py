@@ -32,9 +32,9 @@ def reader_name(reader: str | None = None) -> str:
 
 # Leitura reaproveitada: a conversão, a nota de cobertura e o alerta abrem o mesmo PDF; a 2ª e a 3ª vez usam o
 # que a 1ª leu. Fica por tarefa (thread: conversões em paralelo não se misturam), só do último documento, com teto
-# de letras (PDF enorme não fica na memória) e é esquecida no fim de cada conversão (``forget``).
+# de letras (PDF enorme não fica na memória; guardadas em colunas compactas, ~130 bytes por letra) e é esquecida no fim de cada conversão (``forget``).
 _LOCAL = threading.local()
-CACHE_MAX_CHARS = 400_000
+CACHE_MAX_CHARS = 4_000_000
 
 
 RECENT_PAGES = 6        # páginas com as letras ainda soltas na memória, por leitura (as mais antigas são soltas)
@@ -62,11 +62,84 @@ def _doc_key(path, reader: str) -> tuple | None:
     return (os.path.abspath(str(path)), st.st_mtime_ns, st.st_size, reader)
 
 
+def _exato(v):
+    t = type(v)
+    if t is float:
+        return (t, v.hex())
+    if t is tuple:
+        return (t, repr(v))
+    return (t, v)
+
+
+def _pack_chars(chars: list[dict]):
+    """Letras da página em colunas compactas (~130 bytes por letra, contra ~1,4 KB do dicionário solto).
+    Coluna com poucos valores diferentes (fonte, cor, tamanho, texto…) guarda só o número do valor; coluna de números
+    vira ``array('d')``; tupla de números (matriz) vira uma coluna por posição. Letras com chaves diferentes entre si
+    não são empacotadas (voltam ``None``: a página simplesmente não entra no cache)."""
+    from array import array
+
+    if not chars:
+        return ((), 0, [])
+    keys = tuple(chars[0])
+    if any(tuple(c) != keys for c in chars):
+        return None
+    n = len(chars)
+    cols = []
+    for k in keys:
+        vals = [c[k] for c in chars]
+        try:
+            table, first = {}, []
+            idx = []
+            for v in vals:                      # chave exata: 1, 1.0 e True (ou 0.0 e -0.0) não se misturam
+                i = table.setdefault(_exato(v), len(table))
+                if i == len(first):
+                    first.append(v)
+                idx.append(i)
+        except TypeError:                       # valor que não dá para comparar (lista…): fica como está
+            cols.append(("raw", k, vals))
+            continue
+        if len(table) * 4 <= n or len(table) < 256:
+            cols.append(("tab", k, first, array("I", idx)))
+        elif all(type(v) is float for v in vals):
+            cols.append(("num", k, array("d", vals)))
+        elif all(type(v) is tuple and len(v) == len(vals[0]) and all(type(x) is float for x in v) for v in vals):
+            cols.append(("vec", k, [array("d", (v[j] for v in vals)) for j in range(len(vals[0]))]))
+        else:
+            cols.append(("raw", k, vals))
+    return (keys, n, cols)
+
+
+def _unpack_chars(packed) -> list[dict]:
+    """Volta os dicionários (novos a cada pedido: quem recebe pode mexer à vontade)."""
+    keys, n, cols = packed
+    if not n:
+        return []
+    seqs = []
+    for col in cols:
+        kind = col[0]
+        if kind == "tab":
+            table, idx = col[2], col[3]
+            seqs.append([table[i] for i in idx])
+        elif kind == "num":
+            seqs.append(col[2].tolist())
+        elif kind == "vec":
+            seqs.append(list(zip(*[a.tolist() for a in col[2]])))
+        else:
+            seqs.append(col[2])
+    return [dict(zip(keys, row)) for row in zip(*seqs)]
+
+
 def _cache_get(key, page_number: int):
     c = getattr(_LOCAL, "cache", None)
     if key is None or c is None or c["key"] != key:
         return None
-    return c["pages"].get(page_number)
+    got = c["pages"].get(page_number)
+    if got is None:
+        return None
+    packed, others = got
+    out = dict(others)
+    out["char"] = _unpack_chars(packed)
+    return out
 
 
 def _cache_put(key, page_number: int, objects: dict) -> None:
@@ -75,10 +148,14 @@ def _cache_put(key, page_number: int, objects: dict) -> None:
     c = getattr(_LOCAL, "cache", None)
     if c is None or c["key"] != key:
         c = _LOCAL.cache = {"key": key, "pages": {}, "chars": 0}
-    n = len(objects.get("char", ()))
+    chars = objects.get("char", ())
+    n = len(chars)
     if c["chars"] + n > CACHE_MAX_CHARS:
         return
-    c["pages"][page_number] = objects
+    packed = _pack_chars(list(chars))
+    if packed is None:
+        return
+    c["pages"][page_number] = (packed, {k: v for k, v in objects.items() if k != "char"})
     c["chars"] += n
 
 
