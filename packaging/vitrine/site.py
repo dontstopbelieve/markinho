@@ -995,7 +995,7 @@ DOWNLOADS = {
 
 def downloads(lang: str) -> str:
     d = DOWNLOADS[lang]
-    itens = "".join(f'<li><b>{e(so)}</b><code>{e(arq)}</code><span>{e(quem)}</span></li>' for so, arq, quem in d["rows"])
+    itens = "".join(f'<li class="file"><b>{e(so)}</b><code>{e(arq)}</code><span>{e(quem)}</span></li>' for so, arq, quem in d["rows"])
     return f"""<section id="download" class="band"><div class="wrap">
 <h2>{e(d['h'])}</h2>
 <ul class="dl">{itens}</ul>
