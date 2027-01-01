@@ -955,6 +955,55 @@ def head(lang: str, key: str | None, title: str, desc: str, extra: str = "") -> 
 """
 
 
+# Qual arquivo baixar (a página de Releases do GitHub mostra vários arquivos; aqui cada um com a quem serve)
+DOWNLOADS = {
+    "en": {"h": "Which file should I download?", "cols": ["System", "File", "Who it is for"],
+           "rows": [["Windows", "…-windows-x64-setup.exe", "Recommended for most people. Installer in English, Portuguese or Spanish; it asks what kind of documents you use and adds shortcuts and a right-click menu."],
+                    ["Windows", "…-windows-x64.msi", "Companies and deployment to many computers (group policy, Intune)."],
+                    ["Windows", "…-windows-x64-portatil.zip", "Portable folder: unzip and open Markinho.exe. Installs nothing."],
+                    ["macOS", "…-macos-arm64.dmg", "Macs with Apple Silicon (M1 or newer; no Intel version for now). Drag to Applications."],
+                    ["Linux", "markinho_…_amd64.deb", "Ubuntu, Debian and Mint: sudo apt install ./markinho_…_amd64.deb"],
+                    ["Linux", "…-x86_64.AppImage", "Any distribution: make it executable and open it."],
+                    ["Linux", "…-linux-x64.tar.gz", "Portable folder."],
+                    ["Python", "markinho-…-py3-none-any.whl", "For those who prefer pipx or pip."]],
+           "note": "The installers are not digitally signed yet (signing costs money), so Windows may say “Windows protected your "
+                   "PC”: click “More info” › “Run anyway”. On macOS, right-click the app › Open."},
+    "pt": {"h": "Qual arquivo baixar?", "cols": ["Sistema", "Arquivo", "Para quem"],
+           "rows": [["Windows", "…-windows-x64-setup.exe", "Recomendado para a maioria. Instalador em português, inglês ou espanhol; pergunta que tipo de documento você usa e cria atalhos e o menu do botão direito."],
+                    ["Windows", "…-windows-x64.msi", "Empresas e instalação em vários computadores (política de grupo, Intune)."],
+                    ["Windows", "…-windows-x64-portatil.zip", "Pasta portátil: descompacte e abra o Markinho.exe. Não instala nada."],
+                    ["macOS", "…-macos-arm64.dmg", "Macs com Apple Silicon (M1 ou mais novo; sem versão para Mac Intel por enquanto). Arraste para Aplicativos."],
+                    ["Linux", "markinho_…_amd64.deb", "Ubuntu, Debian e Mint: sudo apt install ./markinho_…_amd64.deb"],
+                    ["Linux", "…-x86_64.AppImage", "Qualquer distribuição: torne executável e abra."],
+                    ["Linux", "…-linux-x64.tar.gz", "Pasta portátil."],
+                    ["Python", "markinho-…-py3-none-any.whl", "Para quem prefere pipx ou pip."]],
+           "note": "Os instaladores ainda não têm assinatura digital (que é paga); por isso o Windows pode mostrar “O Windows protegeu "
+                   "o computador”: clique em “Mais informações” › “Executar assim mesmo”. No macOS, botão direito no app › Abrir."},
+    "es": {"h": "¿Qué archivo descargar?", "cols": ["Sistema", "Archivo", "Para quién"],
+           "rows": [["Windows", "…-windows-x64-setup.exe", "Recomendado para la mayoría. Instalador en portugués, inglés o español; pregunta qué tipo de documentos usa y crea accesos directos y el menú del botón derecho."],
+                    ["Windows", "…-windows-x64.msi", "Empresas e instalación en muchos equipos (directiva de grupo, Intune)."],
+                    ["Windows", "…-windows-x64-portatil.zip", "Carpeta portátil: descomprima y abra Markinho.exe. No instala nada."],
+                    ["macOS", "…-macos-arm64.dmg", "Mac con Apple Silicon (M1 o más nuevo; por ahora no hay versión para Mac Intel). Arrastre a Aplicaciones."],
+                    ["Linux", "markinho_…_amd64.deb", "Ubuntu, Debian y Mint: sudo apt install ./markinho_…_amd64.deb"],
+                    ["Linux", "…-x86_64.AppImage", "Cualquier distribución: hágalo ejecutable y ábralo."],
+                    ["Linux", "…-linux-x64.tar.gz", "Carpeta portátil."],
+                    ["Python", "markinho-…-py3-none-any.whl", "Para quien prefiera pipx o pip."]],
+           "note": "Los instaladores aún no tienen firma digital (es de pago), así que Windows puede mostrar “Windows protegió su PC”: "
+                   "pulse “Más información” › “Ejecutar de todas formas”. En macOS, botón derecho en la app › Abrir."},
+}
+
+
+def downloads(lang: str) -> str:
+    d = DOWNLOADS[lang]
+    itens = "".join(f'<li><b>{e(so)}</b><code>{e(arq)}</code><span>{e(quem)}</span></li>' for so, arq, quem in d["rows"])
+    return f"""<section id="download" class="band"><div class="wrap">
+<h2>{e(d['h'])}</h2>
+<ul class="dl">{itens}</ul>
+<p class="muted small">{e(d['note'])}</p>
+</div></section>
+"""
+
+
 def header(lang: str, key: str | None) -> str:
     u = UI[lang]
     home = rel(lang, lang, None)
@@ -1109,7 +1158,7 @@ def home_page(lang: str) -> str:
 <h2>{e(h['quality_h'])}</h2>
 <p>{e(h['quality'])}</p>
 </div></section>
-{donate(lang)}
+{downloads(lang)}{donate(lang)}
 <section id="faq" class="band"><div class="wrap">
 <h2>FAQ</h2>
 {''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in h['faq'])}
@@ -1209,6 +1258,9 @@ section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0
 .tablewrap{overflow-x:auto}table.cmp{min-width:720px}table{border-collapse:collapse;width:100%;background:var(--card)}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:center}td:first-child,th:first-child{text-align:left}
 tr.us td{font-weight:700;color:var(--ok)}
+.dl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.dl li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.dl b{font-size:17px}.dl code{font-size:14px;word-break:break-all;color:var(--brand2)}.dl span{color:var(--muted)}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}.chips li{border:1px solid var(--line);
 border-radius:999px;padding:6px 14px;background:var(--card)}
 .topics{margin:26px 0}.topic{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg)}

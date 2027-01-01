@@ -30,6 +30,9 @@ section{padding:44px 0}.band{background:var(--band)}h2{font-size:30px;margin:0 0
 .tablewrap{overflow-x:auto}table.cmp{min-width:720px}table{border-collapse:collapse;width:100%;background:var(--card)}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:center}td:first-child,th:first-child{text-align:left}
 tr.us td{font-weight:700;color:var(--ok)}
+.dl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.dl li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.dl b{font-size:17px}.dl code{font-size:14px;word-break:break-all;color:var(--brand2)}.dl span{color:var(--muted)}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}.chips li{border:1px solid var(--line);
 border-radius:999px;padding:6px 14px;background:var(--card)}
 .topics{margin:26px 0}.topic{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg)}

@@ -827,6 +827,8 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- Site: seção **“Qual arquivo baixar?”** na página inicial (pt, en e es): cada instalador com a quem serve (antes só o README
+  tinha isso; o site só levava à página de Releases).
 - **Desinstalar demorava muito** (relato do dono, 01/01/2027, versão antiga COMPLETA). Causa provável: o desinstalador do Inno apaga
   arquivo por arquivo e o programa tem dezenas de milhares (PyTorch + Docling). Medido no wheel do PyTorch para Windows: 12.489
   arquivos, **9.597 (77%) em `torch/include`** (cabeçalhos C++ que o programa nunca abre). Feito: (1) `UNUSED_FILES` no `markinho.spec`
