@@ -827,6 +827,12 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- **Desinstalar demorava muito** (relato do dono, 01/01/2027, versão antiga COMPLETA). Causa provável: o desinstalador do Inno apaga
+  arquivo por arquivo e o programa tem dezenas de milhares (PyTorch + Docling). Medido no wheel do PyTorch para Windows: 12.489
+  arquivos, **9.597 (77%) em `torch/include`** (cabeçalhos C++ que o programa nunca abre). Feito: (1) `UNUSED_FILES` no `markinho.spec`
+  tira `torch/include/` e `torch/lib/*.lib` do instalador; (2) o desinstalador apaga `_internal` e `models` de uma vez com `rd /s /q`
+  (`ApagarPastaRapido` em `markinho.iss`, só no passo de desinstalar). **Não medido** (Inno só roda no Windows): o dono cronometra a
+  desinstalação da próxima versão. O desinstalador já instalado é o da época e não muda.
 - **Títulos sem salto de nível** (`postprocess.normalize_heading_levels`, em todo `finalize`): h1→h4 vira h1→h2, mantendo o
   aninhamento (EPUB do Dom Casmurro usa h1, h2, h4, h5). Testado em livros do Gutenberg (PDF de até 1.084 págs., EPUB, HTML):
   cobertura 99,9–100%, ~1 GB de pico, 0,12–0,38 s por página.

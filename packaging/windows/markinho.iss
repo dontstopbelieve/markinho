@@ -702,9 +702,24 @@ begin
   end;
 end;
 
+// O desinstalador do Inno apaga arquivo por arquivo, pelo registro da instalação: com dezenas de milhares de arquivos
+// (PyTorch, Docling) leva muitos minutos. Uma chamada só ao “rd /s /q” das pastas internas é bem mais rápida; o resto
+// (programa, atalhos, registro) continua por conta do desinstalador, que ignora o que já foi apagado.
+procedure ApagarPastaRapido(const Pasta: string);
+var Codigo: Integer;
+begin
+  if DirExists(Pasta) then
+    Exec(ExpandConstant('{cmd}'), '/C rd /s /q "' + Pasta + '"', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var Paths, Dir: string; P: Integer;
 begin
+  if CurUninstallStep = usUninstall then
+  begin
+    ApagarPastaRapido(ExpandConstant('{app}\_internal'));
+    ApagarPastaRapido(ExpandConstant('{app}\models'));
+  end;
   if CurUninstallStep = usPostUninstall then
   begin
     Dir := ExpandConstant('{app}');

@@ -177,14 +177,21 @@ NO_NETWORK = re.compile(r"plugins/(tls|networkinformation)/|(^|/)vcamp140\.dll$"
                         # MFC (janelas antigas da Microsoft, só do editor Pythonwin do pywin32): ninguém usa
                         r"|(^|/)mfc140u?\.dll$|(^|/)pythonwin/", re.I)
 
+# Arquivos que o programa nunca abre. O PyTorch traz ~9,6 mil cabeçalhos C++ (torch/include, 77% dos arquivos dele) só para
+# compilar extensões, e bibliotecas de importação (.lib) só para ligar programas: não entram. Menos arquivos = instalar e
+# sobretudo desinstalar bem mais rápido (o desinstalador apaga arquivo por arquivo).
+UNUSED_FILES = re.compile(r"(^|/)torch/include/|(^|/)torch/lib/[^/]*\.lib$", re.I)
+
 
 def analysis(script):
     a = Analysis([str(ROOT / "packaging" / script)], pathex=[str(ROOT)], datas=datas, binaries=binaries,
                  hiddenimports=hidden, excludes=excludes, noarchive=False)
     a.binaries = [b for b in a.binaries if not QT_UNUSED.search(Path(b[0]).name)
-                  and not NO_NETWORK.search(b[0].replace("\\", "/"))]
+                  and not NO_NETWORK.search(b[0].replace("\\", "/"))
+                  and not UNUSED_FILES.search(b[0].replace("\\", "/"))]
     a.datas = [d for d in a.datas if not (d[0].startswith("PySide6") and QT_UNUSED.search(d[0]))
-               and not NO_NETWORK.search(d[0].replace("\\", "/"))]
+               and not NO_NETWORK.search(d[0].replace("\\", "/"))
+               and not UNUSED_FILES.search(d[0].replace("\\", "/"))]
     return a
 
 
