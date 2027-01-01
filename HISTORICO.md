@@ -833,6 +833,9 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   tira `torch/include/` e `torch/lib/*.lib` do instalador; (2) o desinstalador apaga `_internal` e `models` de uma vez com `rd /s /q`
   (`ApagarPastaRapido` em `markinho.iss`, só no passo de desinstalar). **Não medido** (Inno só roda no Windows): o dono cronometra a
   desinstalação da próxima versão. O desinstalador já instalado é o da época e não muda.
+  (3) `.msi`: `make_wxs.py` passou de um componente por arquivo para **um por pasta** (o Windows Installer gasta tempo por
+  componente, ao instalar e ao desinstalar; GUID estável por pasta; teste em `tests/test_wxs.py`). Também não medido: o WiX só roda no
+  Windows. Deb, AppImage e dmg não têm desinstalador nosso a acelerar (dpkg apaga por lista; AppImage é um arquivo; dmg é arrastar).
 - **Títulos sem salto de nível** (`postprocess.normalize_heading_levels`, em todo `finalize`): h1→h4 vira h1→h2, mantendo o
   aninhamento (EPUB do Dom Casmurro usa h1, h2, h4, h5). Testado em livros do Gutenberg (PDF de até 1.084 págs., EPUB, HTML):
   cobertura 99,9–100%, ~1 GB de pico, 0,12–0,38 s por página.

@@ -22,14 +22,20 @@ def _msi_version(v: str) -> str:
 def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path) -> Path:
     src = Path(src).resolve()
     files = sorted(f for f in src.rglob("*") if f.is_file())
-    comps = []
+    # Um componente por PASTA (não por arquivo). O Windows Installer gasta tempo por componente ao instalar e, sobretudo,
+    # ao desinstalar: com dezenas de milhares de componentes a remoção levava muitos minutos.
+    por_pasta: dict[str, list[Path]] = {}
     for f in files:
-        rel = f.relative_to(src)
-        sub = str(rel.parent).replace("/", "\\")
-        sub_attr = f" Subdirectory={quoteattr(sub)}" if sub != "." else ""
-        # GUID estável por caminho: atualizações substituem os mesmos componentes
-        guid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"markinho:{rel.as_posix()}")).upper()
-        comps.append(f'      <Component Guid="{guid}"{sub_attr}><File Source={quoteattr(str(f))} /></Component>')
+        por_pasta.setdefault(f.relative_to(src).parent.as_posix(), []).append(f)
+    comps = []
+    for pasta in sorted(por_pasta):
+        sub = "" if pasta == "." else pasta.replace("/", "\\")
+        sub_attr = f" Subdirectory={quoteattr(sub)}" if sub else ""
+        # GUID estável por pasta: atualizações substituem os mesmos componentes
+        guid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"markinho:dir:{pasta}")).upper()
+        chave = ' KeyPath="yes"'            # o primeiro arquivo da pasta é a “chave” do componente
+        itens = [f"        <File Source={quoteattr(str(f))}{chave if k == 0 else ''} />" for k, f in enumerate(por_pasta[pasta])]
+        comps.append(f'      <Component Guid="{guid}"{sub_attr}>\n' + "\n".join(itens) + "\n      </Component>")
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="Markinho" Manufacturer="dontstopbelieve" Version="{_msi_version(version)}"
@@ -72,7 +78,7 @@ def write_wxs(src: Path, out: Path, version: str, icon: Path, license_rtf: Path)
 '''
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(xml, encoding="utf-8")
-    print(f"WiX: {len(files)} arquivos -> {out}")
+    print(f"WiX: {len(files)} arquivos em {len(comps)} componentes (um por pasta) -> {out}")
     return Path(out)
 
 
