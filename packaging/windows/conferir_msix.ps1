@@ -9,8 +9,8 @@ $copy = Join-Path $tmp 'teste.msix'
 Copy-Item $Msix $copy
 $cert = New-SelfSignedCertificate -Type Custom -KeyUsage DigitalSignature -Subject $data.publisher -CertStoreLocation Cert:\CurrentUser\My `
   -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-Export-Certificate $cert "$tmp\teste.cer" | Out-Null
-Import-Certificate "$tmp\teste.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $cert -FilePath "$tmp\teste.cer" | Out-Null
+Import-Certificate -FilePath "$tmp\teste.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Select-Object -Last 1
 & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy
 if ($LASTEXITCODE) { throw 'não consegui assinar a cópia de teste' }
