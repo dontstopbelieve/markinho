@@ -126,7 +126,7 @@ packaging/baixar_modelos.py
   feedback.py      Críticas e sugestões: links do GitHub (formulário + versão) e e-mail markinhoconverter@gmail.com
   support.py       Apoie o Markinho: Pix e agradecimento em marcos de páginas (100 … 30.000; depois a cada 5.000)
   privacy.py       texto de privacidade (Ajuda > Privacidade); PRIVACIDADE.md é cópia (teste confere)
-  watch.py         pasta monitorada (QFileSystemWatcher + varredura)
+  watch.py         pasta monitorada (QFileSystemWatcher + varredura; opção de subpastas: cada uma sai separada, sem entrar em _assets, ocultas, links nem na pasta de saída)
   icons.py         ícones Lucide (ISC/MIT; resources/icons/ + LICENSE) na cor do tema: icon(nome), pixmap(); sem emojis na janela
   appearance.py    aparência: modelo (ui/template central|classico), tema, fonte (resources/fonts, OFL), tamanho
                    (ui/font_scale 80–200) e espaço entre letras (ui/letter_spacing); apply() = paleta + fonte + estilo

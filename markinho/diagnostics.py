@@ -300,7 +300,7 @@ _SAFE_PREFIXES = ("mode", "engine", "opt/", "fix/", "out/images", "out/profile",
                   "out/describe", "out/coverage", "out/strip_hidden", "out/ollama_model", "naming/template",
                   "naming/ext", "naming/safe", "naming/conflict", "naming/digits", "naming/start",
                   "queue/", "theme", "ui/", "export/fmt", "export/template", "export/chunk_", "watch/enabled",
-                  "watch/same", "perf/", "batch/resume", "quick/show_progress", "ai/limit",
+                  "watch/same", "watch/sub", "perf/", "batch/resume", "quick/show_progress", "ai/limit",
                   *SETTINGS_KEYS,                     # avisos amarelos: escolha e “não perguntar de novo”
                   # anonimizar: só as opções (a lista de nomes, anon/words, nunca entra)
                   "anon/enabled", "anon/kinds", "anon/mode", "anon/birth_year", "anon/metadata",

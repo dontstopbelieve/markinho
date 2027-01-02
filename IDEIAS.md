@@ -409,3 +409,8 @@ primeira rodada 74,5% — buracos reais: CPF com espaços do OCR (“123 . 456 .
 Corrigidos (anonymize.py, com teste); depois 90,9%. **Resta:** nome quebrado em duas linhas (“sr.⏎Mariana⏎Gomes”, PDF em colunas) — não
 corrigido de propósito: aceitar quebra de linha dentro do nome faria o programa engolir a primeira palavra da linha seguinte.
 Aviso na janela e no terminal quando o pacote Nomes não está instalado: feito.
+
+## Anotadas em 02/01/2027 (Calibre-Web-Automated, GPL: só ideias)
+- [ ] **Avisar documento repetido na pasta monitorada:** se um arquivo com o mesmo conteúdo (hash) já foi convertido para a mesma
+      pasta de saída, pular e avisar em vez de gerar `nome_2.md`. O registro do lote (`batch.py`) já guarda o hash.
+- [ ] Cópia do original antes de mover/apagar (só se um dia a pasta monitorada passar a mover o arquivo convertido).

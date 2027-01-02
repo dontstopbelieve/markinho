@@ -17,25 +17,54 @@ from PySide6.QtCore import QFileSystemWatcher, QObject, QRunnable, QThreadPool, 
 IGNORE_EXT = {".md", ".markdown", ".tmp", ".part", ".crdownload", ".partial", ".download"}
 
 
-def candidates(folder: Path) -> dict[str, tuple[int, float]]:
-    """{caminho: (tamanho, data)} dos arquivos convertíveis da pasta (sem subpastas)."""
+MAX_DEPTH = 6       # subpastas dentro de subpastas: até aqui (pasta com link para ela mesma não prende o Markinho)
+
+
+def _skip_dir(name: str) -> bool:
+    """Pastas que o próprio Markinho cria ou que não são documentos de quem usa: ocultas e “<nome>_assets” (imagens)."""
+    return name.startswith((".", "~$")) or name.lower().endswith("_assets")
+
+
+def candidates(folder: Path, recursive: bool = False, skip: Path | None = None) -> dict[str, tuple[int, float]]:
+    """{caminho: (tamanho, data)} dos arquivos convertíveis da pasta. Com ``recursive``, também os das subpastas
+    (sem seguir links de pasta e sem entrar na pasta de saída ``skip``, para o que o Markinho grava não voltar a ser lido)."""
     from .engines import all_input_extensions
 
     exts = set(all_input_extensions())
-    out = {}
-    try:
-        with os.scandir(folder) as it:
-            for e in it:
-                name = e.name
-                if not e.is_file() or name.startswith((".", "~$")):
-                    continue
-                ext = os.path.splitext(name)[1].lower()
-                if ext in IGNORE_EXT or ext not in exts:
-                    continue
-                st = e.stat()
-                out[e.path] = (st.st_size, st.st_mtime)
-    except OSError:
-        pass
+    out: dict[str, tuple[int, float]] = {}
+    skip_r = None
+    if skip is not None:
+        try:
+            skip_r = Path(skip).resolve()
+        except OSError:
+            skip_r = None
+
+    def walk(d: str, depth: int) -> None:
+        try:
+            with os.scandir(d) as it:
+                for e in it:
+                    name = e.name
+                    if e.is_dir(follow_symlinks=False):
+                        if recursive and depth < MAX_DEPTH and not _skip_dir(name):
+                            if skip_r is not None:
+                                try:
+                                    if Path(e.path).resolve() == skip_r:
+                                        continue
+                                except OSError:
+                                    continue
+                            walk(e.path, depth + 1)
+                        continue
+                    if not e.is_file() or name.startswith((".", "~$")):
+                        continue
+                    ext = os.path.splitext(name)[1].lower()
+                    if ext in IGNORE_EXT or ext not in exts:
+                        continue
+                    st = e.stat()
+                    out[e.path] = (st.st_size, st.st_mtime)
+        except OSError:
+            pass
+
+    walk(str(folder), 0)
     return out
 
 
@@ -50,17 +79,18 @@ class _Job(QRunnable):
     def run(self) -> None:
         from .quick import convert_here
 
-        self.w._result.emit(convert_here(self.path, self.snapshot, 0, self.w.out_dir))
+        self.w._result.emit(convert_here(self.path, self.snapshot, 0, self.w.out_for(self.path)))
 
 
 class FolderWatcher(QObject):
     converted = Signal(object)          # quick.QuickResult
     _result = Signal(object)
 
-    def __init__(self, folder: str | Path, out_dir: str | Path | None = None, parent=None):
+    def __init__(self, folder: str | Path, out_dir: str | Path | None = None, parent=None, recursive: bool = False):
         super().__init__(parent)
         self.folder = Path(folder)
         self.out_dir = Path(out_dir) if out_dir else None
+        self.recursive = recursive
         self._known: dict[str, tuple[int, float]] = {}
         self._pending: dict[str, tuple[int, float]] = {}
         self._fs = QFileSystemWatcher(self)
@@ -71,14 +101,35 @@ class FolderWatcher(QObject):
         self._pool.setMaxThreadCount(1)
         self._result.connect(self.converted.emit)
 
+    def _candidates(self) -> dict[str, tuple[int, float]]:
+        return candidates(self.folder, self.recursive, self.out_dir)
+
+    def out_for(self, path: str | Path) -> Path | None:
+        """Pasta de saída de um arquivo: a escolhida, com a mesma subpasta do original (cada subpasta sai separada)."""
+        if self.out_dir is None:
+            return None                           # ao lado do original (já é a própria subpasta)
+        try:
+            rel = Path(path).parent.relative_to(self.folder)
+        except ValueError:
+            return self.out_dir
+        return self.out_dir / rel
+
+    def _watch_dirs(self) -> None:
+        dirs = [str(self.folder)]
+        if self.recursive:
+            dirs += sorted({str(Path(p).parent) for p in self._known if Path(p).parent != self.folder})
+        new = [d for d in dirs if d not in self._fs.directories()]
+        if new:
+            self._fs.addPaths(new)
+
     def start(self) -> bool:
         if not self.folder.is_dir():
             return False
-        self._known = candidates(self.folder)     # arquivos que já estavam lá não são convertidos
+        self._known = self._candidates()          # arquivos que já estavam lá não são convertidos
         for path in self.catch_up():
             self._known.pop(path, None)           # retomar: pendentes entram na próxima varredura
-            self._pending[path] = candidates(self.folder).get(path)
-        self._fs.addPath(str(self.folder))
+            self._pending[path] = self._candidates().get(path)
+        self._watch_dirs()
         self._poll.start()
         return True
 
@@ -90,16 +141,20 @@ class FolderWatcher(QObject):
 
         if not batch.enabled(settings()):
             return []
-        out = self.out_dir or self.folder
-        try:
-            manifest = batch.Manifest(out)
-            first = not manifest.path.exists()
-            if first:
-                manifest.ignore(self._known)
-                return []
-            return [p for p in self._known if not manifest.seen(p)]
-        except OSError:
-            return []
+        groups: dict[Path, list[str]] = {}
+        for p in self._known:                     # cada pasta de saída tem o seu registro do lote
+            groups.setdefault(self.out_for(p) or Path(p).parent, []).append(p)
+        todo: list[str] = []
+        for out, paths in groups.items():
+            try:
+                manifest = batch.Manifest(out)
+                if not manifest.path.exists():    # 1ª vez nesta pasta: o que já estava lá fica ignorado
+                    manifest.ignore({p: self._known[p] for p in paths})
+                    continue
+                todo += [p for p in paths if not manifest.seen(p)]
+            except OSError:
+                continue
+        return todo
 
     def stop(self) -> None:
         self._poll.stop()
@@ -108,7 +163,7 @@ class FolderWatcher(QObject):
             self._fs.removePaths(self._fs.directories())
 
     def scan(self) -> None:
-        now = candidates(self.folder)
+        now = self._candidates()
         for path, sig in now.items():
             if self._known.get(path) == sig:
                 continue
@@ -120,5 +175,6 @@ class FolderWatcher(QObject):
                 self._pending[path] = sig
         for gone in set(self._known) - set(now):
             self._known.pop(gone, None)
+        self._watch_dirs()
         if self._pending:
             self._debounce.start()

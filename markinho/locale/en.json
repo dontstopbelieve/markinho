@@ -1932,5 +1932,7 @@
   "JSON — só as tabelas (.json)": "JSON — tables only (.json)",
   "Só as tabelas do documento em JSON (cabeçalho, linhas, página e células mescladas): bom para alimentar IA ou programa, que leem JSON melhor que tabela em Markdown.": "Only the document's tables, as JSON (header, rows, page and merged cells): good for feeding AI or a program, which read JSON better than a Markdown table.",
   "Só os que pedem conferência ({0})": "Only those that need checking ({0})",
-  "Mostra só os documentos com erro, aviso ou páginas a revisar, para você não abrir um por um.": "Shows only documents with an error, a warning or pages to review, so you do not have to open them one by one."
+  "Mostra só os documentos com erro, aviso ou páginas a revisar, para você não abrir um por um.": "Shows only documents with an error, a warning or pages to review, so you do not have to open them one by one.",
+  "Incluir as subpastas (cada uma sai separada)": "Include subfolders (each one is saved separately)",
+  "Ideias: pasta monitorada com subpastas e lista só do que pede conferência (nada do código ou dos textos deles)": "Ideas: watched folder with subfolders and a list of only what needs checking (nothing from their code or texts)"
 }

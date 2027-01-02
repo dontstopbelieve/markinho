@@ -745,6 +745,9 @@ class WatchDialog(QDialog):
         self.out = self._row(form, tr("Salvar em:"), settings.value("watch/out", str(Path.home() / "Documents" / "Markinho")))
         self.same.toggled.connect(lambda v: self.out.setEnabled(not v))
         self.out.setEnabled(not self.same.isChecked())
+        self.sub = QCheckBox(tr("Incluir as subpastas (cada uma sai separada)"))
+        self.sub.setChecked(settings.value("watch/sub", False, type=bool))
+        form.addRow(self.sub)
         lay.addLayout(form)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.accepted.connect(self._ok)
@@ -770,6 +773,7 @@ class WatchDialog(QDialog):
         s.setValue("watch/enabled", self.enabled.isChecked())
         s.setValue("watch/folder", self.folder.text())
         s.setValue("watch/same", self.same.isChecked())
+        s.setValue("watch/sub", self.sub.isChecked())
         s.setValue("watch/out", self.out.text())
         self.accept()
 

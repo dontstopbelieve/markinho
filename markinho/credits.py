@@ -159,6 +159,8 @@ INSPIRED_BY: tuple[Credit, ...] = (
     Credit("OWASP LLM Prompt Injection Prevention Cheat Sheet", "OWASP", "CC BY-SA 4.0",
            "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
            tr("Alerta de prompt injection: disfarces (letras embaralhadas, base64, letras de outros alfabetos) e links que levam dados para fora")),
+    Credit("Calibre-Web-Automated", "crocodilestick", "GPL-3.0", "https://github.com/crocodilestick/Calibre-Web-Automated",
+           tr("Ideias: pasta monitorada com subpastas e lista só do que pede conferência (nada do código ou dos textos deles)")),
 )
 
 DISCLAIMER = (

@@ -827,6 +827,10 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- **Ideias do Calibre-Web-Automated (02/01/2027; GPL, só ideias, creditado em `INSPIRED_BY`)**: (1) pasta monitorada com **subpastas**
+  (opção em Pasta monitorada; cada subpasta sai separada, inclusive na pasta de saída; não entra em `_assets`, pastas ocultas, links
+  de pasta nem na própria pasta de saída; até 6 níveis); (2) caixa **“Só os que pedem conferência”** na lista de arquivos (erro,
+  aviso, decisão pendente ou páginas a revisar). Fica no `IDEIAS.md`: avisar documento repetido na pasta monitorada.
 - **PDF grande mais rápido (01/01/2027)**: o perfil do livro do Proust (378 páginas densas) mostrou que cada página era lida 4 vezes
   (conversão, cobertura, alerta de injeção e mais uma) e o cache de leitura (`pdfreader`) guardava só 400 mil letras, umas 40 páginas.
   Agora as letras ficam em colunas compactas (`_pack_chars`, ~130 bytes por letra, contra ~1,4 KB do dicionário) e o teto é de 4 milhões

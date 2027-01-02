@@ -4588,7 +4588,7 @@ class MainWindow(QMainWindow):
 
         folder = self.settings.value("watch/folder", "")
         out = None if self.settings.value("watch/same", True, type=bool) else self.settings.value("watch/out", "")
-        w = FolderWatcher(folder, out or None, self)
+        w = FolderWatcher(folder, out or None, self, recursive=self.settings.value("watch/sub", False, type=bool))
         if not w.start():
             self.watch_label.setText(tr("Pasta monitorada não encontrada"))
             return

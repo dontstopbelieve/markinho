@@ -175,3 +175,66 @@ def test_privacy_doc_matches_app_text():
     from markinho.privacy import TEXT
 
     assert (Path(__file__).resolve().parents[1] / "PRIVACIDADE.md").read_text(encoding="utf-8") == TEXT
+
+
+def test_candidates_com_subpastas_nao_entra_em_assets_ocultas_nem_na_saida(tmp_path):
+    from markinho.watch import candidates
+
+    for d in ("a", "a/b", "c_assets", ".oculta", "saida", "a/x_assets"):
+        (tmp_path / d).mkdir(parents=True)
+    for f in ("raiz.docx", "a/um.docx", "a/b/dois.docx", "c_assets/img.docx", ".oculta/tres.docx", "saida/quatro.docx",
+              "a/x_assets/cinco.docx"):
+        (tmp_path / f).write_bytes(b"x")
+    nomes = lambda d: {Path(p).name for p in d}      # noqa: E731
+    assert nomes(candidates(tmp_path)) == {"raiz.docx"}                                   # sem subpastas: como sempre
+    assert nomes(candidates(tmp_path, True, tmp_path / "saida")) == {"raiz.docx", "um.docx", "dois.docx"}
+    assert "quatro.docx" in nomes(candidates(tmp_path, True))                              # sem pasta de saída dentro: entra
+
+
+def test_candidates_nao_segue_link_de_pasta_e_limita_a_profundidade(tmp_path):
+    from markinho.watch import MAX_DEPTH, candidates
+
+    (tmp_path / "f.docx").write_bytes(b"x")
+    try:
+        (tmp_path / "volta").symlink_to(tmp_path, target_is_directory=True)
+    except OSError:
+        pytest.skip("sem link simbólico")
+    assert {Path(p).name for p in candidates(tmp_path, True)} == {"f.docx"}               # o link para si mesma não prende
+    fundo = tmp_path
+    for i in range(MAX_DEPTH + 2):
+        fundo = fundo / f"n{i}"
+    fundo.mkdir(parents=True)
+    (fundo / "fundo.docx").write_bytes(b"x")
+    assert "fundo.docx" not in {Path(p).name for p in candidates(tmp_path, True)}
+
+
+def test_watch_com_subpastas_cada_uma_sai_separada(tmp_path, monkeypatch):
+    from PySide6.QtCore import QCoreApplication
+
+    from markinho.watch import FolderWatcher
+
+    app = QCoreApplication.instance() or QCoreApplication([])
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    inbox, out = tmp_path / "entrada", tmp_path / "saida"
+    (inbox / "clienteA").mkdir(parents=True)
+    (inbox / "clienteB").mkdir()
+    w = FolderWatcher(inbox, out, recursive=True)
+    assert w.out_for(inbox / "clienteA" / "x.docx") == out / "clienteA"
+    assert w.out_for(inbox / "y.docx") == out
+    got = []
+    w.converted.connect(got.append)
+    assert w.start()
+    shutil.copy(EX / "relatorio.docx", inbox / "clienteA" / "contrato.docx")
+    shutil.copy(EX / "relatorio.docx", inbox / "clienteB" / "contrato.docx")
+    import time
+
+    deadline = time.time() + 40
+    while len(got) < 2 and time.time() < deadline:
+        w.scan()
+        app.processEvents()
+        time.sleep(0.2)
+    w.stop()
+    assert len(got) == 2 and not any(r.error for r in got)
+    assert (out / "clienteA" / "contrato.md").is_file() and (out / "clienteB" / "contrato.md").is_file()
+    assert not (out / "contrato.md").exists()                    # nada misturado na raiz da saída
+    assert w.out_for(out / "x.docx") is not None
