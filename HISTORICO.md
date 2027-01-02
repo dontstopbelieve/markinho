@@ -796,3 +796,15 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   (cartas datilografadas/manuscritas da Biblioteca do Congresso).
 - Retreinar resolveria só a licença dos dados. Continuariam o ambiente de 5,8 GB (PyTorch) e 35–144 s por página, e o ganho (+4,9
   pontos sobre o Tesseract) já é alcançado pelo PP-OCR que temos. **Recomendação: não retreinar.** Decisão do dono pendente.
+
+
+## Feito em 02/01/2027 — política de assinatura de código no site
+
+- Página nova em en/pt/es (`packaging/vitrine/site.py`, `SIGN_TEXT`), com link no rodapé de todas as páginas. Diz claramente que os
+  instaladores **ainda não** são assinados; o texto de crédito da SignPath só entra depois da aprovação deles.
+- Condições da SignPath vistas por fontes secundárias (o site deles não abre no ambiente): licença aberta **sem licença comercial
+  paralela**, nenhum componente proprietário, versão já lançada, verificação em 2 etapas, aprovação manual de cada versão.
+  Conflito com a decisão de 16/11/2026 (licença comercial futura). A CDLA-Permissive-2.0 (modelos do Docling) também pode ser
+  questionada. Conferir em signpath.org/terms antes de pedir.
+- Microsoft Store: cadastro de pessoa física sem taxa (fonte: blog da Microsoft, 10/09/2025); a loja só assina de graça o MSIX.
+- Gerar o site exige a biblioteca `markdown` instalada: sem ela o exportador usa o HTML do Qt e suja as páginas.

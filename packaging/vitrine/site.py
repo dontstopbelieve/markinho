@@ -50,6 +50,133 @@ TERMS = {
           "términos completos antes de instalar.",
 }
 
+# política de assinatura de código (exigida pela SignPath Foundation; enquanto não houver aprovação, diz que não é assinado)
+SIGN = {"en": "code-signing-policy", "pt": "politica-de-assinatura", "es": "politica-de-firma"}
+SIGN_LABEL = {"en": "Code signing policy", "pt": "Política de assinatura de código", "es": "Política de firma de código"}
+OWNER = "[dontstopbelieve](https://github.com/dontstopbelieve)"
+SIGN_TEXT = {
+    "en": f"""# Code signing policy
+
+**Current status: Markinho installers are not digitally signed yet.** That is why Windows may show a warning when you open
+them. This page describes the rules that will apply to every signature. It will be updated when signing starts.
+
+## What is signed
+
+- Only the Windows installers and the Markinho program itself, built from the [public source code]({REPO}).
+- Third-party components keep their original files and licenses ([full list]({REPO}/blob/main/THIRD_PARTY_LICENSES.md)). We do
+  not sign other people's programs on their behalf.
+
+## How a version is signed
+
+1. The installers are built by GitHub Actions, from an identified version of the public code. Nothing built on a personal
+   computer is signed.
+2. Each version needs its own signature, approved by hand by the approver below.
+3. If the file changes after being signed, the signature is no longer valid and a new approval is needed.
+
+## Who is responsible
+
+| Role | Person |
+|---|---|
+| Author and reviewer | {OWNER} |
+| Signature approver | {OWNER} |
+
+Markinho does not accept code from third parties. Two-factor authentication is required on the GitHub account and on the
+signing service account.
+
+## Privacy and changes to your computer
+
+- Markinho works without internet and has no telemetry. The installer downloads extra packages only if you choose them. See
+  [Privacy and terms](privacy.html).
+- The installer shows the terms and the options before installing. Markinho can be removed in the Windows settings, under
+  installed apps.
+
+## Report a problem
+
+If you find a file that claims to be Markinho and looks suspicious, [tell us on GitHub]({REPO}/issues) or write to
+markinhoconverter@gmail.com. We will investigate and, if a signature was misused, ask for it to be revoked.
+""",
+    "pt": f"""# Política de assinatura de código
+
+**Situação atual: os instaladores do Markinho ainda não têm assinatura digital.** Por isso o Windows pode mostrar um aviso ao
+abrir. Esta página traz as regras que vão valer para cada assinatura e será atualizada quando a assinatura começar.
+
+## O que é assinado
+
+- Só os instaladores para Windows e o próprio programa Markinho, gerados a partir do [código público]({REPO}).
+- Os componentes de terceiros mantêm os arquivos e as licenças originais
+  ([lista completa]({REPO}/blob/main/THIRD_PARTY_LICENSES.md)). Não assinamos programas de outras pessoas em nome delas.
+
+## Como uma versão é assinada
+
+1. Os instaladores são gerados pelo GitHub Actions, a partir de uma versão identificada do código público. Nada gerado num
+   computador pessoal é assinado.
+2. Cada versão precisa da sua própria assinatura, aprovada à mão pelo responsável abaixo.
+3. Se o arquivo mudar depois de assinado, a assinatura deixa de valer e é preciso aprovar de novo.
+
+## Quem é responsável
+
+| Função | Pessoa |
+|---|---|
+| Autor e revisor | {OWNER} |
+| Aprovador das assinaturas | {OWNER} |
+
+O Markinho não aceita código de terceiros. A verificação em duas etapas é obrigatória na conta do GitHub e na conta do serviço
+de assinatura.
+
+## Privacidade e mudanças no computador
+
+- O Markinho funciona sem internet e não tem telemetria. O instalador só baixa pacotes extras se você escolher. Veja
+  [Privacidade e termos](privacidade.html).
+- O instalador mostra os termos e as opções antes de instalar. Para remover o Markinho, use as configurações do Windows, em
+  aplicativos instalados.
+
+## Avisar um problema
+
+Se você encontrar um arquivo suspeito que diz ser o Markinho, [avise no GitHub]({REPO}/issues) ou escreva para
+markinhoconverter@gmail.com. Vamos investigar e, se uma assinatura tiver sido mal usada, pedir o cancelamento dela.
+""",
+    "es": f"""# Política de firma de código
+
+**Situación actual: los instaladores de Markinho todavía no tienen firma digital.** Por eso Windows puede mostrar un aviso al
+abrirlos. Esta página describe las reglas que se aplicarán a cada firma y se actualizará cuando empiece la firma.
+
+## Qué se firma
+
+- Solo los instaladores para Windows y el propio programa Markinho, generados a partir del [código público]({REPO}).
+- Los componentes de terceros conservan sus archivos y licencias originales
+  ([lista completa]({REPO}/blob/main/THIRD_PARTY_LICENSES.md)). No firmamos programas de otras personas en su nombre.
+
+## Cómo se firma una versión
+
+1. Los instaladores se generan con GitHub Actions, a partir de una versión identificada del código público. No se firma nada
+   generado en un ordenador personal.
+2. Cada versión necesita su propia firma, aprobada a mano por la persona responsable indicada abajo.
+3. Si el archivo cambia después de firmado, la firma deja de ser válida y hay que aprobarla de nuevo.
+
+## Quién es responsable
+
+| Función | Persona |
+|---|---|
+| Autor y revisor | {OWNER} |
+| Aprobador de las firmas | {OWNER} |
+
+Markinho no acepta código de terceros. La verificación en dos pasos es obligatoria en la cuenta de GitHub y en la del servicio
+de firma.
+
+## Privacidad y cambios en el ordenador
+
+- Markinho funciona sin internet y no tiene telemetría. El instalador solo descarga paquetes extra si usted los elige. Vea
+  [Privacidad y términos](privacidad.html).
+- El instalador muestra los términos y las opciones antes de instalar. Para quitar Markinho, use la configuración de Windows,
+  en aplicaciones instaladas.
+
+## Avisar de un problema
+
+Si encuentra un archivo sospechoso que dice ser Markinho, [avise en GitHub]({REPO}/issues) o escriba a
+markinhoconverter@gmail.com. Investigaremos y, si se usó mal una firma, pediremos que se revoque.
+""",
+}
+
 UI = {
     "en": {
         "nav_features": "Features", "nav_privacy": "Privacy", "nav_faq": "FAQ", "nav_download": "Download",
@@ -659,7 +786,7 @@ e = html.escape
 
 
 def _slug(key: str, lang: str) -> str:
-    return PRIV[lang] if key == "privacy" else SLUGS[key][lang]
+    return {"privacy": PRIV, "signing": SIGN}.get(key, SLUGS.get(key))[lang]
 
 
 def url(lang: str, key: str | None) -> str:
@@ -729,7 +856,7 @@ def footer(lang: str) -> str:
     fb = REPO + "/issues/new?template=sugestao.yml"
     return f"""<footer><div class="wrap">
 <p>{links}</p>
-<p><a href="{rel(lang, lang, 'privacy')}">{PRIV_LABEL[lang]}</a> · <a href="{REPO}">GitHub</a> · <a href="{fb}">{u['contact']}</a> · markinhoconverter@gmail.com</p>
+<p><a href="{rel(lang, lang, 'privacy')}">{PRIV_LABEL[lang]}</a> · <a href="{rel(lang, lang, 'signing')}">{SIGN_LABEL[lang]}</a> · <a href="{REPO}">GitHub</a> · <a href="{fb}">{u['contact']}</a> · markinhoconverter@gmail.com</p>
 <p class="muted small">{u['footer']}</p>
 </div></footer>
 </body>
@@ -896,16 +1023,29 @@ def privacy_page(lang: str) -> str:
 
     sys.path.insert(0, str(ROOT.parent))
     from markinho import privacy
-    from markinho.exporter import markdown_to_html
 
     text = {"en": privacy.TEXT_EN, "pt": privacy.TEXT, "es": privacy.TEXT_ES}[lang]
     text = re.sub(r"\((https://[^)\s]+)\)", r"(<\1>)", text)          # endereços entre parênteses viram links
-    body = markdown_to_html(text + "\n\n" + TERMS[lang])
+    return _text_page(lang, "privacy", PRIV_LABEL[lang], text + "\n\n" + TERMS[lang])
+
+
+def signing_page(lang: str) -> str:
+    """Política de assinatura de código."""
+    return _text_page(lang, "signing", SIGN_LABEL[lang], SIGN_TEXT[lang])
+
+
+def _text_page(lang: str, key: str, label: str, text: str) -> str:
+    import sys
+
+    sys.path.insert(0, str(ROOT.parent))
+    from markinho.exporter import markdown_to_html
+
+    body = markdown_to_html(text)
     body = body[body.find("<body>") + 6:body.rfind("</body>")] if "<body>" in body else body
-    title = f"{PRIV_LABEL[lang]} — Markinho"
-    out = head(lang, "privacy", title, PRIV_LABEL[lang]) + header(lang, "privacy")
+    title = f"{label} — Markinho"
+    out = head(lang, key, title, label) + header(lang, key)
     out += f"""<main><section><div class="wrap prose">
-<p class="crumb"><a href="{rel(lang, lang, None)}">{UI[lang]['home']}</a> › {PRIV_LABEL[lang]}</p>
+<p class="crumb"><a href="{rel(lang, lang, None)}">{UI[lang]['home']}</a> › {label}</p>
 {body}
 </div></section></main>
 """
@@ -1005,6 +1145,8 @@ def main() -> None:
             pages.append(url(lang, key))
         (d / f"{PRIV[lang]}.html").write_text(privacy_page(lang), encoding="utf-8")
         pages.append(url(lang, "privacy"))
+        (d / f"{SIGN[lang]}.html").write_text(signing_page(lang), encoding="utf-8")
+        pages.append(url(lang, "signing"))
     sm = "".join(f"<url><loc>{p}</loc></url>" for p in pages)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/'
                                       f'schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")

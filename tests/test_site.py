@@ -64,3 +64,16 @@ def test_doacao_botao_no_topo_e_secao_no_corpo(lang):
     assert "github.com/sponsors" not in page          # o GitHub Sponsors ainda não foi aprovado: sem link morto
     other = site.topic_page(lang, "pdf")
     assert f"{home}#donate" in other and "Pix" not in other      # nas outras páginas só o botão (leva à inicial)
+
+
+@pytest.mark.parametrize("lang", ["en", "pt", "es"])
+def test_politica_de_assinatura_e_privacidade_em_dia(lang):
+    d = ROOT / "docs" / site.PREFIX[lang]
+    page = site.signing_page(lang)
+    assert (d / f"{site.SIGN[lang]}.html").read_text(encoding="utf-8") == page, "rode: python packaging/vitrine/site.py"
+    assert (d / f"{site.PRIV[lang]}.html").read_text(encoding="utf-8") == site.privacy_page(lang)
+    assert f'href="{site.rel(lang, lang, "signing")}"' in site.home_page(lang)        # a inicial leva à política
+    assert f'href="{site.PRIV[lang]}.html"' in page and page.count("<table") == 1
+    # ainda sem aprovação: a página não pode dizer que a assinatura já existe
+    assert "certificate by" not in page
+    assert {"en": "not digitally signed yet", "pt": "ainda não têm assinatura", "es": "todavía no tienen firma"}[lang] in page

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code signing policy — Markinho</title>
+<meta name="description" content="Code signing policy">
+<link rel="canonical" href="https://dontstopbelieve.github.io/markinho/code-signing-policy.html">
+<link rel="alternate" hreflang="en" href="https://dontstopbelieve.github.io/markinho/code-signing-policy.html"><link rel="alternate" hreflang="pt-BR" href="https://dontstopbelieve.github.io/markinho/pt/politica-de-assinatura.html"><link rel="alternate" hreflang="es" href="https://dontstopbelieve.github.io/markinho/es/politica-de-firma.html"><link rel="alternate" hreflang="x-default" href="https://dontstopbelieve.github.io/markinho/code-signing-policy.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Code signing policy — Markinho">
+<meta property="og:description" content="Code signing policy">
+<meta property="og:url" content="https://dontstopbelieve.github.io/markinho/code-signing-policy.html">
+<meta property="og:image" content="https://dontstopbelieve.github.io/markinho/img/social_preview.png">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href=""><img src="img/icon.png" alt="" width="36" height="36"><span>Markinho</span></a>
+<nav><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+<a class="btn small ghost" href="#donate">Donate</a><a class="btn small" href="https://github.com/dontstopbelieve/markinho/releases">Download</a></nav>
+<div class="langs"><a href="code-signing-policy.html" aria-current=page hreflang="en">EN</a> <a href="pt/politica-de-assinatura.html" hreflang="pt-BR">PT</a> <a href="es/politica-de-firma.html" hreflang="es">ES</a></div>
+</div></header>
+<main><section><div class="wrap prose">
+<p class="crumb"><a href="">Home</a> › Code signing policy</p>
+<h1>Code signing policy</h1>
+<p><strong>Current status: Markinho installers are not digitally signed yet.</strong> That is why Windows may show a warning when you open
+them. This page describes the rules that will apply to every signature. It will be updated when signing starts.</p>
+<h2>What is signed</h2>
+<ul>
+<li>Only the Windows installers and the Markinho program itself, built from the <a href="https://github.com/dontstopbelieve/markinho">public source code</a>.</li>
+<li>Third-party components keep their original files and licenses (<a href="https://github.com/dontstopbelieve/markinho/blob/main/THIRD_PARTY_LICENSES.md">full list</a>). We do
+  not sign other people's programs on their behalf.</li>
+</ul>
+<h2>How a version is signed</h2>
+<ol>
+<li>The installers are built by GitHub Actions, from an identified version of the public code. Nothing built on a personal
+   computer is signed.</li>
+<li>Each version needs its own signature, approved by hand by the approver below.</li>
+<li>If the file changes after being signed, the signature is no longer valid and a new approval is needed.</li>
+</ol>
+<h2>Who is responsible</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Person</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Author and reviewer</td>
+<td><a href="https://github.com/dontstopbelieve">dontstopbelieve</a></td>
+</tr>
+<tr>
+<td>Signature approver</td>
+<td><a href="https://github.com/dontstopbelieve">dontstopbelieve</a></td>
+</tr>
+</tbody>
+</table>
+<p>Markinho does not accept code from third parties. Two-factor authentication is required on the GitHub account and on the
+signing service account.</p>
+<h2>Privacy and changes to your computer</h2>
+<ul>
+<li>Markinho works without internet and has no telemetry. The installer downloads extra packages only if you choose them. See
+  <a href="privacy.html">Privacy and terms</a>.</li>
+<li>The installer shows the terms and the options before installing. Markinho can be removed in the Windows settings, under
+  installed apps.</li>
+</ul>
+<h2>Report a problem</h2>
+<p>If you find a file that claims to be Markinho and looks suspicious, <a href="https://github.com/dontstopbelieve/markinho/issues">tell us on GitHub</a> or write to
+markinhoconverter@gmail.com. We will investigate and, if a signature was misused, ask for it to be revoked.</p>
+</div></section></main>
+<footer><div class="wrap">
+<p><a href="pdf-to-markdown.html">PDF to Markdown</a> · <a href="scanned-pdf-to-text.html">Scanned PDF to text (OCR)</a> · <a href="anonymize-documents.html">Anonymize documents</a> · <a href="documents-for-ai.html">Documents for AI</a></p>
+<p><a href="privacy.html">Privacy and terms</a> · <a href="code-signing-policy.html">Code signing policy</a> · <a href="https://github.com/dontstopbelieve/markinho">GitHub</a> · <a href="https://github.com/dontstopbelieve/markinho/issues/new?template=sugestao.yml">Feedback</a> · markinhoconverter@gmail.com</p>
+<p class="muted small">Free and open source (AGPL-3.0). Made in Brazil. Markinho is independent and not affiliated with the projects it mentions.</p>
+</div></footer>
+</body>
+</html>
