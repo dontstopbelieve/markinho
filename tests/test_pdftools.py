@@ -7,7 +7,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from markinho import pdftools
-from markinho.pdftools import PdfToolError, Reference, abnt_name, abnt_name_info
+from markinho.pdftools import PdfToolError, Reference, abnt_name
 
 needs_tesseract = pytest.mark.skipif(shutil.which("tesseract") is None, reason="sem Tesseract")
 

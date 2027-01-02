@@ -217,7 +217,7 @@ LIGATURES = {
 
 INVISIBLES = {
     "­": "",   # soft hyphen
-    "​": "",   # zero width space
+    "\u200b": "",   # zero width space
     "‌": "",   # ZWNJ
     "‍": "",   # ZWJ
     "⁠": "",   # word joiner

@@ -827,6 +827,10 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   olmOCR-bench completo em 30/12/2026 (sem IA de layout, sem fórmulas, sem PP-OCR/modelo de tabelas neste ambiente):
   cabeçalhos 78,6%, colunas 60,1%, tabelas 50,0% — dentro de 1 ponto do site. Letra miúda e escaneados ficam abaixo do site só
   porque o PP-OCR não está aqui; **não atualizei a página** (os números do site continuam os de 10/12/2026, medidos no ambiente completo).
+- **Saúde do código (02/01/2027)**: pyflakes, vulture (60%), ruff (bugs), bandit, cobertura, chaves de tradução, módulos sem uso, links locais
+  e dependências. Nada quebrado: só alarmes já conhecidos. Cobertura 87% (ppocr 42%, quick 54% — testado em subprocesso —, engines 55%);
+  `exporter.py` em 89% (ramos de motor PDF do Pandoc e reserva do Qt). Bandit: só B314 (XML do ElementTree), risco já testado em
+  `SEGURANCA.md` (21/12/2026). Corrigido: U+200B escrito solto em `textfix.py` (agora `\u200b`) e um import sobrando num teste.
 - **Ideias do Calibre-Web-Automated (02/01/2027; GPL, só ideias, creditado em `INSPIRED_BY`)**: (1) pasta monitorada com **subpastas**
   (opção em Pasta monitorada; cada subpasta sai separada, inclusive na pasta de saída; não entra em `_assets`, pastas ocultas, links
   de pasta nem na própria pasta de saída; até 6 níveis); (2) caixa **“Só os que pedem conferência”** na lista de arquivos (erro,
