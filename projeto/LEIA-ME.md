@@ -12,6 +12,7 @@ testes (`tests/test_projeto.py`): se o código mudar e o documento não, o teste
 | [PLANO_DE_TESTES.md](PLANO_DE_TESTES.md) | O que roda sozinho e o que conferir à mão antes de cada versão |
 | [DECISOES.md](DECISOES.md) | Decisões tomadas: data, o quê, por quê, o que foi descartado |
 | [PLANO_DE_VOLTA.md](PLANO_DE_VOLTA.md) | O que fazer se uma versão sair com defeito |
+| [ROTINA_DE_SAUDE_DO_CODIGO.md](ROTINA_DE_SAUDE_DO_CODIGO.md) | Roteiro em ordem para revisar o código (serve também para outros programas) |
 
 Outros documentos que continuam valendo: `CLAUDE.md` (regras do projeto), `PENDENCIAS.md` (o que falta),
 `HISTORICO.md` (o que foi feito), `SEGURANCA.md` (verificações de segurança), `packaging/atualizar/LEIA-ME.md`
