@@ -72,7 +72,8 @@ def manifest(version: str, data: dict[str, str]) -> str:
         </uap:Extension>
       </Extensions>
     </Application>
-    <Application Id="MarkinhoCli" Executable="markinho-cli.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="MarkinhoCli" Executable="markinho-cli.exe" EntryPoint="Windows.FullTrustApplication"
+                 desktop4:Subsystem="console" desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements DisplayName="Markinho (terminal)" Description="Markinho" BackgroundColor="transparent"
                           AppListEntry="none"
                           Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />
