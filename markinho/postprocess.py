@@ -16,8 +16,8 @@ from .assets import IMAGE_MODES, referenced_assets, render_images
 
 PROFILES = [
     ("gfm", tr("GitHub (GFM) — padrão")),
-    ("mdformat", "Padronizado (mdformat, CommonMark + tabelas)"),
-    ("obsidian", "Obsidian (frontmatter + imagens ![[...]])"),
+    ("mdformat", tr("Padronizado (mdformat, CommonMark + tabelas)")),
+    ("obsidian", tr("Obsidian (frontmatter + imagens ![[...]])")),
     ("llm", tr("Texto para IA (sem imagens nem comentários)")),
 ]
 
@@ -113,8 +113,9 @@ def extract_metadata(path: Path) -> dict[str, Any]:
 _FILE_EXTS = (".indd", ".idml", ".qxp", ".qxd", ".doc", ".docx", ".odt", ".rtf", ".pdf", ".ppt", ".pptx",
               ".xls", ".xlsx", ".ai", ".psd", ".cdr", ".pub", ".tex", ".dvi", ".txt", ".htm", ".html", ".md",
               ".pages", ".key", ".numbers", ".wpd")
-_BAD_TITLE_START = ("microsoft word", "microsoft powerpoint", "microsoft excel", "untitled", tr("sem título"),
-                    tr("sem titulo"), "document", "documento1", "slide 1", "apresentação1", "pasta1")
+# títulos genéricos dos programas (“Document1”, “Untitled-2”, “Sem título 1”, “Microsoft Word - x”); “Documentação da API” não entra
+_GENERIC_TITLE = re.compile(r"(?:microsoft (?:word|powerpoint|excel)\b|untitled|sem t[ií]tulo|documento?[ \t]*\d*$"
+                            r"|slide[ \t]*\d+$|apresenta[cç][aã]o[ \t]*\d+$|pasta[ \t]*\d+$)")
 
 
 def useful_title(title: Any) -> str:
@@ -122,7 +123,7 @@ def useful_title(title: Any) -> str:
     gerou o PDF (“LGPD_revisado 1.indd”, “Microsoft Word - contrato.docx”, “C:\\pasta\\x.doc”)."""
     t = str(title or "").strip()
     low = t.lower()
-    if len(t) <= 2 or low.startswith(_BAD_TITLE_START) or low.endswith(_FILE_EXTS) or "\\" in t or "/" in t:
+    if len(t) <= 2 or _GENERIC_TITLE.match(low) or low.endswith(_FILE_EXTS) or "\\" in t or t.startswith(("/", "~/")):
         return ""
     return t
 
@@ -160,11 +161,17 @@ def first_heading(md: str) -> str:
     return ""
 
 
+_FM_KEY = re.compile(r"[\w.-]+:")
+_FM_END = re.compile(r"\n---[ \t]*(?:\n|\Z)")
+
+
 def strip_frontmatter(md: str) -> str:
+    """Tira o cabeçalho YAML (``---`` … ``---``). Só se for mesmo um cabeçalho: a 1ª linha é “chave:” e o fecho é uma
+    linha só com ``---``. Texto que começa com uma linha horizontal (slides separados por ``---``) fica como está."""
     if md.startswith("---\n"):
-        end = md.find("\n---", 4)
-        if end != -1:
-            return md[end + 4:].lstrip("\n")
+        end = _FM_END.search(md, 3)
+        if end is not None and _FM_KEY.match(md[4:end.start() + 1]):
+            return md[end.end():].lstrip("\n")
     return md
 
 
@@ -218,20 +225,39 @@ def normalize_heading_levels(md: str) -> str:
     return "\n".join(lines) if changed else md
 
 
+class _Guardado(list):
+    """Lista do que foi guardado, com a “senha” dos marcadores desta chamada."""
+    token = ""
+
+
+def _senha(text: str) -> str:
+    """Senha curta que não aparece no texto: um “MKMATHK0N0X” escrito pelo autor nunca é confundido com um marcador nosso."""
+    n = 0
+    while f"K{n:x}" in text:
+        n += 1
+    return f"K{n:x}"
+
+
 def protect_math(md: str) -> tuple[str, list[str]]:
     """Troca as fórmulas por marcadores que nenhum formatador mexe (o mdformat escaparia \\ e _)."""
-    saved: list[str] = []
+    saved = _Guardado()
+    saved.token = _senha(md)
 
     def keep(m):
         saved.append(m.group(0))
-        return f"MKMATH{len(saved) - 1}X"
+        return f"MKMATH{saved.token}N{len(saved) - 1}X"
 
     md = _MATH_BLOCK.sub(keep, md)
     return _MATH_INLINE.sub(keep, md), saved
 
 
+def _restore(md: str, word: str, token: str, saved: list[str]) -> str:
+    return re.sub(rf"{word}{re.escape(token)}N(\d+)X",
+                  lambda m: saved[int(m.group(1))] if int(m.group(1)) < len(saved) else m.group(0), md)
+
+
 def restore_math(md: str, saved: list[str]) -> str:
-    return re.sub(r"MKMATH(\d+)X", lambda m: saved[int(m.group(1))], md) if saved else md
+    return _restore(md, "MKMATH", getattr(saved, "token", ""), saved) if saved else md
 
 
 _NOTE_REF = re.compile(r"\[\^[\w.-]{1,40}\]")
@@ -243,11 +269,12 @@ def mdformat_text(md: str) -> str:
     except ImportError:
         return md
     md, saved = protect_math(md)
-    notes: list[str] = []                     # notas de rodapé [^1] / [^1]: … (o mdformat escaparia os colchetes)
+    notes = _Guardado()                       # notas de rodapé [^1] / [^1]: … (o mdformat escaparia os colchetes)
+    notes.token = _senha(md)
 
     def keep_note(m):
         notes.append(m.group(0))
-        return f"MKNOTE{len(notes) - 1}X"
+        return f"MKNOTE{notes.token}N{len(notes) - 1}X"
 
     md = _NOTE_REF.sub(keep_note, md)
     try:
@@ -257,7 +284,7 @@ def mdformat_text(md: str) -> str:
             out = mdformat.text(md, options={"wrap": "keep"})
         except Exception:  # noqa: BLE001
             out = md
-    out = re.sub(r"MKNOTE(\d+)X", lambda m: notes[int(m.group(1))], out) if notes else out
+    out = _restore(out, "MKNOTE", notes.token, notes) if notes else out
     return restore_math(out, saved)
 
 
@@ -275,8 +302,8 @@ def strip_comments(md: str) -> str:
         if end < 0:                       # comentário sem fim: o resto é comentário
             return "".join(out)
         pos = end + 3
-        if md.startswith("\n", pos):
-            pos += 1
+        if md.startswith("\n", pos) and (start == 0 or md[start - 1] == "\n"):
+            pos += 1                      # comentário numa linha só dele: some a linha; no meio de um texto, a quebra fica
 
 
 _IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")

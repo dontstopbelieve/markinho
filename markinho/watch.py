@@ -126,9 +126,10 @@ class FolderWatcher(QObject):
         if not self.folder.is_dir():
             return False
         self._known = self._candidates()          # arquivos que já estavam lá não são convertidos
+        now = dict(self._known)
         for path in self.catch_up():
             self._known.pop(path, None)           # retomar: pendentes entram na próxima varredura
-            self._pending[path] = self._candidates().get(path)
+            self._pending[path] = now.get(path)
         self._watch_dirs()
         self._poll.start()
         return True
@@ -141,24 +142,31 @@ class FolderWatcher(QObject):
 
         if not batch.enabled(settings()):
             return []
-        groups: dict[Path, list[str]] = {}
+        root_out = self.out_dir or self.folder
+        groups: dict[Path, list[str]] = {root_out: []}     # a pasta de saída principal sempre tem registro
         for p in self._known:                     # cada pasta de saída tem o seu registro do lote
             groups.setdefault(self.out_for(p) or Path(p).parent, []).append(p)
+        try:
+            first = not batch.Manifest(root_out).path.exists()   # 1ª vez que esta pasta é monitorada?
+        except OSError:
+            return []
         todo: list[str] = []
         for out, paths in groups.items():
             try:
                 manifest = batch.Manifest(out)
-                if not manifest.path.exists():    # 1ª vez nesta pasta: o que já estava lá fica ignorado
+                if first:                         # 1ª vez: o que já estava lá fica ignorado (subpastas incluídas)
                     manifest.ignore({p: self._known[p] for p in paths})
-                    continue
-                todo += [p for p in paths if not manifest.seen(p)]
+                else:                             # já monitorada: o que chegou com o programa fechado é convertido,
+                    todo += [p for p in paths if not manifest.seen(p)]   # inclusive numa subpasta nova
             except OSError:
                 continue
-        return todo
+        return [] if first else todo
 
     def stop(self) -> None:
         self._poll.stop()
         self._debounce.stop()
+        self._pool.clear()                        # o que ainda esperava na fila não converte depois de desligar
+        self._pending.clear()
         if self._fs.directories():
             self._fs.removePaths(self._fs.directories())
 

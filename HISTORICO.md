@@ -831,6 +831,14 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   e dependências. Nada quebrado: só alarmes já conhecidos. Cobertura 87% (ppocr 42%, quick 54% — testado em subprocesso —, engines 55%);
   `exporter.py` em 89% (ramos de motor PDF do Pandoc e reserva do Qt). Bandit: só B314 (XML do ElementTree), risco já testado em
   `SEGURANCA.md` (21/12/2026). Corrigido: U+200B escrito solto em `textfix.py` (agora `\u200b`) e um import sobrando num teste.
+- **Revisão de código (02/01/2027, skill code-review, nível alto)** em pdfreader, watch, postprocess e report. Corrigidos (testes em
+  `tests/test_revisao_de_codigo.py`): comentário `<!-- -->` no meio da linha colava a linha seguinte (perfil “para IA”); texto com
+  “MKMATH7X”/“MKNOTE9X” quebrava o perfil mdformat (marcadores agora levam uma senha por chamada); CSV do lote podia virar
+  fórmula no Excel (nome de arquivo começando com `=`, `+`, `-`, `@`); o relatório travava com milhares de `<!--` abertos
+  (`metrics` usa `strip_comments` e a regra de tabela sem `\s`); título “Documentação…”/“Relatório 2023/2024” era descartado como
+  genérico; texto começando com `---` (slides) perdia tudo até o 2º `---` (agora só é cabeçalho se for YAML); pasta monitorada:
+  subpasta nova criada com o programa fechado era ignorada, `start()` varria a pasta uma vez por arquivo e desligar não esvaziava a
+  fila; dois perfis de saída sem tradução. `pdfreader.py`: nada encontrado.
 - **Ideias do Calibre-Web-Automated (02/01/2027; GPL, só ideias, creditado em `INSPIRED_BY`)**: (1) pasta monitorada com **subpastas**
   (opção em Pasta monitorada; cada subpasta sai separada, inclusive na pasta de saída; não entra em `_assets`, pastas ocultas, links
   de pasta nem na própria pasta de saída; até 6 níveis); (2) caixa **“Só os que pedem conferência”** na lista de arquivos (erro,

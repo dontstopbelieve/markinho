@@ -78,16 +78,17 @@ def page_count(result) -> int | None:
 
 
 _FRONT = re.compile(r"\A---\n.*?\n---\n", re.S)
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-_TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$", re.M)
+_TABLE_RULE = re.compile(r"^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(\|[ \t]*:?-{3,}:?[ \t]*)+\|?[ \t]*$", re.M)   # sem \s: nada de retrocesso longo
 _WORD = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*")
 
 
 def metrics(result) -> dict:
     """Números do resultado: palavras, tabelas, imagens e, quando o motor informa, como as páginas foram lidas."""
     md = getattr(result, "markdown", "") or ""
-    body = _COMMENT.sub(" ", _FRONT.sub("", md, count=1))
+    from .postprocess import strip_comments        # sem regex com ".*?": com milhares de "<!--" abertos travava
+
+    body = strip_comments(_FRONT.sub("", md, count=1))
     body = re.sub(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+", " ", body)
     words = len(_WORD.findall(_IMAGE.sub(" ", body)))
     tables = len(_TABLE_RULE.findall(body)) + len(re.findall(r"<table\b", body, re.I))
@@ -138,13 +139,20 @@ def summary(rows: list[dict]) -> str:
     return tr("{0}: {1} ({2} com avisos), {3} com erro.").format(files, done, warn, bad)
 
 
+def _safe_cell(v):
+    """Nome de arquivo ou aviso que começa com = + - @ vira fórmula ao abrir no Excel: um apóstrofo na frente impede."""
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
+
 def to_csv(rows: list[dict], path: Path) -> None:
     """CSV com “;” e BOM: abre direto no Excel em português."""
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh, delimiter=";")
         w.writerow([label for _, label in COLUMNS])
         for r in rows:
-            w.writerow([r.get(k, "") for k, _ in COLUMNS])
+            w.writerow([_safe_cell(r.get(k, "")) for k, _ in COLUMNS])
 
 
 def to_html(rows: list[dict], path: Path) -> None:

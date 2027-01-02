@@ -1034,8 +1034,6 @@
 "quantos núcleos do processador usar para ler páginas escaneadas ao mesmo tempo (padrão: todos menos um)": "cuántos núcleos del procesador usar para leer páginas escaneadas al mismo tiempo (por defecto: todos menos uno)",
 "rednote-hilab": "rednote-hilab",
 "sem permissão para gravar nesta pasta": "sin permiso para escribir en esta carpeta",
-"sem titulo": "sin titulo",
-"sem título": "sin título",
 "skill “{0}” criada em {1} — {2}": "skill “{0}” creada en {1} — {2}",
 "sobreposição entre pedaços": "solapamiento entre fragmentos",
 "tabela de correspondência: {0} (guarde em local seguro, separada do documento)": "tabla de correspondencia: {0} (guárdela en un lugar seguro, separada del documento)",
@@ -1934,5 +1932,7 @@
   "Só os que pedem conferência ({0})": "Solo los que piden revisión ({0})",
   "Mostra só os documentos com erro, aviso ou páginas a revisar, para você não abrir um por um.": "Muestra solo los documentos con error, aviso o páginas por revisar, para no abrirlos uno por uno.",
   "Incluir as subpastas (cada uma sai separada)": "Incluir las subcarpetas (cada una se guarda por separado)",
-  "Ideias: pasta monitorada com subpastas e lista só do que pede conferência (nada do código ou dos textos deles)": "Ideas: carpeta vigilada con subcarpetas y lista solo de lo que pide revisión (nada de su código ni de sus textos)"
+  "Ideias: pasta monitorada com subpastas e lista só do que pede conferência (nada do código ou dos textos deles)": "Ideas: carpeta vigilada con subcarpetas y lista solo de lo que pide revisión (nada de su código ni de sus textos)",
+  "Padronizado (mdformat, CommonMark + tabelas)": "Estandarizado (mdformat, CommonMark + tablas)",
+  "Obsidian (frontmatter + imagens ![[...]])": "Obsidian (frontmatter + imágenes ![[...]])"
 }
