@@ -11,6 +11,9 @@ on:
       sistemas:
         description: "Sistemas (separados por vírgula): windows, linux, macos (o macOS gasta 10× a cota)"
         default: "windows,linux"
+      reusar_execucao:
+        description: "Só o pacote da loja: número da execução com o Windows já montado (até 2 dias)"
+        default: ""
   push:
     tags: ["v*"]
 
@@ -52,7 +55,7 @@ jobs:
 
   windows:
     needs: setup
-    if: contains(needs.setup.outputs.sistemas, 'windows')
+    if: contains(needs.setup.outputs.sistemas, 'windows') && !github.event.inputs.reusar_execucao
     runs-on: windows-latest
     timeout-minutes: 90   # trava = para, sem gastar a cota
     steps:
@@ -110,28 +113,55 @@ jobs:
           dotnet tool install --global wix --version 5.0.2
           wix extension add -g WixToolset.UI.wixext/5.0.2
           python packaging/build.py msi
-      # Microsoft Store: o pacote sai sem assinatura (a loja assina depois de aprovar), por isso fica num arquivo à
-      # parte e nunca entra na Release. A conferência instala uma cópia com certificado de teste, usa e remove.
-      - name: Pacote da Microsoft Store (MSIX)
-        id: msix
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          python packaging/build.py msix
-          if ($LASTEXITCODE) { throw "o pacote da loja não foi gerado" }
-          ./packaging/windows/conferir_msix.ps1 (Get-ChildItem build\loja\*.msix | Select-Object -First 1).FullName
-      - if: steps.msix.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: loja-microsoft          # fora do padrão markinho-*: a Release não pega
-          path: build/loja/*.msix
-          retention-days: 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: markinho-windows
           path: release/*
           if-no-files-found: error
           retention-days: 2   # repositório privado: só 500 MB para arquivos; baixe em até 2 dias
+
+  # Microsoft Store: o pacote sai sem assinatura (a loja assina depois de aprovar), por isso fica num arquivo à parte e
+  # nunca entra na Release. A conferência instala uma cópia com certificado de teste, usa e remove.
+  # Com “reusar_execucao” (número de uma execução anterior) usa o programa já montado nela: poucos minutos.
+  loja:
+    needs: [setup, windows]
+    if: ${{ !cancelled() && (needs.windows.result == 'success' || github.event.inputs.reusar_execucao) }}
+    permissions:
+      contents: read
+      actions: read        # baixar os arquivos da outra execução
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: markinho-windows
+          path: pronto
+          run-id: ${{ github.event.inputs.reusar_execucao || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Programa já montado
+        shell: pwsh
+        run: |
+          pip install -c packaging/atualizar/restricoes.txt pyside6-essentials pillow
+          Expand-Archive (Get-ChildItem pronto\*-portatil.zip).FullName build\tmp
+          New-Item -ItemType Directory -Force build\dist | Out-Null
+          Move-Item (Get-ChildItem build\tmp -Directory | Select-Object -First 1).FullName build\dist\Markinho
+      - name: Gerar o pacote
+        run: python packaging/build.py msix
+      - name: Conferir (instala, converte, lê imagem, abre a janela e remove)
+        shell: pwsh
+        run: |
+          python -c "from PIL import Image, ImageDraw, ImageFont; im = Image.new('RGB', (900, 160), 'white'); ImageDraw.Draw(im).text((20, 40), 'Contrato de teste', fill='black', font=ImageFont.truetype('arial.ttf', 60)); im.save('ocr_teste.png')"
+          ./packaging/windows/conferir_msix.ps1 (Get-ChildItem build\loja\*.msix | Select-Object -First 1).FullName
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: loja-microsoft          # fora do padrão markinho-*: a Release não pega
+          path: build/loja/*.msix
+          if-no-files-found: error
+          retention-days: 5
 
   macos:
     needs: setup

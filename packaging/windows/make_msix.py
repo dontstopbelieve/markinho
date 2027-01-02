@@ -137,8 +137,10 @@ def build(app: Path, work: Path, target: Path, version: str) -> Path:
     files = work / "arquivos.txt"
     files.write_text(mapping(app, layout), encoding="utf-8")
     target.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([_sdk_tool("makeappx.exe"), "pack", "/f", str(files), "/p", str(target), "/o"], check=True,
-                   stdout=subprocess.DEVNULL)
+    r = subprocess.run([_sdk_tool("makeappx.exe"), "pack", "/f", str(files), "/p", str(target), "/o"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if r.returncode:                          # a saída normal tem uma linha por arquivo: só interessa se der erro
+        raise SystemExit("makeappx falhou:\n" + r.stdout.decode("utf-8", "replace")[-3000:])
     if data["publisher"] == EXAMPLE_PUBLISHER:
         print("AVISO: pacote só para teste. Preencha packaging/windows/loja.json antes de enviar à loja (LOJA.md)")
     return target
