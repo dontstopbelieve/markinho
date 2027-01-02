@@ -105,6 +105,10 @@ def protected_dirs() -> list[Path]:
            selo.data_dir() / "alertas.json"]
     if getattr(sys, "frozen", False):
         out.append(Path(sys.executable).resolve().parent)
+        from .winshell import store_package
+
+        if family := store_package():        # versão da loja: é aqui que o Windows guarda mesmo os dados do programa
+            out.append(Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Packages" / family)
     with contextlib.suppress(Exception):
         from PySide6.QtCore import QSettings
 

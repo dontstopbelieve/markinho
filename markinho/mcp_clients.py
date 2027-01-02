@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from .i18n import tr
+from .winshell import store_package
 
 NAME = "markinho"
 
@@ -139,6 +140,9 @@ def uninstall(cid: str, path: Path | None = None) -> Path:
 def _change(cid: str, path: Path | None, add: bool) -> Path:
     c = CLIENTS[cid]
     p = path or c.path()
+    if store_package() and p.is_relative_to(_appdata()):
+        raise RuntimeError(tr("Na versão da Microsoft Store, o Windows não deixa o Markinho mudar a configuração deste "
+                              "assistente. Use “Copiar configuração” e cole em {0}").format(p))
     raw = ""
     if p.exists():
         raw = p.read_text(encoding="utf-8")

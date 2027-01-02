@@ -83,8 +83,8 @@ possível, num Mac) → publicar a v3.0.0. Mac: só Apple Silicon (passou no Act
 - [ ] Velocidade, próximos passos (medidos, ainda não feitos):
 - [ ] CLI-Hub
 - [ ] Doações — GitHub Sponsors
-- [ ] Assinatura digital gratuita — página da política pronta (site, 3 idiomas). Falta o dono decidir: a SignPath pede projeto sem
-      licença comercial paralela, e o README oferece uma. Microsoft Store (MSIX, grátis para pessoa física) é a alternativa.
+- [ ] **Microsoft Store** (decidido em 03/01/2027; a licença comercial fica): falta o dono fazer o cadastro gratuito, reservar o nome e
+      passar os 3 valores de `packaging/windows/loja.json`. Passo a passo: `packaging/windows/LOJA.md`. SignPath: descartada.
 - [~] Idiomas
 
 ## Limitações conhecidas

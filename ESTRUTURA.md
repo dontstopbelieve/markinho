@@ -152,7 +152,7 @@ packaging/baixar_modelos.py
                    + “o que fazer”; ConversionError.code / CodedError; janela, --json (error_code, hint), MCP ([código])
   cli_json.py      --json do terminal: um resumo JSON no stdout (schema, ok, summary, files[]); saída 0/1/2/3 (3 = esperando decisão do alerta)
 packaging/         build.py (todos os instaladores), markinho.spec (PyInstaller por edição),
-                   windows/ (Inno Setup em pt/en/es, WiX; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
+                   windows/ (Inno Setup em pt/en/es, WiX; Microsoft Store: make_msix.py, loja.json, conferir_msix.ps1, LOJA.md; termos de uso gerados por make_terms.py), icons/ (ícone: markinho.svg é o original; LEIA-ME.md explica)
 packaging/vitrine/ telas reais, GIFs, prévia social e site.py (gera o site do GitHub Pages em docs/); divulgacao.md
 tests/             pytest; fixtures/ com .doc/.xls/.ppt/.odt/.rtf de teste; monitor_rede.py (strace: acusa conexão, DNS ou
                    proxy de qualquer processo, inclusive código nativo) + cenario_uso.py (janela, conversões, OCR,

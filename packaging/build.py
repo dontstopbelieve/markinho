@@ -8,6 +8,7 @@ Alvos:
   zip        pasta do programa compactada (portátil)    -> release/Markinho-<v>-<so>-<arq>-portatil.zip / .tar.gz / .zip
   inno       instalador .exe para Windows (Inno Setup)  -> release/…-windows-x64-setup.exe
   msi        instalador .msi para Windows (WiX 4/5)     -> release/…-windows-x64.msi
+  msix       pacote para a Microsoft Store (Windows SDK)  -> build/loja/…-windows-x64.msix (não vai para a Release)
   dmg        imagem de disco para macOS                 -> release/…-macos-<arq>.dmg
   deb        pacote Debian/Ubuntu                       -> release/markinho_<v>_amd64.deb
   appimage   AppImage para qualquer Linux               -> release/…-x86_64.AppImage
@@ -492,6 +493,16 @@ def build_msi() -> Path:
     return target
 
 
+def build_msix() -> Path:
+    ensure_app()
+    sys.path.insert(0, str(PKG / "windows"))
+    import make_msix
+
+    target = make_msix.build(app_dir(), BUILD / "msix", BUILD / "loja" / f"{base_name()}.msix", VERSION)
+    print("→", target)
+    return target
+
+
 # --------------------------------------------------------------------------- #
 # macOS
 # --------------------------------------------------------------------------- #
@@ -609,7 +620,7 @@ def build_wheel() -> list[Path]:
 
 
 TARGETS = {
-    "app": build_app, "zip": build_zip, "inno": build_inno, "msi": build_msi,
+    "app": build_app, "zip": build_zip, "inno": build_inno, "msi": build_msi, "msix": build_msix,
     "dmg": build_dmg, "deb": build_deb, "appimage": build_appimage, "wheel": build_wheel,
     "tessdata": build_tessdata, "pacotes": build_packs, "ppocr": build_ppocr, "slanet": build_slanet,
 }

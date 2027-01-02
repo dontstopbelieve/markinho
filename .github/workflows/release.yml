@@ -110,6 +110,22 @@ jobs:
           dotnet tool install --global wix --version 5.0.2
           wix extension add -g WixToolset.UI.wixext/5.0.2
           python packaging/build.py msi
+      # Microsoft Store: o pacote sai sem assinatura (a loja assina depois de aprovar), por isso fica num arquivo à
+      # parte e nunca entra na Release. A conferência instala uma cópia com certificado de teste, usa e remove.
+      - name: Pacote da Microsoft Store (MSIX)
+        id: msix
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python packaging/build.py msix
+          if ($LASTEXITCODE) { throw "o pacote da loja não foi gerado" }
+          ./packaging/windows/conferir_msix.ps1 (Get-ChildItem build\loja\*.msix | Select-Object -First 1).FullName
+      - if: steps.msix.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: loja-microsoft          # fora do padrão markinho-*: a Release não pega
+          path: build/loja/*.msix
+          retention-days: 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: markinho-windows

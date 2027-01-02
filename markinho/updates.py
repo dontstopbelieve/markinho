@@ -34,8 +34,10 @@ def _date(settings, key: str) -> dt.date | None:
 
 def due(settings, today: dt.date | None = None) -> bool:
     """Está na hora de lembrar? Conta a partir da data da versão (ou do 1º uso) e do último lembrete."""
+    from .winshell import store_package
+
     today = today or dt.date.today()
-    if settings.value("updates/never", False, type=bool):
+    if store_package() or settings.value("updates/never", False, type=bool):     # a loja atualiza sozinha
         return False
     first = _date(settings, "updates/first_seen")
     if first is None:

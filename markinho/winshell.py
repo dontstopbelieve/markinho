@@ -20,9 +20,38 @@ MD_EXTS = ["md", "markdown"]
 BASE = r"Software\Classes\SystemFileAssociations\.{ext}\shell\Markinho"
 
 
+def store_package() -> str | None:
+    """Nome de família do pacote quando o programa veio da Microsoft Store (MSIX); None nos outros casos.
+
+    Dentro do pacote o Windows isola o que o programa grava no registro e em AppData: outros programas não veem."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+
+        size = ctypes.c_uint32(0)
+        get = ctypes.windll.kernel32.GetCurrentPackageFamilyName
+        if get(ctypes.byref(size), None) != 122:          # 122 = “há um nome e ele precisa de espaço”
+            return None
+        buf = ctypes.create_unicode_buffer(size.value)
+        return buf.value if get(ctypes.byref(size), buf) == 0 else None
+    except (AttributeError, OSError):
+        return None
+
+
+def cli_exe() -> Path:
+    """O markinho-cli que outros programas podem chamar. Na versão da loja é o atalho que o Windows cria (a pasta do
+    programa muda de nome a cada atualização e não aceita ser chamada de fora)."""
+    if store_package():
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Microsoft" / "WindowsApps" \
+            / "markinho-cli.exe"
+    return Path(sys.executable).parent / ("markinho-cli.exe" if os.name == "nt" else "markinho-cli")
+
+
 def available() -> bool:
-    """Só no Windows e no programa empacotado (instalador ou ZIP), que tem o Markinho.exe."""
-    return os.name == "nt" and getattr(sys, "frozen", False)
+    """Só no Windows e no programa empacotado (instalador ou ZIP), que tem o Markinho.exe. Na versão da loja não: o
+    registro é isolado e o menu nunca apareceria (lá o Markinho fica em “Abrir com”)."""
+    return os.name == "nt" and getattr(sys, "frozen", False) and not store_package()
 
 
 def exe_path() -> str:

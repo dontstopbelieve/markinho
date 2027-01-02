@@ -378,3 +378,9 @@ existiam; sobraram estas duas lacunas, ambas pequenas, sem mexer em OCR, licenç
   **Dify** (licença Apache modificada: exige licença comercial para multiusuário e proíbe tirar a logo), **Filee** (conversor
   de arquivos; só a ideia de filtrar os formatos de destino pelo tipo do arquivo, descartada por ganho pequeno),
   **Strata/Magnitude** (motores locais de IA; o Markinho só fala com o Ollama), **ConvertX** (servidor), **md2html** (skill de IA).
+- [ ] **Calibre-Web-Automated × Markinho** (github.com/crocodilestick/Calibre-Web-Automated, GPL-3.0: só ideias, nenhum código; visto em
+      03/01/2027): biblioteca de e-books num servidor, com pasta de entrada automática. Outro público; não é concorrente. Ideias que
+      servem aqui, por ordem de valor: (1) **pasta monitorada com subpastas**, cada uma saindo na subpasta de mesmo nome (hoje só lê o
+      1º nível); (2) **lista “para conferir”** da pasta monitorada: só os arquivos com aviso (cobertura baixa, OCR duvidoso, alerta de
+      injection), para a pessoa não abrir um por um; (3) conferir o **EPUB exportado** contra o que o Kindle recusa (idioma, links
+      quebrados, codificação). Fora: servidor, contas, metadados buscados na internet, envio por e-mail (regra 2).

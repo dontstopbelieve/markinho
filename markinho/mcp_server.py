@@ -465,8 +465,9 @@ def run() -> int:
 def server_command() -> tuple[str, list[str]]:
     """Comando que o assistente deve executar para iniciar o servidor."""
     if getattr(sys, "frozen", False):
-        exe = Path(sys.executable).parent / ("markinho-cli.exe" if os.name == "nt" else "markinho-cli")
-        return str(exe), ["--mcp"]
+        from .winshell import cli_exe
+
+        return str(cli_exe()), ["--mcp"]
     return sys.executable, ["-m", "markinho", "--mcp"]
 
 

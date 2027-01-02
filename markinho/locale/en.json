@@ -343,6 +343,7 @@
 "Esconde a lista de arquivos e o painel de configurações enquanto confere": "Hides the file list and the settings panel while you check",
 "Esconder dados pessoais (CPF, e-mails, nomes…)": "Hide personal data (IDs, e-mails, names…)",
 "Esconder os nomes dos arquivos (trocar por arquivo1.pdf, arquivo2.docx…)": "Hide file names (replace with arquivo1.pdf, arquivo2.docx…)",
+"Na versão da Microsoft Store, o Windows não deixa o Markinho mudar a configuração deste assistente. Use “Copiar configuração” e cole em {0}": "In the Microsoft Store version, Windows does not let Markinho change this assistant's settings. Use “Copy configuration” and paste it into {0}",
 "Novo documento": "New document",
 "Novo documento (em branco)": "New document (blank)",
 "Escrever e-mail": "Write an e-mail",

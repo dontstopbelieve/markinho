@@ -22,8 +22,9 @@ NAME = "markinho"
 def cli_command() -> tuple[str, str]:
     """(comando para o terminal, observação) do Markinho instalado neste computador."""
     if getattr(sys, "frozen", False):
-        exe = Path(sys.executable).parent / ("markinho-cli.exe" if os.name == "nt" else "markinho-cli")
-        return _quote(str(exe)), ""
+        from .winshell import cli_exe
+
+        return _quote(str(cli_exe())), ""
     found = shutil.which("markinho")
     if found:
         return "markinho", ""

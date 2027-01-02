@@ -808,3 +808,13 @@ de regras são texto da Apple). Corrigido, nesta ordem:
   questionada. Conferir em signpath.org/terms antes de pedir.
 - Microsoft Store: cadastro de pessoa física sem taxa (fonte: blog da Microsoft, 10/09/2025); a loja só assina de graça o MSIX.
 - Gerar o site exige a biblioteca `markdown` instalada: sem ela o exportador usa o HTML do Qt e suja as páginas.
+
+
+## Feito em 03/01/2027 — pacote para a Microsoft Store (MSIX)
+
+- **Decisão do dono:** seguir pela Microsoft Store e manter a licença comercial possível (SignPath descartada por isso).
+- `python packaging/build.py msix` (`packaging/windows/make_msix.py`): manifesto, ícones a partir do SVG e pacote sem assinatura (a loja
+  assina). Sai em `build/loja`, fora da Release. No GitHub, `conferir_msix.ps1` instala uma cópia com certificado de teste, converte,
+  faz OCR, abre a janela e remove.
+- O Windows isola registro e AppData dentro do pacote (`winshell.store_package`): sem menu do botão direito (usa “Abrir com”), conector
+  de IA pelo atalho `markinho-cli.exe`, sem lembrete de atualização, e a pasta real dos dados entrou em `protected_dirs`.
