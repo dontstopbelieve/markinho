@@ -28,6 +28,9 @@ PADRÃO e COMPLETA).
 | Linux | `markinho_…_amd64.deb` (`sudo apt install ./arquivo.deb`) · `.AppImage` · `.tar.gz` |
 | Python | `pip install "markinho[completa]"` a partir do `.whl` |
 
+Os instaladores **não têm assinatura digital** (que é paga). Por isso o Windows pode mostrar “O Windows protegeu o
+computador”: clique em **Mais informações** › **Executar assim mesmo**. No macOS: botão direito no app › **Abrir**.
+
 ## Conferir o arquivo baixado (opcional)
 
 O arquivo `SHA256SUMS.txt` traz a "impressão digital" de cada instalador. Para conferir no
