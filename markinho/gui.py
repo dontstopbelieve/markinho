@@ -2406,6 +2406,11 @@ class MainWindow(QMainWindow):
         head = QLabel(tr("<b>Arquivos</b> (arraste para reordenar · F2 renomeia)"))
         head.setWordWrap(True)                 # sem isso a coluna não encolhia
         lv.addWidget(head)
+        self.only_check = QCheckBox(tr("Só os que pedem conferência ({0})").format(0))
+        self.only_check.setToolTip(tr("Mostra só os documentos com erro, aviso ou páginas a revisar, para você não abrir um por um."))
+        self.only_check.setEnabled(False)
+        self.only_check.toggled.connect(lambda _c: self._apply_check_filter())
+        lv.addWidget(self.only_check)
         lv.addWidget(self.list, 1)
         lv.addWidget(self.act_auto)
         lv.addWidget(self._pages_complete)
@@ -3102,10 +3107,9 @@ class MainWindow(QMainWindow):
                 e.path, "\n".join(describe(e.result))))
         else:
             rep = e.result.fix_report
-            from .core import is_alert
+            from .report import needs_check
 
-            warn = (rep is not None and bool(rep.warnings())) or any(is_alert(w) for w in e.result.warnings) \
-                or bool(e.result.review_pages)
+            warn = needs_check(e.result)
             item.setIcon(_ic.icon("triangle-alert", _ic.semantic("warn")) if warn
                          else _ic.icon("circle-check", _ic.semantic("ok")))
             secs = f"{e.result.seconds:.2f}".replace(".", ",")
@@ -3254,6 +3258,32 @@ class MainWindow(QMainWindow):
                 self._show_item(item)
         self._update_progress()
         self._update_buttons()
+        self._apply_check_filter()
+
+    @staticmethod
+    def _needs_check(e) -> bool:
+        """Erro, decisão pendente ou aviso: o documento precisa de um olhar. Na fila ou convertendo: ainda não."""
+        if e.busy or e.queued:
+            return False
+        if e.error:
+            return True
+        if e.result is None:
+            return False
+        from .report import needs_check
+
+        return waiting_red(e) or waiting_decision(e) or needs_check(e.result)
+
+    def _apply_check_filter(self) -> None:
+        """“Só os que pedem conferência”: esconde os documentos sem aviso (o número no texto é de todos)."""
+        only = self.only_check.isChecked()
+        n = 0
+        for i in range(self.list.count()):
+            it = self.list.item(i)
+            need = self._needs_check(self.entries[it.data(ROLE_PATH)])
+            n += need
+            it.setHidden(only and not need)
+        self.only_check.setText(tr("Só os que pedem conferência ({0})").format(n))
+        self.only_check.setEnabled(bool(n) or only)
 
     def _save_pending(self) -> None:
         """Retomar: guarda a fila que ainda não foi convertida (some quando tudo termina)."""

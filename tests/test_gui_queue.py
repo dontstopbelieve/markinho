@@ -161,3 +161,36 @@ def test_salvar_todos_nao_deixa_registro(win, tmp_path, monkeypatch):
 
     assert not (out / ".markinho-lote.json").exists()            # nada a mais na pasta do usuário
     assert not batch.Manifest(out).path.exists()                 # terminou: registro interno apagado
+
+
+def test_filtro_so_os_que_pedem_conferencia(win):
+    app, w = win
+    w.add_paths(FILES)
+    w.convert_queue()
+    wait(app, w)
+    a, b = list(w.entries)
+    w.entries[a].result.review_pages = [3]              # este pede conferência
+    w.entries[b].result.review_pages = []
+    w.entries[b].result.warnings = []
+    w.entries[b].result.fix_report = None
+    w._apply_check_filter()
+    assert "(1)" in w.only_check.text() and w.only_check.isEnabled()
+    assert not w._find(a).isHidden() and not w._find(b).isHidden()        # desligado: mostra tudo
+    w.only_check.setChecked(True)
+    assert not w._find(a).isHidden() and w._find(b).isHidden()            # ligado: só o que pede conferência
+    w.entries[b].error = "falhou"                                         # erro também pede conferência
+    w._apply_check_filter()
+    assert not w._find(b).isHidden() and "(2)" in w.only_check.text()
+    w.only_check.setChecked(False)
+    assert not w._find(b).isHidden()
+
+
+def test_needs_check_do_relatorio():
+    from types import SimpleNamespace as NS
+
+    from markinho import report
+
+    limpo = NS(fix_report=None, warnings=[], review_pages=[])
+    assert not report.needs_check(limpo)
+    assert report.needs_check(NS(fix_report=None, warnings=[], review_pages=[2]))
+    assert report.needs_check(NS(fix_report=NS(warnings=lambda: ["x"]), warnings=[], review_pages=[]))

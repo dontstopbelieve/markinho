@@ -1930,5 +1930,7 @@
   "Perfil “{0}” salvo.": "Perfil “{0}” guardado.",
   "Atenção: o original tinha assinatura digital e esta cópia NÃO a tem. Não use a cópia no lugar do documento assinado.": "Atención: el original tenía firma digital y esta copia NO la tiene. No use la copia en lugar del documento firmado.",
   "JSON — só as tabelas (.json)": "JSON — solo las tablas (.json)",
-  "Só as tabelas do documento em JSON (cabeçalho, linhas, página e células mescladas): bom para alimentar IA ou programa, que leem JSON melhor que tabela em Markdown.": "Solo las tablas del documento en JSON (encabezado, filas, página y celdas combinadas): bueno para alimentar una IA o un programa, que leen JSON mejor que una tabla en Markdown."
+  "Só as tabelas do documento em JSON (cabeçalho, linhas, página e células mescladas): bom para alimentar IA ou programa, que leem JSON melhor que tabela em Markdown.": "Solo las tablas del documento en JSON (encabezado, filas, página y celdas combinadas): bueno para alimentar una IA o un programa, que leen JSON mejor que una tabla en Markdown.",
+  "Só os que pedem conferência ({0})": "Solo los que piden revisión ({0})",
+  "Mostra só os documentos com erro, aviso ou páginas a revisar, para você não abrir um por um.": "Muestra solo los documentos con error, aviso o páginas por revisar, para no abrirlos uno por uno."
 }

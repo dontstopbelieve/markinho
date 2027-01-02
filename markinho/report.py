@@ -57,6 +57,15 @@ def row(path: str, result=None, error: str = "", queued: bool = False) -> dict:
     return r
 
 
+def needs_check(result) -> bool:
+    """O documento convertido pede conferência: aviso de correção de caracteres, alerta ou páginas a revisar."""
+    from .core import is_alert
+
+    rep = result.fix_report
+    return (rep is not None and bool(rep.warnings())) or any(is_alert(w) for w in result.warnings) \
+        or bool(result.review_pages)
+
+
 def page_count(result) -> int | None:
     """Páginas (ou slides) convertidas: pelas marcas de página do motor; senão, pelo arquivo original.
     Planilhas, Word e HTML não têm páginas fixas: devolve None (a velocidade não se aplica)."""
