@@ -38,6 +38,8 @@ try {
   $code = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
   if (-not $code) { throw 'o conector disse que ligou, mas a gravação é isolada' }
+  $msg = Get-Content "$tmp\mcp.txt" -Raw
+  if ($msg -notmatch 'Microsoft Store' -or $msg -match 'Traceback') { throw "recusou sem explicar: $msg" }
 
   # a janela abre e continua aberta
   Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!Markinho"
@@ -54,3 +56,4 @@ try {
   Get-AppxPackage $data.name | Remove-AppxPackage
   Get-ChildItem Cert:\LocalMachine\TrustedPeople, Cert:\CurrentUser\My | Where-Object Thumbprint -eq $cert.Thumbprint | Remove-Item
 }
+exit 0          # a recusa esperada do conector deixou $LASTEXITCODE em 1

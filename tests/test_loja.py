@@ -90,6 +90,16 @@ def test_conector_usa_o_atalho_e_explica_o_que_nao_da(loja):
     assert mcp_clients.install("cursor").is_file()           # fora de AppData: liga normalmente
 
 
+def test_terminal_explica_sem_mostrar_erro_tecnico(loja, monkeypatch, capsys):
+    from markinho.__main__ import main
+
+    alvo = loja / "Roaming" / "Claude" / "claude_desktop_config.json"
+    monkeypatch.setitem(mcp_clients.CLIENTS, "claude", mcp_clients.Client("claude", "Claude Desktop", lambda: alvo))
+    monkeypatch.setattr(sys, "argv", ["markinho", "--mcp-config", "install-claude"])
+    assert main() == 1
+    assert "Microsoft Store" in capsys.readouterr().err
+
+
 def test_dados_do_pacote_ficam_protegidos_do_assistente(loja):
     assert (loja / "Local" / "Packages" / "x.Markinho_abc").resolve() in mcp_config.protected_dirs()
 

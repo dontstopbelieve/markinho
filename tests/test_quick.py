@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -112,15 +113,17 @@ def test_single_instance_forwards_paths(tmp_path, monkeypatch):
     lis = Listener(name, got.extend)
     assert lis.listen()
     assert oct((tmp_path / "dados" / f"{name}.senha").stat().st_mode)[-3:] == "600"
-    import threading
-
-    res = {}
-    t = threading.Thread(target=lambda: res.update(ok=forward(name, [str(a), str(b), str(tmp_path / "nao.pdf")], 5000)))
-    t.start()                                          # quem envia espera o “ok”: o recebedor precisa rodar
-    while t.is_alive():
+    # quem envia é outro processo, como na vida real (numa thread daqui, a espera dele travava quem recebe)
+    code = ("import sys; from pathlib import Path; from markinho import models, single; "
+            "models.user_data_dir = lambda: Path(sys.argv[1]); "
+            "sys.exit(0 if single.forward(sys.argv[2], sys.argv[3:], 5000) else 1)")
+    proc = subprocess.Popen([sys.executable, "-c", code, str(tmp_path / "dados"), name, str(a), str(b),
+                             str(tmp_path / "nao.pdf")], cwd=EX.parent)
+    fim = time.monotonic() + 30
+    while proc.poll() is None and time.monotonic() < fim:
         app.processEvents()
-    t.join()
-    assert res["ok"]
+        time.sleep(0.01)
+    assert proc.wait(1) == 0
     _espera(app, got)
     lis.server.close()
     assert got == [str(a), str(b)]                     # só arquivos que existem

@@ -322,14 +322,18 @@ def cli(argv: list[str]) -> int:
         if cid not in mc.CLIENTS:
             ap.error(tr("assistente desconhecido: {0} (opções: {1}, claude-code, list)").format(
                 cid, ", ".join(mc.CLIENTS)))
-        if action == "show":
-            print(mc.snippet(cid))
-        elif action == "install":
-            print(tr("Markinho ligado em {0} ({1}). Feche e abra o assistente.").format(
-                mc.CLIENTS[cid].name, mc.install(cid)), file=sys.stderr)
-        else:
-            print(tr("Markinho desligado de {0} ({1}).").format(mc.CLIENTS[cid].name, mc.uninstall(cid)),
-                  file=sys.stderr)
+        try:
+            if action == "show":
+                print(mc.snippet(cid))
+            elif action == "install":
+                print(tr("Markinho ligado em {0} ({1}). Feche e abra o assistente.").format(
+                    mc.CLIENTS[cid].name, mc.install(cid)), file=sys.stderr)
+            else:
+                print(tr("Markinho desligado de {0} ({1}).").format(mc.CLIENTS[cid].name, mc.uninstall(cid)),
+                      file=sys.stderr)
+        except (OSError, RuntimeError) as exc:
+            print(tr("erro: {0}").format(exc), file=sys.stderr)
+            return 1
         return 0
     if args.engines and args.json:
         import json as _json
