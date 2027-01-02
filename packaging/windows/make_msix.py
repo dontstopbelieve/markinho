@@ -15,6 +15,9 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = Path(__file__).resolve().parent
 ICON = HERE.parent / "icons" / "markinho.svg"
 EXAMPLE_PUBLISHER = "CN=00000000-0000-0000-0000-000000000000"
+# cópia desmontada do modelo do python-docx, que ele não usa (usa o default.docx ao lado): traz um
+# “[Content_Types].xml”, nome que o formato MSIX não aceita
+SKIP = "default-docx-template"
 CLI_ALIAS = "markinho-cli.exe"                   # o mesmo nome de markinho/winshell.py (cli_exe)
 # nome do arquivo → lado em pixels; “targetsize” é o ícone da barra de tarefas e do Explorador
 IMAGES = {"StoreLogo.scale-100.png": 50, "StoreLogo.scale-200.png": 100,
@@ -112,7 +115,8 @@ def write_images(out: Path) -> None:
 
 def mapping(app: Path, layout: Path) -> str:
     """Lista do makeappx (arquivo no disco → caminho no pacote): não precisa copiar a pasta do programa."""
-    files = [(f, f.relative_to(base)) for base in (app, layout) for f in sorted(base.rglob("*")) if f.is_file()]
+    files = [(f, f.relative_to(base)) for base in (app, layout) for f in sorted(base.rglob("*"))
+             if f.is_file() and SKIP not in f.parts]
     return "[Files]\n" + "".join(f'"{f}" "{str(rel).replace("/", chr(92))}"\n' for f, rel in files)
 
 

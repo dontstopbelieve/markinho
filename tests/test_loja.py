@@ -51,10 +51,13 @@ def test_imagens_e_lista_de_arquivos(tmp_path):
     app, layout = tmp_path / "app", tmp_path / "layout"
     (app / "sub").mkdir(parents=True)
     (app / "sub" / "ação.txt").write_text("x")
+    (app / make_msix.SKIP).mkdir()
+    (app / make_msix.SKIP / "[Content_Types].xml").write_text("x")
     make_msix.write_images(layout / "Assets")
     img = QImage(str(layout / "Assets" / "Square44x44Logo.targetsize-256.png"))
     assert img.width() == 256 and img.pixelColor(0, 0).alpha() == 0 and img.pixelColor(128, 20).alpha() == 255
     text = make_msix.mapping(app, layout)
+    assert "Content_Types" not in text                       # nome que o MSIX recusa
     assert text.startswith("[Files]\n") and '"sub\\ação.txt"' in text and '"Assets\\StoreLogo.scale-100.png"' in text
 
 
